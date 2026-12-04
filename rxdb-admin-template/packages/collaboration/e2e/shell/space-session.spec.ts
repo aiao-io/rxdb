@@ -147,7 +147,7 @@ test(
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
-    await openView(page, '历史与审计');
+    await openView(page, '历史');
     await openView(page, '变更请求');
     await page.goto('/local/dashboard');
     expect(workbenchTabs(await tabUrls(page)).length).toBeGreaterThan(0);

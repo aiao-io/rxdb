@@ -1,5 +1,5 @@
 import type { VersionDiff } from '../derive.js';
-import type { Audit, CommitSummary } from '../model.js';
+import type { CommitSummary } from '../model.js';
 import type { VersionOrigin } from '../reader.js';
 import type { HistoryBranch, HistoryView } from './commit-history.js';
 import type { CollaborationController } from './controller.js';
@@ -22,7 +22,6 @@ import {
 import { readableError } from './error-text.js';
 import { dateTime, personName, shortId, timeElement, versionLabel, versionTitle, type VersionLabel } from './format.js';
 import { icon } from './icons.js';
-import { auditLabel } from './pr-view.js';
 import { readOnlyRecords } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
@@ -102,7 +101,7 @@ const pageOf = (controller: CollaborationController, position: string): PageStat
 };
 
 /**
- * 「历史」页（`/history`，ADMIN-US-258）：版本历史与审计日志。版本历史按位置列出——主干（默认）或任一条已登记的分支（位置选择器
+ * 「历史」页（`/history`，ADMIN-US-258）：版本历史；审计日志是单独的「审计」页（`/audit`，ADMIN-US-259）。版本历史按位置列出——主干（默认）或任一条已登记的分支（位置选择器
  * `history-position`，写在地址的查询参数里）——新的在上，每页 50 行，还有更早的版本时在末尾提供加载入口。每行写明说明（主干上的写作
  * 「合并：〈变更请求标题〉」）、合并人或作者、来自哪条分支、时间与改了几条记录，此设备尚未拉取的主干版本另行标出；展开后列出逐字段的改前与
  * 改后，可以只读查看这个版本的完整数据。任选同一列表里的两个版本对比净差异；有编辑权时可以把主干上的旧版本恢复成一条新分支上的修改
@@ -118,10 +117,7 @@ export function historyView(
 ): HTMLElement {
   const view = element('div', '', 'space-y-4');
   view.dataset['testid'] = 'history-page';
-  view.append(
-    versionHistory(controller, perform, disclosures, options),
-    auditTimeline(controller, perform, disclosures)
-  );
+  view.append(versionHistory(controller, perform, disclosures, options));
   return view;
 }
 
@@ -741,90 +737,4 @@ async function restore(
     if ((error as { code?: unknown }).code === 'unsaved') queueMicrotask(focusOpenForm);
     throw error;
   }
-}
-
-/** 审计详情的一行摘要：取最能说明这次操作的几个字段（名称、标题、邮箱、状态、决定、理由），其余在展开的原文里。 */
-function auditSummary(event: Audit): string {
-  const keys = ['name', 'title', 'email', 'status', 'decision', 'reason'];
-  const result = event.details['result'];
-  const nested = typeof result === 'object' && result !== null ? (result as Record<string, unknown>) : {};
-  const values = { ...nested, ...event.details };
-  return keys
-    .filter(key => typeof values[key] === 'string' && values[key] !== '')
-    .map(key => String(values[key]))
-    .join(' · ');
-}
-
-/**
- * 审计日志：标题显示事件总数；展开后才读取最近一窗事件并列成表（读到之前显示占位），还有更早的事件时提供加载入口。
- * 操作者显示成员邮箱，动作显示中文名，详情原文可以逐条展开。
- */
-function auditTimeline(controller: CollaborationController, perform: Perform, disclosures: Disclosures) {
-  const data = controller.snapshot!;
-  const { details, open } = lazyDetails('audit', disclosures);
-  details.className = 'group/audit rounded-box border border-base-300 bg-base-100';
-  const summary = element(
-    'summary',
-    '',
-    'flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-base-200/60 sm:px-5'
-  );
-  summary.append(
-    icon('chevron-down', 'size-4 -rotate-90 transition group-open/audit:rotate-0'),
-    icon('list-checks', 'size-4'),
-    element('span', '审计日志', 'font-semibold'),
-    element('span', tx('{v0} 条审计事件', { v0: data.auditCount }), 'text-base-content/70', true)
-  );
-  details.append(summary);
-  if (!open) return details;
-  const body = element('div', '', 'space-y-3 px-4 pb-4 sm:px-5');
-  const events = controller.auditEvents();
-  if (!events) {
-    body.append(loading());
-    details.append(body);
-    return details;
-  }
-  if (controller.hasEarlierAudit())
-    body.append(
-      button('加载更早的审计事件', () => perform(() => controller.loadEarlierAudit()), false, {
-        tone: 'ghost',
-        size: 'xs'
-      })
-    );
-  const frame = element('div', '', 'overflow-x-auto rounded-box border border-base-300');
-  const table = element('table', '', 'table table-sm');
-  const head = element('thead');
-  const header = element('tr');
-  ['时间', '操作者', '动作', '详情'].forEach(label => header.append(element('th', label)));
-  head.append(header);
-  const rows = element('tbody');
-  for (const event of events) {
-    const row = element('tr');
-    row.dataset['auditId'] = event.id;
-    const at = element('td', '', 'whitespace-nowrap');
-    at.append(timeElement(event.at));
-    const raw = element('details');
-    raw.append(
-      element('summary', auditSummary(event) || tx('查看原文'), 'cursor-pointer break-all', true),
-      element(
-        'pre',
-        JSON.stringify(event.details, null, 2),
-        'mt-2 max-w-xl overflow-auto rounded-field bg-base-200 p-2 text-xs',
-        true
-      )
-    );
-    const detail = element('td');
-    detail.append(raw);
-    row.append(
-      at,
-      element('td', personName(data.members, event.actorId, controller.user), 'break-all'),
-      element('td', tx(auditLabel(event.action)), 'whitespace-nowrap'),
-      detail
-    );
-    rows.append(row);
-  }
-  table.append(head, rows);
-  frame.append(table);
-  body.append(frame);
-  details.append(body);
-  return details;
 }

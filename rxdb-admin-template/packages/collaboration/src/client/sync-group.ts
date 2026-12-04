@@ -36,7 +36,7 @@ export interface MobileSignal {
 
 /** 同步组读的内核成员；联网提示（ADMIN-US-252）只有内核本身给，替身可以不给。 */
 export type SyncGroupSource = Pick<SyncWorkbench, 'state' | 'subscribe'> &
-  Partial<Pick<SyncWorkbench, 'reconnect' | 'dismissReconnect'>>;
+  Partial<Pick<SyncWorkbench, 'reconnect' | 'dismissReconnect' | 'priorHistory'>>;
 
 /** 挂载同步组的选项，约定同 `mountAccount`。 */
 export interface SyncGroupOptions {
@@ -298,16 +298,18 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   /**
    * 更新分支的结果提示（ADMIN-US-256）：不是一轮，不带轮次；比上一轮的结果与落地提示新，显示时遮住它们，关闭时一并收起。完成时以 status、
    * 被定向检查拦下时以 alert 读出；被拒的每一项可经导航跳到那条记录所在实体页的记录清单（不给导航时没有这个按钮）。保留到下一轮开始
-   * （内核清掉）或被关闭。「更新前的历史」的打开动作随那个对话框交付（ADMIN-US-256 步骤三），在此之前不给入口。
+   * （内核清掉）或被关闭。已推送的分支更新完成时有「更新前的历史」（ADMIN-US-256 步骤三，AC#3），经内核打开原分支的只读历史；内核不给
+   * 打开动作（替身）时没有这个按钮。
    */
   const updateNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.branchUpdate;
     if (!result || result === dismissedUpdate) return undefined;
     const navigate = options.navigate;
     const gotoRecord = navigate && ((problem: UpdateProblem) => goToRecord(problem, navigate));
+    const priorHistory = options.workbench.priorHistory?.bind(options.workbench);
     return floatingNotice(
       result.outcome === 'done' ? 'success' : 'failure',
-      [branchUpdateResult(result, { gotoRecord })],
+      [branchUpdateResult(result, { gotoRecord, priorHistory })],
       () => {
         dismissedUpdate = result;
         dismissedLanding = state.landing;

@@ -77,6 +77,11 @@ test(
       await offline.goto(path);
       await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
     }
+    // 审计页（ADMIN-US-259 AC#7）：离线冷启动由审计页自己写明查看审计需要联网，不显示空列表
+    await offline.goto('/audit');
+    await expect(offline.getByTestId('audit-offline')).toHaveAttribute('data-reason', 'never-loaded');
+    await expect(offline.getByTestId('audit-offline')).toContainText(t('查看审计需要联网：恢复联网后即可查看'));
+    await expect(offline.getByTestId('audit-entry')).toHaveCount(0);
     expect(cloud).toEqual([]);
     // 恢复联网后不自动推送
     const commands: string[] = [];

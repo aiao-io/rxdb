@@ -145,6 +145,35 @@ describe('需要处理的条目卡片（ADMIN-US-232）', () => {
     for (const id of ['move-mirror', 'reload', 'resume']) expect(shown(id), id).not.toBe(glyph('arrow-right'));
   });
 
+  it('已被接替的分支（ADMIN-US-256 AC#4）：搬到更新后的分支有自己的图标（合并到那条分支），另存沿用分叉图标', () => {
+    const { action } = mount({
+      ...diverged,
+      id: 'succeeded:task-1',
+      kind: 'succeeded',
+      actions: [attentionActions['move-successor'], attentionActions.fork]
+    });
+    const glyph = (name: IconName) => icon(name).innerHTML;
+    const shown = (id: string) => action(id).querySelector('svg')!.innerHTML;
+    expect(shown('move-successor')).toBe(glyph('git-merge'));
+    expect(shown('fork')).toBe(glyph('git-fork'));
+  });
+
+  it('已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到新分支有自己的图标（新分支），导出与放弃沿用原图标', () => {
+    const { action } = mount({
+      ...diverged,
+      id: 'merged:task-1',
+      kind: 'merged',
+      subkind: 'blocked',
+      actions: [attentionActions['move-resolve'], attentionActions.export, attentionActions.discard]
+    });
+    const glyph = (name: IconName) => icon(name).innerHTML;
+    const shown = (id: string) => action(id).querySelector('svg')!.innerHTML;
+    expect(shown('move-resolve')).toBe(glyph('git-branch'));
+    expect(shown('export')).toBe(glyph('download'));
+    expect(shown('discard')).toBe(glyph('undo-2'));
+    expect(action('move-resolve').textContent).toBe('逐项选择后搬到新分支');
+  });
+
   it('本机副本需要修复（ADMIN-US-236）：调用方给的原因（尚未提供）联网之后照旧成立，离线时先读出它、不写「联网后可用」；调用方放行时需要联网的动作离线照常写离线', () => {
     const repair: AttentionItem = {
       ...diverged,

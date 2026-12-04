@@ -45,7 +45,8 @@ const uncertainPrefix = 'uncertain:';
  * 结果未知时再推送会让按原请求重试因分支头变化被 `stale` 拒绝——与步骤四的一键合并到主干 `merge_branch`：确认之前这条分支的推送与
  * 合并到主干都停用，AC#12）。「放弃本机修改并跟上」是纯本机动作、不发命令，只作为被拦的一方出现。ADMIN-US-256 加上接替登记
  * `succeed`（结果未知时它可能已在云端登记，推送、再次更新、另存、放弃并跟上与合并都停用）与本机动作「更新分支」`update`（只作为被拦的
- * 一方：这条分支有结果不确定的推送、另存或接替登记时不更新，它可能已在云端登记）。
+ * 一方：这条分支有结果不确定的推送、另存或接替登记时不更新，它可能已在云端登记）。步骤三加上本机动作「搬到更新后的分支」
+ * `move-successor`（同样只作为被拦的一方：结果不确定的推送可能已经在云端，搬过去会重复）。
  */
 export const blockingCommands: readonly string[] = [
   'upload',
@@ -55,7 +56,8 @@ export const blockingCommands: readonly string[] = [
   'submit',
   'merge_branch',
   'succeed',
-  'update'
+  'update',
+  'move-successor'
 ];
 
 /** 带版本的命令：记录里不存版本内容。接替登记（ADMIN-US-256）的版本链同样从本机库重新导出。 */

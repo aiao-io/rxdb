@@ -142,7 +142,8 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
   {
     path: 'history',
     section: 'history',
-    menu: { key: 'space-history', label: '历史与审计', icon: 'history', group: 'collaboration' },
+    // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
+    menu: { key: 'space-history', label: '历史', icon: 'history', group: 'collaboration' },
     feature: 'browse',
     page: true
   },
@@ -151,7 +152,8 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     section: 'audit',
     menu: { key: 'space-audit', label: '审计', icon: 'scroll-text', group: 'collaboration' },
     feature: 'browse',
-    page: false
+    // ADMIN-US-259：页面已交付
+    page: true
   },
   {
     path: 'notifications',

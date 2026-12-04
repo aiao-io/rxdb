@@ -1215,6 +1215,82 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(action(host, 'fork').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
   });
 
+  it('已被接替的分支（ADMIN-US-256 AC#4）：两条出路是搬到更新后的分支与另存；都要在这条分支上做，同分支有结果不确定的请求时停用；有未保存的输入时拦下；搬过去直接交给内核（有冲突时由内核开冲突处理）', async () => {
+    const succeeded = divergedItem({
+      id: 'succeeded:task-1',
+      kind: 'succeeded',
+      reason: '这条分支已在另一台设备更新，此设备还有 {v0} 项未推送的修改：可以搬到更新后的分支，或另存为新分支',
+      values: { v0: 2 },
+      remote: undefined,
+      actions: [attentionActions['move-successor'], attentionActions.fork],
+      details: [{ label: '更新后的分支', value: 's1' }],
+      blocks: false
+    });
+    const { host, all, controller, workbench, settle, set } = setup({ scene: { attention: [succeeded] } });
+    await settle();
+    expect(all('attention-action').map(node => node.dataset['action'])).toEqual(['move-successor', 'fork']);
+    expect(action(host, 'move-successor').textContent).toContain('把修改搬到更新后的分支');
+    action(host, 'move-successor').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(succeeded, 'move-successor', {}));
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    set({ attention: [{ ...succeeded, branchId: 'task-2', branchName: '另一条' }] });
+    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-successor').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
+    set({ attention: [succeeded, uncertainOf('upload', 'task-1').item] });
+    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-successor').title).toBe(
+      '这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条'
+    );
+    set({ attention: [succeeded] });
+    workbench.attend.mockClear();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-successor').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalled());
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到新分支排在导出与放弃之前；不必先切到这条分支；有未保存的输入时拦下；点了直接交给内核（有冲突时由内核开冲突处理），不弹放弃的确认框；离线时停用并读出原因', async () => {
+    const blocked = divergedItem({
+      id: 'merged:task-2',
+      kind: 'merged',
+      subkind: 'blocked',
+      branchId: 'task-2',
+      branchName: '另一条',
+      reason:
+        '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可以逐项选择后搬到新分支；或先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改',
+      values: { v0: '「办公」的「说明」与本机主干不一致' },
+      remote: undefined,
+      actions: [attentionActions['move-resolve'], attentionActions.export, attentionActions.discard],
+      details: [{ label: '变更请求', value: 'pr-1' }],
+      blocks: false,
+      relatesTo: 'pr-1'
+    });
+    const { host, all, controller, workbench, settle, set } = setup({ scene: { attention: [blocked] } });
+    await settle();
+    expect(all('attention-action').map(node => node.dataset['action'])).toEqual(['move-resolve', 'export', 'discard']);
+    expect(action(host, 'move-resolve').textContent).toContain('逐项选择后搬到新分支');
+    // 当前分支是 task-1：这条已合并的分支不是当前分支也可以做
+    expect(action(host, 'move-resolve').getAttribute('aria-disabled')).not.toBe('true');
+    action(host, 'move-resolve').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(blocked, 'move-resolve', {}));
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    workbench.attend.mockClear();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-resolve').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalled());
+    expect(workbench.attend).not.toHaveBeenCalled();
+    controller.ensureSaved.mockReset();
+    set({ attention: [blocked], online: false });
+    expect(action(host, 'move-resolve').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-resolve').title).toBe('当前离线。联网后可用；离线时不会发出请求');
+    action(host, 'move-resolve').click();
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
   it('离线时条目与计数照常，需要联网的动作保留、可聚焦并读出离线原因，点击不执行（AC#7）', async () => {
     const upload = uncertainOf('upload', 'task-1');
     const { host, q, workbench, settle } = setup({

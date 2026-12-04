@@ -1042,10 +1042,12 @@ describe('审计、回执与数据模式', () => {
       new Set(['admin_audit_events', 'admin_audit_page'])
     );
     // 多取一条判断还有没有更早的；游标换成它的写入顺序交给读取函数
+    // 动作与操作者两个筛选（ADMIN-US-259）总是带上，没有时为 null：读取函数只剩一个签名，按参数名调用
+    const unfiltered = { p_pr_id: null, p_thread_id: null, p_actions: null, p_actor_id: null };
     expect(calls.slice(0, 3)).toEqual([
-      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 50, p_pr_id: null, p_thread_id: null },
-      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 3, p_pr_id: null, p_thread_id: null },
-      { p_team_id: 'team', p_app_id: 'assets', p_before: 4, p_limit: 3, p_pr_id: null, p_thread_id: null }
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 50, ...unfiltered },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 3, ...unfiltered },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: 4, p_limit: 3, ...unfiltered }
     ]);
     // 读取函数对不可读的工作区返回 null：与经投影读取时一样，没有任何可见的事件
     const hidden = new CollaborationReader(() => memorySource({}, { admin_audit_page: () => null }).source);
@@ -1054,6 +1056,91 @@ describe('审计、回执与数据模式', () => {
     await expect(reader.receipt(workspace, 'mine')).resolves.toEqual({ status: 'accepted', value: { head: 'h' } });
     await expect(reader.receipt(workspace, 'theirs')).resolves.toEqual({ status: 'unknown' });
     await expect(reader.schema(workspace, 1)).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('审计按动作与操作者筛选（ADMIN-US-259 AC#4）：两项交给读取函数在服务端筛，游标照常；动作 1～32 个、标识格式不对或与变更请求、讨论的筛选同用即 invalid，不发请求', async () => {
+    const actors = ['alice', 'bob'];
+    const actions = ['task', 'invite', 'reply'];
+    const events = Array.from({ length: 12 }, (_, index) => ({
+      ...scope,
+      id: `e${index}`,
+      seq: index + 1,
+      actor_id: actors[index % 2],
+      action: actions[index % 3],
+      details: {
+        id: `e${index}`,
+        actorId: actors[index % 2],
+        action: actions[index % 3],
+        operationId: `o${index}`,
+        at: index,
+        details: {}
+      }
+    }));
+    const calls: Record<string, unknown>[] = [];
+    const page = (args: Record<string, unknown>) => {
+      calls.push(args);
+      const wanted = args['p_actions'] as string[] | null;
+      return events
+        .filter(event => args['p_before'] === null || event.seq < Number(args['p_before']))
+        .filter(event => wanted === null || wanted.includes(event.action))
+        .filter(event => args['p_actor_id'] === null || event.actor_id === args['p_actor_id'])
+        .sort((a, b) => b.seq - a.seq)
+        .slice(0, Number(args['p_limit']))
+        .map(event => ({ id: event.id, seq: event.seq, details: event.details }));
+    };
+    const { source, queries } = memorySource({ admin_audit_events: events }, { admin_audit_page: page });
+    const reader = new CollaborationReader(() => source);
+    const first = await reader.audit(workspace, { actions: ['task', 'invite'], actorId: 'alice', limit: 2 });
+    // alice 写的是偶数号；task 是 3 的倍数号、invite 是除 3 余 1 的号：e10、e6、e4、e0
+    expect(first.events.map(event => event.id)).toEqual(['e10', 'e6']);
+    expect(calls.at(-1)).toEqual({
+      p_team_id: 'team',
+      p_app_id: 'assets',
+      p_before: null,
+      p_limit: 3,
+      p_pr_id: null,
+      p_thread_id: null,
+      p_actions: ['task', 'invite'],
+      p_actor_id: 'alice'
+    });
+    const second = await reader.audit(workspace, {
+      actions: ['task', 'invite'],
+      actorId: 'alice',
+      limit: 2,
+      before: first.nextBefore!
+    });
+    expect(second).toEqual({ events: [events[4].details, events[0].details], nextBefore: null });
+    expect(calls.at(-1)).toMatchObject({ p_before: 7, p_actions: ['task', 'invite'], p_actor_id: 'alice' });
+    expect((await reader.audit(workspace, { actorId: 'bob' })).events.map(event => event.id)).toEqual([
+      'e11',
+      'e9',
+      'e7',
+      'e5',
+      'e3',
+      'e1'
+    ]);
+    expect(calls.at(-1)).toMatchObject({ p_actions: null, p_actor_id: 'bob' });
+    const sent = calls.length;
+    const sentQueries = queries.length;
+    for (const query of [
+      { actions: [] },
+      { actions: Array.from({ length: 33 }, (_, index) => `action_${index}`) },
+      { actions: ['task', 'has space'] },
+      { actions: ['__proto__'] },
+      { actorId: '' },
+      { actorId: 'x'.repeat(129) },
+      { actions: ['task'], prId: 'pr' },
+      { actorId: 'alice', threadId: 'thread' }
+    ])
+      await expect(reader.audit(workspace, query), JSON.stringify(query)).rejects.toMatchObject({ code: 'invalid' });
+    expect(calls).toHaveLength(sent);
+    expect(queries).toHaveLength(sentQueries);
+    // 32 个动作与部署身份的操作者（ADMIN-US-248：deploy: 加运行标识）照常放行
+    const many = Array.from({ length: 32 }, (_, index) => `action_${index}`);
+    await expect(reader.audit(workspace, { actions: many, actorId: 'deploy:run-42' })).resolves.toEqual({
+      events: [],
+      nextBefore: null
+    });
   });
 });
 

@@ -48,6 +48,11 @@ export interface SyncReasonState {
   readonly diverged: boolean;
   /** 分支已合并、已被接替（ADMIN-US-256：在另一台设备更新过）或已归档；状态由 ADMIN-US-249、ADMIN-US-256、ADMIN-US-253 接入 */
   readonly branchClosed: 'merged' | 'succeeded' | 'archived' | null;
+  /**
+   * 已被接替的分支沿接替关系走到头的那条也已合并（ADMIN-US-256 AC#4，按 ADMIN-US-235 的已合并规则）：拉取回到主干，修改搬不过去、只能
+   * 另存为新分支。只在 `branchClosed` 为 `succeeded` 时有意义；内核接入之前不给，不给即那条没有合并
+   */
+  readonly successorMerged?: boolean;
   /** ↑N：当前分支尚未推送的修改涉及的记录数 */
   readonly pushable: number;
   /** 当前分支有已推送的版本（云端分支头不是起点，ADMIN-US-262）：没有时送审与合并到主干都无事可做 */
@@ -84,6 +89,15 @@ interface SyncReasonRow {
   readonly applies: (command: SyncReasonCommand, state: SyncReasonState) => boolean;
   /** 原因与下一步（未翻译的中文原文与占位符由 `tx()` 在这里处理） */
   readonly text: (command: SyncReasonCommand, state: SyncReasonState) => { reason: string; next: string };
+}
+
+/** 已被接替的分支上推送停用的下一步（ADMIN-US-256 AC#4）：有修改时写两条出路（更新后的分支已合并时只有另存），没有时写拉取后去哪。 */
+function succeededNext(state: SyncReasonState): string {
+  if (state.pushable)
+    return state.successorMerged ?
+        tx('在「我的修改」页的需要处理里把修改另存为新分支')
+      : tx('在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支');
+  return state.successorMerged ? tx('拉取后回到主干') : tx('拉取后跟到更新后的分支');
 }
 
 const pushOnly = (command: SyncReasonCommand): boolean => command === 'push';
@@ -206,9 +220,10 @@ const table = [
       state.branchClosed === 'archived' ? { reason: tx('此分支已归档'), next: tx('恢复分支后继续') }
       : state.branchClosed === 'succeeded' ?
         {
-          // 已被接替（ADMIN-US-256 AC#4）：另一台设备更新了这条分支，未推送的修改搬到更新后的分支或另存
+          // 已被接替（ADMIN-US-256 AC#4）：另一台设备更新了这条分支，未推送的修改搬到更新后的分支或另存；没有修改时拉取即跟过去。更新后的
+          // 分支也已合并时按已合并的规则：拉取回到主干，修改只能另存
           reason: tx('此分支已在另一台设备更新'),
-          next: tx('在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
+          next: succeededNext(state)
         }
       : {
           reason: tx('此分支已合并，不能再推送'),

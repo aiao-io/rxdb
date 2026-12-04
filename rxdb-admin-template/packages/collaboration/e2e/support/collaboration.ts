@@ -150,7 +150,9 @@ const sections = {
   // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
   我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
   变更请求: { testid: 'space-changes', segment: 'changes' },
-  历史与审计: { testid: 'space-history', segment: 'history' },
+  // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
+  历史: { testid: 'space-history', segment: 'history' },
+  审计: { testid: 'space-audit', segment: 'audit' },
   通知: { testid: 'space-notifications', segment: 'notifications' },
   // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
   成员与权限: { testid: 'space-members', segment: 'members' },

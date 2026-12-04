@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { Audit, AuditQuery, Command, Identity } from '../model.js';
+import type { Audit, AuditPage, AuditQuery, Command, Identity } from '../model.js';
 import { CollaborationReader } from '../reader.js';
 import { assetSchema } from '../schema.testing.js';
 import { archiveAudit } from './audit-archive.js';
@@ -222,6 +222,7 @@ async function signature() {
           CASE WHEN x.grantee = 0 THEN 'PUBLIC' ELSE x.grantee::regrole::text END || '=' || x.privilege_type AS entry
           FROM aclexplode(f.proacl) x) e), '')
     FROM pg_proc f WHERE f.oid = 'admin_private.archive_audit(interval, integer, integer)'::regprocedure
+      OR (f.proname = 'admin_audit_page' AND f.pronamespace = 'public'::regnamespace)
     ORDER BY 1, 2`);
   const data = await pool.query(`SELECT
     (SELECT md5(coalesce(string_agg(to_jsonb(a)::text, ',' ORDER BY a.team_id, a.app_id, a.id), '')) FROM public.admin_audit a) AS hot,
@@ -474,15 +475,40 @@ describe('ADMIN-US-217 AC#6：审计按策略归档且仍可查询', () => {
         'admin_private.audit_archive_order',
         'admin_private.audit_archive_pr',
         'admin_private.audit_archive_thread',
-        'admin_audit_age'
+        'admin_audit_age',
+        // 审计筛选（ADMIN-US-259，202612060259）：两张表各有按动作、按操作者（排除订阅与已读的部分索引）、按操作者加动作的索引，
+        // 与不带筛选时沿用的部分索引
+        ...['action', 'actor', 'actor_action', 'visible'].flatMap(suffix => [
+          `admin_audit_${suffix}`,
+          `admin_private.audit_archive_${suffix}`
+        ])
       ])
     );
     expect(before.data['archived_rows']).toBeGreaterThan(0);
+    /** 审计分页读取函数的全部签名：只剩带动作与操作者的一个（旧的六参数签名留着会让 PostgREST 在两个重载之间无法裁决）。 */
+    const pageSignatures = async () =>
+      (
+        await pool.query<{ signature: string }>(
+          `SELECT oid::regprocedure::text AS signature FROM pg_proc
+           WHERE proname = 'admin_audit_page' AND pronamespace = 'public'::regnamespace`
+        )
+      ).rows.map(row => row.signature);
+    const single = ['admin_audit_page(text,text,bigint,integer,text,text,text[],text)'];
+    expect(await pageSignatures()).toEqual(single);
     await applyMigrations(pool);
     await applyMigrations(pool);
     expect(await signature()).toEqual(before);
+    expect(await pageSignatures()).toEqual(single);
     for (const migration of [...(await readMigrations())].reverse()) await pool.query(migration.sql);
     expect(await signature()).toEqual(before);
+    expect(await pageSignatures()).toEqual(single);
+    expect(
+      (
+        await pool.query(
+          "SELECT to_regprocedure('public.admin_audit_page(text, text, bigint, integer, text, text)') AS legacy"
+        )
+      ).rows[0]
+    ).toEqual({ legacy: null });
   });
   it('审计分页每页只读一页附近的行：读的行数只与页大小有关，与审计总量、冷热两边各有多少条无关', async () => {
     // AC#6 的部署预演里发现：经 security_barrier 的合并投影分页时，排序与上限推不进 UNION ALL 的两支，每页都要读出游标之前的
@@ -497,6 +523,9 @@ describe('ADMIN-US-217 AC#6：审计按策略归档且仍可查询', () => {
     // 只有这个工作区超过 1000 条：最旧的 2000 多条移入归档，热表留最新的 1000 条
     while ((await archive(null, 1000, 1000)) === 1000);
     expect((await ids('public.admin_audit', bulky)).length).toBe(1000);
+    // 与生产库一样带上统计信息（自动 ANALYZE）：游标按事件 ID 经投影查写入顺序，没有统计时规划器可能放着主键不用、改走只按工作区的索引
+    // 再逐行比对 ID（ADMIN-US-259 起读的行数连被过滤掉的一并计入，这种计划会被数出来）
+    await pool.query('ANALYZE public.admin_audit, admin_private.audit_archive');
     const scanned = await scanCounter();
     try {
       const measured = new CollaborationReader(() => pgReadSource(scanned.pool, admin.id));
@@ -532,12 +561,342 @@ describe('ADMIN-US-217 AC#6：审计按策略归档且仍可查询', () => {
   });
 });
 
-/** 计划树里扫描审计热表与归档表的节点读出的行数之和（实际行数乘以循环次数）。 */
+/** 一条直接写入热表的审计事件：动作与操作者各不相同（ADMIN-US-259 的筛选）。 */
+interface Varied {
+  id: string;
+  action: string;
+  actorId: string;
+}
+/** 按给出的顺序写入热表（seq 随之递增），时间都是现在。 */
+async function seedVaried(target: Workspace, rows: readonly Varied[]) {
+  await pool.query(
+    `INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at)
+     SELECT $1, $2, e.id, e.actor_id, e.action,
+       jsonb_build_object('id', e.id, 'actorId', e.actor_id, 'action', e.action, 'operationId', 'op-' || e.id,
+         'at', e.ordinal, 'details', '{}'::jsonb),
+       now()
+     FROM unnest($3::text[], $4::text[], $5::text[]) WITH ORDINALITY AS e(id, action, actor_id, ordinal)
+     ORDER BY e.ordinal`,
+    [target.teamId, target.appId, rows.map(row => row.id), rows.map(row => row.action), rows.map(row => row.actorId)]
+  );
+}
+/** 只把这个工作区热表里最旧的 `count` 条原样移入归档表（与归档函数同一种搬法；不经策略，别的工作区不受影响）。 */
+async function archiveOldest(target: Workspace, count: number) {
+  await pool.query(
+    `WITH picked AS (
+       SELECT id FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 ORDER BY seq LIMIT $3
+     ), removed AS (
+       DELETE FROM public.admin_audit a USING picked p WHERE a.team_id = $1 AND a.app_id = $2 AND a.id = p.id
+       RETURNING a.team_id, a.app_id, a.id, a.actor_id, a.action, a.details, a.created_at, a.seq, a.pr_id, a.thread_id
+     )
+     INSERT INTO admin_private.audit_archive(team_id, app_id, id, actor_id, action, details, created_at, seq, pr_id, thread_id)
+     SELECT * FROM removed`,
+    [target.teamId, target.appId, count]
+  );
+}
+/** 一组筛选条件下应读到的事件 ID（新到旧）：直接按两张表的行算，排除升级前写下的订阅与标记通知已读。 */
+async function expectedIds(target: Workspace, query: { actions?: readonly string[]; actorId?: string }) {
+  return (
+    await pool.query<{ id: string }>(
+      `SELECT id FROM (
+         SELECT id, seq, action, actor_id FROM public.admin_audit WHERE team_id = $1 AND app_id = $2
+         UNION ALL
+         SELECT id, seq, action, actor_id FROM admin_private.audit_archive WHERE team_id = $1 AND app_id = $2
+       ) e
+       WHERE e.action NOT IN ('subscribe', 'read_notice')
+         AND ($3::text[] IS NULL OR e.action = ANY($3::text[]))
+         AND ($4::text IS NULL OR e.actor_id = $4)
+       ORDER BY e.seq DESC`,
+      [target.teamId, target.appId, query.actions ?? null, query.actorId ?? null]
+    )
+  ).rows.map(row => row.id);
+}
+/** 审计页「成员与邀请」类别展开成的动作名（与 `client/audit-text.ts` 的登记表相同）。 */
+const memberActions = ['invite', 'revoke_invite', 'accept_invite', 'decline_invite', 'member', 'leave'];
+/** 筛选用的动作：各类别的几种，加上升级前写下的订阅与标记通知已读。 */
+const variedActions = [
+  'invite',
+  'member',
+  'task',
+  'upload',
+  'reply',
+  'subscribe',
+  'merge',
+  'read_notice',
+  'leave',
+  'policy'
+];
+const variedActors = [admin.id, outsider.id, revoked.id];
+/** `count` 条事件：动作与操作者按两种不同的步长轮换，各种组合都出现；最新的 `legacy` 条全是订阅与标记通知已读。 */
+const varied = (prefix: string, count: number, legacy: number): Varied[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${prefix}-${index}`,
+    action:
+      index >= count - legacy ? ['subscribe', 'read_notice'][index % 2] : variedActions[index % variedActions.length],
+    actorId: variedActors[index % variedActors.length]
+  }));
+/** 函数被拒时的 SQLSTATE，成功时为 'ok'（以 `who` 的身份在只读事务里调用读取函数，参数按名传）。 */
+const pageCall = (who: Identity, target: Workspace, args: string, values: unknown[] = []) =>
+  as(who, async client => {
+    try {
+      const result = await client.query<{ value: unknown }>(
+        `SELECT public.admin_audit_page(p_team_id => $1, p_app_id => $2, p_before => NULL, ${args}) AS value`,
+        [target.teamId, target.appId, ...values]
+      );
+      return { code: 'ok', value: result.rows[0].value };
+    } catch (error) {
+      return { code: (error as { code?: string }).code, value: undefined };
+    }
+  });
+
+describe('ADMIN-US-259 AC#4：审计按类别与操作者在服务端筛选', () => {
+  const filtered = workspace();
+  const queries = [
+    {},
+    { actions: memberActions },
+    { actorId: outsider.id },
+    { actions: memberActions, actorId: outsider.id }
+  ] as const;
+  beforeAll(async () => {
+    await repository.initialize({
+      ...filtered,
+      name: 'Archive',
+      bootstrapKey: randomUUID(),
+      admin,
+      schema: assetSchema
+    });
+    // 400 条：最旧的 200 条移入归档，游标跨过冷热两边；最新的 40 条是升级前写下的订阅与标记通知已读
+    await seedVaried(filtered, varied('filtered', 400, 40));
+    await archiveOldest(filtered, 201);
+  }, 30000);
+
+  it('四种条件（不带筛选、单类别、单操作者、类别加操作者）逐页读完：跨热表与归档表不漏不重，与直接按两张表的行筛出的结果相同', async () => {
+    expect((await ids('admin_private.audit_archive', filtered)).length).toBe(201);
+    for (const query of queries) {
+      const found = await pages(admin, filtered, { ...query, limit: 9 });
+      const read = found.flatMap(page => page.events.map(event => event.id));
+      const expected = await expectedIds(filtered, query);
+      expect(expected.length, JSON.stringify(query)).toBeGreaterThan(9);
+      expect(read, JSON.stringify(query)).toEqual(expected);
+      expect(new Set(read).size).toBe(read.length);
+      expect(found.every(page => page.events.length <= 9)).toBe(true);
+      expect(found.at(-1)!.nextBefore).toBeNull();
+    }
+  }, 60000);
+
+  it('升级前写下的订阅与标记通知已读不出现：不带筛选、按操作者、点名要这两种动作时都没有；投影 admin_audit_events 同样不含', async () => {
+    const legacy = new Set(
+      (
+        await pool.query<{ id: string }>(
+          `SELECT id FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 AND action IN ('subscribe', 'read_notice')
+           UNION ALL
+           SELECT id FROM admin_private.audit_archive WHERE team_id = $1 AND app_id = $2 AND action IN ('subscribe', 'read_notice')`,
+          [filtered.teamId, filtered.appId]
+        )
+      ).rows.map(row => row.id)
+    );
+    expect(legacy.size).toBeGreaterThan(40);
+    for (const query of [{}, { actorId: admin.id }, { actions: ['subscribe', 'read_notice', 'reply'] }]) {
+      const read = (await pages(admin, filtered, { ...query, limit: 100 })).flatMap(page => page.events);
+      expect(read.length, JSON.stringify(query)).toBeGreaterThan(0);
+      expect(
+        read.filter(event => legacy.has(event.id)),
+        JSON.stringify(query)
+      ).toEqual([]);
+    }
+    const projected = await as(
+      admin,
+      async client =>
+        (
+          await client.query<{ action: string; count: number }>(
+            `SELECT action, count(*)::int AS count FROM public.admin_audit_events WHERE team_id = $1 AND app_id = $2
+             GROUP BY action`,
+            [filtered.teamId, filtered.appId]
+          )
+        ).rows
+    );
+    expect(projected.map(row => row.action)).not.toContain('subscribe');
+    expect(projected.map(row => row.action)).not.toContain('read_notice');
+    expect(projected.reduce((total, row) => total + row.count, 0)).toBe((await expectedIds(filtered, {})).length);
+  });
+
+  it('入参不合法时报 22023：页大小越界、动作为空、超过 32 个、含空值或是多维数组、按变更请求或讨论筛选时又带动作或操作者；非成员先得到 NULL', async () => {
+    const many = Array.from({ length: 33 }, (_, index) => `action_${index}`);
+    for (const [args, values] of [
+      ['p_limit => 0', []],
+      ['p_limit => 102', []],
+      ['p_limit => 10, p_actions => $3', [[]]],
+      ['p_limit => 10, p_actions => $3', [many]],
+      ['p_limit => 10, p_actions => $3', [['invite', null]]],
+      ["p_limit => 10, p_actions => '{{invite},{member}}'::text[]", []],
+      ["p_limit => 10, p_pr_id => 'pr', p_actions => ARRAY['invite']", []],
+      ["p_limit => 10, p_thread_id => 'thread', p_actor_id => $3", [admin.id]]
+    ] as const)
+      expect((await pageCall(admin, filtered, args, [...values])).code, args).toBe('22023');
+    // 32 个动作照常读
+    expect((await pageCall(admin, filtered, 'p_limit => 10, p_actions => $3', [many.slice(0, 32)])).code).toBe('ok');
+    // 不是这个工作区成员的身份（各自是别的工作区的成员、被撤的成员）：先判定成员资格，入参不合法也只得到 NULL，不泄露任何信息
+    for (const who of [outsider, revoked])
+      expect(await pageCall(who, filtered, 'p_limit => 10, p_actions => $3', [[]]), who.email).toEqual({
+        code: 'ok',
+        value: null
+      });
+  });
+
+  it('筛选后每页只读一页附近的行：不带筛选与按操作者时与审计总量、升级前写下的订阅与已读多少无关，按类别时只再乘以所选的动作数', async () => {
+    const heavy = workspace();
+    await repository.initialize({ ...heavy, name: 'Archive', bootstrapKey: randomUUID(), admin, schema: assetSchema });
+    // 2000 条，最新的 400 条全是订阅与标记通知已读（升级前写下的）；最旧的 1000 条移入归档
+    await seedVaried(heavy, varied('heavy', 2000, 400));
+    await archiveOldest(heavy, 1001);
+    // 与生产库一样带上统计信息（自动 ANALYZE），规划器按真实的分布选索引
+    await pool.query('ANALYZE public.admin_audit, admin_private.audit_archive');
+    const scanned = await scanCounter();
+    try {
+      const measured = new CollaborationReader(() => pgReadSource(scanned.pool, admin.id));
+      // 页大小取小、最新的 400 条又全是订阅与已读，上界才分得出走没走对索引：不走排除这两类的部分索引时第一页要先读过这 400 条；
+      // 按动作筛选不走按动作的索引、或同时按操作者却先按动作取再筛操作者时，读的行数随该动作的总量增长，都超过上界
+      const limit = 20;
+      const conditions = [...queries, { actions: ['policy'] }, { actions: ['policy'], actorId: outsider.id }] as const;
+      for (const query of conditions) {
+        const actions = 'actions' in query ? query.actions.length : 1;
+        const bound = actions * 2 * (limit + 1) + 4;
+        // 按动作筛选时每个动作各扫一次（LATERAL 的循环）：执行计划里的实际行数是每次循环的平均值、取整到整数，乘回循环次数后与真实
+        // 行数相差不到循环次数，采集自检按这个误差放宽
+        const rounding = 'actions' in query ? 2 * actions : 0;
+        let before: string | null = null;
+        const perPage: number[] = [];
+        do {
+          scanned.reset();
+          const page: AuditPage = await measured.audit(
+            entry(heavy),
+            before === null ? { ...query, limit } : { ...query, limit, before }
+          );
+          expect(scanned.rows() + rounding, `${JSON.stringify(query)} page ${perPage.length}`).toBeGreaterThanOrEqual(
+            page.events.length
+          );
+          perPage.push(scanned.rows());
+          before = page.nextBefore;
+        } while (before !== null);
+        expect(perPage.length, JSON.stringify(query)).toBeGreaterThan(1);
+        expect(Math.min(...perPage), JSON.stringify(perPage)).toBeGreaterThan(0);
+        expect(Math.max(...perPage), `${JSON.stringify(query)} ${JSON.stringify(perPage)}`).toBeLessThanOrEqual(bound);
+      }
+    } finally {
+      await scanned.pool.end();
+    }
+  }, 90000);
+});
+
+describe('ADMIN-US-259 AC#9：存量评论类事件的正文清除（202612060259 的第 4 步）', () => {
+  const legacy = workspace();
+  /** 升级前写下的事件：命令字段在详情的 details 里，评论类带正文；`task-b` 不是评论类，带一个同名的键，不该动。 */
+  const written: { id: string; action: string; details: Record<string, unknown> }[] = [
+    {
+      id: 'thread-a',
+      action: 'thread',
+      details: { type: 'thread', id: 'ta', prId: 'p', body: '旧正文 A', required: true }
+    },
+    { id: 'reply-a', action: 'reply', details: { type: 'reply', threadId: 'ta', body: '旧回复 A', mentions: ['u'] } },
+    { id: 'pr-a', action: 'pr', details: { type: 'pr', id: 'p', title: '标题', description: '旧说明' } },
+    { id: 'thread-b', action: 'thread', details: { type: 'thread', id: 'tb', prId: 'p', body: '旧正文 B' } },
+    {
+      id: 'edit-b',
+      action: 'edit_comment',
+      details: { type: 'edit_comment', threadId: 'tb', body: '', deleted: true }
+    },
+    { id: 'task-b', action: 'task', details: { type: 'task', id: 'b', name: '分支', body: '不是评论' } },
+    { id: 'reply-c', action: 'reply', details: { type: 'reply', threadId: 'tb', mentions: [] } }
+  ];
+  const withoutBody = (details: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(details).filter(([key]) => key !== 'body'));
+  type Row = { id: string; details: { details: Record<string, unknown> } & Record<string, unknown> };
+  beforeAll(async () => {
+    await repository.initialize({ ...legacy, name: 'Archive', bootstrapKey: randomUUID(), admin, schema: assetSchema });
+    await pool.query(
+      `INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at)
+       SELECT $1, $2, e.id, $3, e.action,
+         jsonb_build_object('id', e.id, 'actorId', $3::text, 'action', e.action, 'operationId', 'op-' || e.id,
+           'at', e.ordinal, 'details', e.details),
+         now()
+       FROM unnest($4::text[], $5::text[], $6::jsonb[]) WITH ORDINALITY AS e(id, action, details, ordinal)
+       ORDER BY e.ordinal`,
+      [
+        legacy.teamId,
+        legacy.appId,
+        admin.id,
+        written.map(row => row.id),
+        written.map(row => row.action),
+        written.map(row => JSON.stringify(row.details))
+      ]
+    );
+    // 最旧的四条（初始化、thread-a、reply-a、pr-a）移入归档表：两张表里都有带正文的行
+    await archiveOldest(legacy, 4);
+  }, 30000);
+
+  it('只删两张表里发起讨论、回复与编辑评论详情的 body 一个键，其余列与其余键原样（说明不在这一步）；别的动作带同名的键也不动；重跑与整套重跑都一行不动', async () => {
+    expect(await ids('admin_private.audit_archive', legacy)).toEqual(expect.arrayContaining(['thread-a', 'reply-a']));
+    expect(await ids('public.admin_audit', legacy)).toEqual(expect.arrayContaining(['thread-b', 'edit-b', 'task-b']));
+    const before = (await rowsOf(legacy)) as Row[];
+    const scrubbed = ['thread-a', 'reply-a', 'thread-b', 'edit-b'];
+    const migration = (await readMigrations()).find(item => item.name === '202612060259_audit_log.sql')!;
+    await pool.query(migration.sql);
+    const after = (await rowsOf(legacy)) as Row[];
+    expect(after).toEqual(
+      before.map(row =>
+        scrubbed.includes(row.id) ?
+          { ...row, details: { ...row.details, details: withoutBody(row.details.details) } }
+        : row
+      )
+    );
+    expect(after.filter(row => Object.hasOwn(row.details.details, 'body')).map(row => row.id)).toEqual(['task-b']);
+    expect(after.find(row => row.id === 'pr-a')!.details.details).toMatchObject({ description: '旧说明' });
+    await pool.query(migration.sql);
+    expect(await rowsOf(legacy)).toEqual(after);
+    await applyMigrations(pool);
+    expect(await rowsOf(legacy)).toEqual(after);
+  }, 60000);
+
+  it('清除之后读取函数、投影与热表读到的评论类事件都没有正文（可读成员以页面会话读）', async () => {
+    const page = await pages(admin, legacy, { limit: 100 });
+    const read = JSON.stringify(page.flatMap(item => item.events));
+    const projected = await as(admin, async client =>
+      JSON.stringify(
+        (
+          await client.query('SELECT details FROM public.admin_audit_events WHERE team_id = $1 AND app_id = $2', [
+            legacy.teamId,
+            legacy.appId
+          ])
+        ).rows
+      )
+    );
+    const hot = await as(admin, async client =>
+      JSON.stringify(
+        (
+          await client.query('SELECT details FROM public.admin_audit WHERE team_id = $1 AND app_id = $2', [
+            legacy.teamId,
+            legacy.appId
+          ])
+        ).rows
+      )
+    );
+    for (const text of [read, projected, hot])
+      for (const body of ['旧正文 A', '旧回复 A', '旧正文 B']) expect(text).not.toContain(body);
+    expect(read).toContain('不是评论');
+  });
+});
+
+/**
+ * 计划树里扫描审计热表与归档表的节点读出的行数之和：交出的行加上被过滤条件或索引复查丢掉的行（ADMIN-US-259：筛选条件没走索引时，
+ * 读过又丢掉的行同样要计入），乘以循环次数。
+ */
 function auditRowsIn(plan: Record<string, unknown>): number {
+  const read = ['Actual Rows', 'Rows Removed by Filter', 'Rows Removed by Index Recheck'].reduce(
+    (total, key) => total + Number(plan[key] ?? 0),
+    0
+  );
   const own =
-    ['admin_audit', 'audit_archive'].includes(String(plan['Relation Name'])) ?
-      Number(plan['Actual Rows']) * Number(plan['Actual Loops'])
-    : 0;
+    ['admin_audit', 'audit_archive'].includes(String(plan['Relation Name'])) ? read * Number(plan['Actual Loops']) : 0;
   const children = (plan['Plans'] as Record<string, unknown>[] | undefined) ?? [];
   return own + children.reduce((total, child) => total + auditRowsIn(child), 0);
 }

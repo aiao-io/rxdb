@@ -257,27 +257,58 @@ const batchesOf = (ids: readonly string[]): string[][] =>
     ids.slice(index * idsPerRequest, (index + 1) * idsPerRequest)
   );
 /**
- * 审计事件的只读投影：热表 `admin_audit` 与归档表合在一起（迁移 `202611180003_audit_archive.sql`，ADMIN-US-217 AC#6），
- * 按策略归档之后照常读得到归档的事件。游标（事件 ID → 写入顺序）按它查，每张表一次主键查找。
+ * 审计事件的只读投影：热表 `admin_audit` 与归档表合在一起（ADMIN-US-217 AC#6），按策略归档之后照常读得到归档的事件；不含升级前写下的
+ * 订阅与标记通知已读（迁移 `202612060259_audit_log.sql`，ADMIN-US-259）。游标（事件 ID → 写入顺序）按它查，每张表一次主键查找。
  */
 const auditView = 'admin_audit_events';
 /**
- * 审计分页的读取函数（同一个迁移）：热表与归档表各自带上限地按写入顺序倒序取，再合并取前若干条，读的行数只与页大小有关。
- * 投影是 security_barrier 视图，经它分页时排序与上限推不进两张表，每页都要读出游标之前的全部事件（AC#6 部署预演发现）。
+ * 审计分页的读取函数（迁移 `202612060259_audit_log.sql`）：热表与归档表各自带上限地按写入顺序倒序取，再合并取前若干条，读的行数只与页大小
+ * （按动作筛选时还有所选动作数）有关。投影是 security_barrier 视图，经它分页时排序与上限推不进两张表，每页都要读出游标之前的全部事件
+ * （ADMIN-US-217 AC#6 部署预演发现）。
  */
 const auditPageFunction = 'admin_audit_page';
+/** 按动作筛选时一次至多带几个动作名（与读取函数的上限相同）。 */
+const auditActionLimit = 32;
+/** 动作名的格式（与命令入口的标识规则相同）。 */
+const auditActionPattern = /^[a-zA-Z0-9_-]{1,128}$/;
+/** 操作者标识的格式：成员标识，或部署身份 `deploy:` 加运行标识（ADMIN-US-248）。 */
+const auditActorPattern = /^[a-zA-Z0-9_:.-]{1,128}$/;
+const reservedKeys = ['__proto__', 'constructor', 'prototype'];
 /** 读取函数返回的一条审计事件（按写入顺序倒序）。 */
 interface AuditRow {
   id: string;
   seq: number;
   details: Audit;
 }
-/** 一次审计读取：游标之前（写入顺序，不含）最新的 `limit` 条，可按 PR 或线程筛选。 */
+/**
+ * 一次审计读取：游标之前（写入顺序，不含）最新的 `limit` 条，可按 PR 或线程筛选，或按动作与操作者筛选（ADMIN-US-259；两组不同用）。
+ */
 interface AuditSlice {
   before: number | null;
   limit: number;
   prId: string | null;
   threadId: string | null;
+  actions: readonly string[] | null;
+  actorId: string | null;
+}
+/**
+ * 审计查询里的动作与操作者筛选（ADMIN-US-259）：动作 1～{@link auditActionLimit} 个、格式同命令标识，操作者格式见 {@link auditActorPattern}；
+ * 不能与按变更请求、讨论的筛选同用（读取函数同样拒绝）。不合法即 `invalid`，不发请求。
+ */
+function auditFilterOf(query: AuditQuery): Pick<AuditSlice, 'actions' | 'actorId'> {
+  const { actions, actorId } = query;
+  const filtered = actions !== undefined || actorId !== undefined;
+  demand(!filtered || (query.prId === undefined && query.threadId === undefined), 'invalid', '请求字段不合法');
+  demand(
+    actions === undefined ||
+      (actions.length >= 1 &&
+        actions.length <= auditActionLimit &&
+        actions.every(action => auditActionPattern.test(action) && !reservedKeys.includes(action))),
+    'invalid',
+    '请求字段不合法'
+  );
+  demand(actorId === undefined || auditActorPattern.test(actorId), 'invalid', '请求字段不合法');
+  return { actions: actions ?? null, actorId: actorId ?? null };
 }
 type Sequenced = { seq: string | number };
 /** 拦截项推导时读的 PR 列（ADMIN-US-262 AC#13、AC#14）：同一条分支与来源链上各条分支上的 PR。 */
@@ -575,17 +606,26 @@ export class CollaborationReader {
   }
   /** 最近的一窗审计事件（{@link auditSummarySize} 条，时间正序），含已归档的事件（经 {@link auditPageFunction}）。 */
   async recentAudit(workspace: WorkspaceEntry): Promise<Audit[]> {
-    const rows = await this.auditRows(workspace, { before: null, limit: auditSummarySize, prId: null, threadId: null });
+    const rows = await this.auditRows(workspace, {
+      before: null,
+      limit: auditSummarySize,
+      prId: null,
+      threadId: null,
+      actions: null,
+      actorId: null
+    });
     return rows.map(row => row.details).reverse();
   }
   /**
-   * 审计分页（新到旧）：`before` 是游标事件 ID，只返回比它更早（按写入顺序）的事件；`prId` / `threadId` 按写入时登记的归属筛选。
-   * 还有更早的匹配事件时 `nextBefore` 是本页最旧事件的 ID。未知游标返回 `not_found`，`limit` 须是 1～100 的整数。
+   * 审计分页（新到旧）：`before` 是游标事件 ID，只返回比它更早（按写入顺序）的事件；`prId` / `threadId` 按写入时登记的归属筛选，
+   * `actions` / `actorId` 按动作与操作者筛选（ADMIN-US-259，在服务端筛，不能与前两项同用）。还有更早的匹配事件时 `nextBefore` 是本页最旧
+   * 事件的 ID。未知游标返回 `not_found`，`limit` 须是 1～100 的整数，筛选不合法即 `invalid`（见 {@link auditFilterOf}）。
    * 游标按 {@link auditView} 查、各页经 {@link auditPageFunction} 读：已归档的事件照常出现在分页里，游标落在归档的事件上也能接着往前读，
-   * 每页读的行数只与页大小有关。
+   * 每页读的行数只与页大小（与所选动作数）有关。升级前写下的订阅与标记通知已读不在结果里。
    */
   async audit(workspace: WorkspaceEntry, query: AuditQuery): Promise<AuditPage> {
     const limit = pageLimit(query.limit, auditPageSize);
+    const filter = auditFilterOf(query);
     let before: number | null = null;
     if (query.before !== undefined) {
       const [cursor] = await this.source().rows<Sequenced>(auditView, {
@@ -599,7 +639,8 @@ export class CollaborationReader {
       before,
       limit: limit + 1,
       prId: query.prId ?? null,
-      threadId: query.threadId ?? null
+      threadId: query.threadId ?? null,
+      ...filter
     });
     const events = rows.slice(0, limit).map(row => row.details);
     return { events, nextBefore: rows.length > limit ? events[events.length - 1].id : null };
@@ -848,7 +889,9 @@ export class CollaborationReader {
       p_before: slice.before,
       p_limit: slice.limit,
       p_pr_id: slice.prId,
-      p_thread_id: slice.threadId
+      p_thread_id: slice.threadId,
+      p_actions: slice.actions,
+      p_actor_id: slice.actorId
     });
     return rows ?? [];
   }

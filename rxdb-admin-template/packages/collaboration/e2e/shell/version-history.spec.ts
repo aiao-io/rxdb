@@ -92,7 +92,7 @@ async function openRestore(page: Page, id: string) {
 
 /** 在历史页对一个主干版本恢复并确认，等位置切到新分支。 */
 async function restore(page: Page, id: string, name: string) {
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   const dialog = await openRestore(page, id);
   await dialog.getByTestId('history-restore-accept').click();
   await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
@@ -245,7 +245,7 @@ test(
       ['改名', diffRecords(cleaned, renamed, assets)]
     ]);
     await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
-    await openView(page, '历史与审计');
+    await openView(page, '历史');
     await expect(row(page, gaiming!)).toBeVisible({ timeout: 20_000 });
     expect(
       (await allRows(page).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')))).slice(0, 4)
@@ -315,7 +315,7 @@ test(
     await probes(page, viewer.id);
     const reviewerSide = await accountContext(browser, baseURL, reviewer);
     await enterWorkbench(reviewerSide.page);
-    await openView(reviewerSide.page, '历史与审计');
+    await openView(reviewerSide.page, '历史');
     await expand(reviewerSide.page, gaiming!);
     await expect(row(reviewerSide.page, gaiming!).getByTestId('diff-table')).toBeVisible({ timeout: 20_000 });
     await expect(historyPage(reviewerSide.page).getByTestId('history-restore')).toHaveCount(0);
@@ -366,7 +366,7 @@ test('分支的版本（AC#2、AC#3）：位置依次切到我的分支 X、同�
   await colleague.context.close();
   const m = (await state(page, fixture, fixture.workbench)).tasks.find(task => task.name === 'M')!;
   await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   await expect(position(page)).toHaveValue('');
   const ids = () => allRows(page).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')));
   // X：3 行、新的在上，标作者与改了几条记录；不混入主干的版本
@@ -428,7 +428,7 @@ test(
     const { r, s, d } = records;
     const { v1, v2, v3 } = versions;
     await editorOnA(page, fixture);
-    await openView(page, '历史与审计');
+    await openView(page, '历史');
     await expect(row(page, v1)).toBeVisible({ timeout: 20_000 });
     for (const id of [v1, v2, v3]) await expect(row(page, id)).toHaveAttribute('data-pulled', 'true');
     // 只用键盘勾选两个版本（先较晚的 V3），读屏读出已选几个版本
@@ -513,7 +513,7 @@ test(
     // 主干再前进 1 个版本：那一行标明尚未拉取、恢复入口提示先拉取；确认框写明落后 1 个版本并给出先拉取
     const [v4] = await mergedVersions(page.request, browser, baseURL, fixture, [['新增', insertCategory('新增分类')]]);
     await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
-    await openView(page, '历史与审计');
+    await openView(page, '历史');
     await expect(row(page, v4!)).toHaveAttribute('data-pulled', 'false', { timeout: 20_000 });
     await expect(row(page, v4!).getByTestId('history-not-pulled')).toHaveText(t('尚未拉取到此设备'));
     await expand(page, v4!);
@@ -584,7 +584,7 @@ test('两个标签页（AC#6）：恢复写入本机时失败，回到恢复前�
   const name = restoredName('起点');
   // 被拒绝：注入点抛错一次
   await restoreMode(page, 'throw');
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   const dialog = await openRestore(page, versions.v1);
   await dialog.getByTestId('history-restore-accept').click();
   await expect(page.getByText(t('操作没有完成：发生了未预期的错误，可以再试一次'))).toBeVisible({ timeout: 20_000 });
@@ -593,7 +593,7 @@ test('两个标签页（AC#6）：恢复写入本机时失败，回到恢复前�
   expect((await branchMenuNames(page)).some(item => item.startsWith(name))).toBe(false);
   // 重试：停在注入点时另一个标签页显示进行中，放行后两个标签页都在新分支上
   await restoreMode(page, 'hold');
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   const again = await openRestore(page, versions.v1);
   await again.getByTestId('history-restore-accept').click();
   await expect(page.locator('html')).toHaveAttribute('data-test-point', 'restore-switched', { timeout: 20_000 });
@@ -616,7 +616,7 @@ test('恢复途中关闭标签页（AC#10）：注入点停在新分支已建好
   const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
   await editorOnA(page, fixture);
   await restoreMode(page, 'hold');
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   const dialog = await openRestore(page, versions.v1);
   await dialog.getByTestId('history-restore-accept').click();
   await expect(page.locator('html')).toHaveAttribute('data-test-point', 'restore-switched', { timeout: 20_000 });
@@ -650,7 +650,7 @@ test('离线（AC#7）：离线前已打开历史页，离线后已加载的行�
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true', { timeout: 30_000 });
-  await openView(page, '历史与审计');
+  await openView(page, '历史');
   await expect(row(page, v1).getByTestId('history-records')).toHaveText(t('改了 {v0} 条记录', { v0: 3 }), {
     timeout: 20_000
   });

@@ -13,7 +13,7 @@ const roles: readonly Role[] = ['admin', 'merger', 'editor', 'reviewer', 'viewer
 /** 走过这个角色能进的每个分区；成员与权限只有管理员有菜单项。 */
 async function walk(page: Page, role: Role) {
   await expectNoRetiredTerms(page);
-  for (const view of ['变更请求', '历史与审计', '通知'] as const) {
+  for (const view of ['变更请求', '历史', '审计', '通知'] as const) {
     await openView(page, view);
     await expectNoRetiredTerms(page);
   }

@@ -441,7 +441,10 @@ describe('governance, discussion and identity regressions', () => {
     });
     const audit = (await space(state).summary(reviewer)).audit;
     const serialized = JSON.stringify(audit);
-    expect(serialized).not.toMatch(/@example\.test/i);
+    // 完整邮箱一个都不进审计（受邀人、操作者与接受邀请的成员）；只有写入时算出的脱敏形式（ADMIN-US-259）
+    for (const email of [pending, pending.toLowerCase(), reviewer.email, admin.email])
+      expect(serialized.toLowerCase()).not.toContain(email.toLowerCase());
+    expect(serialized).toContain('p***@example.test');
     expect(serialized).not.toContain('digest-of-secret');
     expect(audit.filter(event => event.action === 'invite')).toHaveLength(2);
     for (const event of audit.filter(item => ['invite', 'accept_invite'].includes(item.action))) {
@@ -560,7 +563,9 @@ describe('governance, discussion and identity regressions', () => {
     );
     expect(state.threads.t.comments[0].body).toBe('');
     expect(state.threads.t.comments[0].deleted).toBe(true);
-    expect(state.audit.some(event => event.details['body'] === '<script>bad()</script>')).toBe(true);
+    // 评论正文不进审计（ADMIN-US-259 AC#9）：删除之后全员可读的审计里也没有原文
+    expect(state.audit.some(event => Object.hasOwn(event.details, 'body'))).toBe(false);
+    expect(JSON.stringify(state.audit)).not.toContain('bad()');
     await act(state, { type: 'reply', threadId: 't', body: 'Follow-up', mentions: ['reviewer'] });
     const notification = state.notifications.find(n => n.userId === 'reviewer')!;
     await expect(act(state, { type: 'read_notice', id: notification.id })).rejects.toThrow(/通知/);
@@ -1188,6 +1193,50 @@ describe('on-demand reads', () => {
     expect((await contentOf(state, 'commit1'))['asset'].fields['purchasePrice']).toBe(100);
     expect((await space(state).candidate(admin, candidate.id)).records['asset'].fields['purchasePrice']).toBe(100);
     expect(state.audit.at(-1)?.details['type']).toBe('merge');
+  });
+});
+
+describe('不写审计的命令（ADMIN-US-259 步骤一）', () => {
+  it('订阅与标记通知已读不追加审计，回执、修订号与通知照常；同一幂等键重发原样返回、不多写任何东西', async () => {
+    const state = create();
+    await invite(state);
+    await ready(state);
+    await act(
+      state,
+      {
+        type: 'thread',
+        id: 't1',
+        prId: 'pr1',
+        candidateId: null,
+        recordId: null,
+        field: null,
+        body: 'Ping',
+        required: false,
+        mentions: ['reviewer']
+      },
+      admin
+    );
+    const notice = state.notifications.find(item => item.userId === 'reviewer')!;
+    const audited = state.audit.length;
+    const revision = state.revision;
+    await act(state, { type: 'subscribe', prId: 'pr1', subscribed: true }, reviewer, 'subscribe-op');
+    await act(state, { type: 'read_notice', id: notice.id }, reviewer, 'read-op');
+    expect(state.audit).toHaveLength(audited);
+    expect(state.audit.some(event => event.action === 'subscribe' || event.action === 'read_notice')).toBe(false);
+    expect(state.revision).toBe(revision + 2);
+    expect(state.receipts['subscribe-op']?.actorId).toBe('reviewer');
+    expect(state.receipts['read-op']?.actorId).toBe('reviewer');
+    expect(state.prs['pr1'].subscribers).toContain('reviewer');
+    expect(state.notifications.find(item => item.id === notice.id)?.read).toBe(true);
+    // 重放：回执原样返回，审计、修订号都不动
+    await act(state, { type: 'subscribe', prId: 'pr1', subscribed: true }, reviewer, 'subscribe-op');
+    await act(state, { type: 'read_notice', id: notice.id }, reviewer, 'read-op');
+    expect(state.audit).toHaveLength(audited);
+    expect(state.revision).toBe(revision + 2);
+    // 其余命令照旧各追加一条
+    await act(state, { type: 'reply', threadId: 't1', body: 'Seen', mentions: [] }, reviewer);
+    expect(state.audit).toHaveLength(audited + 1);
+    expect(state.audit.at(-1)?.action).toBe('reply');
   });
 });
 
@@ -2529,5 +2578,367 @@ describe('被提及、被退回修改与已合并的通知分类（ADMIN-US-263 
       ['admin', null, { mergedBy: 'bing' }],
       ['owner', null, { mergedBy: 'bing' }]
     ]);
+  });
+});
+
+describe('审计详情：按命令的白名单与写入时的快照（ADMIN-US-259 步骤三）', () => {
+  const snapshots = (state: Workspace, from = 0) =>
+    state.audit.slice(from).map(event => [event.action, event.details['snapshot']]);
+  const last = (state: Workspace, action: string) => state.audit.filter(event => event.action === action).at(-1)!;
+  const editorsInvite = (id: string, email: string, expectedVersion = 0) => ({
+    type: 'invite',
+    id,
+    email,
+    permissions: rolePresets.editor,
+    tokenHash: `token-${id}-${expectedVersion}`,
+    expiresAt: 5000,
+    expectedVersion
+  });
+
+  it('每条事件都带操作者写入时的脱敏邮箱，初始化也一样；完整邮箱不进审计', async () => {
+    const state = create();
+    await invite(state);
+    expect(snapshots(state)).toEqual([
+      ['bootstrap', { actor: 'a***@example.test' }],
+      ['invite', { actor: 'a***@example.test', invitee: 'r***@example.test', role: 'merger' }],
+      ['accept_invite', { actor: 'r***@example.test', invitee: 'r***@example.test', role: 'merger' }]
+    ]);
+    expect(state.audit[0].details).toEqual({
+      initialAdminId: admin.id,
+      protection: 'review',
+      snapshot: { actor: 'a***@example.test' }
+    });
+    const serialized = JSON.stringify(state.audit);
+    for (const email of [admin.email, reviewer.email]) expect(serialized).not.toContain(email);
+  });
+
+  it('邀请的创建、撤销、拒绝与接受记下受邀人的脱敏邮箱与角色：取自服务端存下的邀请（撤销命令里只有标识），不含邀请令牌与完整邮箱', async () => {
+    const state = create();
+    const guest: Identity = { id: 'guest', email: 'Guest.Person@Example.test', verified: true };
+    const other: Identity = { id: 'other', email: 'other@example.test', verified: true };
+    const from = state.audit.length;
+    await act(state, editorsInvite('g1', guest.email));
+    await act(state, { type: 'revoke_invite', id: 'g1', expectedVersion: 1 });
+    // 撤销让邀请的版本加一：重发带上撤销之后的版本
+    await act(state, editorsInvite('g1', guest.email, 2));
+    await act(state, { type: 'decline_invite', id: 'g1', tokenHash: 'token-g1-2' }, guest);
+    await act(state, { ...editorsInvite('o1', other.email), permissions: rolePresets.viewer });
+    await act(state, { type: 'accept_invite', id: 'o1', tokenHash: 'token-o1-0' }, other);
+    const editor = { invitee: 'g***@example.test', role: 'editor' };
+    expect(snapshots(state, from)).toEqual([
+      ['invite', { actor: 'a***@example.test', ...editor }],
+      ['revoke_invite', { actor: 'a***@example.test', ...editor }],
+      ['invite', { actor: 'a***@example.test', ...editor }],
+      ['decline_invite', { actor: 'g***@example.test', ...editor }],
+      ['invite', { actor: 'a***@example.test', invitee: 'o***@example.test', role: 'viewer' }],
+      ['accept_invite', { actor: 'o***@example.test', invitee: 'o***@example.test', role: 'viewer' }]
+    ]);
+    const serialized = JSON.stringify(state.audit).toLowerCase();
+    for (const secret of [guest.email.toLowerCase(), other.email, 'token-g1', 'token-o1'])
+      expect(serialized).not.toContain(secret);
+  });
+
+  it('角色调整与移出记下被调整成员的脱敏邮箱；撤销阻塞意见记下阻塞意见被撤销的审核者的脱敏邮箱', async () => {
+    const state = create();
+    await invite(state);
+    const candidate = await ready(state);
+    await act(
+      state,
+      {
+        type: 'review',
+        expectedSource: 'commit1',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        decision: 'request_changes',
+        reason: 'Wrong price',
+        expectedRevision: 0
+      },
+      reviewer
+    );
+    const boss: Identity = { id: 'boss', email: 'Boss@example.test', verified: true };
+    state.members[boss.id] = { ...boss, permissions: [...rolePresets.admin], generation: 1, active: true };
+    await act(
+      state,
+      { type: 'dismiss', prId: 'pr1', reviewerId: reviewer.id, reason: 'Reviewed with owner', expectedRevision: 1 },
+      boss
+    );
+    expect(last(state, 'dismiss').details).toMatchObject({
+      prId: 'pr1',
+      reviewerId: reviewer.id,
+      reason: 'Reviewed with owner',
+      snapshot: {
+        actor: 'b***@example.test',
+        branch: 'Update assets',
+        request: 'Asset update',
+        reviewer: 'r***@example.test'
+      }
+    });
+    await act(state, {
+      type: 'member',
+      userId: reviewer.id,
+      permissions: rolePresets.editor,
+      active: true,
+      expectedGeneration: 1
+    });
+    await act(state, { type: 'member', userId: reviewer.id, permissions: [], active: false, expectedGeneration: 2 });
+    expect(snapshots(state, state.audit.length - 2)).toEqual([
+      ['member', { actor: 'a***@example.test', member: 'r***@example.test' }],
+      ['member', { actor: 'a***@example.test', member: 'r***@example.test' }]
+    ]);
+  });
+
+  it('对象名称取自执行之后的服务端状态、只读已加载的行：分支名与变更请求标题；讨论只锁变更请求，所以只有标题；改名记下去掉首尾空白后存下的名称', async () => {
+    const state = create();
+    await invite(state);
+    const from = state.audit.length;
+    const candidate = await ready(state);
+    await act(
+      state,
+      {
+        type: 'thread',
+        id: 't',
+        prId: 'pr1',
+        candidateId: null,
+        recordId: null,
+        field: null,
+        body: 'Check it',
+        required: true,
+        mentions: ['reviewer']
+      },
+      reviewer
+    );
+    await act(state, { type: 'reply', threadId: 't', body: 'Done', mentions: [] });
+    await act(state, { type: 'resolve_thread', threadId: 't', resolved: true, expectedRevision: 1 }, reviewer);
+    await approve(state, 'pr1', candidate.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: 'commit1',
+      expectedTarget: state.root
+    });
+    await act(state, { type: 'task', id: 'task2', name: 'Draft', expectedHead: state.head });
+    await act(state, { type: 'rename_task', taskId: 'task2', name: '  Renamed  ', expectedRevision: 0 });
+    const branch = { branch: 'Update assets' };
+    const both = { ...branch, request: 'Asset update' };
+    expect(snapshots(state, from)).toEqual([
+      ['task', { actor: 'a***@example.test', ...branch }],
+      ['upload', { actor: 'a***@example.test', ...branch }],
+      ['pr', { actor: 'a***@example.test', ...both }],
+      ['pr_state', { actor: 'a***@example.test', ...both }],
+      ['candidate', { actor: 'a***@example.test', ...both }],
+      ['thread', { actor: 'r***@example.test', request: 'Asset update' }],
+      ['reply', { actor: 'a***@example.test', request: 'Asset update' }],
+      ['resolve_thread', { actor: 'r***@example.test', request: 'Asset update' }],
+      ['review', { actor: 'r***@example.test', ...both }],
+      // 合并另记合并追溯点名的人：批准人与合并预览的生成者
+      [
+        'merge',
+        { actor: 'a***@example.test', ...both, people: { reviewer: 'r***@example.test', admin: 'a***@example.test' } }
+      ],
+      ['task', { actor: 'a***@example.test', branch: 'Draft' }],
+      ['rename_task', { actor: 'a***@example.test', branch: 'Renamed' }]
+    ]);
+    expect(last(state, 'rename_task').details).toMatchObject({
+      name: '  Renamed  ',
+      result: { before: { name: 'Draft' }, after: { name: 'Renamed' } }
+    });
+  });
+
+  it('命令里多带的键一律不收：伪造的快照、正文与邮箱都进不了审计，快照只由服务端算出', async () => {
+    const state = create();
+    await act(state, {
+      type: 'task',
+      id: 'forged',
+      name: 'Branch',
+      expectedHead: state.head,
+      snapshot: { actor: 'forged@example.test', branch: 'Forged' },
+      body: 'smuggled body',
+      email: 'smuggled@example.test',
+      result: { injected: true }
+    });
+    const event = last(state, 'task');
+    expect(event.details).toEqual({
+      type: 'task',
+      operationId: event.operationId,
+      id: 'forged',
+      name: 'Branch',
+      expectedHead: state.root,
+      result: { taskId: 'forged', head: state.root },
+      snapshot: { actor: 'a***@example.test', branch: 'Branch' }
+    });
+  });
+
+  it('一整条流程（邀请、推送、建变更请求、送审、生成合并预览、讨论、批准与合并）写下的审计里没有评论正文、说明、邮箱、令牌摘要、版本内容与冲突选择；版本与冲突选择只记条数', async () => {
+    const state = create();
+    await invite(state);
+    await act(state, { type: 'task', id: 'task1', name: 'Update assets', expectedHead: state.head });
+    await act(state, {
+      type: 'upload',
+      register: null,
+      taskId: 'task1',
+      expectedHead: state.head,
+      commits: [await commit(state, 'commit1', state.head, records(100))]
+    });
+    await act(state, {
+      type: 'pr',
+      id: 'pr1',
+      taskId: 'task1',
+      title: 'Asset update',
+      description: 'Private description',
+      target: 'shared'
+    });
+    await act(state, { type: 'pr_state', prId: 'pr1', status: 'review', expectedRevision: 0 });
+    // 冲突选择的内容不进审计、只记条数，带冲突的情形见上面「候选的审计详情只记冲突选择的条数」
+    await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: 1, resolutions: [] });
+    await act(state, {
+      type: 'thread',
+      id: 't',
+      prId: 'pr1',
+      candidateId: null,
+      recordId: null,
+      field: null,
+      body: 'Private body',
+      required: false,
+      mentions: []
+    });
+    await act(state, { type: 'reply', threadId: 't', body: 'Private reply', mentions: ['reviewer'] });
+    const candidate = state.candidates[state.prs.pr1.candidateId!];
+    await approve(state, 'pr1', candidate.id, reviewer, 0);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: 'commit1',
+      expectedTarget: state.root
+    });
+    const serialized = JSON.stringify(state.audit);
+    for (const secret of [
+      'Private description',
+      'Private body',
+      'Private reply',
+      'Laptop',
+      'Computers',
+      'token',
+      admin.email,
+      reviewer.email,
+      '"commits"',
+      '"resolutions"',
+      '"body"',
+      '"description"',
+      '"email"',
+      '"tokenHash"'
+    ])
+      expect(serialized, secret).not.toContain(secret);
+    expect(last(state, 'upload').details).toMatchObject({ taskId: 'task1', commitCount: 1, register: null });
+    expect(last(state, 'candidate').details).toMatchObject({ prId: 'pr1', resolutionCount: 0 });
+    expect(last(state, 'merge').details).toMatchObject({
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: 'commit1',
+      result: {
+        prId: 'pr1',
+        taskId: 'task1',
+        candidateId: candidate.id,
+        source: 'commit1',
+        policy: { version: 1, stages: state.policy.stages },
+        approvals: [state.reviews[0].id],
+        mergedBy: admin.id
+      }
+    });
+  });
+
+  it('合并记下计入的批准人（与合并条件同一份归入）：先批准后退回修改、阻塞意见被撤销的不算，授权代次变化而作废的不算，退回后又批准的只记一次；合并追溯点名的人另记脱敏邮箱', async () => {
+    const state = create();
+    await invite(state);
+    const [ding, bing, geng, boss] = ['ding', 'bing', 'geng', 'boss'].map((id): Identity => ({
+      id,
+      email: `${id}@example.test`,
+      verified: true
+    }));
+    for (const person of [ding, bing, geng])
+      state.members[person.id] = { ...person, permissions: [...rolePresets.reviewer], generation: 1, active: true };
+    state.members[boss.id] = { ...boss, permissions: [...rolePresets.admin], generation: 1, active: true };
+    const candidate = await ready(state);
+    const verdict = (decision: 'approve' | 'request_changes', expectedRevision: number) => ({
+      type: 'review',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      decision,
+      reason: decision === 'approve' ? '' : 'Wrong price',
+      expectedRevision
+    });
+    // 丁先批准、再退回修改，管理员撤销了他的阻塞意见：他最新的结论是退回修改，那条批准不算
+    await act(state, verdict('approve', 0), ding);
+    await act(state, verdict('request_changes', 1), ding);
+    await act(
+      state,
+      { type: 'dismiss', prId: 'pr1', reviewerId: ding.id, reason: 'Checked', expectedRevision: 2 },
+      boss
+    );
+    // 丙批准、退回修改、再批准：只记一次
+    await act(state, verdict('approve', 0), bing);
+    await act(state, verdict('request_changes', 1), bing);
+    await act(state, verdict('approve', 2), bing);
+    // 庚批准之后角色变了（授权代次加一）：批准作废，他没有重新批准
+    await act(state, verdict('approve', 0), geng);
+    await act(state, {
+      type: 'member',
+      userId: geng.id,
+      permissions: rolePresets.merger,
+      active: true,
+      expectedGeneration: 1
+    });
+    await approve(state, 'pr1', candidate.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: state.root
+    });
+    const event = last(state, 'merge');
+    // 计入阶段的在前（一个阶段至少一人：丙），有效而暂不计入的在后（审核者）
+    expect(event.details['approvedBy']).toEqual([bing.id, reviewer.id]);
+    // 合并时这条变更请求上的全部审核记录照旧留着（已有的读取方用它）
+    expect(event.details['result']).toMatchObject({
+      approvals: state.reviews.filter(review => review.prId === 'pr1').map(review => review.id)
+    });
+    // 批准人、撤销阻塞意见的人与被撤销的审核者、合并预览的生成者：之后离开了，合并追溯仍认得出是谁
+    expect(event.details['snapshot']).toEqual({
+      actor: 'a***@example.test',
+      branch: 'Update assets',
+      request: 'Asset update',
+      people: {
+        bing: 'b***@example.test',
+        reviewer: 'r***@example.test',
+        boss: 'b***@example.test',
+        ding: 'd***@example.test',
+        admin: 'a***@example.test'
+      }
+    });
+  });
+
+  it('操作者的脱敏邮箱取自服务端存下的成员行，不取会话令牌里的邮箱：令牌里的邮箱与成员行不同、或令牌没有邮箱时照旧记成员行的，命令照常成功；退出之后成员行仍在', async () => {
+    const state = create();
+    await invite(state);
+    const from = state.audit.length;
+    await act(
+      state,
+      { type: 'task', id: 'claimed', name: 'Claimed', expectedHead: state.head },
+      {
+        ...admin,
+        email: 'someone.else@elsewhere.test'
+      }
+    );
+    await act(state, { type: 'task', id: 'blank', name: 'Blank', expectedHead: state.head }, { ...admin, email: '' });
+    await act(state, { type: 'leave' }, { ...reviewer, email: '' });
+    expect(snapshots(state, from)).toEqual([
+      ['task', { actor: 'a***@example.test', branch: 'Claimed' }],
+      ['task', { actor: 'a***@example.test', branch: 'Blank' }],
+      ['leave', { actor: 'r***@example.test' }]
+    ]);
+    expect(JSON.stringify(state.audit)).not.toContain('elsewhere');
   });
 });

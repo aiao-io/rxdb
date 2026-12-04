@@ -237,20 +237,20 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     await router.navigateByUrl('/changes/p1');
     await renderPage();
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1' });
+    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
     route.navigate('/history');
     await vi.waitFor(() => expect(route.current().section).toBe('history'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '' });
     route.navigate('/retired');
     await vi.waitFor(() => expect(router.url).toBe('/entities'));
     expect(route.current().section).toBe('entities');
-    // 清单里登记了、页面尚未交付的段同样替换成第一段
+    // 清单里登记了、页面尚未交付的段（分支页）同样替换成第一段
     route.navigate('/history');
     await vi.waitFor(() => expect(route.current().section).toBe('history'));
-    route.navigate('/audit');
+    route.navigate('/branches');
     await vi.waitFor(() => expect(router.url).toBe('/entities'));
     expect(route.current().section).toBe('entities');
   });
@@ -265,8 +265,24 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     route.navigate('/history?branch=x');
     await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
     expect(router.url).toBe('/history?branch=x');
-    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
     await router.navigateByUrl('/history?branch=x', { onSameUrlNavigation: 'reload' });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('审计页的筛选写在查询里（ADMIN-US-259 AC#4）：直接打开带筛选的地址，位置带上查询；只换查询时位置里的查询跟着变并通知；去掉筛选后查询为空', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/audit?category=members&actor=u-yi');
+    await renderPage();
+    const { route } = lastMount().options;
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '?category=members&actor=u-yi' });
+    const listener = vi.fn();
+    route.subscribe(listener);
+    route.navigate('/audit?category=branches');
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
+    expect(route.current().search).toBe('?category=branches');
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2));
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
   });
 });

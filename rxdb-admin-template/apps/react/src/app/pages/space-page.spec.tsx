@@ -284,15 +284,16 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
     page('/changes/p1');
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1' });
+    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     const listener = vi.fn();
     route.subscribe(listener);
     await act(async () => route.navigate('/history'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '' });
     await act(async () => route.navigate('/retired'));
     expect(route.current().section).toBe('entities');
-    await act(async () => route.navigate('/audit'));
+    // 清单里登记了、页面尚未交付的段（分支页）同样替换成第一段
+    await act(async () => route.navigate('/branches'));
     expect(route.current().section).toBe('entities');
   });
 
@@ -303,8 +304,22 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     route.subscribe(listener);
     await act(async () => route.navigate('/history?branch=x'));
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    expect(route.current()).toEqual({ section: 'history', changeId: null, search: '?branch=x' });
     await act(async () => route.navigate('/history?branch=x'));
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('审计页的筛选写在查询里（ADMIN-US-259 AC#4）：直接打开带筛选的地址，位置带上查询；只换查询时位置里的查询跟着变并通知；去掉筛选后查询为空', async () => {
+    page('/audit?category=members&actor=u-yi');
+    const { route } = lastMount().options;
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '?category=members&actor=u-yi' });
+    const listener = vi.fn();
+    route.subscribe(listener);
+    await act(async () => route.navigate('/audit?category=branches'));
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(route.current().search).toBe('?category=branches');
+    await act(async () => route.navigate('/audit'));
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
   });
 });

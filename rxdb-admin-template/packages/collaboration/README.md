@@ -299,6 +299,12 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                 | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后                                                                                                 |
 | `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因                                                                                                 |
 | `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；经菜单的 `aria-describedby` 读出；此设备没有取回的分支、此设备上已锁定（退出账号后还没联网重新验证）的分支项 `aria-disabled` 并写明需要联网 |
+| `audit-page`                                                           | 审计页（`/audit`，ADMIN-US-259）                     | 侧栏「协作」组的 `space-audit` 进入；不显示事件总数                                                                                                                           |
+| `audit-entry`                                                          | 一条审计（`ol` 里的 `li`，新的在上）                 | `data-action`（动作名）、`data-category`（六个类别之一，未登记的事件不带）、`data-registered`（未登记为 `false`）、`data-event-id`                                            |
+| `audit-entry-actor`、`audit-entry-change`                              | 条目里的操作者、改前与改后                           | 操作者带 `data-state`：`member` / `departed` / `departed-unknown` / `deploy` / `invitee`；改前与改后写作「改前 → 改后」，没有改前时「改为 改后」                              |
+| `audit-entry-details`                                                  | 条目里的技术详情（`details`，默认收起）              | 展开才生成：事件标识、操作标识、操作者标识、对象标识、部署运行标识（部署身份才有）与完整时间，不出现 JSON                                                                     |
+| `audit-load-more`、`audit-end`                                         | 加载更早的事件、到末尾时「没有更早的事件」           | 离线时 `audit-load-more` 保留、`aria-disabled`，`data-disabled-reason="offline"`，原因 `audit-load-more-reason`（需要联网）经 `aria-describedby` 读出                         |
+| `audit-offline`                                                        | 审计页的离线说明                                     | `data-reason="offline"` 写明已加载条目的读取时间；`data-reason="never-loaded"` 写明查看审计需要联网，不显示列表                                                               |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 

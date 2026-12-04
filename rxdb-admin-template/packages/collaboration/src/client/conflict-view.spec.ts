@@ -398,6 +398,28 @@ describe('选择草稿与重新确认（AC#6）', () => {
     expect(again.root.querySelector('[data-testid="conflict-notice"]')).toBeNull();
   });
 
+  it('搬到更新后的分支时重开（这条分支或更新后的分支变了，ADMIN-US-256 AC#4）：顶部写明分支或更新后的分支已变化，不写主干', () => {
+    const moving = (versions: string, records = planningThreeWay()) =>
+      inputOf(
+        {
+          versions,
+          drafts: { storage: window.sessionStorage, key: draftKey(scope) },
+          scene: 'move',
+          target: 'successor'
+        },
+        records
+      );
+    const first = mounted(moving('b|s|t'));
+    first.pick('p1/code', 'source');
+    first.panel.node.remove();
+    const again = mounted(moving('b|s|t2'));
+    const notice = again.testid('conflict-notice');
+    expect(notice.dataset['reason']).toBe('changed');
+    expect(notice.textContent).toBe(
+      '分支或更新后的分支已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认'
+    );
+  });
+
   it('分支或主干变化后：顶部写明已变化，三个值都没变的保留并标待重新确认，值变了的清空；逐项确认之前不能确认，写明还差几处', () => {
     const first = mounted(drafted('b|s|t'));
     first.pick('p1/code', 'source');
@@ -511,6 +533,59 @@ describe('对话框与英文界面', () => {
     expect(
       document.querySelector('[data-testid="conflict-dialog"] [data-testid="conflict-confirm"]')?.textContent
     ).toBe('按所选重新生成合并预览');
+  });
+
+  it('搬到更新后的分支场景（ADMIN-US-256 AC#4）：目标一侧写「更新后的分支」（三个值、选项、批量按钮与整条记录的说明），说明与确认按钮写搬到更新后的分支；缺省目标仍是主干', () => {
+    const confirm = vi.fn(async () => undefined);
+    openConflictDialog(inputOf({ scene: 'move', target: 'successor' }), confirm);
+    const node = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    expect(node.dataset['scene']).toBe('move');
+    expect(node.dataset['target']).toBe('successor');
+    expect(node.querySelector('header p')?.textContent).toBe(
+      '每处冲突并排列出共同起点、我的与更新后的分支三方的取值；全部处理后按所选把修改搬到更新后的分支'
+    );
+    expect(node.querySelector('[data-testid="conflict-confirm"]')?.textContent).toBe('按所选搬到更新后的分支');
+    const values = node.querySelector('[data-testid="conflict-values"]')!;
+    expect([...values.querySelectorAll('dt')].map(cell => cell.textContent)).toEqual([
+      '共同起点',
+      '我的',
+      '更新后的分支'
+    ]);
+    const choices = [...node.querySelectorAll('[data-testid="conflict-item"]')][0]!.textContent ?? '';
+    expect(choices).toContain('用我的');
+    expect(choices).toContain('用更新后的分支');
+    expect(choices).not.toContain('主干');
+    expect(node.querySelector('[data-testid="conflict-rest-target"]')?.textContent).toBe(
+      '其余全部用更新后的分支（8 处）'
+    );
+    // 整条记录的冲突：另一侧删除了记录、我改了字段
+    const deleted: ThreeWay = {
+      base: { r1: { entity: 'AssetCategory', fields: { name: '办公', description: '旧' } } },
+      source: { r1: { entity: 'AssetCategory', fields: { name: '办公', description: '我的' } } },
+      target: {}
+    };
+    const record = new ConflictPanel(
+      {
+        ...inputOf({ scene: 'move', target: 'successor' }, deleted),
+        schema: assetSchema,
+        conflicts: conflictsOf(deleted, assetSchema)
+      },
+      { confirm, cancel: vi.fn() }
+    );
+    expect(record.node.querySelector('[data-testid="conflict-record-summary"]')?.textContent).toBe(
+      '更新后的分支删除了这条记录，我改了下列字段'
+    );
+    // 搬到新分支（ADMIN-US-256 步骤七）用同一场景、目标是主干：仍写「主干的」
+    openConflictDialog(inputOf({ scene: 'move' }), confirm);
+    const main = [...document.querySelectorAll<HTMLDialogElement>('[data-testid="conflict-dialog"]')].at(-1)!;
+    expect(main.dataset['target']).toBe('main');
+    expect(main.querySelector('header p')?.textContent).toBe(
+      '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选把修改搬到新分支'
+    );
+    expect(main.querySelector('[data-testid="conflict-confirm"]')?.textContent).toBe('按所选搬到新分支');
+    expect([...main.querySelector('[data-testid="conflict-values"]')!.querySelectorAll('dt')].at(-1)?.textContent).toBe(
+      '主干的'
+    );
   });
 
   it('英文界面经词条表翻译：面板里除用户数据外没有中文', () => {

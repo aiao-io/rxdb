@@ -213,8 +213,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   expect(main).toContain('130');
   expect(main).toContain('安装系统');
   await landed(page, (await state(page, fixture)).head);
-  // 历史与审计里最新的主干版本不能恢复（ADMIN-US-258：恢复到它没有改动）；在最新主干上另起一条分支复核
-  await openView(page, '历史与审计');
+  // 历史页里最新的主干版本不能恢复（ADMIN-US-258：恢复到它没有改动）；在最新主干上另起一条分支复核
+  await openView(page, '历史');
   const latest = page.locator(`[data-testid="history-row"][data-version-id="${(await state(page, fixture)).head}"]`);
   await latest.locator(':scope > details > summary').click();
   await expect(latest.getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'latest');
@@ -1366,8 +1366,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   });
   // 从历史恢复会在最新的主干上新建分支：先把第二次合并的主干版本拉取到本机（D-26 先拉取）
   await pullBranch(page);
-  // 历史与审计里第一次合并的那个版本（界面上显示短 ID，完整 ID 在 data 属性里）：从它创建恢复草稿
-  await openView(page, '历史与审计');
+  // 历史页里第一次合并的那个版本（界面上显示短 ID，完整 ID 在 data 属性里）：从它创建恢复草稿
+  await openView(page, '历史');
   const version = page.locator(`[data-testid="history-row"][data-version-id="${first}"]`);
   await version.locator(':scope > details > summary').click();
   await version.getByTestId('history-restore').click();

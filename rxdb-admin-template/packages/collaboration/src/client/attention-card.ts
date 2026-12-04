@@ -40,7 +40,11 @@ const actionIcons: Readonly<Record<string, IconName>> = {
   // 本机副本修复（ADMIN-US-236）：搬到新分支、重新载入（从云端重新下载主干）与继续修复（接着上次中断的地方做）
   'move-mirror': 'git-branch',
   reload: 'cloud-download',
-  resume: 'history'
+  resume: 'history',
+  // 已被接替的分支（ADMIN-US-256 AC#4）：把修改搬到更新后的分支
+  'move-successor': 'git-merge',
+  // 已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到一条新分支
+  'move-resolve': 'git-branch'
 };
 
 /**

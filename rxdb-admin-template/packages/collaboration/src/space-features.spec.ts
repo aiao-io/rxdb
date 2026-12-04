@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { WorkbenchEntityError } from './channel-entities.js';
+import { deliveredSpaceRoutes } from './client/space-directory.js';
 import { assetEntities } from './client/team-entities.testing.js';
 import { permissions, type Permission } from './model.js';
 import { roleIds, roleOf, rolePresets } from './roles.js';
@@ -46,6 +47,14 @@ describe('功能权限表（ADMIN-US-242 AC#7、AC#9）', () => {
           feature.key
         ).toBe(true);
       }
+  });
+
+  it('侧栏里每个已交付的菜单项都登记在表里；审计页（ADMIN-US-259）归浏览一行，所需权限是 read', () => {
+    const registered = spaceFeatures.flatMap(feature => feature.entries);
+    const menus = deliveredSpaceRoutes.flatMap(route => (route.menu ? [route.menu.key] : []));
+    expect(menus.filter(key => !registered.includes(key))).toEqual([]);
+    expect(spaceFeature('browse').entries).toContain('space-audit');
+    expect(spaceFeature('browse').requires).toEqual([['read']]);
   });
 
   it('「设置」组在表里有四行：成员与权限、邀请成员、邀请记录、主干保护，所需权限都是 manage，菜单不出现、直达显示无权访问页（AC#9）', () => {

@@ -107,6 +107,8 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     pendingRequests: () => [],
     holdNotices: () => undefined,
     mergedBranches: () => [],
+    // 已被接替的本机分支（ADMIN-US-256 步骤三）：夹具没有
+    succeededBranches: () => [],
     // 本机副本修复的登记（ADMIN-US-236）：夹具没有，内核每次变化取走的是空的
     takeLocalCopyReports: () => [],
     localMainHead: () => null,

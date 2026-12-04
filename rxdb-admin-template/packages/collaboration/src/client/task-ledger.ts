@@ -1,4 +1,12 @@
-import { demand, receiptRetentionMs, type Command, type Commit, type SchemaManifest, type Stage } from '../model.js';
+import {
+  demand,
+  receiptRetentionMs,
+  type Command,
+  type Commit,
+  type SchemaManifest,
+  type Stage,
+  type Task
+} from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
 import type { CarryProblem } from './carry.js';
 import type { PendingRequest } from './pending-requests.js';
@@ -114,6 +122,11 @@ export interface SuccessionMarker {
   readonly base: string;
   /** 接替分支的头：重放存成的版本；重放为空时等于新起点 */
   readonly head: string;
+  /**
+   * 第一次发出时被接替分支的预期头（接替登记的 `expectedHead`）：进入时补写待确认记录（{@link TaskEntry.succession} 留着、记录没写下）
+   * 沿用它，不取条目此刻的云端头
+   */
+  readonly expectedHead: string;
   /** 形成时间（毫秒）：自动重试期限从它算起 */
   readonly createdAt: number;
   /**
@@ -187,6 +200,48 @@ export function successorEntry(
 }
 
 /**
+ * 跟到或搬到接替分支之后接替分支的条目（ADMIN-US-256 AC#4，另一台设备）：键换成接替分支的云端标识，名称、起点、接替自与原起点取团队页里的
+ * 接替分支（此设备没有发起这次接替，不按接替标记），用户起名、已登记，指向新导入的平台分支，云端头是导入到的那个；搬过去时工作树里是此设备的
+ * 修改（`unpushed` 项，最早一项的保存时间沿用原分支的，没记过时取此刻），跟过去时为 0。落后数是接替分支的起点到本机主干头之间的主干版本数。原分支的条目由
+ * 调用方随后删掉。
+ *
+ * @param original - 被接替的原分支在此设备上的条目
+ * @param successor - 团队页里的接替分支
+ * @param change - 新平台分支、云端头、落后数、未推送项数与此刻的时间
+ * @returns 接替分支的条目
+ */
+export function followedEntry(
+  original: TaskEntry,
+  successor: Pick<Task, 'id' | 'name' | 'base' | 'succeededFrom' | 'originBase'>,
+  change: {
+    readonly branchId: string;
+    readonly head: string;
+    readonly behind: number;
+    readonly unpushed: number;
+    readonly now: number;
+  }
+): TaskEntry {
+  return {
+    context: { ...original.context, taskId: successor.id },
+    name: successor.name,
+    nameSource: 'user',
+    base: successor.base,
+    branchId: change.branchId,
+    remoteHead: change.head,
+    registered: true,
+    createdAt: original.createdAt,
+    unpushed: change.unpushed,
+    ...(change.unpushed && { unpushedSince: original.unpushedSince ?? change.now }),
+    behind: change.behind,
+    uploads: [],
+    ...(successor.originBase !== null && { originBase: successor.originBase }),
+    ...(successor.succeededFrom !== null && { succeededFrom: successor.succeededFrom }),
+    locked: false,
+    verifiedAt: change.now
+  };
+}
+
+/**
  * 已合并分支上未推送修改的去向（ADMIN-US-235 AC#3、AC#4）：搬到了哪条分支（几项，关闭条目之后记 `dismissed`）、与主干新版本不一致
  * 没有搬（不一致的那几项），或已放弃。需要处理里的 `merged` 条目据它写明。
  */
@@ -206,6 +261,11 @@ export interface CarryMarker {
   branchId: string;
   /** 写到新分支的修改条数：写完之后新分支工作树里应有的条目数。 */
   count: number;
+  /**
+   * 从别的位置发起时，发起时所在的平台分支（逐项选择后搬到新分支，ADMIN-US-256 AC#7）：续做之后回到这里，不停到新分支或已合并的分支上。
+   * 从原分支发起的（ADMIN-US-273 的带走、停在已合并分支上发起的逐项选择后搬）没有。
+   */
+  origin?: string;
 }
 
 /**
@@ -627,11 +687,14 @@ export interface CachedProtection {
   readonly stages: readonly Stage[];
   readonly readAt: number;
 }
-/** 我名下的一条云端分支（ADMIN-US-252）：云端标识、名称与上次在线时的状态。 */
+/**
+ * 我名下的一条云端分支（ADMIN-US-252）：云端标识、名称与上次在线时的状态。`succeeded` 是已被接替、此设备上还有内容而照列的原分支
+ * （ADMIN-US-256 步骤三）。
+ */
 export interface RemoteBranch {
   readonly id: string;
   readonly name: string;
-  readonly state: 'pushed' | 'in-review' | 'merged';
+  readonly state: 'pushed' | 'in-review' | 'merged' | 'succeeded';
 }
 /** 存储里读出的一条云端分支形状是否完整。 */
 function isRemoteBranch(value: unknown): value is RemoteBranch {
@@ -640,7 +703,7 @@ function isRemoteBranch(value: unknown): value is RemoteBranch {
   return (
     typeof id === 'string' &&
     typeof name === 'string' &&
-    (state === 'pushed' || state === 'in-review' || state === 'merged')
+    (state === 'pushed' || state === 'in-review' || state === 'merged' || state === 'succeeded')
   );
 }
 /** 工作台级「我名下的云端分支」的存储键。 */

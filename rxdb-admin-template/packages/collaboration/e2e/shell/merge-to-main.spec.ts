@@ -243,7 +243,7 @@ test(
       }
     });
     // 历史：这一版本写「合并：调价」与合并人
-    await openView(page, '历史与审计');
+    await openView(page, '历史');
     const summary = page.locator(`details[data-commit-id="${after.head}"]`).locator(':scope > summary');
     await expect(summary).toContainText(t('合并：{v0}', { v0: '调价' }));
     await expect(summary).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: merger.email }));

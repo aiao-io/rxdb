@@ -15,9 +15,10 @@ import {
 import { stagesFor } from '../protection.js';
 import { assetSchema } from '../schema.testing.js';
 import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
+import { auditActor, describeAudit, type AuditContext } from './audit-text.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
-import { auditLabel, PullRequestView } from './pr-view.js';
+import { PullRequestView } from './pr-view.js';
 import { useTranslation } from './translate.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 /** 任务提交：唯一的父；`root` 是共享分支根（空分支时的共同起点）。 */
@@ -83,6 +84,15 @@ const thread: Thread = {
   comments: [{ id: 'comment', authorId: 'u1', body: 'Check the name', deleted: false, revision: 0, at: 1 }]
 };
 const event: Audit = { id: 'event', actorId: 'u1', action: 'reply', operationId: 'op', at: 1, details: {} };
+/** 审计文案登记表的上下文（ADMIN-US-259）：两名成员、一条变更请求与它的分支。 */
+const auditContext: AuditContext = {
+  members: [
+    { id: 'u1', email: 'u1@example.test' },
+    { id: 'u2', email: 'u2@example.test' }
+  ],
+  prs: [{ id: 'pr', title: '调价' }],
+  tasks: [{ id: 'task', name: '调价' }]
+};
 
 /**
  * 起点、来源、目标对同一字段各改一次，预览里恰有一个字段冲突 c/name。
@@ -679,9 +689,9 @@ describe('最终候选与讨论的按需内容', () => {
     expect(details(root, 'thread-version:thread').textContent).toContain('Final');
     const history = [...details(root, 'thread-history:thread').querySelectorAll('li')].map(node => node.textContent);
     expect(history).toHaveLength(2);
-    // 操作者显示成员邮箱，动作显示中文名
-    expect(history[0]).toContain('u1@example.test · 回复讨论');
-    expect(history[1]).toContain('u1@example.test · 处理讨论');
+    // 操作者显示成员邮箱，做了什么取审计事件文案登记表的句子（ADMIN-US-259）
+    expect(history[0]).toContain('u1@example.test · 回复了一条讨论 · ');
+    expect(history[1]).toContain('u1@example.test · 把一条讨论标为已处理 · ');
   });
 });
 
@@ -1012,11 +1022,19 @@ describe('变更请求页的撤回、重新打开与升级前未送审那一条�
   });
 
   it('审计文案表登记送审（ADMIN-US-259 的登记表）', () => {
-    expect(auditLabel('submit')).toBe('送审');
+    const submitted = describeAudit(
+      { ...event, action: 'submit', details: { id: 'pr', taskId: 'task', title: '调价', description: '' } },
+      auditContext
+    );
+    expect(submitted).toMatchObject({ registered: true, category: 'requests', text: '送审了变更请求 调价' });
   });
 
   it('审计文案表登记一键合并到主干（ADMIN-US-262 步骤四）', () => {
-    expect(auditLabel('merge_branch')).toBe('合并到主干');
+    const merged = describeAudit(
+      { ...event, action: 'merge_branch', details: { taskId: 'task', title: '调价' } },
+      auditContext
+    );
+    expect(merged).toMatchObject({ registered: true, category: 'main', text: '一键把分支 调价 合并到主干' });
   });
 });
 
@@ -1265,7 +1283,9 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
   });
 
   it('审核者触发的重算沿用 candidate 的登记项：审计的动作写作「刷新合并预览」，操作者一栏写明是谁', () => {
-    expect(auditLabel('candidate')).toBe('刷新合并预览');
+    const refreshed = { ...event, actorId: 'u2', action: 'candidate', details: { prId: 'pr', resolutionCount: 0 } };
+    expect(describeAudit(refreshed, auditContext).text).toBe('刷新了变更请求 调价 的合并预览');
+    expect(auditActor(refreshed, auditContext)).toEqual({ text: 'u2@example.test', state: 'member' });
   });
 });
 

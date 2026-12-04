@@ -88,9 +88,7 @@ afterEach(() => {
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
-function setup(
-  options: { permissions?: string[]; earlier?: boolean; commitsEarlier?: boolean; online?: boolean } = {}
-) {
+function setup(options: { permissions?: string[]; commitsEarlier?: boolean; online?: boolean } = {}) {
   const calls: string[] = [];
   const failures: unknown[] = [];
   const requested: string[] = [];
@@ -154,11 +152,8 @@ function setup(
     loadEarlierCommits: vi.fn(async (branch: unknown) => {
       calls.push(`earlier-commits:${JSON.stringify(branch)}`);
     }),
-    auditEvents: () => [event(4), event(5), event(6)],
-    hasEarlierAudit: () => options.earlier ?? true,
-    loadEarlierAudit: vi.fn(async () => {
-      calls.push('earlier');
-    }),
+    // 审计移到审计页（ADMIN-US-259）：历史页不应再读它
+    auditEvents: vi.fn(() => [event(4), event(5), event(6)]),
     commitContent: (id: string) => {
       requested.push(id);
       return store.commits[id];
@@ -221,15 +216,14 @@ function setup(
   };
 }
 
-describe('历史与审计视图', () => {
-  it('折叠时只显示审计总数与提交摘要：不渲染事件，也不请求或渲染任何提交内容', () => {
-    const { draw, details, requested, reveal } = setup();
+describe('历史视图', () => {
+  it('版本行折叠时只显示摘要：不请求或渲染任何提交内容；历史页不再带审计（ADMIN-US-259 移到审计页），也不读审计', () => {
+    const { draw, details, requested, reveal, controller } = setup();
     const root = draw();
     expect(root.querySelector('h2')?.textContent).toBe('主干历史');
-    const audit = details(root, 'audit');
-    expect(audit.querySelector('summary')?.textContent).toContain('6 条审计事件');
-    expect(audit.querySelector('table')).toBeNull();
-    expect(audit.querySelectorAll('button')).toHaveLength(0);
+    expect([...root.querySelectorAll('details')].some(node => node.dataset['disclosureKey'] === 'audit')).toBe(false);
+    expect(root.textContent).not.toContain('审计');
+    expect(controller.auditEvents).not.toHaveBeenCalled();
     for (const id of ['a', 'b']) {
       const item = details(root, `shared-commit:${id}`);
       expect(item.dataset['commitId']).toBe(id);
@@ -246,27 +240,6 @@ describe('历史与审计视图', () => {
     expect(requested).toEqual([]);
     expect(root.querySelectorAll('table')).toHaveLength(0);
     expect(reveal).not.toHaveBeenCalled();
-  });
-  it('展开审计时间线后按时间正序列成表：操作者显示邮箱、动作显示中文名、详情原文可展开；有更早事件时提供「加载更早的审计事件」', async () => {
-    const { draw, details, button, open, calls } = setup();
-    open.add('audit');
-    const audit = details(draw(), 'audit');
-    const rows = [...audit.querySelectorAll<HTMLTableRowElement>('tbody tr')];
-    expect(rows.map(row => row.dataset['auditId'])).toEqual(['e4', 'e5', 'e6']);
-    expect(rows[0].children[1].textContent).toBe('u1@example.test');
-    expect(rows[0].children[2].textContent).toBe('新建分支');
-    expect(rows[0].querySelector('pre')?.textContent).toContain('"id": "task-4"');
-    expect(rows[2].querySelector('pre')?.textContent).toContain('"id": "task-6"');
-    const load = button(audit, '加载更早的审计事件')!;
-    expect(audit.querySelector('summary')?.nextElementSibling?.firstElementChild).toBe(load);
-    load.click();
-    await flush();
-    expect(calls).toEqual(['earlier']);
-  });
-  it('没有更早事件时不显示加载按钮', () => {
-    const { draw, details, button, open } = setup({ earlier: false });
-    open.add('audit');
-    expect(button(details(draw(), 'audit'), '加载更早的审计事件')).toBeUndefined();
   });
   it('用户首次展开提交时通知重绘；恢复为展开的提交先显示占位，加载后渲染记录表', () => {
     const { draw, details, open, reveal, requested, store } = setup();
@@ -298,7 +271,7 @@ describe('历史与审计视图', () => {
     store.history = undefined;
     const root = draw();
     expect(root.querySelector('[data-loading]')).not.toBeNull();
-    expect([...root.querySelectorAll('details')].map(node => node.dataset['disclosureKey'])).toEqual(['audit']);
+    expect(root.querySelectorAll('details')).toHaveLength(0);
   });
   it('有更早的提交时在提交列表末尾提供「加载更早的提交」，点击读取下一页；没有时不显示', async () => {
     const { draw, details, button, calls } = setup({ commitsEarlier: true });

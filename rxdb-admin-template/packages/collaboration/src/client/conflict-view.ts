@@ -62,16 +62,30 @@ export interface ConflictPanelInput {
   /** 关联的对方不在三方内容里时再找一次。 */
   readonly lookup?: RecordLookup;
   /**
-   * 场景（ADMIN-US-256）：变更请求（缺省，确认即按所选重新生成合并预览）或更新分支（确认即按所选更新分支）；决定对话框的说明与确认按钮。
+   * 场景（ADMIN-US-256）：变更请求（缺省，确认即按所选重新生成合并预览）、更新分支（确认即按所选更新分支），或把修改搬过去（`move`，确认即
+   * 按所选搬过去）；决定对话框的说明与确认按钮。
    */
   readonly scene?: ConflictScene;
+  /**
+   * 目标一侧（ADMIN-US-256）：主干（缺省）或更新后的分支（另一台设备更新过、把此设备的修改搬过去，AC#4）；决定目标一侧的称呼。
+   */
+  readonly target?: ConflictTarget;
 }
 
-/** 冲突处理面板的场景：变更请求的合并预览，或更新分支（ADMIN-US-256）。 */
-export type ConflictScene = 'change-request' | 'update';
+/** 冲突处理面板的场景：变更请求的合并预览、更新分支，或把修改搬过去（ADMIN-US-256）。 */
+export type ConflictScene = 'change-request' | 'update' | 'move';
 
-/** 各场景的对话框说明与确认按钮。 */
-const sceneWords: Readonly<Record<ConflictScene, { readonly description: string; readonly confirm: string }>> = {
+/** 冲突处理面板的目标一侧：主干，或更新后的分支（ADMIN-US-256 AC#4）。 */
+export type ConflictTarget = 'main' | 'successor';
+
+/** 对话框的说明与确认按钮。 */
+interface SceneWords {
+  readonly description: string;
+  readonly confirm: string;
+}
+
+/** 各场景的对话框说明与确认按钮；搬过去的说法按目标一侧分（搬到新分支或更新后的分支）。 */
+const sceneWords: Readonly<Record<Exclude<ConflictScene, 'move'>, SceneWords>> = {
   'change-request': {
     description: '每处冲突并排列出共同起点、分支与主干三方的取值；全部处理后按所选重新生成合并预览',
     confirm: '按所选重新生成合并预览'
@@ -80,6 +94,21 @@ const sceneWords: Readonly<Record<ConflictScene, { readonly description: string;
     description: '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选更新分支',
     confirm: '按所选更新分支'
   }
+};
+const moveWords: Readonly<Record<ConflictTarget, SceneWords>> = {
+  main: {
+    description: '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选把修改搬到新分支',
+    confirm: '按所选搬到新分支'
+  },
+  successor: {
+    description: '每处冲突并排列出共同起点、我的与更新后的分支三方的取值；全部处理后按所选把修改搬到更新后的分支',
+    confirm: '按所选搬到更新后的分支'
+  }
+};
+/** 一组输入的对话框说明与确认按钮。 */
+const wordsOf = (input: Pick<ConflictPanelInput, 'scene' | 'target'>): SceneWords => {
+  const scene = input.scene ?? 'change-request';
+  return scene === 'move' ? moveWords[input.target ?? 'main'] : sceneWords[scene];
 };
 
 /** 面板的两个出口：确认交出全部选择；取消（或只读时的关闭）只关闭，不清除草稿。 */
@@ -108,19 +137,36 @@ const sideWords = {
   }
 } as const;
 
+/** 目标一侧的两种称呼下的文案；整条记录冲突的两句按「我的」写（更新后的分支只对分支所有者出现）。 */
+const targetWords = {
+  main: { value: '主干的', use: '用主干的', rest: '其余全部用主干的（{v0} 处）', whole: '用主干的整条' },
+  successor: {
+    value: '更新后的分支',
+    use: '用更新后的分支',
+    rest: '其余全部用更新后的分支（{v0} 处）',
+    whole: '用更新后的分支的整条'
+  }
+} as const;
+/** 目标是更新后的分支时整条记录冲突的两句（分支一侧总是「我的」）。 */
+const successorRecordWords = {
+  deleted: '我删除了这条记录，更新后的分支改了下列字段',
+  changed: '更新后的分支删除了这条记录，我改了下列字段'
+} as const;
+
 /** 一种处理方式在面板上的写法。 */
 interface ChoiceOption {
   readonly choice: Resolution['choice'];
   readonly label: string;
 }
 /** 各种冲突的选项：字段冲突三种；分支删除、主干删除是保留与删除；双方新建是用哪一方的整条。整条记录的冲突没有手动填写。 */
-function optionsOf(kind: ConflictKind, side: 'mine' | 'branch'): ChoiceOption[] {
+function optionsOf(kind: ConflictKind, side: 'mine' | 'branch', target: ConflictTarget): ChoiceOption[] {
   const words = sideWords[side];
+  const other = targetWords[target];
   switch (kind) {
     case 'field':
       return [
         { choice: 'source', label: words.use },
-        { choice: 'target', label: '用主干的' },
+        { choice: 'target', label: other.use },
         { choice: 'custom', label: '手动填写' }
       ];
     case 'source-deleted':
@@ -136,7 +182,7 @@ function optionsOf(kind: ConflictKind, side: 'mine' | 'branch'): ChoiceOption[] 
     case 'both-created':
       return [
         { choice: 'source', label: words.whole },
-        { choice: 'target', label: '用主干的整条' }
+        { choice: 'target', label: other.whole }
       ];
   }
 }
@@ -388,13 +434,14 @@ export class ConflictPanel {
     if (focus.start !== null) target.setSelectionRange(focus.start, focus.end);
   }
 
-  /** 顶部的说明：确认被拒（主干刚有新版本）或重开时分支、主干已变化。 */
+  /** 顶部的说明：确认被拒（主干刚有新版本）或重开时分支、目标一侧（主干或更新后的分支）已变化。 */
   private notice(): HTMLElement | null {
     if (!this.stale && !this.changed) return null;
     const node = element(
       'p',
-      this.stale ?
-        '主干刚有新版本：不再冲突的那处已移除，其余选择保留，请逐项重新确认'
+      this.stale ? '主干刚有新版本：不再冲突的那处已移除，其余选择保留，请逐项重新确认'
+      : this.input.target === 'successor' ?
+        '分支或更新后的分支已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认'
       : '分支或主干已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认',
       'rounded-box border border-warning/60 bg-warning/10 px-3 py-2 text-sm'
     );
@@ -423,7 +470,7 @@ export class ConflictPanel {
     reason.id = `${this.prefix}-rest-reason`;
     for (const [choice, label] of [
       ['source', sideWords[this.input.side].rest],
-      ['target', '其余全部用主干的（{v0} 处）']
+      ['target', targetWords[this.input.target ?? 'main'].rest]
     ] as const) {
       const node = button(tx(label, { v0: rest }), () => (rest ? this.fill(choice) : undefined), false, {
         size: 'xs',
@@ -505,7 +552,7 @@ export class ConflictPanel {
     for (const [side, label, records, value] of [
       ['base', '共同起点', base, item.conflict.base],
       ['source', sideWords[this.input.side].value, source, item.conflict.source],
-      ['target', '主干的', target, item.conflict.target]
+      ['target', targetWords[this.input.target ?? 'main'].value, target, item.conflict.target]
     ] as const) {
       const cell = element('div', '', 'rounded-field bg-base-200 px-3 py-2');
       cell.dataset['side'] = side;
@@ -522,7 +569,9 @@ export class ConflictPanel {
   private recordBody(item: ConflictItem, id: string): HTMLElement {
     const box = element('div', '', 'space-y-2');
     box.id = id;
-    const words = sideWords[this.input.side];
+    const successor = this.input.target === 'successor';
+    const words = { ...sideWords[this.input.side], ...(successor && successorRecordWords) };
+    const other = targetWords[this.input.target ?? 'main'];
     const base = asRow(item.conflict.base);
     const source = asRow(item.conflict.source);
     const target = asRow(item.conflict.target);
@@ -550,7 +599,7 @@ export class ConflictPanel {
           text: '双方各自新建了这条记录，下列字段不同',
           before: source,
           after: target,
-          heads: [words.value, '主干的'],
+          heads: [words.value, other.value],
           from: records.source,
           to: records.target
         };
@@ -586,7 +635,7 @@ export class ConflictPanel {
     group.setAttribute('aria-labelledby', titleId);
     group.setAttribute('aria-describedby', bodyId);
     const selection = this.selections.get(item.conflict.key);
-    for (const option of optionsOf(item.kind, this.input.side))
+    for (const option of optionsOf(item.kind, this.input.side, this.input.target ?? 'main'))
       group.append(this.option(item, option, `${this.prefix}-choice-${index}`, selection));
     return group;
   }
@@ -741,7 +790,9 @@ export class ConflictPanel {
   /** 只读时这一处的当前选择：尚未处理，或选了什么（手动填写显示所填的值）。 */
   private readOnlyChoice(item: ConflictItem, selection: Selection | undefined): HTMLElement {
     const found = this.input.resolutions.find(resolution => resolution.key === item.conflict.key);
-    const option = optionsOf(item.kind, this.input.side).find(entry => entry.choice === selection?.choice);
+    const option = optionsOf(item.kind, this.input.side, this.input.target ?? 'main').find(
+      entry => entry.choice === selection?.choice
+    );
     const node =
       !selection || !option ? element('p', '尚未处理', 'text-sm')
       : selection.choice === 'custom' ?
@@ -771,7 +822,7 @@ export class ConflictPanel {
     }
     const blocker = this.blocker();
     const confirm = button(
-      sceneWords[this.input.scene ?? 'change-request'].confirm,
+      wordsOf(this.input).confirm,
       () => (blocker ? undefined : this.actions.confirm(resolutionsOf(this.items, this.selections))),
       false,
       { tone: 'primary', icon: 'list-checks', testid: 'conflict-confirm' }
@@ -916,10 +967,11 @@ export function openConflictDialog(
   const { dialog, box, close } = modal(input.readOnly ? '查看冲突' : '处理冲突', {
     icon: 'git-compare',
     wide: true,
-    description: sceneWords[scene].description
+    description: wordsOf(input).description
   });
   dialog.dataset['testid'] = 'conflict-dialog';
   dialog.dataset['scene'] = scene;
+  dialog.dataset['target'] = input.target ?? 'main';
   if (onCancel) dialog.addEventListener('cancel', onCancel);
   const cancel = () => {
     close();

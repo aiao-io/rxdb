@@ -78,8 +78,9 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     ]);
     expect(workbench.children?.[0]).toMatchObject({ pathMatch: 'full', redirectTo: workbenchIndex });
     expect(paths(childOf('entities', workbench).children)).toEqual([':namespace/:name']);
-    // 页面尚未交付的段不进路由表
-    expect(paths(workbench.children)).not.toContain('audit');
+    // 审计页已交付（ADMIN-US-259）进路由表；页面尚未交付的段（分支页）不进
+    expect(paths(workbench.children)).toContain('audit');
+    expect(paths(workbench.children)).not.toContain('branches');
   });
 
   it('本机数据子树 /local：本机数据的布局（横幅）下是开始页、dashboard、实体页、search、backup，不经过工作台布局', async () => {

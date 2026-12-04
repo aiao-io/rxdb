@@ -66,11 +66,11 @@
     },
     {
       "name": "202611180003_audit_archive.sql",
-      "summary": "审计归档：归档表 admin_private.audit_archive、热表时间索引、合并两表的只读投影 admin_audit_events、审计分页的读取函数 admin_audit_page() 与归档函数 admin_private.archive_audit()",
+      "summary": "审计归档：归档表 admin_private.audit_archive、热表时间索引与归档函数 admin_private.archive_audit()；合并两表的只读投影 admin_audit_events 与审计分页的读取函数 admin_audit_page() 原在这里定义，自 202612060259_audit_log.sql 起移到那里（这里再建一遍，按名称顺序或倒序重跑时会建回六参数的旧签名与旧投影）",
       "reversible": true,
       "previousRelease": "兼容：只新增对象；上一版前端只读热表 admin_audit，归档过的事件在上一版里看不到（数据仍在归档表）",
       "dataImpact": "归档只搬家不删除；撤销前必须先把归档表的行移回热表，否则直接 DROP 会丢失已归档的审计",
-      "rollback": "可以回滚：先按原 seq 把归档移回热表（INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at, seq, pr_id, thread_id) OVERRIDING SYSTEM VALUE SELECT team_id, app_id, id, actor_id, action, details, created_at, seq, pr_id, thread_id FROM admin_private.audit_archive），再 DROP FUNCTION public.admin_audit_page、DROP VIEW public.admin_audit_events、DROP FUNCTION admin_private.archive_audit、DROP TABLE admin_private.audit_archive、DROP INDEX public.admin_audit_age。应用回滚到上一版之前先停掉定期归档",
+      "rollback": "可以回滚：先按原 seq 把归档移回热表（INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at, seq, pr_id, thread_id) OVERRIDING SYSTEM VALUE SELECT team_id, app_id, id, actor_id, action, details, created_at, seq, pr_id, thread_id FROM admin_private.audit_archive），再 DROP FUNCTION admin_private.archive_audit、DROP TABLE admin_private.audit_archive、DROP INDEX public.admin_audit_age（投影 admin_audit_events 与读取函数 admin_audit_page 归 202612060259，先按那一条撤销）。应用回滚到上一版之前先停掉定期归档",
       "forwardFix": "归档策略过激时调大 ADMIN_AUDIT_ARCHIVE_AFTER_DAYS / ADMIN_AUDIT_KEEP_LATEST；归档或分页函数有误时 CREATE OR REPLACE 修正"
     },
     {
@@ -153,6 +153,15 @@
       "dataImpact": "不改已有数据：分支表的行、列与授权都不动，状态行按分支表回填；此后的改名、归档、恢复与删除只写状态行（删除是软删除，版本与审计保留）",
       "rollback": "通常不回滚。必须撤销时：投影按 202612040256 的写法 DROP 后重建（名称与所有者取回分支表，去掉末尾七列，重新 GRANT SELECT 给 authenticated），再 DROP TRIGGER task_state_on_insert ON admin_private.tasks、DROP FUNCTION admin_private.task_state_on_insert()、DROP TABLE admin_private.task_states；撤销后改名丢失（显示登记时的名称），已归档、已删除的分支回到进行中",
       "forwardFix": "表与索引 IF NOT EXISTS、授权先收回再授予、策略先删后建、回填 ON CONFLICT DO NOTHING、函数与触发器 CREATE OR REPLACE、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns、src/rows.ts 的 taskOf() 一起改，状态的裁决与 src/server/tasks.ts 一起改"
+    },
+    {
+      "name": "202612060259_audit_log.sql",
+      "summary": "审计日志的服务端筛选（ADMIN-US-259 步骤二）：热表与归档表各加四个索引——按动作、按操作者（排除订阅与标记通知已读的部分索引）、按操作者加动作，与不带筛选时沿用的部分索引；只读投影 admin_audit_events 两支排除升级前写下的订阅与标记通知已读；审计分页的读取函数 admin_audit_page() 换成多带动作名数组 p_actions（1～32 个）与操作者 p_actor_id 两个缺省为空的参数的签名，先删六参数的旧签名（两个重载并存时 PostgREST 按参数名调用无法裁决），任何条件下都不返回这两种动作，按动作筛选时对每个动作各自带上限地逆序取再合并，入参不合法报 22023，非成员仍只得到 NULL；授权不变（只给 authenticated）。投影与读取函数从 202611180003 移到这里。存量评论类事件的正文清除（ADMIN-US-259 步骤三，AC#9）：两张表里发起讨论、回复与编辑评论三种事件详情的 details.body 一个键删去，其余不动（自步骤三起审计详情按命令的白名单收录，不再写正文）",
+      "reversible": false,
+      "previousRelease": "兼容：上一版前端与服务端按参数名只传前六个参数，新参数有缺省值，照常解析到新签名，读到的结果与上一版相同，只是不再含升级前写下的订阅与标记通知已读（ADMIN-US-259 起这两类不再写审计）",
+      "dataImpact": "改数据（一次、不可恢复）：存量的发起讨论、回复与编辑评论事件，热表与归档表里详情的评论正文（details.body）删去，删去的正文不能恢复，评论本身仍在讨论表里（作者删除过的除外）；其余列与其余键不动，只动还带正文的行，重跑时一行不动。另新增索引、替换投影与读取函数；存量的订阅与标记通知已读行留在两张表里，只是不再经读取函数与投影读出；热表 admin_audit 的行级策略未改，登录成员直接读热表仍读得到热表里的这些行（那条策略在 202611160001 先删后建，要排除须在那里改）。建索引与清除正文在迁移事务里短暂锁住两张表的写入",
+      "rollback": "正文清除不回滚、也回滚不了（删去的正文不能恢复；需要原文时只能从执行前的备份另库查阅，不写回审计）。其余部分通常不回滚（上一版兼容）。必须撤销时：DROP FUNCTION public.admin_audit_page(text, text, bigint, integer, text, text, text[], text)，按上一版 202611180003_audit_archive.sql 的写法重建六参数的读取函数与不排除这两类的投影（重新 REVOKE ALL FROM PUBLIC, anon, authenticated, admin_collaboration，再 GRANT 给 authenticated），然后 DROP INDEX public.admin_audit_action、public.admin_audit_actor、public.admin_audit_actor_action、public.admin_audit_visible、admin_private.audit_archive_action、admin_private.audit_archive_actor、admin_private.audit_archive_actor_action、admin_private.audit_archive_visible；撤销后审计页的筛选读取失败。函数回到上一版之后旧引擎又会把评论正文写进新的审计，下次部署这条迁移时再清",
+      "forwardFix": "投影与函数 CREATE OR REPLACE、索引 IF NOT EXISTS、旧签名 DROP IF EXISTS，修正后重跑迁移即可；读取函数的参数表要改时先删旧签名再建（同这里的做法），并与 src/reader.ts 的 auditRows() 一起改；正文清除只删 details.body、只动还带它的行，重跑无害；要清的键改了时与 src/server/audit-details.ts 的白名单一起改"
     }
   ]
 }

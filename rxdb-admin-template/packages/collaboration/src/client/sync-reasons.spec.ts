@@ -300,5 +300,25 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
       reason: '此分支已在另一台设备更新',
       next: '在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支'
     });
+    // 此设备上没有修改（ADMIN-US-256 步骤三）：拉取之后跟到更新后的分支
+    expect(syncDisabledReason('push', { ...ready, branchClosed: 'succeeded', pushable: 0 })).toEqual({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '拉取后跟到更新后的分支'
+    });
+  });
+
+  it('推送对已被接替、更新后的分支也已合并的分支停用：没有修改时写拉取后回到主干，有修改时只写另存为新分支（AC#4，按 ADMIN-US-235 的已合并规则）', () => {
+    const merged = { ...ready, branchClosed: 'succeeded' as const, successorMerged: true };
+    expect(syncDisabledReason('push', merged)).toEqual({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '在「我的修改」页的需要处理里把修改另存为新分支'
+    });
+    expect(syncDisabledReason('push', { ...merged, pushable: 0 })).toEqual({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '拉取后回到主干'
+    });
   });
 });

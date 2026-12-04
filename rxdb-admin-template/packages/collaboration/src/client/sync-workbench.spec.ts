@@ -7,7 +7,8 @@ import {
   type PullRequest,
   type Records,
   type Resolution,
-  type Stage
+  type Stage,
+  type Task
 } from '../model.js';
 import { stagesFor } from '../protection.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
@@ -22,19 +23,22 @@ import {
 import type { CollaborationController } from './controller.js';
 import { subscribeWorkbenchLeaver } from './leave-workbench-entry.js';
 import { localCopyItem, type LocalCopyReport } from './local-copy-repair.js';
-import type { MergedBranch } from './merged-branch.js';
+import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
 import type { PushConfirmInput } from './push-confirm.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
 import type { SubmitDialogInput } from './submit-dialog.js';
+import type { SucceededBranch, SuccessorMovePlan } from './succeeded-branch.js';
 import {
   retryFirstMs,
   retryLimitMs,
   syncActionOf,
   SyncWorkbench,
   syncWorkbenchKeys,
+  type MergedConflictRequest,
+  type MoveConflictRequest,
   type SyncWorkbenchDependencies,
   type UpdateConflictRequest
 } from './sync-workbench.js';
@@ -142,9 +146,68 @@ const updateDone = (plan: UpdatePlan): BranchUpdateResult => ({
   problems: []
 });
 
+/**
+ * 搬到更新后的分支的计划替身（ADMIN-US-256 AC#4）：此设备在「调价」上把办公的说明改成「我的说明」；`conflict` 时更新后的分支也改了说明
+ * （一处同字段冲突），否则没动。三方与冲突由真实的 {@link threeWayOf} / {@link mergeUpdate} 算出。
+ */
+function movePlan(options: { conflict?: boolean; successorHead?: string } = {}): SuccessorMovePlan {
+  const conflict = options.conflict ?? true;
+  const successorHead = options.successorHead ?? 's1-head';
+  const base: Records = { office: category('办公', '旧说明') };
+  const current: Records = { office: category('办公', '我的说明') };
+  const records = threeWayOf(assetSchema, {
+    current,
+    main: { office: category('办公', conflict ? '更新后的说明' : '旧说明') },
+    branchUnits: diffAssets(base, current)
+  });
+  return {
+    taskId: 'task-1',
+    name: '调价',
+    successor: {
+      id: 's1',
+      name: '调价',
+      base: 'main-2',
+      head: successorHead,
+      succeededFrom: 'task-1',
+      originBase: 'base-1'
+    },
+    records,
+    current,
+    touched: ['office'],
+    conflicts: mergeUpdate(assetSchema, records, current, []).conflicts,
+    count: 2,
+    signature: { branchHead: 'remote-head', workingTree: 1, successorHead }
+  };
+}
+
+/**
+ * 逐项选择后搬到新分支的计划替身（ADMIN-US-256 AC#7）：此设备在已合并的「调价」上把办公的说明改成「我的说明」；`conflict` 时本机主干也改了
+ * 说明（一处同字段冲突），否则没动。三方与冲突由真实的 {@link threeWayOf} / {@link mergeUpdate} 算出。
+ */
+function mergedPlan(options: { conflict?: boolean; mainHead?: string } = {}): MergedMovePlan {
+  const conflict = options.conflict ?? true;
+  const base: Records = { office: category('办公', '旧说明') };
+  const current: Records = { office: category('办公', '我的说明') };
+  const records = threeWayOf(assetSchema, {
+    current,
+    main: { office: category('办公', conflict ? '主干的说明' : '旧说明') },
+    branchUnits: diffAssets(base, current)
+  });
+  return {
+    taskId: 'task-1',
+    name: '调价',
+    records,
+    current,
+    touched: ['office'],
+    conflicts: mergeUpdate(assetSchema, records, current, []).conflicts,
+    count: 2,
+    signature: { branchHead: 'remote-head', workingTree: 1, mainHead: options.mainHead ?? 'local-main' }
+  };
+}
+
 /** 团队页替身：分支（云端头）、变更请求、成员与主干保护（缺省需要审核）。 */
 interface FakeSnapshot {
-  tasks: { id: string; head: string }[];
+  tasks: { id: string; head: string; succeededBy?: string | null }[];
   prs: (Pick<PullRequest, 'taskId' | 'status'> & Partial<Pick<PullRequest, 'id' | 'title' | 'description'>>)[];
   members?: { id: string; email: string }[];
   notifications?: Notice[];
@@ -206,6 +269,18 @@ class FakeController extends EventTarget {
   }));
   readonly dismissMerged = vi.fn();
   readonly discardMerged = vi.fn(async () => undefined);
+  /** 逐项选择后搬到新分支（ADMIN-US-256 AC#7）：准备交回的计划（缺省一处同字段冲突）与完成后的去向（已搬走且已关闭） */
+  readonly prepareMergedMove = vi.fn(async (): Promise<MergedMovePlan> => mergedPlan());
+  readonly applyMergedMove = vi.fn<
+    (plan: MergedMovePlan, resolutions: readonly Resolution[]) => Promise<Extract<MergedMove, { state: 'moved' }>>
+  >(async plan => ({ state: 'moved', taskId: 't3', name: '调价（合并后的修改）', count: plan.count, dismissed: true }));
+  /** 已被接替的本机分支（ADMIN-US-256 AC#4）：缺省没有 */
+  readonly succeededBranches = vi.fn((): SucceededBranch[] => []);
+  /** 搬到更新后的分支（ADMIN-US-256 AC#4）：准备交回的计划（缺省一处同字段冲突）与完成后的去向 */
+  readonly prepareMoveToSuccessor = vi.fn(async (): Promise<SuccessorMovePlan> => movePlan());
+  readonly applyMoveToSuccessor = vi.fn<
+    (plan: SuccessorMovePlan, resolutions: readonly Resolution[]) => Promise<{ count: number; name: string }>
+  >(async plan => ({ count: plan.count, name: plan.name }));
   /** 待内核取走的「本机副本需要修复」登记（ADMIN-US-236）：同控制器，取走即清空 */
   localCopyReports: LocalCopyReport[] = [];
   readonly takeLocalCopyReports = vi.fn((): LocalCopyReport[] => this.localCopyReports.splice(0));
@@ -509,6 +584,59 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controller.changed();
     await vi.waitFor(() => expect(workbench.state.pullable).toBe(1));
     expect(controller.pendingPull).toHaveBeenCalledTimes(2);
+  });
+
+  it('↓N：当前分支在另一台设备被更新（团队页里只多了接替分支，主干头与这条分支的头都没变）、接替分支前进或合并、此设备上这条分支有了内容，都重算一次（ADMIN-US-256 AC#4）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    controller.pendingPull.mockResolvedValue(0);
+    controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
+    controller.task = {
+      context: { taskId: 'task-1' },
+      name: '调价',
+      remoteHead: 'branch-1',
+      unpushed: 0,
+      commits: [],
+      uploads: []
+    };
+    const succeeded = (head: string, prs: FakeSnapshot['prs'] = []) =>
+      ({
+        tasks: [
+          { id: 'task-1', head: 'branch-1', succeededBy: 's1' },
+          { id: 's1', head }
+        ],
+        prs,
+        head: 'cloud-1'
+      }) as never;
+    controller.snapshot = { tasks: [{ id: 'task-1', head: 'branch-1' }], prs: [], head: 'cloud-1' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(0));
+    // 设备二不刷新：实时重读的团队页里这条分支已被接替，↓N 不等检查更新就加上接替分支的版本
+    controller.pendingPull.mockResolvedValue(2);
+    controller.snapshot = succeeded('s1-head');
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(2));
+    expect(controller.pendingPull).toHaveBeenCalledTimes(2);
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(controller.pendingPull).toHaveBeenCalledTimes(2);
+    // 接替分支在云端又前进了
+    controller.pendingPull.mockResolvedValue(3);
+    controller.snapshot = succeeded('s1-head-2');
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(3));
+    // 接替分支合并了（拉取回到主干，只计主干）
+    controller.pendingPull.mockResolvedValue(1);
+    controller.snapshot = succeeded('s1-head-2', [{ taskId: 's1', status: 'merged' }]);
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(1));
+    // 此设备上这条分支有了内容：拉取不再跟过去
+    controller.pendingPull.mockResolvedValue(0);
+    controller.task = { ...controller.task, unpushed: 1 };
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(0));
+    expect(controller.pendingPull).toHaveBeenCalledTimes(5);
   });
 
   it('↓N 的上次检查时间：取得时记下；离线时不去服务端、保留上次的数值与时间；换空间时清掉；拉取本身也算一次检查（ADMIN-US-230 AC#6、AC#12）', async () => {
@@ -1392,6 +1520,253 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controller.changed();
     expect(workbench.state.attention).toEqual([]);
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' }));
+  });
+
+  it('已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到新分支先开冲突处理（目标是主干），取消零变化、不交第二段；确认后交第二段并写明搬到哪条分支，条目随之消失、承接的通知标为已读；第二段 changed 时重算、带着选择回到冲突处理；没有冲突时直接搬', async () => {
+    const chosen = [{ key: 'office/description', choice: 'source' as const }];
+    const resolveMergedConflicts = vi.fn<(request: MergedConflictRequest) => Promise<Resolution[] | null>>(
+      async () => null
+    );
+    const { workbench, controllers } = setup({ resolveMergedConflicts });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    const notice = {
+      id: 'n1',
+      userId: 'u1',
+      prId: 'pr-1',
+      threadId: null,
+      candidateId: 'c1',
+      read: false,
+      at: 1,
+      kind: 'change-request' as const,
+      details: {}
+    };
+    controller.snapshot = { tasks: [], prs: [], members: [], notifications: [notice] };
+    const blocked: MergedMove = {
+      state: 'blocked',
+      problems: [{ kind: 'field', entity: 'AssetCategory', recordId: 'office', name: '办公', label: '说明' }]
+    };
+    const entry = {
+      context: { userId: 'u1', teamId: 'team-1', appId: 'app-1', taskId: 'task-1' },
+      name: '调价',
+      createdAt: 3,
+      unpushed: 2,
+      mergedMove: blocked
+    } as TaskEntry;
+    const pr = { id: 'pr-1', taskId: 'task-1', status: 'merged' } as PullRequest;
+    controller.mergedBranches.mockReturnValue([{ entry, pr }]);
+    controller.changed();
+    const [item] = workbench.state.attention;
+    expect(item.actions.map(action => action.id)).toEqual(['move-resolve', 'export', 'discard']);
+    expect([...controller.heldNotices]).toEqual(['n1']);
+    // 取消：零变化，不交第二段，也不走整批搬的那条
+    expect(await workbench.attend(item, 'move-resolve')).toEqual({
+      kind: 'success',
+      message: '已取消：修改原样留在这条分支上'
+    });
+    expect(controller.prepareMergedMove).toHaveBeenCalledWith('task-1');
+    expect(resolveMergedConflicts).toHaveBeenCalledWith(
+      expect.objectContaining({ resolutions: [], current: true, plan: expect.objectContaining({ taskId: 'task-1' }) })
+    );
+    expect(controller.applyMergedMove).not.toHaveBeenCalled();
+    expect(controller.moveMerged).not.toHaveBeenCalled();
+    expect(workbench.state.attention).toEqual([item]);
+    // 确认：交第二段；第一次被以 changed 拒绝（本机主干此间又前进了），重算之后带着选择回到冲突处理、标待重新确认
+    resolveMergedConflicts.mockResolvedValue(chosen);
+    controller.applyMergedMove.mockRejectedValueOnce(new CollaborationError('changed', '已重新计算'));
+    controller.prepareMergedMove
+      .mockResolvedValueOnce(mergedPlan())
+      .mockResolvedValueOnce(mergedPlan({ mainHead: 'local-main-2' }));
+    expect(await workbench.attend(item, 'move-resolve')).toEqual({
+      kind: 'success',
+      message: '已把 2 项修改搬到分支「调价（合并后的修改）」'
+    });
+    expect(resolveMergedConflicts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ resolutions: chosen, current: false })
+    );
+    expect(controller.applyMergedMove).toHaveBeenCalledTimes(2);
+    expect(controller.applyMergedMove).toHaveBeenLastCalledWith(
+      expect.objectContaining({ signature: expect.objectContaining({ mainHead: 'local-main-2' }) }),
+      chosen
+    );
+    // 搬完：已合并分支记为已搬走且已关闭，条目随之消失（不出现「已搬走」那一种）
+    const moved: MergedMove = { state: 'moved', taskId: 't3', name: '调价（合并后的修改）', count: 2, dismissed: true };
+    controller.mergedBranches.mockReturnValue([{ entry: { ...entry, unpushed: 0, mergedMove: moved }, pr }]);
+    controller.changed();
+    expect(workbench.state.attention).toEqual([]);
+    // 同一事件只进一个入口：条目承接的那条合并通知不再回到未读，随条目消失标为已读
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' }));
+    // 没有冲突：不开冲突处理，直接搬
+    resolveMergedConflicts.mockClear();
+    controller.prepareMergedMove.mockResolvedValueOnce(mergedPlan({ conflict: false }));
+    expect(await workbench.attend(item, 'move-resolve')).toMatchObject({ kind: 'success' });
+    expect(resolveMergedConflicts).not.toHaveBeenCalled();
+    expect(controller.applyMergedMove).toHaveBeenLastCalledWith(expect.anything(), []);
+    // 其余失败交回说法
+    controller.prepareMergedMove.mockRejectedValueOnce(
+      new CollaborationError('behind', '先拉取主干的新版本，再搬到新分支')
+    );
+    expect(await workbench.attend(item, 'move-resolve')).toEqual({
+      kind: 'failure',
+      message: '没有完成：先拉取主干的新版本，再搬到新分支'
+    });
+  });
+
+  it('当前分支在云端被接替时状态为 succeeded、推送以 branch-closed 停用、没有更新分支入口；有未推送修改时需要处理里现算一条 succeeded 条目，重复重算不重复（ADMIN-US-256 AC#4）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    controller.task = { ...controller.task!, behind: 2 };
+    controller.snapshot = {
+      tasks: [
+        { id: 'task-1', head: 'remote-head', succeededBy: 's1' },
+        { id: 's1', head: 's1-head', succeededBy: null }
+      ],
+      prs: []
+    };
+    const entry = {
+      context: { userId: 'u1', teamId: 't1', appId: 'assets', taskId: 'task-1' },
+      name: '调价',
+      createdAt: 3,
+      unpushed: 0,
+      uploads: []
+    } as unknown as TaskEntry;
+    controller.succeededBranches.mockReturnValue([{ entry, successor: { id: 's1' } as Task, merged: false }]);
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.branch).toEqual({ id: 'task-1', name: '调价', state: 'succeeded', unpushed: 2, behind: 2 });
+    expect(workbench.state.pushDisabledReason).toMatchObject({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支'
+    });
+    expect(workbench.state.pullDisabledReason).toBeNull();
+    expect(workbench.state.mainAction).toBeNull();
+    const succeeded = () => workbench.state.attention.filter(item => item.kind === 'succeeded');
+    expect(succeeded()).toEqual([
+      expect.objectContaining({ id: 'succeeded:task-1', branchId: 'task-1', values: { v0: 2 } })
+    ]);
+    controller.changed();
+    controller.changed();
+    expect(succeeded()).toHaveLength(1);
+    // 云端没有被接替：照常按已推送
+    controller.snapshot = { tasks: [{ id: 'task-1', head: 'remote-head', succeededBy: null }], prs: [] };
+    controller.succeededBranches.mockReturnValue([]);
+    controller.changed();
+    expect(workbench.state.branch?.state).toBe('pushed');
+    expect(succeeded()).toEqual([]);
+  });
+
+  it('当前分支被接替、最后那条接替分支也已合并：位置带 successorMerged，推送的停用原因按已合并规则写（没有修改时拉取后回到主干，有修改时另存）；需要处理只给另存（ADMIN-US-256 AC#4）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    controller.snapshot = {
+      tasks: [
+        { id: 'task-1', head: 'remote-head', succeededBy: 's1' },
+        { id: 's1', head: 's1-head', succeededBy: null }
+      ],
+      prs: [{ taskId: 's1', status: 'merged' }]
+    };
+    const entry = {
+      context: { userId: 'u1', teamId: 't1', appId: 'assets', taskId: 'task-1' },
+      name: '调价',
+      createdAt: 3,
+      unpushed: 0,
+      uploads: []
+    } as unknown as TaskEntry;
+    controller.succeededBranches.mockReturnValue([{ entry, successor: { id: 's1' } as Task, merged: true }]);
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.branch).toMatchObject({ id: 'task-1', state: 'succeeded', successorMerged: true });
+    expect(workbench.state.pushDisabledReason).toMatchObject({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '在「我的修改」页的需要处理里把修改另存为新分支'
+    });
+    const item = workbench.state.attention.find(value => value.kind === 'succeeded')!;
+    expect(item.actions.map(action => action.id)).toEqual(['fork']);
+    // 最后那条没有合并：位置上没有这个键
+    controller.succeededBranches.mockReturnValue([{ entry, successor: { id: 's1' } as Task, merged: false }]);
+    controller.changed();
+    expect(workbench.state.branch).toMatchObject({ id: 'task-1', state: 'succeeded' });
+    expect(workbench.state.branch).not.toHaveProperty('successorMerged');
+    expect(workbench.state.pushDisabledReason?.next).toBe(
+      '在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支'
+    );
+  });
+
+  it('已被接替的分支（ADMIN-US-256 AC#4）：搬到更新后的分支先开冲突处理（目标是更新后的分支），取消零变化、不交第二段；确认后交第二段并写明搬了几项；第二段 changed 时重算、带着选择回到冲突处理；没有冲突时直接搬；另存沿用另存为新分支', async () => {
+    const chosen = [{ key: 'office/description', choice: 'source' as const }];
+    const resolveMoveConflicts = vi.fn<(request: MoveConflictRequest) => Promise<Resolution[] | null>>(
+      async () => null
+    );
+    const { workbench, controllers } = setup({ resolveMoveConflicts });
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b']);
+    controller.snapshot = { tasks: [{ id: 'task-1', head: 'remote-head', succeededBy: 's1' }], prs: [] };
+    const entry = {
+      context: { userId: 'u1', teamId: 't1', appId: 'assets', taskId: 'task-1' },
+      name: '调价',
+      createdAt: 3,
+      unpushed: 2,
+      uploads: []
+    } as unknown as TaskEntry;
+    controller.succeededBranches.mockReturnValue([{ entry, successor: { id: 's1' } as Task, merged: false }]);
+    controller.changed();
+    const item = workbench.state.attention.find(value => value.kind === 'succeeded')!;
+    // 取消：零变化，不交第二段
+    expect(await workbench.attend(item, 'move-successor')).toEqual({
+      kind: 'success',
+      message: '已取消：修改原样留在这条分支上'
+    });
+    expect(controller.prepareMoveToSuccessor).toHaveBeenCalledWith('task-1');
+    expect(resolveMoveConflicts).toHaveBeenCalledWith(
+      expect.objectContaining({ resolutions: [], current: true, plan: expect.objectContaining({ taskId: 'task-1' }) })
+    );
+    expect(controller.applyMoveToSuccessor).not.toHaveBeenCalled();
+    // 确认：交第二段；第一次被以 changed 拒绝（更新后的分支此间又前进了），重算之后带着选择回到冲突处理、标待重新确认
+    resolveMoveConflicts.mockResolvedValue(chosen);
+    controller.applyMoveToSuccessor.mockRejectedValueOnce(new CollaborationError('changed', '已重新计算'));
+    controller.prepareMoveToSuccessor
+      .mockResolvedValueOnce(movePlan())
+      .mockResolvedValueOnce(movePlan({ successorHead: 's1-head-2' }));
+    expect(await workbench.attend(item, 'move-successor')).toEqual({
+      kind: 'success',
+      message: '已把 2 项修改搬到更新后的分支「调价」，还没有推送'
+    });
+    expect(resolveMoveConflicts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ resolutions: chosen, current: false })
+    );
+    expect(controller.applyMoveToSuccessor).toHaveBeenCalledTimes(2);
+    expect(controller.applyMoveToSuccessor).toHaveBeenLastCalledWith(
+      expect.objectContaining({ signature: expect.objectContaining({ successorHead: 's1-head-2' }) }),
+      chosen
+    );
+    // 没有冲突：不开冲突处理，直接搬
+    resolveMoveConflicts.mockClear();
+    controller.prepareMoveToSuccessor.mockResolvedValueOnce(movePlan({ conflict: false }));
+    expect(await workbench.attend(item, 'move-successor')).toMatchObject({ kind: 'success' });
+    expect(resolveMoveConflicts).not.toHaveBeenCalled();
+    expect(controller.applyMoveToSuccessor).toHaveBeenLastCalledWith(expect.anything(), []);
+    // 其余失败交回说法，条目原样
+    controller.prepareMoveToSuccessor.mockRejectedValueOnce(
+      new CollaborationError('behind', '先拉取主干的新版本，再把修改搬到更新后的分支')
+    );
+    expect(await workbench.attend(item, 'move-successor')).toEqual({
+      kind: 'failure',
+      message: '没有完成：先拉取主干的新版本，再把修改搬到更新后的分支'
+    });
+    // 另存为新分支：沿用 ADMIN-US-232 的另存
+    expect(await workbench.attend(item, 'fork', { name: '调价（分叉）' })).toMatchObject({ kind: 'success' });
+    expect(controller.fork).toHaveBeenCalledWith('调价（分叉）');
   });
 
   it('权限变化条目承接这次降权的角色变更通知：写明调整人、通知页不单列；恢复编辑权条目消失时把它标为已读（账号级），之后的通知照常列出（ADMIN-US-233 AC#1、AC#3）', async () => {

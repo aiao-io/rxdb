@@ -148,8 +148,13 @@ const branchStates: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> 
   local: '仅在此设备',
   pushed: '已推送',
   'in-review': '审核中',
-  merged: '已合并'
+  merged: '已合并',
+  // 已被接替（ADMIN-US-256 AC#4，C09 的词）：同一账号在另一台设备上更新了这条分支
+  succeeded: '已被接替'
 };
+
+/** 要在条目所在的分支上做的动作：另存、放弃并跟上（ADMIN-US-232）与搬到更新后的分支（ADMIN-US-256 AC#4）。 */
+const onBranchActions: ReadonlySet<string> = new Set(['fork', 'discard-follow', 'move-successor']);
 
 /** 最近活动的方向。 */
 const directions: Readonly<Record<SyncActivity['command'], string>> = {
@@ -309,8 +314,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (view.attending) return tx('正在处理另一项，结束后可用');
     // 本机副本需要修复（ADMIN-US-236）：搬到新分支、重新载入与继续修复的停用原因由内核判定（与执行时再判的是同一个）
     if (item.kind === 'local-copy') return workbench.localCopyBlocked(item, action.id);
-    if (action.id !== 'fork' && action.id !== 'discard-follow') return null;
-    // 另存与放弃并跟上都要在这条分支上做：要从它的历史另起分支、导入云端版本
+    if (!onBranchActions.has(action.id)) return null;
+    // 另存、放弃并跟上与搬到更新后的分支（ADMIN-US-256）都要在这条分支上做：要从它的历史另起分支、导入云端版本
     if (item.branchId !== state.branch?.id)
       return tx('先在分支菜单里切到分支「{v0}」，再在这里处理', { v0: item.branchName ?? '' });
     const pending = state.attention.some(
@@ -318,8 +323,22 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     return pending ? tx('这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条') : null;
   };
+  /** 本页有没有未保存的输入：有时拦下（交给控制器写明原因），焦点回到表单（AC#11）。 */
+  const savedBefore = (): boolean => {
+    try {
+      controller.ensureSaved();
+      return true;
+    } catch (error) {
+      void controller.failure(error);
+      focusOpenForm();
+      return false;
+    }
+  };
   /** 点了条目上的一个动作：另存、放弃并跟上、搬到新分支与不带版本的重新发送先开确认框，其余直接执行。 */
   const attend = async (item: AttentionItem, action: AttentionAction, opener: HTMLElement) => {
+    // 搬到更新后的分支（ADMIN-US-256 AC#4）会换到接替分支，逐项选择后搬到新分支（AC#7）会换到新分支：开始前同样先拦本页的未保存输入；
+    // 不弹确认框，有冲突时由内核开冲突处理
+    if ((action.id === 'move-successor' || action.id === 'move-resolve') && !savedBefore()) return;
     if (
       action.id === 'fork' ||
       action.id === 'discard-follow' ||

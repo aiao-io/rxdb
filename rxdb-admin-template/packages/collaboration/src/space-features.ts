@@ -165,7 +165,8 @@ const page: SpaceDenial = { kind: 'page' };
  */
 export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
   {
-    // 浏览：进入工作台、实体页与历史页等只读页面、拉取、「我的修改」页；读取投影与下发函数按成员关系过滤，每条命令先核 read
+    // 浏览：进入工作台、实体页、历史页与审计页（ADMIN-US-259）等只读页面、拉取、「我的修改」页；读取投影与下发函数按成员关系过滤，
+    // 每条命令先核 read
     key: 'browse',
     requires: [r()],
     objects: [],
@@ -173,7 +174,7 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: [],
     reads: [],
     layers: ['menu', 'route', 'page'],
-    entries: ['space-my-changes', 'space-history', 'space-notifications', 'space-entity-nav-link']
+    entries: ['space-my-changes', 'space-history', 'space-notifications', 'space-entity-nav-link', 'space-audit']
   },
   {
     // 浏览变更请求：侧栏「变更请求」、变更请求页与其中的订阅

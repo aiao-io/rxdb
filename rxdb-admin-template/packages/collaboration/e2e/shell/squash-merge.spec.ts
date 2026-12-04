@@ -185,7 +185,7 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
   const main = await mainRecords(yi, fixture, space);
   for (const name of names) expect(main).toContain(name);
   // 历史：这一版本写「合并：调价」，人物只标合并人乙，没有服务端的英文前缀
-  await openView(yi, '历史与审计');
+  await openView(yi, '历史');
   const item = yi.locator(`details[data-commit-id="${after.head}"]`);
   const summary = item.locator(':scope > summary');
   await expect(summary).toContainText('合并：调价');

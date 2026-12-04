@@ -39,6 +39,7 @@ import { protectionOf } from '../protection.js';
 import { mergeRecords } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
+import { auditSentence, describeAudit } from './audit-text.js';
 import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
@@ -1830,9 +1831,17 @@ export class PullRequestView {
     if (!events) details.append(loading());
     else {
       const list = element('ul', '', 'mt-2 space-y-1 text-xs text-base-content/70');
+      const data = this.controller.snapshot;
+      const context = {
+        members: data?.members ?? [],
+        user: this.controller.user,
+        prs: data?.prs ?? [],
+        tasks: data?.tasks ?? []
+      };
+      // 做了什么取审计事件文案登记表的句子（ADMIN-US-259），与审计页同一份
       events.forEach(event => {
-        const entry = element('li', `${this.who(event.actorId)} · ${tx(auditLabel(event.action))} · `, '', true);
-        entry.append(timeElement(event.at));
+        const entry = element('li', `${this.who(event.actorId)} · `, '', true);
+        entry.append(auditSentence(describeAudit(event, context)), ' · ', timeElement(event.at));
         list.append(entry);
       });
       details.append(list);
@@ -2198,46 +2207,6 @@ function reviewLabel(decision: string): string {
     : decision === 'request_changes' ? '退回修改'
     : decision
   );
-}
-
-/** 审计动作（即命令类型）在界面上的写法；不认识的动作原样显示。 */
-export const auditLabels: Record<string, string> = {
-  bootstrap: '初始化工作台',
-  invite: '创建邀请',
-  revoke_invite: '撤销邀请',
-  accept_invite: '接受邀请',
-  decline_invite: '拒绝邀请',
-  member: '更新成员权限',
-  // 退出工作台（ADMIN-US-272）；ADMIN-US-259 交付时并入审计动作登记表
-  leave: '退出工作台',
-  policy: '更新主干保护',
-  schema: '登记数据模式',
-  task: '新建分支',
-  fork: '另存为新分支',
-  // 更新分支的接替登记（ADMIN-US-256）：被接替的分支停在「已被接替」，接替分支从新起点继续
-  succeed: '更新分支',
-  upload: '推送版本',
-  pr: '创建变更请求',
-  submit: '送审',
-  pr_state: '更改变更请求状态',
-  subscribe: '订阅通知',
-  // 打开即重算、「刷新合并预览」与按所选重新生成都是这一条命令；操作者一栏写明是谁刷新的（ADMIN-US-262）
-  candidate: '刷新合并预览',
-  review: '审核',
-  dismiss: '撤销阻塞意见',
-  merge: '合并到主干',
-  // 一键合并到主干（ADMIN-US-262 步骤四）：建变更请求、生成合并预览与合并在同一条命令里
-  merge_branch: '合并到主干',
-  thread: '发表评论',
-  reply: '回复讨论',
-  edit_comment: '编辑评论',
-  resolve_thread: '处理讨论',
-  read_notice: '阅读通知'
-};
-
-/** 审计动作的中文原文（未翻译）。 */
-export function auditLabel(action: string): string {
-  return auditLabels[action] ?? action;
 }
 
 /**

@@ -516,6 +516,46 @@ describe('更新分支的结果提示（ADMIN-US-256）', () => {
   });
 });
 
+describe('更新分支的结果提示里的更新前的历史（ADMIN-US-256 步骤三，AC#3）', () => {
+  it('已推送的分支更新完成：结果提示里有「更新前的历史」，打开原分支的只读历史；内核不给打开动作、或仅在此设备的分支（没有原分支）时没有', () => {
+    const done: BranchUpdateResult = {
+      outcome: 'done',
+      kind: 'pushed',
+      branch: '调价',
+      versions: 3,
+      empty: false,
+      offline: false,
+      priorTaskId: 'task-1',
+      fetched: 0,
+      problems: []
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    const workbench = source({});
+    const priorHistory = vi.fn();
+    mountSyncGroup(host, {
+      workbench: {
+        get state() {
+          return workbench.fake.state;
+        },
+        subscribe: listener => workbench.fake.subscribe(listener),
+        priorHistory
+      }
+    });
+    workbench.fake.set({}, { branchUpdate: done });
+    const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+    const entry = q('branch-update-result')!.querySelector<HTMLButtonElement>('[data-testid="branch-prior-history"]')!;
+    expect(entry.textContent).toBe('更新前的历史');
+    entry.click();
+    expect(priorHistory).toHaveBeenCalledWith('task-1');
+    workbench.fake.set({}, { branchUpdate: { ...done, kind: 'local', priorTaskId: null } });
+    expect(q('branch-update-result')!.querySelector('[data-testid="branch-prior-history"]')).toBeNull();
+    const bare = mount();
+    bare.workbench.fake.set({}, { branchUpdate: done });
+    expect(bare.q('branch-update-result')!.querySelector('[data-testid="branch-prior-history"]')).toBeNull();
+  });
+});
+
 describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () => {
   it('当前分支分叉：按钮停在推送态并按 diverged 停用（有待拉取也不越过它），读出原因；旁边给出前往「我的修改」页需要处理的入口（AC#1、AC#10）', () => {
     const navigate = vi.fn();

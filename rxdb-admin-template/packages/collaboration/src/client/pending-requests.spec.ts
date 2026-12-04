@@ -181,6 +181,26 @@ describe('待确认请求（ADMIN-US-232）', () => {
     expect(commandName('succeed')).toBe('更新分支');
   });
 
+  it('更新分支（ADMIN-US-256）反方向：同一条分支上待确认的推送、另存、合并、送审、一键合并与接替登记拦下新的接替登记与本机的更新分支；其他分支、不会拦同分支命令的记录不拦', () => {
+    for (const type of ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed']) {
+      const pending = request({ type });
+      for (const next of ['succeed', 'update']) {
+        expect(blocksCommand(pending, next, 'branch-a')).toBe(true);
+        expect(blocksCommand(pending, next, 'branch-b')).toBe(false);
+      }
+    }
+    expect(blocksCommand(request({ type: 'review', range: null }), 'succeed', 'branch-a')).toBe(false);
+    expect(blocksCommand(request({ type: 'thread', branchId: null, range: null }), 'update', 'branch-a')).toBe(false);
+  });
+
+  it('搬到更新后的分支（ADMIN-US-256 步骤三）只作为被拦的一方：同一条分支上待确认的推送、另存、合并、送审、一键合并与接替登记拦下它；别的分支、不会拦同分支命令的记录不拦', () => {
+    for (const type of ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed']) {
+      expect(blocksCommand(request({ type }), 'move-successor', 'branch-a')).toBe(true);
+      expect(blocksCommand(request({ type }), 'move-successor', 'branch-b')).toBe(false);
+    }
+    expect(blocksCommand(request({ type: 'review', range: null }), 'move-successor', 'branch-a')).toBe(false);
+  });
+
   it('接替登记的待确认记录只存幂等键、新分支标识与版本范围：不存版本内容，版本范围从新起点到重放存成的版本；重放为空时没有版本范围', () => {
     const commits = [{ commitId: 'h1' }];
     const sent = {

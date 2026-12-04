@@ -15,6 +15,7 @@ import { canonical } from '../records.js';
 import { rolePresets } from '../roles.js';
 import { parseSchemaManifest } from '../schema.js';
 import { authorize, editTask, taskFor } from './access.js';
+import { auditDetails, bootstrapDetails, isAudited } from './audit-details.js';
 import { discussionCommand, discussionPlan, notify, notifyOutcome } from './discussion.js';
 import { governanceCommand, governancePlan } from './governance.js';
 import { membershipCommand, stateReplay } from './membership.js';
@@ -98,7 +99,8 @@ export function bootstrap(
         // 初始化的幂等比对用的是治理行的 bootstrap_key 列（成员与专用角色都读不到），不靠这里。
         operationId: env.id(),
         at: env.now,
-        details: { initialAdminId: input.admin.id, protection }
+        // 详情记下初始档与初始管理员的脱敏邮箱快照（ADMIN-US-259）
+        details: bootstrapDetails(input.admin, protection)
       }
     ]
   };
@@ -173,14 +175,16 @@ export function execute(
   // 同一事件对同一人只写一条（ADMIN-US-262）：命令里已按类别收到通知的成员不再收订阅者的通用通知
   const specific = new Set(next.notifications.slice(written).map(notice => notice.userId));
   if (noticed !== null) notify(next, user.id, noticed, null, env, specific);
-  next.audit.push({
-    id: env.id(),
-    actorId: user.id,
-    action: command.type,
-    operationId: command.operationId,
-    at: env.now,
-    details: auditDetails(command, result)
-  });
+  // 订阅与标记通知已读不写审计（ADMIN-US-259）：回执、修订号与通知照常。详情按命令的白名单收录，快照从执行之后的局部状态算出
+  if (isAudited(command))
+    next.audit.push({
+      id: env.id(),
+      actorId: user.id,
+      action: command.type,
+      operationId: command.operationId,
+      at: env.now,
+      details: auditDetails(next, user, command, result)
+    });
   next.receipts[command.operationId] = {
     operationId: command.operationId,
     actorId: user.id,
@@ -231,24 +235,6 @@ function registrationPrint(register: Extract<Command, { type: 'upload' }>['regis
   const { originBase, ...rest } = register;
   return originBase === null || originBase === undefined ? rest : register;
 }
-/**
- * 审计详情会随摘要与审计分页发给所有可读成员，并写入成员可读的 admin_audit，因此不收录：
- * 邀请令牌摘要（tokenHash）、受邀邮箱（email，只有管理者能经摘要的 invitations 查看）、完整提交内容（commits）、
- * 数据模式清单全文（schema，结果里的 schemaVersion 足以定位，清单经只读接口按版本读取）、
- * 候选的冲突选择（resolutions，最多一万条、自定义取值不限大小，只记条数 `resolutionCount`；选择内容完整存在候选里，
- * 结果里的候选 ID 足以定位）。
- * 邀请授予的权限与有效期有意保留：它们是授权变更的问责记录，与成员命令记下的新权限一样对全体可读成员公开。
- * 各命令的 result 本身不含邮箱，原样保留；合并改动的记录前后值不在 result 里，只由变更表（admin_changes）承载，
- * 审计因此不随单次合并的改动量增长。
- */
-const auditExcluded = ['tokenHash', 'email', 'commits', 'schema', 'resolutions'];
-function auditDetails(command: Command, result: Record<string, unknown>): Record<string, unknown> {
-  const details: Record<string, unknown> = { ...command, result };
-  for (const key of auditExcluded) delete details[key];
-  if (command.type === 'candidate') details['resolutionCount'] = command.resolutions.length;
-  return details;
-}
-
 const threadActions = ['thread', 'reply', 'resolve_thread', 'edit_comment'];
 const text = (value: unknown) => (typeof value === 'string' ? value : null);
 /** 命令结果里的变更请求标识（一键合并到主干的变更请求由服务端新建，只在结果里）。 */

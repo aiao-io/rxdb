@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
 import { CollaborationError } from '../model.js';
 import { diffAssets } from '../schema.testing.js';
-import { parseCommand } from './input.js';
+import { commandTypes, parseCommand, systemAuditActions, unauditedCommands } from './input.js';
 
 /** 解析并返回错误码；解析通过时返回 `none`。 */
 function codeOf(value: unknown): string {
@@ -280,5 +280,41 @@ describe('分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二）
     }
     for (const command of others) expect(codeOf({ ...command, name: '名称' }), command.type).toBe('invalid');
     expect(codeOf(Object.fromEntries(Object.entries(rename).filter(([name]) => name !== 'name')))).toBe('invalid');
+  });
+});
+
+describe('审计事件的全集清单（ADMIN-US-259 步骤一）', () => {
+  it('命令类型清单就是解析器认得的全部命令，冻结、不重复；清单之外的类型解析即拒绝', () => {
+    expect(Object.isFrozen(commandTypes)).toBe(true);
+    expect(new Set(commandTypes).size).toBe(commandTypes.length);
+    expect(commandTypes).toEqual(
+      expect.arrayContaining([
+        'invite',
+        'leave',
+        'succeed',
+        'rename_task',
+        'archive_task',
+        'restore_task',
+        'delete_task',
+        'submit',
+        'merge_branch',
+        'subscribe',
+        'read_notice',
+        'merge'
+      ])
+    );
+    // 每一种都过得了「操作受支持」这一关：缺字段时以「请求字段不合法」拒绝，而不是「操作不受支持」
+    for (const type of commandTypes)
+      expect(() => parseCommand({ type, operationId: 'op', unexpected: true }), type).toThrow('请求字段不合法');
+    expect(() => parseCommand({ type: 'bootstrap', operationId: 'op' })).toThrow('操作不受支持');
+  });
+
+  it('不写审计的命令只有订阅与标记通知已读，都在命令清单里；不经命令产生的审计动作只有初始化，不在命令清单里', () => {
+    expect(unauditedCommands).toEqual(['subscribe', 'read_notice']);
+    expect(Object.isFrozen(unauditedCommands)).toBe(true);
+    expect(unauditedCommands.every(type => commandTypes.includes(type))).toBe(true);
+    expect(systemAuditActions).toEqual(['bootstrap']);
+    expect(Object.isFrozen(systemAuditActions)).toBe(true);
+    expect(systemAuditActions.some(action => (commandTypes as readonly string[]).includes(action))).toBe(false);
   });
 });

@@ -1,0 +1,567 @@
+/**
+ * 审计事件文案登记表（ADMIN-US-259）：以审计的动作名为键，每项给出类别与一个渲染函数，把一条审计事件写成看得懂的一句话。
+ *
+ * @remarks
+ * 登记表的键恰好是完备性的全集：服务端的命令类型（`server/input.ts` 的 `commandTypes`），减去不写审计的命令（订阅与标记通知已读），
+ * 加上不经命令产生的审计动作（初始化）。新增命令而不登记，类型检查与 `audit-text.spec.ts` 的完备性测试都失败。读到登记表里没有的
+ * 动作（新服务端先于新前端上线时会出现）原样呈现为「未登记的事件」加动作名，不吞条目——这不是兜底：漏登记在合入之前就被完备性测试挡住。
+ * 句子里的用户录入内容（分支名、变更请求标题、理由、邮箱）原样显示、带 `data-user-content`；评论正文不进句子（步骤三起审计详情里也没有）。
+ * 对象名称先取事件里记下的名称（命令自带的名称与标题、改名前后的值，以及写入时的快照 `details.snapshot`），其次取当前已读到的名称，都没有时
+ * 显示短标识；改前的值只在事件里有时才写（升级前写下的事件没有）。人：有效成员写当前邮箱，已不在成员列表里的写写入时记下的脱敏邮箱
+ * （操作者另标「已离开」），升级前没有记下的写「已离开的成员」加短标识；受邀人只有脱敏邮箱。
+ */
+import { protectionLevelWords } from '../glossary.js';
+import type { Audit, Command, Member, Permission, PullRequest, Stage, Task } from '../model.js';
+import { permissions } from '../model.js';
+import { protectionOf, type ProtectionLevel } from '../protection.js';
+import { roleIds, roleLabel, roleOf, type Role } from '../roles.js';
+import { code, element, userElement } from './elements.js';
+import { shortId } from './format.js';
+import { tx } from './translate.js';
+
+/** 审计的六个类别（客户端概念，筛选时展开成动作名清单）。 */
+export type AuditCategory = 'workbench' | 'members' | 'branches' | 'requests' | 'main' | 'discussion';
+
+/** 六个类别，按侧栏筛选里的顺序。 */
+export const auditCategories: readonly AuditCategory[] = Object.freeze([
+  'workbench',
+  'members',
+  'branches',
+  'requests',
+  'main',
+  'discussion'
+] as const);
+
+/** 类别的名称（中文原文，经词条表翻译）。 */
+export const auditCategoryLabels: Readonly<Record<AuditCategory, string>> = Object.freeze({
+  workbench: '工作台',
+  members: '成员与邀请',
+  branches: '分支',
+  requests: '变更请求与审核',
+  main: '进入主干',
+  discussion: '讨论'
+});
+
+/** 要登记文案的审计动作：写审计的命令（订阅与标记通知已读之外的全部命令）与初始化。 */
+export type AuditAction = Exclude<Command['type'], 'subscribe' | 'read_notice'> | 'bootstrap';
+
+/** 渲染所需的上下文：成员（解析人名）、当前用户，以及当前已读到的变更请求与分支（解析对象名称）。 */
+export interface AuditContext {
+  readonly members: readonly Pick<Member, 'id' | 'email'>[];
+  readonly user?: { readonly id: string; readonly email: string } | null;
+  readonly prs: readonly Pick<PullRequest, 'id' | 'title'>[];
+  readonly tasks: readonly Pick<Task, 'id' | 'name'>[];
+}
+
+/** 句子里的一个取值：已翻译的产品文案，或原样显示的用户内容（`user`）。 */
+export interface AuditValue {
+  readonly text: string;
+  readonly user: boolean;
+}
+
+/** 一句话：词条模板（中文原文）与各占位符的取值。 */
+export interface AuditSentence {
+  readonly template: string;
+  readonly values: Readonly<Record<string, AuditValue>>;
+}
+
+/** 改前与改后；改前为 null 表示事件里没有记下（升级前写下的事件）。 */
+export interface AuditChange {
+  readonly from: AuditValue | null;
+  readonly to: AuditValue;
+}
+
+/** 一条事件的呈现：是否已登记、类别、句子、改前与改后，以及整句的纯文本（已翻译）。 */
+export interface AuditDescription {
+  readonly action: string;
+  readonly registered: boolean;
+  readonly category: AuditCategory | null;
+  readonly sentence: AuditSentence;
+  readonly change: AuditChange | null;
+  readonly text: string;
+}
+
+/** 登记表的一项：类别与渲染函数。 */
+export interface AuditEntryText {
+  readonly category: AuditCategory;
+  readonly render: (event: Audit, context: AuditContext) => AuditRendered;
+}
+
+/** 渲染函数的结果：句子，以及可选的改前与改后。 */
+export interface AuditRendered {
+  readonly sentence: AuditSentence;
+  readonly change?: AuditChange;
+}
+
+/** 事件里提到的一个人的呈现：有效成员（当前邮箱）、写入时记下了称呼的已离开成员（脱敏邮箱），或没有记下称呼的已离开成员。 */
+export interface AuditPerson {
+  readonly text: string;
+  readonly state: 'member' | 'departed' | 'departed-unknown';
+}
+
+/** 操作者的呈现：在 {@link AuditPerson} 之外还可能是部署身份，或拒绝邀请的受邀人。 */
+export interface AuditActor {
+  readonly text: string;
+  readonly state: AuditPerson['state'] | 'deploy' | 'invitee';
+  /** 部署身份这次运行的标识（技术详情里列出） */
+  readonly run?: string;
+}
+
+/** 句子与改前改后之间的连接（经词条表：中文是全角冒号，英文是冒号加空格）。 */
+const joint = '{v0}：{v1}';
+
+/** 部署身份的执行者标识前缀（ADMIN-US-248 定下写法）。 */
+const deployPrefix = 'deploy:';
+
+/** 主干保护三档的档名（取自术语表）。 */
+const levelNames: Readonly<Record<ProtectionLevel, string>> = Object.freeze({
+  none: protectionLevelWords.none.zh,
+  review: protectionLevelWords.review.zh,
+  staged: protectionLevelWords.stages.zh
+});
+
+/** 技术详情里列出的对象标识键（命令字段与结果里的）。 */
+const objectKeys = [
+  'id',
+  'taskId',
+  'prId',
+  'threadId',
+  'commentId',
+  'userId',
+  'reviewerId',
+  'candidateId',
+  'invitationId'
+];
+
+const user = (text: string): AuditValue => ({ text, user: true });
+const product = (text: string): AuditValue => ({ text: tx(text), user: false });
+const said = (template: string, values: Record<string, AuditValue> = {}, change?: AuditChange): AuditRendered => ({
+  sentence: { template, values },
+  ...(change ? { change } : {})
+});
+
+/** 对象里的一个键：是普通对象时取它，否则为 null。 */
+function recordOf(record: unknown, key: string): Record<string, unknown> | null {
+  if (typeof record !== 'object' || record === null) return null;
+  const value = (record as Record<string, unknown>)[key];
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ?
+      (value as Record<string, unknown>)
+    : null;
+}
+/** 对象里的一个文本键；不是文本时为 null。 */
+function textOf(record: unknown, key: string): string | null {
+  if (typeof record !== 'object' || record === null) return null;
+  const value = (record as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : null;
+}
+const resultOf = (event: Audit) => recordOf(event.details, 'result');
+/** 写入时记下的快照（`AuditSnapshot`，步骤三起写入；升级前的事件没有）里的一项。 */
+const recorded = (event: Audit, key: string) => textOf(recordOf(event.details, 'snapshot'), key);
+
+/** 一组合法的权限；不是权限集合时为 null。 */
+function permissionsOf(value: unknown): Permission[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.every(item => (permissions as readonly unknown[]).includes(item)) ? (value as Permission[]) : null;
+}
+/** 权限集合对应的角色名（不等于任何预设时是「自定义」）。 */
+function roleValue(value: unknown): AuditValue | null {
+  const granted = permissionsOf(value);
+  return granted ? product(roleLabel(roleOf(granted))) : null;
+}
+/** 档位对应的档名；不认识的取值为 null。 */
+function levelValue(level: string | null): AuditValue | null {
+  return level !== null && Object.hasOwn(levelNames, level) ? product(levelNames[level as ProtectionLevel]) : null;
+}
+/** 由阶段配置推导的档名（升级前的主干保护事件结果里没有档位，命令里的阶段就是改后的配置）。 */
+function stagesValue(value: unknown): AuditValue | null {
+  return Array.isArray(value) ? product(auditProtectionName(value as Stage[])) : null;
+}
+/**
+ * 一份阶段配置对应的主干保护档名（未翻译的中文原文，取自术语表；合并追溯写「当时的主干保护修订与档」用）。
+ *
+ * @param stages - 审批阶段
+ * @returns 档名原文
+ */
+export function auditProtectionName(stages: readonly Stage[]): string {
+  return levelNames[protectionOf(stages)];
+}
+/** 没有名称时显示的短标识；事件里连标识都没有记下时写一个占位横线。 */
+const idValue = (id: string | null): AuditValue => user(id ? shortId(id) : '—');
+
+/** 分支的名称：事件里记下的名称，其次是当前已读到的名称，都没有时是短标识。 */
+function branchValue(context: AuditContext, id: string | null, name: string | null): AuditValue {
+  const known = name ?? context.tasks.find(task => task.id === id)?.name;
+  return known ? user(known) : idValue(id);
+}
+/** 变更请求的名称（标题）：规则同 {@link branchValue}。 */
+function requestValue(context: AuditContext, id: string | null, title: string | null): AuditValue {
+  const known = title ?? context.prs.find(pr => pr.id === id)?.title;
+  return known ? user(known) : idValue(id);
+}
+/** 有效成员（或当前用户）；解析不到为 undefined。 */
+function personOf(context: AuditContext, id: string | null) {
+  return context.members.find(member => member.id === id) ?? (context.user?.id === id ? context.user : undefined);
+}
+/**
+ * 事件里提到的一个人（操作者、角色调整与移出的对象、被撤销阻塞意见的审核者、合并追溯里的批准人等）：有效成员（或当前用户）显示当前邮箱；
+ * 已不在成员列表里时显示写入时记下的脱敏邮箱（`recorded`，步骤三起写入），升级前没有记下的显示「已离开的成员」加短标识，不显示裸标识。
+ *
+ * @param context - 成员与当前用户
+ * @param id - 成员标识；事件里没有记下时为 null
+ * @param recorded - 写入时记下的脱敏邮箱；没有时为 null
+ * @returns 称呼与状态
+ */
+export function auditPerson(context: AuditContext, id: string | null, recorded: string | null): AuditPerson {
+  const person = personOf(context, id);
+  if (person) return { text: person.email, state: 'member' };
+  if (recorded) return { text: recorded, state: 'departed' };
+  return { text: tx('已离开的成员 {v0}', { v0: idValue(id).text }), state: 'departed-unknown' };
+}
+/** 句子里的一个人（{@link auditPerson}）：邮箱是用户内容，「已离开的成员」是产品文案。 */
+function personValue(context: AuditContext, id: string | null, recorded: string | null): AuditValue {
+  const person = auditPerson(context, id, recorded);
+  return { text: person.text, user: person.state !== 'departed-unknown' };
+}
+/** 快照里记下的角色（邀请的四种事件）对应的角色名；认不出时为 null。 */
+function recordedRole(event: Audit): AuditValue | null {
+  const role = recorded(event, 'role');
+  return role !== null && (role === 'custom' || (roleIds as readonly string[]).includes(role)) ?
+      product(roleLabel(role as Role))
+    : null;
+}
+/** 邀请的创建：受邀人（写入时的脱敏邮箱）与角色（命令里的权限），各有各的写法；升级前的事件没有受邀人。 */
+function inviteSentence(event: Audit): AuditRendered {
+  const invitee = recorded(event, 'invitee');
+  const role = roleValue(event.details['permissions']);
+  if (invitee === null) return role ? said('创建了邀请，角色为 {v0}', { v0: role }) : said('创建了邀请');
+  return role ?
+      said('邀请了 {v0}，角色为 {v1}', { v0: user(invitee), v1: role })
+    : said('邀请了 {v0}', { v0: user(invitee) });
+}
+/** 邀请的撤销：受邀人与角色取自写入时的快照。 */
+function revokeSentence(event: Audit): AuditRendered {
+  const invitee = recorded(event, 'invitee');
+  const role = recordedRole(event);
+  if (invitee === null) return said('撤销了一条邀请');
+  return role ?
+      said('撤销了对 {v0} 的邀请，角色为 {v1}', { v0: user(invitee), v1: role })
+    : said('撤销了对 {v0} 的邀请', { v0: user(invitee) });
+}
+/** 事件所属变更请求（`prId`）的名称。 */
+const prOf = (event: Audit, context: AuditContext) =>
+  requestValue(context, textOf(event.details, 'prId'), recorded(event, 'request'));
+/**
+ * 评论类事件所在的变更请求（AC#9「谁在哪条讨论里」）：写入时记下的标题，其次按详情或结果里的变更请求标识取当前已读到的标题，再不然是短标识；
+ * 回复与编辑评论只带讨论标识，升级前写下、没有快照的这两种为 null（句子只写做了什么）。
+ */
+function threadRequestOf(event: Audit, context: AuditContext): AuditValue | null {
+  const id = textOf(event.details, 'prId') ?? textOf(resultOf(event), 'prId');
+  const title = recorded(event, 'request');
+  return id === null && title === null ? null : requestValue(context, id, title);
+}
+/** 评论类的一句：知道在哪条变更请求里时用带变更请求的写法，否则用只写做了什么的写法。 */
+function inRequest(event: Audit, context: AuditContext, named: string, bare: string): AuditRendered {
+  const request = threadRequestOf(event, context);
+  return request ? said(named, { v0: request }) : said(bare);
+}
+/** 事件所属分支（`taskId`）的名称。 */
+const taskOf = (event: Audit, context: AuditContext) =>
+  branchValue(context, textOf(event.details, 'taskId'), recorded(event, 'branch'));
+/** 改名、归档、恢复与删除的分支名称：结果里的改前名称就是当时的名称。 */
+const stateTaskOf = (event: Audit, context: AuditContext) =>
+  branchValue(
+    context,
+    textOf(event.details, 'taskId'),
+    textOf(recordOf(resultOf(event), 'before'), 'name') ?? recorded(event, 'branch')
+  );
+
+const workbench = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'workbench', render });
+const people = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'members', render });
+const branches = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'branches', render });
+const requests = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'requests', render });
+const main = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'main', render });
+const discussion = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'discussion', render });
+
+/** 角色调整：移出、重新启用（写明新角色）或改角色（写明改前与改后）。 */
+function memberSentence(event: Audit, context: AuditContext): AuditRendered {
+  const target = personValue(context, textOf(event.details, 'userId'), recorded(event, 'member'));
+  if (event.details['active'] === false) return said('把 {v0} 移出了工作台', { v0: target });
+  const result = resultOf(event);
+  const to = roleValue(event.details['permissions']);
+  const change = to ? { from: roleValue(result?.['previousPermissions']), to } : undefined;
+  if (result?.['previousActive'] === false)
+    return said('重新启用了 {v0}', { v0: target }, change ? { from: null, to: change.to } : undefined);
+  return said('调整了 {v0} 的角色', { v0: target }, change);
+}
+/** 变更请求状态：送审、撤回送审或关闭。 */
+function stateSentence(event: Audit, context: AuditContext): AuditRendered {
+  const status = textOf(event.details, 'status');
+  const values = { v0: prOf(event, context) };
+  if (status === 'review') return said('送审了变更请求 {v0}', values);
+  if (status === 'draft') return said('撤回了变更请求 {v0} 的送审', values);
+  if (status === 'closed') return said('关闭了变更请求 {v0}', values);
+  return said('更改了变更请求 {v0} 的状态', values);
+}
+/** 审核结论：批准，或退回修改（有理由时写明）。 */
+function reviewSentence(event: Audit, context: AuditContext): AuditRendered {
+  const values = { v0: prOf(event, context) };
+  if (event.details['decision'] === 'approve') return said('批准了变更请求 {v0}', values);
+  const reason = textOf(event.details, 'reason');
+  return reason ?
+      said('把变更请求 {v0} 退回修改，理由：{v1}', { ...values, v1: user(reason) })
+    : said('把变更请求 {v0} 退回修改', values);
+}
+
+/**
+ * 事件文案登记表：键恰好是完备性的全集（见文件头）。类别：工作台是初始化、主干保护与数据模式；成员与邀请是邀请的创建、撤销、接受与拒绝、
+ * 角色调整与退出；分支是新建、推送、另存、更新（接替登记）、改名、归档、恢复与删除；变更请求与审核是创建、送审、改状态、刷新合并预览、
+ * 审核结论与撤销阻塞意见；进入主干是合并与一键合并到主干；讨论是评论、回复、编辑与处理讨论。
+ */
+export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Object.freeze({
+  bootstrap: workbench(event => {
+    const level = levelValue(textOf(event.details, 'protection'));
+    return level ? said('初始化了工作台，主干保护为 {v0}', { v0: level }) : said('初始化了工作台');
+  }),
+  policy: workbench(event => {
+    const result = resultOf(event);
+    const to = levelValue(textOf(result, 'to')) ?? stagesValue(event.details['stages']);
+    const change = to ? { from: levelValue(textOf(result, 'from')), to } : undefined;
+    return said('修改了主干保护', {}, change);
+  }),
+  schema: workbench(event => {
+    const version = resultOf(event)?.['schemaVersion'];
+    return typeof version === 'number' ?
+        said('登记了数据模式版本 {v0}', { v0: { text: String(version), user: false } })
+      : said('登记了新的数据模式版本');
+  }),
+  invite: people(inviteSentence),
+  revoke_invite: people(revokeSentence),
+  accept_invite: people(event => {
+    const role = recordedRole(event);
+    return role ? said('接受邀请，以 {v0} 加入了工作台', { v0: role }) : said('接受邀请，加入了工作台');
+  }),
+  // 拒绝的人是受邀人本人，称呼在操作者处（写入时的脱敏邮箱）
+  decline_invite: people(event => {
+    const role = recordedRole(event);
+    return role ? said('拒绝了邀请，角色为 {v0}', { v0: role }) : said('拒绝了邀请');
+  }),
+  member: people(memberSentence),
+  leave: people(() => said('退出了工作台')),
+  task: branches((event, context) =>
+    said('新建了分支 {v0}', {
+      v0: branchValue(context, textOf(event.details, 'id'), textOf(event.details, 'name'))
+    })
+  ),
+  upload: branches((event, context) => {
+    const register = recordOf(event.details, 'register');
+    const name = branchValue(
+      context,
+      textOf(event.details, 'taskId'),
+      textOf(register, 'name') ?? recorded(event, 'branch')
+    );
+    return register ? said('首次推送了分支 {v0}', { v0: name }) : said('向分支 {v0} 推送了新版本', { v0: name });
+  }),
+  fork: branches((event, context) =>
+    said('把分支 {v1} 另存为新分支 {v0}', {
+      v0: branchValue(context, textOf(event.details, 'id'), textOf(event.details, 'name')),
+      v1: taskOf(event, context)
+    })
+  ),
+  succeed: branches((event, context) =>
+    said('更新了分支 {v0}，在新的主干起点上接着做', { v0: taskOf(event, context) })
+  ),
+  rename_task: branches(event => {
+    const result = resultOf(event);
+    const before = textOf(recordOf(result, 'before'), 'name');
+    const after = textOf(recordOf(result, 'after'), 'name') ?? textOf(event.details, 'name');
+    const change = after === null ? undefined : { from: before === null ? null : user(before), to: user(after) };
+    return said('给分支改了名', {}, change);
+  }),
+  archive_task: branches((event, context) => said('归档了分支 {v0}', { v0: stateTaskOf(event, context) })),
+  restore_task: branches((event, context) => said('恢复了分支 {v0}', { v0: stateTaskOf(event, context) })),
+  delete_task: branches((event, context) => said('删除了分支 {v0}', { v0: stateTaskOf(event, context) })),
+  pr: requests((event, context) =>
+    said('创建了变更请求 {v0}', {
+      v0: requestValue(context, textOf(event.details, 'id'), textOf(event.details, 'title'))
+    })
+  ),
+  submit: requests((event, context) =>
+    said('送审了变更请求 {v0}', {
+      v0: requestValue(context, textOf(event.details, 'id'), textOf(event.details, 'title'))
+    })
+  ),
+  pr_state: requests(stateSentence),
+  candidate: requests((event, context) => said('刷新了变更请求 {v0} 的合并预览', { v0: prOf(event, context) })),
+  review: requests(reviewSentence),
+  dismiss: requests((event, context) =>
+    said('撤销了 {v1} 在变更请求 {v0} 上的阻塞意见，理由：{v2}', {
+      v0: prOf(event, context),
+      v1: personValue(context, textOf(event.details, 'reviewerId'), recorded(event, 'reviewer')),
+      v2: user(textOf(event.details, 'reason') ?? '')
+    })
+  ),
+  merge: main((event, context) => said('把变更请求 {v0} 合并到主干', { v0: prOf(event, context) })),
+  merge_branch: main((event, context) => said('一键把分支 {v0} 合并到主干', { v0: taskOf(event, context) })),
+  thread: discussion((event, context) =>
+    event.details['required'] === true ?
+      said('在变更请求 {v0} 里发表了必须处理的意见', { v0: prOf(event, context) })
+    : said('在变更请求 {v0} 里发表了评论', { v0: prOf(event, context) })
+  ),
+  reply: discussion((event, context) =>
+    inRequest(event, context, '在变更请求 {v0} 里回复了一条讨论', '回复了一条讨论')
+  ),
+  edit_comment: discussion((event, context) =>
+    event.details['deleted'] === true ?
+      inRequest(event, context, '在变更请求 {v0} 里删除了一条评论', '删除了一条评论')
+    : inRequest(event, context, '在变更请求 {v0} 里编辑了一条评论', '编辑了一条评论')
+  ),
+  resolve_thread: discussion((event, context) =>
+    event.details['resolved'] === false ?
+      inRequest(event, context, '在变更请求 {v0} 里重新打开了一条讨论', '重新打开了一条讨论')
+    : inRequest(event, context, '把变更请求 {v0} 里的一条讨论标为已处理', '把一条讨论标为已处理')
+  )
+} satisfies Record<AuditAction, AuditEntryText>);
+
+/**
+ * 一个类别里的动作名（筛选时交给读取函数）。
+ *
+ * @param category - 类别
+ * @returns 动作名，按登记表的顺序
+ */
+export function auditActionsOf(category: AuditCategory): AuditAction[] {
+  return (Object.keys(auditRegistry) as AuditAction[]).filter(action => auditRegistry[action].category === category);
+}
+
+/** 已登记的动作。 */
+const registered = (action: string): action is AuditAction => Object.hasOwn(auditRegistry, action);
+
+/** 句子的纯文本（已翻译）：模板经词条表，取值原样代入。 */
+function sentenceText(sentence: AuditSentence): string {
+  return tx(
+    sentence.template,
+    Object.fromEntries(Object.entries(sentence.values).map(([key, value]) => [key, value.text]))
+  );
+}
+/** 改前与改后的纯文本：「改前 → 改后」，没有改前时「改为 改后」。 */
+function changeText(change: AuditChange): string {
+  return change.from ? `${change.from.text} → ${change.to.text}` : tx('改为 {v0}', { v0: change.to.text });
+}
+
+/**
+ * 把一条审计事件写成一句话。登记表里没有的动作呈现为「未登记的事件」加动作名，没有类别。
+ *
+ * @param event - 审计事件
+ * @param context - 成员、当前用户与当前已读到的变更请求和分支
+ * @returns 是否已登记、类别、句子、改前与改后，以及整句的纯文本
+ */
+export function describeAudit(event: Audit, context: AuditContext): AuditDescription {
+  if (!registered(event.action)) {
+    const sentence = { template: '未登记的事件', values: {} };
+    return {
+      action: event.action,
+      registered: false,
+      category: null,
+      sentence,
+      change: null,
+      text: `${tx(sentence.template)} ${event.action}`
+    };
+  }
+  const entry = auditRegistry[event.action];
+  const { sentence, change = null } = entry.render(event, context);
+  const text = change ? tx(joint, { v0: sentenceText(sentence), v1: changeText(change) }) : sentenceText(sentence);
+  return { action: event.action, registered: true, category: entry.category, sentence, change, text };
+}
+
+/**
+ * 事件的操作者：先看部署身份的前缀（「部署方」，带运行标识）；仍是有效成员的显示当前邮箱；拒绝邀请的人从来不是成员，显示为受邀人；
+ * 解析不到时有写入时记下的称呼就显示它并标为已离开，没有的显示「已离开的成员」加短标识。
+ *
+ * @param event - 审计事件
+ * @param context - 成员与当前用户
+ * @returns 称呼与状态
+ */
+export function auditActor(event: Pick<Audit, 'actorId' | 'action' | 'details'>, context: AuditContext): AuditActor {
+  const { actorId } = event;
+  if (actorId.startsWith(deployPrefix))
+    return { text: tx('部署方'), state: 'deploy', run: actorId.slice(deployPrefix.length) };
+  const name = textOf(recordOf(event.details, 'snapshot'), 'actor');
+  const person = auditPerson(context, actorId, name);
+  if (person.state !== 'member' && event.action === 'decline_invite')
+    return { text: name ?? tx('受邀人'), state: 'invitee' };
+  return person;
+}
+
+/**
+ * 事件涉及的对象标识（技术详情里列出）：命令字段与结果里的分支、变更请求、讨论、评论、成员、合并预览与邀请标识，去重，按出现顺序。
+ *
+ * @param event - 审计事件
+ * @returns 对象标识
+ */
+export function auditObjects(event: Audit): string[] {
+  const found = [event.details, resultOf(event) ?? {}].flatMap(record =>
+    Object.entries(record).flatMap(([key, value]) =>
+      objectKeys.includes(key) && typeof value === 'string' ? [value] : []
+    )
+  );
+  return [...new Set(found)];
+}
+
+/** 一个取值的节点：用户内容原样、带 `data-user-content`，产品文案是已翻译的文字。 */
+function valueNode(value: AuditValue): Node {
+  return value.user ? userElement('span', value.text) : document.createTextNode(value.text);
+}
+
+/** 按词条翻译模板后切开：偶数位是产品文案，奇数位是占位符名（占位符先换成标记，翻译后按标记切开）。 */
+function templateParts(template: string, keys: readonly string[]): string[] {
+  const marker = '\u0000';
+  return tx(template, Object.fromEntries(keys.map(key => [key, `${marker}${key}${marker}`]))).split(marker);
+}
+
+/** 句子模板的节点：产品文案是已翻译的文字，占位符换成取值的节点。 */
+function sentenceNodes({ template, values }: AuditSentence): (Node | string)[] {
+  return templateParts(template, Object.keys(values)).map((part, index) =>
+    index % 2 === 0 ? part : valueNode(values[part])
+  );
+}
+
+/**
+ * 句子的节点：模板经词条翻译，用户内容原样、带 `data-user-content`（不当作标记解释，停用词走查跳过它）；有改前与改后时接在句子后面
+ * （`audit-entry-change`）。未登记的事件：「未登记的事件」加放在 `code` 里的动作名（标为数据）。
+ *
+ * @param description - {@link describeAudit} 的结果
+ * @returns 行内节点
+ */
+export function auditSentence(description: AuditDescription): HTMLElement {
+  const node = element('span', '', '', true);
+  if (!description.registered) {
+    const raw = code(description.action);
+    raw.dataset['userContent'] = 'true';
+    node.append(tx(description.sentence.template), ' ', raw);
+    return node;
+  }
+  const { sentence, change } = description;
+  if (!change) {
+    node.append(...sentenceNodes(sentence));
+    return node;
+  }
+  // 句子与改前改后之间的连接经词条表（中文是全角冒号，英文是冒号加空格）
+  templateParts(joint, ['v0', 'v1']).forEach((part, index) => {
+    if (index % 2 === 0) node.append(part);
+    else node.append(...(part === 'v0' ? sentenceNodes(sentence) : [changeNode(change)]));
+  });
+  return node;
+}
+
+/** 改前与改后的节点（`audit-entry-change`）：「改前 → 改后」，没有改前时「改为 改后」。 */
+function changeNode(change: AuditChange): HTMLElement {
+  const node = element('span', '', '', true);
+  node.dataset['testid'] = 'audit-entry-change';
+  if (change.from) {
+    node.append(valueNode(change.from), ' → ', valueNode(change.to));
+    return node;
+  }
+  templateParts('改为 {v0}', ['v0']).forEach((part, index) =>
+    node.append(index % 2 === 0 ? part : valueNode(change.to))
+  );
+  return node;
+}

@@ -10,6 +10,7 @@ export type CollaborationView =
   | 'my-changes'
   | 'prs'
   | 'history'
+  | 'audit'
   | 'notifications'
   | 'members'
   | 'invite'

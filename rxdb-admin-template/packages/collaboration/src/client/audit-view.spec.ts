@@ -1,0 +1,881 @@
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  Audit,
+  Candidate,
+  CandidateSummary,
+  CommitContent,
+  CommitSummary,
+  PullRequestDetail,
+  Review,
+  Stage
+} from '../model.js';
+import { rolePresets } from '../roles.js';
+import { assetSchema } from '../schema.testing.js';
+import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
+import { auditFilterOf, auditPath, auditQueryKeys, auditView, type AuditViewSource } from './audit-view.js';
+import type { Disclosures } from './disclosure.js';
+import type { Perform } from './elements.js';
+
+let window: Window;
+beforeEach(() => {
+  window = new Window({ url: 'https://admin.example.test/audit' });
+  for (const name of ['document', 'HTMLElement', 'Node', 'Event'] as const) vi.stubGlobal(name, window[name]);
+  vi.stubGlobal('window', window);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+
+const at = Date.UTC(2026, 11, 1, 10);
+/** 控制器交回的时间线是时间正序：页面倒过来，新的在上。 */
+const events: Audit[] = [
+  {
+    id: 'e1',
+    actorId: 'u-admin',
+    action: 'bootstrap',
+    operationId: 'op-1',
+    at,
+    details: { initialAdminId: 'u-admin', protection: 'review' }
+  },
+  {
+    id: 'e2',
+    actorId: 'u-admin',
+    action: 'member',
+    operationId: 'op-2',
+    at: at + 1000,
+    details: {
+      userId: 'u-yi',
+      permissions: rolePresets.viewer,
+      active: true,
+      expectedGeneration: 1,
+      result: { userId: 'u-yi', generation: 2, previousPermissions: rolePresets.editor, previousActive: true }
+    }
+  },
+  {
+    id: 'e3',
+    actorId: '018f2b9e-0000-7000-8000-00000000abcd',
+    action: 'task',
+    operationId: 'op-3',
+    at: at + 2000,
+    details: { id: 'task-1', name: '报价<b>调整</b>', expectedHead: 'c0' }
+  },
+  {
+    id: 'e4',
+    actorId: 'u-admin',
+    action: 'transfer_branch',
+    operationId: 'op-4',
+    at: at + 3000,
+    details: { taskId: 'task-1', to: 'u-yi' }
+  },
+  {
+    id: 'e5',
+    actorId: 'deploy:run-42',
+    action: 'policy',
+    operationId: 'op-5',
+    at: at + 4000,
+    details: { stages: [], expectedVersion: 1, result: { from: 'review', to: 'none' } }
+  }
+];
+
+const members = [
+  { id: 'u-admin', email: 'admin@example.test', permissions: rolePresets.admin },
+  { id: 'u-yi', email: 'yi@example.test', permissions: rolePresets.viewer }
+];
+const readAt = Date.UTC(2026, 11, 1, 11, 30);
+
+function setup(options: { online?: boolean; events?: Audit[] | undefined; earlier?: boolean; search?: string } = {}) {
+  const calls: (AuditFeedFilter | 'earlier')[] = [];
+  const failures: unknown[] = [];
+  const open = new Set<string>();
+  const reveal = vi.fn();
+  const navigate = vi.fn();
+  const state = {
+    online: options.online ?? true,
+    events: 'events' in options ? options.events : events,
+    earlier: options.earlier ?? false,
+    search: options.search ?? ''
+  };
+  const feed = (): AuditFeedView | undefined =>
+    state.events && { events: state.events, hasEarlier: state.earlier, readAt };
+  const controller = {
+    user: { id: 'u-admin', email: 'admin@example.test', verified: true },
+    snapshot: {
+      auditCount: 1234,
+      members,
+      prs: [],
+      tasks: [{ id: 'task-1', name: '报价调整' }]
+    },
+    get online() {
+      return state.online;
+    },
+    auditFeed: vi.fn((filter: AuditFeedFilter) => {
+      calls.push(filter);
+      return feed();
+    }),
+    // 交给它的筛选条件经 toHaveBeenCalledWith 断言
+    loadEarlierAuditFeed: vi.fn(async () => {
+      calls.push('earlier');
+    })
+  } as unknown as AuditViewSource;
+  const perform: Perform = async work => {
+    try {
+      await work();
+    } catch (error) {
+      failures.push(error);
+    }
+  };
+  const disclosures: Disclosures = { isOpen: key => open.has(key), reveal };
+  const draw = () => auditView(controller, perform, disclosures, { navigate, search: state.search });
+  const entries = (root: Element) => [...root.querySelectorAll<HTMLElement>('[data-testid="audit-entry"]')];
+  const part = (root: Element, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+  return { controller, draw, entries, part, open, reveal, calls, failures, state, navigate };
+}
+
+describe('审计页（ADMIN-US-259 步骤一）', () => {
+  it('一页条目，新的在上：每条带动作、类别、是否已登记与事件标识；操作者带状态；时间是相对时间、悬停给出完整时间', () => {
+    const { draw, entries, part } = setup();
+    const root = draw();
+    expect(root.dataset['testid']).toBe('audit-page');
+    const list = root.querySelector('ol')!;
+    expect(list.getAttribute('aria-label')).toBe('审计条目');
+    const items = entries(root);
+    expect(items.map(item => item.dataset['eventId'])).toEqual(['e5', 'e4', 'e3', 'e2', 'e1']);
+    expect(items.map(item => item.dataset['action'])).toEqual([
+      'policy',
+      'transfer_branch',
+      'task',
+      'member',
+      'bootstrap'
+    ]);
+    expect(items.map(item => item.dataset['registered'])).toEqual(['true', 'false', 'true', 'true', 'true']);
+    expect(items.map(item => item.dataset['category'])).toEqual([
+      'workbench',
+      undefined,
+      'branches',
+      'members',
+      'workbench'
+    ]);
+    const member = items[3];
+    expect(member.querySelector('[data-testid="audit-entry-actor"]')).toMatchObject({
+      textContent: 'admin@example.test'
+    });
+    expect(part(member, 'audit-entry-actor')!.dataset['state']).toBe('member');
+    expect(member.textContent).toContain('调整了 yi@example.test 的角色：编辑者 → 只读成员');
+    expect(part(member, 'audit-entry-change')!.textContent).toBe('编辑者 → 只读成员');
+    const time = member.querySelector('time')!;
+    expect(time.dateTime).toBe(new Date(at + 1000).toISOString());
+    expect(time.title).not.toBe('');
+    expect(part(root, 'audit-end')!.textContent).toBe('没有更早的事件');
+    expect(part(root, 'audit-load-more')).toBeNull();
+  });
+
+  it('默认不出现 JSON 与内部标识：技术详情默认收起、不生成内容；页面不显示事件总数', () => {
+    const { draw, part, entries } = setup();
+    const root = draw();
+    const visible = entries(root)
+      .filter(item => item.dataset['registered'] === 'true')
+      .map(item => item.textContent ?? '')
+      .join('\n');
+    expect(visible).not.toMatch(/[{}"]/);
+    for (const id of ['e1', 'e2', 'e3', 'op-1', 'op-2', 'u-yi', 'task-1', 'run-42']) expect(visible).not.toContain(id);
+    for (const item of entries(root)) {
+      const details = part(item, 'audit-entry-details') as HTMLDetailsElement;
+      expect(details.open).toBe(false);
+      expect(details.querySelector('dl')).toBeNull();
+    }
+    expect(root.textContent).not.toContain('1234');
+    expect(root.textContent).not.toMatch(/条审计事件/);
+  });
+
+  it('展开技术详情才列出事件标识、操作标识、操作者标识、对象标识与完整时间；部署身份另列运行标识；仍没有 JSON', () => {
+    const { draw, part, entries, open, reveal } = setup();
+    const folded = part(entries(draw())[3], 'audit-entry-details') as HTMLDetailsElement;
+    folded.open = true;
+    folded.dispatchEvent(new Event('toggle'));
+    expect(reveal).toHaveBeenCalledTimes(1);
+    open.add('audit-details:e2');
+    open.add('audit-details:e5');
+    const root = draw();
+    const details = part(entries(root)[3], 'audit-entry-details')!;
+    const rows = [...details.querySelectorAll('dt')].map(term => [
+      term.textContent,
+      term.nextElementSibling?.textContent
+    ]);
+    expect(rows).toEqual([
+      ['事件标识', 'e2'],
+      ['操作标识', 'op-2'],
+      ['操作者标识', 'u-admin'],
+      ['对象标识', 'u-yi'],
+      ['完整时间', expect.any(String)]
+    ]);
+    expect(details.textContent).not.toMatch(/[{}"]/);
+    const deploy = part(entries(root)[0], 'audit-entry-details')!;
+    expect([...deploy.querySelectorAll('dt')].map(term => term.textContent)).toContain('部署运行标识');
+    expect(deploy.textContent).toContain('run-42');
+  });
+
+  it('操作者：部署身份显示「部署方」；解析不到的成员显示「已离开的成员」加短标识，状态写在 data-state 上', () => {
+    const { draw, entries, part } = setup();
+    const items = entries(draw());
+    expect(part(items[0], 'audit-entry-actor')).toMatchObject({ textContent: '部署方' });
+    expect(part(items[0], 'audit-entry-actor')!.dataset['state']).toBe('deploy');
+    expect(part(items[2], 'audit-entry-actor')).toMatchObject({ textContent: '已离开的成员 0000abcd' });
+    expect(part(items[2], 'audit-entry-actor')!.dataset['state']).toBe('departed-unknown');
+  });
+
+  it('写入时记下了称呼的已离开成员：显示那份称呼，并带「已离开」标记', () => {
+    const departed: Audit = {
+      ...events[2],
+      id: 'e9',
+      actorId: 'u-gone',
+      details: { ...events[2].details, snapshot: { actor: 'j***@example.com' } }
+    };
+    const { draw, entries, part } = setup({ events: [departed] });
+    const actor = part(entries(draw())[0], 'audit-entry-actor')!;
+    expect(actor.dataset['state']).toBe('departed');
+    expect(actor.textContent).toBe('j***@example.com');
+    expect(actor.nextElementSibling?.textContent).toBe('已离开');
+  });
+
+  it('用户录入的名称原样显示为文本，不当作标记解释', () => {
+    const { draw, entries } = setup();
+    const created = entries(draw())[2];
+    expect(created.querySelector('b')).toBeNull();
+    expect(created.querySelector('[data-user-content]')?.textContent).toBe('报价<b>调整</b>');
+  });
+
+  it('未登记的事件原样呈现：「未登记的事件」加动作名，技术详情照样可以展开，其余条目不受影响、不丢条目', () => {
+    const { draw, entries, part, open } = setup();
+    open.add('audit-details:e4');
+    const root = draw();
+    const unknown = entries(root)[1];
+    expect(unknown.dataset['registered']).toBe('false');
+    expect(unknown.hasAttribute('data-category')).toBe(false);
+    expect(unknown.querySelector('code')?.textContent).toBe('transfer_branch');
+    expect(unknown.textContent).toContain('未登记的事件');
+    expect(part(unknown, 'audit-entry-details')!.querySelectorAll('dt').length).toBeGreaterThan(0);
+    expect(entries(root)).toHaveLength(5);
+    expect(entries(root)[2].textContent).toContain('新建了分支');
+  });
+
+  it('还有更早的事件时末尾是「加载更早的事件」，点击读取下一页；没有时写明没有更早的事件', async () => {
+    const { draw, part, calls, controller } = setup({ earlier: true });
+    const root = draw();
+    expect(part(root, 'audit-end')).toBeNull();
+    const more = part(root, 'audit-load-more') as HTMLButtonElement;
+    expect(more.textContent).toBe('加载更早的事件');
+    expect(more.getAttribute('aria-disabled')).toBeNull();
+    more.click();
+    await flush();
+    expect(controller.loadEarlierAuditFeed).toHaveBeenCalledTimes(1);
+    expect(controller.loadEarlierAuditFeed).toHaveBeenCalledWith({ actions: null, actorId: null });
+    expect(calls).toContain('earlier');
+  });
+
+  it('第一页还没读到：显示占位，不显示空列表', () => {
+    const { draw, part } = setup({ events: undefined });
+    const root = draw();
+    expect(root.querySelector('[data-loading]')).not.toBeNull();
+    expect(root.querySelector('ol')).toBeNull();
+    expect(part(root, 'audit-end')).toBeNull();
+  });
+});
+
+describe('审计页离线（ADMIN-US-259 AC#7）', () => {
+  it('已加载的条目保留：写明离线与这些条目的读取时间；加载更早与切换筛选停用并写明需要联网，点击不发请求', async () => {
+    const { draw, part, entries, controller, state } = setup({ earlier: true });
+    draw();
+    state.online = false;
+    const root = draw();
+    expect(entries(root)).toHaveLength(5);
+    const note = part(root, 'audit-offline')!;
+    expect(note.dataset['reason']).toBe('offline');
+    expect(note.textContent).toMatch(/^当前离线：显示的是 .+ 读到的条目；加载更早的事件与切换筛选需要联网$/);
+    const more = part(root, 'audit-load-more')!;
+    expect(more.getAttribute('aria-disabled')).toBe('true');
+    expect(more.dataset['disabledReason']).toBe('offline');
+    expect(part(root, 'audit-load-more-reason')!.textContent).toBe('需要联网');
+    expect(more.getAttribute('aria-describedby')).toBe(part(root, 'audit-load-more-reason')!.id);
+    more.click();
+    await flush();
+    expect(controller.loadEarlierAuditFeed).not.toHaveBeenCalled();
+    for (const testid of ['audit-filter-category', 'audit-filter-actor']) {
+      const control = part(root, testid) as HTMLSelectElement;
+      expect(control.disabled, testid).toBe(true);
+      expect(control.dataset['disabledReason']).toBe('offline');
+      expect(control.getAttribute('aria-describedby')).toBe(part(root, 'audit-filter-reason')!.id);
+    }
+    expect(part(root, 'audit-filter-reason')!.textContent).toBe('需要联网');
+  });
+
+  it('本次没读到过任何条目时离线：写明查看审计需要联网，不显示空列表', () => {
+    const { draw, part } = setup({ online: false, events: undefined });
+    const root = draw();
+    expect(root.dataset['testid']).toBe('audit-page');
+    const note = part(root, 'audit-offline')!;
+    expect(note.dataset['reason']).toBe('never-loaded');
+    expect(note.textContent).toBe('查看审计需要联网：恢复联网后即可查看');
+    expect(root.querySelector('ol')).toBeNull();
+    expect(root.querySelector('[data-loading]')).toBeNull();
+    expect(part(root, 'audit-load-more')).toBeNull();
+    expect(part(root, 'audit-end')).toBeNull();
+  });
+
+  it('离线冷启动（还没有工作台页）：同样写明需要联网，不读任何东西', () => {
+    const { controller, draw, part } = setup({ online: false, events: undefined });
+    (controller as { snapshot: unknown }).snapshot = undefined;
+    const root = draw();
+    expect(part(root, 'audit-offline')!.dataset['reason']).toBe('never-loaded');
+  });
+
+  it('离线冷启动打开带操作者筛选的地址：成员名单还没读到，操作者判断不了、不算认不出，同样写明查看审计需要联网', () => {
+    for (const search of ['?actor=u-yi', '?category=members&actor=u-yi']) {
+      const { controller, draw, part } = setup({ online: false, events: undefined, search });
+      (controller as { snapshot: unknown }).snapshot = undefined;
+      const root = draw();
+      expect(part(root, 'audit-filter-unknown'), search).toBeNull();
+      expect(part(root, 'audit-offline')?.dataset['reason'], search).toBe('never-loaded');
+    }
+    // 没有成员名单时操作者原样留在条件里；类别照常按六个类别判断
+    expect(auditFilterOf('?actor=u-yi', undefined)).toEqual({ filter: { category: null, actor: 'u-yi' }, unknown: [] });
+    expect(auditFilterOf('?category=transfers&actor=u-yi', undefined)).toEqual({
+      filter: { category: null, actor: 'u-yi' },
+      unknown: [{ key: 'category', value: 'transfers' }]
+    });
+  });
+});
+
+describe('审计页的筛选（ADMIN-US-259 AC#4、AC#6）', () => {
+  it('筛选条件与地址互转：参数名只有 category 与 actor；写进地址再读回来不变，不筛的项不进地址', () => {
+    expect(auditQueryKeys).toEqual(['category', 'actor']);
+    expect(auditPath({ category: null, actor: null })).toBe('/audit');
+    expect(auditPath({ category: 'members', actor: 'u-yi' })).toBe('/audit?category=members&actor=u-yi');
+    expect(auditPath({ category: null, actor: 'u-yi' })).toBe('/audit?actor=u-yi');
+    for (const filter of [
+      { category: null, actor: null },
+      { category: 'members', actor: null },
+      { category: null, actor: 'u-yi' },
+      { category: 'branches', actor: 'u-admin' }
+    ] as const) {
+      const path = auditPath(filter);
+      expect(auditFilterOf(path.slice('/audit'.length), members), path).toEqual({ filter, unknown: [] });
+    }
+    // 空的取值等于不筛；与筛选无关的参数不读
+    expect(auditFilterOf('?category=&actor=&tab=x', members)).toEqual({
+      filter: { category: null, actor: null },
+      unknown: []
+    });
+  });
+
+  it('地址里认不出的取值不悄悄丢掉：不是六个类别之一的类别、不是工作台有效成员的操作者、重复给出的参数都列为认不出', () => {
+    expect(auditFilterOf('?category=transfers&actor=u-yi', members)).toEqual({
+      filter: { category: null, actor: 'u-yi' },
+      unknown: [{ key: 'category', value: 'transfers' }]
+    });
+    expect(auditFilterOf('?actor=u-gone', members)).toEqual({
+      filter: { category: null, actor: null },
+      unknown: [{ key: 'actor', value: 'u-gone' }]
+    });
+    expect(auditFilterOf('?category=members&category=branches', members)).toEqual({
+      filter: { category: null, actor: null },
+      unknown: [{ key: 'category', value: 'members, branches' }]
+    });
+  });
+
+  it('按地址里的筛选条件读：类别展开成它的动作名、操作者原样交给控制器；不带筛选时两项都是 null；加载更早沿用同一组条件', async () => {
+    const plain = setup();
+    plain.draw();
+    expect(plain.calls).toEqual([{ actions: null, actorId: null }]);
+    const filtered = setup({ search: '?category=members&actor=u-yi', earlier: true });
+    const root = filtered.draw();
+    const wanted = {
+      actions: ['invite', 'revoke_invite', 'accept_invite', 'decline_invite', 'member', 'leave'],
+      actorId: 'u-yi'
+    };
+    expect(filtered.calls).toEqual([wanted]);
+    (filtered.part(root, 'audit-load-more') as HTMLButtonElement).click();
+    await flush();
+    expect(filtered.controller.loadEarlierAuditFeed).toHaveBeenCalledWith(wanted);
+  });
+
+  it('筛选条：类别是「全部」加六个类别，操作者是「全部成员」加工作台的有效成员；取值来自地址、不进表单草稿；选了就把新条件写进地址', () => {
+    const { draw, part, navigate } = setup({ search: '?category=members&actor=u-yi' });
+    const root = draw();
+    const category = part(root, 'audit-filter-category') as HTMLSelectElement;
+    const actor = part(root, 'audit-filter-actor') as HTMLSelectElement;
+    expect([...category.options].map(option => [option.value, option.textContent])).toEqual([
+      ['', '全部'],
+      ['workbench', '工作台'],
+      ['members', '成员与邀请'],
+      ['branches', '分支'],
+      ['requests', '变更请求与审核'],
+      ['main', '进入主干'],
+      ['discussion', '讨论']
+    ]);
+    expect([...actor.options].map(option => [option.value, option.textContent])).toEqual([
+      ['', '全部成员'],
+      ['u-admin', 'admin@example.test'],
+      ['u-yi', 'yi@example.test']
+    ]);
+    expect(category.value).toBe('members');
+    expect(actor.value).toBe('u-yi');
+    expect(category.getAttribute('aria-label')).toBe('类别');
+    expect(actor.getAttribute('aria-label')).toBe('操作者');
+    expect(category.dataset['formKey']).toBeUndefined();
+    expect(actor.dataset['formKey']).toBeUndefined();
+    // 取值只来自地址：挂载方重绘时按这个键把焦点接回新的下拉（AC#10 的键盘）
+    expect(category.dataset['routeControl']).toBe('audit-filter-category');
+    expect(actor.dataset['routeControl']).toBe('audit-filter-actor');
+    category.value = 'branches';
+    category.dispatchEvent(new Event('change'));
+    expect(navigate).toHaveBeenLastCalledWith('/audit?category=branches&actor=u-yi');
+    actor.value = '';
+    actor.dispatchEvent(new Event('change'));
+    expect(navigate).toHaveBeenLastCalledWith('/audit?category=members');
+    expect(category.disabled).toBe(false);
+    expect(part(root, 'audit-filter-reason')).toBeNull();
+  });
+
+  it('地址里有认不出的筛选条件：写明是哪几项（原样、标为数据），不读也不显示列表，给出清除筛选的链接；筛选条照常可以重新选择', () => {
+    const { draw, part, entries, navigate, controller } = setup({ search: '?category=<b>x</b>&actor=u-yi' });
+    const root = draw();
+    expect(controller.auditFeed).not.toHaveBeenCalled();
+    expect(entries(root)).toHaveLength(0);
+    expect(part(root, 'audit-end')).toBeNull();
+    const note = part(root, 'audit-filter-unknown')!;
+    expect(note.textContent).toContain('地址里有认不出的筛选条件：category=<b>x</b>');
+    expect(note.querySelector('b')).toBeNull();
+    expect(note.querySelector('[data-user-content]')?.textContent).toBe('category=<b>x</b>');
+    const reset = part(root, 'audit-filter-reset') as HTMLAnchorElement;
+    expect(reset.textContent).toBe('清除筛选，查看全部事件');
+    expect(reset.getAttribute('href')).toBe('/audit');
+    reset.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }) as unknown as Event);
+    expect(navigate).toHaveBeenLastCalledWith('/audit');
+    // 认得出的部分留在筛选条上；重新选择即换成干净的地址
+    const actor = part(root, 'audit-filter-actor') as HTMLSelectElement;
+    expect(actor.value).toBe('u-yi');
+    const category = part(root, 'audit-filter-category') as HTMLSelectElement;
+    expect(category.value).toBe('');
+    category.value = 'main';
+    category.dispatchEvent(new Event('change'));
+    expect(navigate).toHaveBeenLastCalledWith('/audit?category=main&actor=u-yi');
+  });
+
+  it('筛选后没有条目：写明没有符合筛选条件的事件，末尾写明没有更早的事件；不带筛选时写还没有审计事件', () => {
+    const filtered = setup({ events: [], search: '?category=main' });
+    const root = filtered.draw();
+    expect(root.textContent).toContain('没有符合筛选条件的事件');
+    expect(filtered.part(root, 'audit-end')!.textContent).toBe('没有更早的事件');
+    const plain = setup({ events: [] });
+    expect(plain.draw().textContent).toContain('还没有审计事件');
+  });
+
+  it('第一页还在读：筛选条照常可用（可以换条件），列表处显示占位', () => {
+    const { draw, part } = setup({ events: undefined, search: '?category=branches' });
+    const root = draw();
+    expect(root.querySelector('[data-loading]')).not.toBeNull();
+    expect((part(root, 'audit-filter-category') as HTMLSelectElement).value).toBe('branches');
+    expect((part(root, 'audit-filter-category') as HTMLSelectElement).disabled).toBe(false);
+  });
+});
+
+describe('合并追溯（ADMIN-US-259 AC#5）', () => {
+  const people = [
+    { id: 'u-admin', email: 'admin@example.test', permissions: rolePresets.admin },
+    { id: 'u-yi', email: 'yi@example.test', permissions: rolePresets.merger },
+    { id: 'u-bing', email: 'bing@example.test', permissions: rolePresets.reviewer },
+    { id: 'u-ding', email: 'ding@example.test', permissions: rolePresets.reviewer }
+  ];
+  const stage: Stage = { id: 's1', name: '一审', minimum: 2, reviewers: [], after: [] };
+  /** 乙合并了一条经过冲突选择、一次退回修改被撤销、两人批准的变更请求（服务端白名单写下的形状）。 */
+  const merged: Audit = {
+    id: 'm1',
+    actorId: 'u-yi',
+    action: 'merge',
+    operationId: 'op-m1',
+    at: at + 10_000,
+    details: {
+      type: 'merge',
+      operationId: 'op-m1',
+      prId: 'pr-1',
+      candidateId: 'cand-1',
+      expectedSource: 'c2',
+      expectedTarget: 'main-0',
+      result: {
+        head: 'main-1',
+        prId: 'pr-1',
+        taskId: 'task-1',
+        candidateId: 'cand-1',
+        source: 'c2',
+        policy: { version: 3, stages: [stage] },
+        approvals: ['r-old', 'r-changes', 'r-dismiss', 'r-1', 'r-2'],
+        mergedBy: 'u-yi'
+      },
+      // 合并时服务端按合并条件同一份归入算出的批准人，与合并追溯点名的人的脱敏邮箱
+      approvedBy: ['u-admin', 'u-bing'],
+      snapshot: {
+        actor: 'y***@example.test',
+        branch: '报价调整',
+        request: '三季度报价',
+        people: {
+          'u-admin': 'a***@example.test',
+          'u-bing': 'b***@example.test',
+          'u-ding': 'd***@example.test'
+        }
+      }
+    }
+  };
+  /** 一键合并到主干：变更请求由服务端新建（在结果里），不经批准。 */
+  const oneStep: Audit = {
+    id: 'm2',
+    actorId: 'u-admin',
+    action: 'merge_branch',
+    operationId: 'op-m2',
+    at: at + 20_000,
+    details: {
+      type: 'merge_branch',
+      taskId: 'task-2',
+      title: '一键合并的分支',
+      result: {
+        head: 'main-2',
+        prId: 'pr-2',
+        taskId: 'task-2',
+        candidateId: 'cand-2',
+        policy: { version: 3, stages: [] }
+      },
+      snapshot: { actor: 'a***@example.test', branch: '一键合并的分支', request: '一键合并的分支' }
+    }
+  };
+  const review = (
+    id: string,
+    reviewerId: string,
+    decision: Review['decision'],
+    candidateId: string | null,
+    extra = {}
+  ) =>
+    ({
+      id,
+      prId: 'pr-1',
+      reviewerId,
+      decision,
+      candidateId,
+      source: 'c2',
+      stageId: '',
+      generation: 1,
+      revision: 1,
+      reason: '',
+      at: at + 5000,
+      ...extra
+    }) as Review;
+  const summary: CandidateSummary = {
+    id: 'cand-1',
+    prId: 'pr-1',
+    base: 'c0',
+    source: 'c2',
+    target: 'main-0',
+    schemaVersion: 1,
+    policyVersion: 3,
+    resolutions: [
+      { key: 'asset-1/purchasePrice', choice: 'target' },
+      { key: 'asset-2/$record', choice: 'source' },
+      { key: 'asset-1/name', choice: 'custom', value: '手动填写的私密取值' }
+    ],
+    conflicts: [],
+    checks: [],
+    actorId: 'u-admin',
+    at: at + 4000
+  };
+  const detail = {
+    prId: 'pr-1',
+    candidates: { 'cand-1': summary },
+    reviews: [
+      review('r-old', 'u-bing', 'approve', 'cand-0'),
+      review('r-changes', 'u-ding', 'request_changes', 'cand-0', { reason: '价格不对' }),
+      review('r-dismiss', 'u-admin', 'dismiss', null, { dismissedReviewerId: 'u-ding', reason: '已与作者核对' }),
+      review('r-1', 'u-admin', 'approve', 'cand-1'),
+      review('r-2', 'u-bing', 'approve', 'cand-1'),
+      review('r-late', 'u-admin', 'dismiss', null, {
+        dismissedReviewerId: 'u-bing',
+        reason: '合并之后',
+        at: at + 30_000
+      })
+    ],
+    threads: []
+  } as unknown as PullRequestDetail;
+  const content: Candidate = {
+    ...summary,
+    records: {
+      'asset-1': { entity: 'Asset', fields: { name: '笔记本', purchasePrice: 100 } },
+      'asset-2': { entity: 'Asset', fields: { name: '显示器' } }
+    }
+  };
+  const main: CommitContent = {
+    id: 'main-1',
+    parentIds: ['main-0'],
+    kind: 'normal',
+    authorId: 'u-yi',
+    message: 'Merge 三季度报价',
+    createdAt: new Date(at + 10_000).toISOString(),
+    candidateId: 'cand-1',
+    changes: [],
+    records: {}
+  };
+  const branchVersions = [
+    {
+      id: 'c2',
+      parentIds: ['c1'],
+      kind: 'normal',
+      authorId: 'u-admin',
+      message: '改价格',
+      createdAt: '2026-12-01T10:00:02Z'
+    },
+    {
+      id: 'c1',
+      parentIds: ['c0'],
+      kind: 'normal',
+      authorId: 'u-bing',
+      message: '加显示器',
+      createdAt: '2026-12-01T10:00:01Z'
+    }
+  ] satisfies CommitSummary[];
+
+  function traceSetup(
+    options: {
+      loaded?: boolean;
+      online?: boolean;
+      prs?: { id: string; title: string }[];
+      members?: typeof people;
+      merges?: Audit[];
+      detail?: PullRequestDetail;
+      branchVersions?: CommitSummary[];
+    } = {}
+  ) {
+    const loaded = options.loaded ?? true;
+    const open = new Set<string>();
+    const navigate = vi.fn();
+    const failures: unknown[] = [];
+    const controller = {
+      user: { id: 'u-admin', email: 'admin@example.test', verified: true },
+      snapshot: {
+        members: options.members ?? people,
+        prs: options.prs ?? [{ id: 'pr-1', title: '三季度报价' }],
+        tasks: []
+      },
+      online: options.online ?? true,
+      auditFeed: vi.fn(() => ({
+        events: [events[0], ...(options.merges ?? [merged, oneStep])],
+        hasEarlier: false,
+        readAt
+      })),
+      loadEarlierAuditFeed: vi.fn(async () => undefined),
+      loadPr: vi.fn(async () => undefined),
+      prDetail: vi.fn((id: string) => (loaded && id === 'pr-1' ? (options.detail ?? detail) : undefined)),
+      candidateContent: vi.fn((id: string) => (loaded && id === 'cand-1' ? content : undefined)),
+      commitContent: vi.fn((id: string) => (loaded && id === 'main-1' ? main : undefined)),
+      commitHistory: vi.fn((branch: { prId?: string }) =>
+        loaded && branch.prId === 'pr-1' ?
+          { commits: options.branchVersions ?? branchVersions, hasEarlier: true }
+        : undefined
+      ),
+      schema: vi.fn(() => (loaded ? assetSchema : undefined))
+    } as unknown as AuditViewSource;
+    const perform: Perform = async work => {
+      try {
+        await work();
+      } catch (error) {
+        failures.push(error);
+      }
+    };
+    const disclosures: Disclosures = { isOpen: key => open.has(key), reveal: vi.fn() };
+    const draw = () => auditView(controller, perform, disclosures, { navigate, search: '' });
+    const entryOf = (root: Element, id: string) =>
+      root.querySelector<HTMLElement>(`[data-testid="audit-entry"][data-event-id="${id}"]`)!;
+    const row = (root: Element, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!;
+    return { controller, draw, open, navigate, failures, entryOf, row };
+  }
+
+  it('合并与一键合并的条目各带一个「合并追溯」展开区，默认收起、什么都不读；其余条目没有', () => {
+    const { controller, draw, entryOf } = traceSetup();
+    const root = draw();
+    for (const id of ['m1', 'm2']) {
+      const trace = entryOf(root, id).querySelector<HTMLDetailsElement>('[data-testid="audit-entry-trace"]')!;
+      expect(trace.open).toBe(false);
+      expect(trace.querySelector('summary')!.textContent).toBe('合并追溯');
+      expect(trace.querySelector('dl')).toBeNull();
+    }
+    expect(entryOf(root, 'e1').querySelector('[data-testid="audit-entry-trace"]')).toBeNull();
+    for (const read of ['loadPr', 'prDetail', 'candidateContent', 'commitContent', 'commitHistory'] as const)
+      expect(controller[read], read).not.toHaveBeenCalled();
+  });
+
+  it('展开之后列出：变更请求、所依据的合并预览、逐项的冲突选择（记录显示名与字段标签，不写取值）、批准人、被撤销的阻塞意见及理由、主干保护修订与档、合并人、主干版本「合并：〈标题〉」只标合并人并链到历史页、来源分支上的版本各标作者', () => {
+    const { draw, open, entryOf, row, navigate } = traceSetup();
+    open.add('audit-trace:m1');
+    const trace = entryOf(draw(), 'm1').querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
+    expect([...trace.querySelectorAll('dt')].map(term => term.textContent)).toEqual([
+      '变更请求',
+      '合并预览',
+      '冲突选择',
+      '批准人',
+      '被撤销的阻塞意见',
+      '主干保护',
+      '合并人',
+      '主干版本',
+      '来源分支上的版本'
+    ]);
+    expect([...trace.querySelectorAll('dd')].every(item => item.dataset['state'] === 'loaded')).toBe(true);
+    const request = row(trace, 'audit-trace-request').querySelector('a')!;
+    expect(request.textContent).toBe('三季度报价');
+    expect(request.getAttribute('href')).toBe('/changes/pr-1');
+    expect(row(trace, 'audit-trace-preview').textContent).toContain('admin@example.test');
+    expect([...row(trace, 'audit-trace-resolutions').querySelectorAll('li')].map(item => item.textContent)).toEqual([
+      '笔记本 · 购入价：用主干的',
+      '显示器 · 整条记录：用分支的',
+      '笔记本 · 名称：手动填写'
+    ]);
+    expect(trace.textContent).not.toContain('手动填写的私密取值');
+    expect(row(trace, 'audit-trace-approvers').textContent).toBe('admin@example.test、bing@example.test');
+    expect([...row(trace, 'audit-trace-dismissed').querySelectorAll('li')].map(item => item.textContent)).toEqual([
+      'admin@example.test 撤销了 ding@example.test 的阻塞意见，理由：已与作者核对'
+    ]);
+    expect(row(trace, 'audit-trace-policy').textContent).toBe('修订 3，多级审批');
+    expect(row(trace, 'audit-trace-merger').textContent).toBe('yi@example.test');
+    const version = row(trace, 'audit-trace-version');
+    expect(version.textContent).toBe('合并：三季度报价 · 合并人 yi@example.test');
+    expect(version.textContent).not.toContain('Merge');
+    const link = version.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('/history?version=main-1');
+    link.dispatchEvent(new Event('click', { cancelable: true }));
+    expect(navigate).toHaveBeenCalledWith('/history?version=main-1');
+    const branch = row(trace, 'audit-trace-branch-versions');
+    expect([...branch.querySelectorAll('li')].map(item => item.textContent)).toEqual([
+      '改价格 · 作者 admin@example.test',
+      '加显示器 · 作者 bing@example.test'
+    ]);
+    // 分支上还有更早的版本：链到历史页的那条分支
+    expect(branch.querySelector('a')!.getAttribute('href')).toBe('/history?branch=task-1');
+    expect(trace.textContent).not.toMatch(/[{}"]/);
+  });
+
+  it('一键合并到主干：变更请求取结果里服务端新建的那条，不经批准写「没有批准」；读到之前各部分显示占位，不挡列表', () => {
+    const { draw, open, entryOf, row } = traceSetup({ loaded: false, prs: [{ id: 'pr-2', title: '一键合并的分支' }] });
+    open.add('audit-trace:m2');
+    const root = draw();
+    const trace = entryOf(root, 'm2').querySelector<HTMLElement>('[data-testid="audit-entry-trace"]')!;
+    expect(row(trace, 'audit-trace-request').querySelector('a')!.getAttribute('href')).toBe('/changes/pr-2');
+    expect(row(trace, 'audit-trace-approvers').textContent).toBe('没有批准');
+    expect(row(trace, 'audit-trace-policy').textContent).toBe('修订 3，无需审核');
+    expect(row(trace, 'audit-trace-merger').textContent).toBe('admin@example.test');
+    for (const pending of [
+      'audit-trace-preview',
+      'audit-trace-resolutions',
+      'audit-trace-dismissed',
+      'audit-trace-version',
+      'audit-trace-branch-versions'
+    ]) {
+      expect(row(trace, pending).dataset['state'], pending).toBe('pending');
+      expect(row(trace, pending).textContent, pending).toBe('还没读到');
+    }
+    // 列表照常：三条都在
+    expect(root.querySelectorAll('[data-testid="audit-entry"]')).toHaveLength(3);
+  });
+
+  it('变更请求不在已读到的团队页里时读进来一次（重绘不重复读，离线不读）；在的话不读', () => {
+    const outside = traceSetup({ prs: [] });
+    outside.open.add('audit-trace:m1');
+    outside.draw();
+    outside.draw();
+    expect(outside.controller.loadPr).toHaveBeenCalledTimes(1);
+    expect(outside.controller.loadPr).toHaveBeenCalledWith('pr-1');
+    const inside = traceSetup();
+    inside.open.add('audit-trace:m1');
+    inside.draw();
+    expect(inside.controller.loadPr).not.toHaveBeenCalled();
+    const offline = traceSetup({ prs: [], online: false });
+    offline.open.add('audit-trace:m1');
+    offline.draw();
+    expect(offline.controller.loadPr).not.toHaveBeenCalled();
+  });
+
+  it('批准人取合并时服务端记下的计入批准（approvedBy），不按审核记录重算：先批准后退回修改（阻塞意见又被撤销）的、授权变化而作废的与重复的都不列；不用等变更请求详情；升级前没有记下的写「没有记下」', () => {
+    // 丁先批准了这份预览、又退回修改，阻塞意见被撤销；丙批准、退回、再批准——审核记录里都在，合并时的全部审核记录也都列着
+    const reviews = [
+      review('r-ding-ok', 'u-ding', 'approve', 'cand-1'),
+      review('r-ding-back', 'u-ding', 'request_changes', 'cand-1', { reason: '再看看' }),
+      review('r-dismiss', 'u-admin', 'dismiss', null, { dismissedReviewerId: 'u-ding', reason: '已与作者核对' }),
+      review('r-bing-1', 'u-bing', 'approve', 'cand-1'),
+      review('r-bing-back', 'u-bing', 'request_changes', 'cand-1', { reason: '漏了一处' }),
+      review('r-bing-2', 'u-bing', 'approve', 'cand-1'),
+      review('r-admin', 'u-admin', 'approve', 'cand-1')
+    ];
+    const reviewed = { ...detail, reviews } as PullRequestDetail;
+    const counted: Audit = {
+      ...merged,
+      details: {
+        ...merged.details,
+        result: { ...(merged.details['result'] as object), approvals: reviews.map(item => item.id) },
+        approvedBy: ['u-bing', 'u-admin']
+      }
+    };
+    for (const loaded of [true, false]) {
+      const { draw, open, entryOf, row } = traceSetup({ loaded, merges: [counted], detail: reviewed });
+      open.add('audit-trace:m1');
+      const approvers = row(entryOf(draw(), 'm1'), 'audit-trace-approvers');
+      expect(approvers.dataset['state'], String(loaded)).toBe('loaded');
+      expect(approvers.textContent, String(loaded)).toBe('bing@example.test、admin@example.test');
+    }
+    // 升级前写下的合并只有全部审核记录：谁的批准算数没有记下，不按审核记录重算
+    const legacy: Audit = {
+      ...merged,
+      details: Object.fromEntries(Object.entries(merged.details).filter(([key]) => key !== 'approvedBy'))
+    };
+    const { draw, open, entryOf, row } = traceSetup({ merges: [legacy] });
+    open.add('audit-trace:m1');
+    expect(row(entryOf(draw(), 'm1'), 'audit-trace-approvers').textContent).toBe('没有记下');
+    // 计入的批准人为空（无需审核时没有人批准）
+    const none: Audit = { ...merged, details: { ...merged.details, approvedBy: [] } };
+    const empty = traceSetup({ merges: [none] });
+    empty.open.add('audit-trace:m1');
+    expect(empty.row(empty.entryOf(empty.draw(), 'm1'), 'audit-trace-approvers').textContent).toBe('没有批准');
+  });
+
+  it('合并追溯里已离开的人：批准人、撤销阻塞意见的人与被撤销的审核者、合并预览的生成者写合并时记下的脱敏邮箱（单独一格的另标「已离开」），合并人、主干版本的合并人与合并人自己在分支上的版本取操作者的快照；没有记下的写「已离开的成员」加短标识，不出现裸标识', () => {
+    const gone = '018f2b9e-0000-7000-8000-0000000000ff';
+    // 乙（合并人）、丙（批准人）、丁（被撤销的审核者）与生成预览的管理员之后都离开了，只剩当前用户之外的戊
+    const remaining = [{ id: 'u-wu', email: 'wu@example.test', permissions: rolePresets.admin }];
+    const departed: Audit = {
+      ...merged,
+      details: {
+        ...merged.details,
+        snapshot: {
+          ...(merged.details['snapshot'] as object),
+          people: { 'u-bing': 'b***@example.test', 'u-ding': 'd***@example.test', 'u-admin': 'a***@example.test' }
+        }
+      }
+    };
+    const leftAuthor: CommitSummary = { ...branchVersions[1], authorId: gone };
+    const { draw, open, entryOf, row } = traceSetup({
+      members: remaining,
+      merges: [departed],
+      // 合并人自己在来源分支上的版本：同样取操作者写入时记下的称呼
+      branchVersions: [{ ...branchVersions[0], authorId: 'u-yi' }, leftAuthor]
+    });
+    open.add('audit-trace:m1');
+    const trace = entryOf(draw(), 'm1');
+    // 当前用户（管理员）不在成员列表里时按当前身份显示，与其余页面相同
+    expect(row(trace, 'audit-trace-approvers').textContent).toBe('admin@example.test、b***@example.test 已离开');
+    expect(row(trace, 'audit-trace-merger').textContent).toBe('y***@example.test 已离开');
+    expect(row(trace, 'audit-trace-version').textContent).toBe('合并：三季度报价 · 合并人 y***@example.test 已离开');
+    expect([...row(trace, 'audit-trace-dismissed').querySelectorAll('li')].map(item => item.textContent)).toEqual([
+      'admin@example.test 撤销了 d***@example.test 的阻塞意见，理由：已与作者核对'
+    ]);
+    expect([...row(trace, 'audit-trace-branch-versions').querySelectorAll('li')].map(item => item.textContent)).toEqual(
+      ['改价格 · 作者 y***@example.test 已离开', '加显示器 · 作者 已离开的成员 000000ff']
+    );
+    // 没有一处只写短标识或内部标识
+    expect(trace.textContent).not.toMatch(/u-yi|u-bing|u-ding/);
+    expect(trace.textContent!.replaceAll('已离开的成员 000000ff', '')).not.toContain('000000ff');
+  });
+});

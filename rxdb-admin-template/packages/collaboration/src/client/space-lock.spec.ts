@@ -239,7 +239,7 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     const turn = b.waitTurn();
     release();
     await running;
-    await expect(turn).resolves.toBe('branch-2');
+    await expect(turn).resolves.toEqual({ branchId: 'branch-2', advanced: true });
     // 取走之后再等一次：没有新的 end
     await expect(b.waitTurn()).resolves.toBeUndefined();
     // 读位置失败按 null
@@ -248,7 +248,46 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
       async () => undefined,
       () => Promise.reject(new Error('closed'))
     );
-    await expect(b.waitTurn()).resolves.toBeNull();
+    await expect(b.waitTurn()).resolves.toEqual({ branchId: null, advanced: true });
+  });
+
+  it('独占段的 end 带上撤销边界推进了没有：只读的独占段（更新分支的第一段）为 false、出错时也是，跟随方拿到锁时一并取到；不声明时与排队的独占段都按推进了（ADMIN-US-250 撤销边界，ADMIN-US-256）', async () => {
+    const { a, b } = tabs();
+    const ends: boolean[] = [];
+    b.subscribe(message => message.type === 'end' && !message.push && ends.push(message.advanced));
+    await a.exclusive(
+      'update',
+      async () => undefined,
+      async () => 'branch-1',
+      undefined,
+      false
+    );
+    await expect(b.waitTurn()).resolves.toEqual({ branchId: 'branch-1', advanced: false });
+    await a.exclusive(
+      'update',
+      async () => undefined,
+      async () => 'branch-1'
+    );
+    await expect(b.waitTurn()).resolves.toEqual({ branchId: 'branch-1', advanced: true });
+    // 只读的独占段里出错：照样不推进（它不写分支、不写本机记录）
+    await expect(
+      a.exclusive(
+        'update',
+        () => Promise.reject(new Error('读不出来')),
+        async () => 'branch-1',
+        undefined,
+        false
+      )
+    ).rejects.toThrow('读不出来');
+    await expect(b.waitTurn()).resolves.toEqual({ branchId: 'branch-1', advanced: false });
+    // 排队的独占段（进入工作台）总是推进
+    await a.queued(
+      'enter',
+      async () => undefined,
+      async () => 'branch-2'
+    );
+    await expect(b.waitTurn()).resolves.toEqual({ branchId: 'branch-2', advanced: true });
+    expect(ends).toEqual([false, true, false, true]);
   });
 
   it('推送途中通道被关掉（换空间、退出）：推送照常走完并放锁，结束消息不再发、不报错', async () => {

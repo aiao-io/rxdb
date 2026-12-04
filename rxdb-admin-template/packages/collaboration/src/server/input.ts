@@ -158,6 +158,19 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id }
 };
 /**
+ * 解析器认得的全部命令类型（ADMIN-US-259）：审计事件文案登记表的完备性测试由它取全集，新增命令而不登记文案即失败。
+ */
+export const commandTypes: readonly Command['type'][] = Object.freeze(Object.keys(shapes) as Command['type'][]);
+/**
+ * 不写审计的命令（ADMIN-US-259）：订阅与标记通知已读是个人行为，没有追责价值；引擎照常写回执、推进修订号与写通知，只是不追加审计。
+ */
+export const unauditedCommands: readonly Command['type'][] = Object.freeze(['subscribe', 'read_notice'] as const);
+/**
+ * 不经命令产生的审计动作（ADMIN-US-259）：可信初始化（`engine.ts` 的 `bootstrap()`）。之后不经命令产生的新动作由产生它的故事追加
+ * （ADMIN-US-248 的设置配额）。
+ */
+export const systemAuditActions: readonly string[] = Object.freeze(['bootstrap']);
+/**
  * 对不可信 JSON 完整校验，拒绝客户端主体、任意表名和额外属性。登记信息里没有声明原起点的补成 null（ADMIN-US-256）：引擎与审计只见到
  * 一种写法。
  */

@@ -731,3 +731,88 @@ describe('分支菜单里的更新分支（ADMIN-US-256）', () => {
     expect(menuWith(behind).menu.querySelector('[data-testid="branch-update"]')).toBeNull();
   });
 });
+
+describe('分支菜单：已被接替的分支与更新前的历史（ADMIN-US-256 步骤三）', () => {
+  function menuOf(branch: SyncBranch, tasks: readonly { id: string; succeededFrom: string | null }[]) {
+    const priorHistory = vi.fn();
+    const controller = {
+      snapshot: { earlier: { tasks: false }, tasks },
+      branchMenu: vi.fn(() => [
+        { id: branch.id, name: '调价', state: branch.state, unpushed: branch.unpushed, fetched: true }
+      ]),
+      switchBranch: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined),
+      task: { name: '调价' },
+      online: true
+    };
+    const workbench = {
+      state: { branch, running: null, online: true },
+      subscribe: () => () => undefined,
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const },
+      priorHistory
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    return { host, menu: host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!, priorHistory };
+  }
+
+  it('当前分支已在另一台设备更新：芯片写已被接替，菜单的说明写明修改的两条出路（没有修改时拉取后跟过去），不写已合并、不写落后说明', () => {
+    const succeeded: SyncBranch = { id: 'b', name: '调价', state: 'succeeded', unpushed: 2, behind: 3 };
+    expect(describeBranch(succeeded)).toBe('分支：调价 · 已被接替 · 未推送 2 条记录 · 落后 3 个主干版本');
+    const { menu } = menuOf(succeeded, [{ id: 'b', succeededFrom: null }]);
+    const note = menu.querySelector<HTMLElement>('[data-testid="branch-context"]')!;
+    expect(note.dataset['branchState']).toBe('succeeded');
+    expect(note.textContent).toContain('此分支已在另一台设备更新，不能再推送');
+    expect(note.textContent).toContain('在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支');
+    expect(note.textContent).toContain('未推送 2 项，只存在于此设备');
+    expect(menu.textContent).not.toContain('已合并');
+    expect(menu.querySelector('[data-testid="branch-behind"]')).toBeNull();
+    expect(menu.getAttribute('aria-describedby')).toContain('branch-context');
+    const clean = menuOf({ ...succeeded, unpushed: 0 }, [{ id: 'b', succeededFrom: null }]).menu;
+    expect(clean.querySelector('[data-testid="branch-context"]')!.textContent).toBe(
+      '此分支已在另一台设备更新，不能再推送；拉取后跟到更新后的分支'
+    );
+  });
+
+  it('当前分支已被接替、更新后的分支也已合并：菜单的说明没有修改时写拉取后回到主干，有修改时只写另存为新分支（不写搬过去）', () => {
+    const succeeded: SyncBranch = {
+      id: 'b',
+      name: '调价',
+      state: 'succeeded',
+      unpushed: 2,
+      behind: 0,
+      successorMerged: true
+    };
+    const note = menuOf(succeeded, [{ id: 'b', succeededFrom: null }]).menu.querySelector<HTMLElement>(
+      '[data-testid="branch-context"]'
+    )!;
+    expect(note.textContent).toContain(
+      '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；在「我的修改」页的需要处理里把修改另存为新分支'
+    );
+    expect(note.textContent).toContain('未推送 2 项，只存在于此设备');
+    expect(note.textContent).not.toContain('搬到更新后的分支');
+    const clean = menuOf({ ...succeeded, unpushed: 0 }, [{ id: 'b', succeededFrom: null }]).menu;
+    expect(clean.querySelector('[data-testid="branch-context"]')!.textContent).toBe(
+      '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；拉取后回到主干'
+    );
+  });
+
+  it('当前分支是更新出来的（接替自另一条）时有「更新前的历史」，点了收起菜单、打开那条原分支的只读历史；不是时没有（AC#3）', async () => {
+    const { host, menu, priorHistory } = menuOf({ id: 'b', name: '调价', state: 'pushed', unpushed: 0, behind: 0 }, [
+      { id: 'b', succeededFrom: 'a' }
+    ]);
+    const entry = menu.querySelector<HTMLElement>('[data-testid="branch-prior-history"]')!;
+    expect(entry.getAttribute('role')).toBe('menuitem');
+    expect(entry.textContent).toBe('更新前的历史');
+    entry.click();
+    await vi.waitFor(() => expect(priorHistory).toHaveBeenCalledWith('a'));
+    expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
+    const plain = menuOf({ id: 'b', name: '调价', state: 'pushed', unpushed: 0, behind: 0 }, [
+      { id: 'b', succeededFrom: null }
+    ]);
+    expect(plain.menu.querySelector('[data-testid="branch-prior-history"]')).toBeNull();
+  });
+});

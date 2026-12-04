@@ -6,7 +6,14 @@
  * 三端绑定（`useSyncWorkbench()` / `useSpaceAccess()`）与顶栏同步组只经这里取状态与命令；协作页改用这里持有的控制器，
  * 页面卸载只卸界面。快照不可变，变化时整体替换；键清单 {@link syncWorkbenchKeys} 是三端绑定与对称性测试的唯一来源。
  */
-import { CollaborationError, demand, type Notice, type Permission, type Resolution } from '../model.js';
+import {
+  CollaborationError,
+  demand,
+  type Notice,
+  type Permission,
+  type Resolution,
+  type WorkspaceSummary
+} from '../model.js';
 import { protectionOf } from '../protection.js';
 import { roleOf, type Role } from '../roles.js';
 import {
@@ -28,6 +35,7 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
+import { priorHistoryDialog } from './branch-update-view.js';
 import {
   confirmBranchUpdate,
   mergeUpdate,
@@ -58,7 +66,7 @@ import {
   mergeLocalCopyItem,
   reloadPendingReason
 } from './local-copy-repair.js';
-import { mergedItems, mergedNotices } from './merged-branch.js';
+import { mergedItems, mergedNotices, type MergedMovePlan } from './merged-branch.js';
 import { readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
@@ -73,6 +81,7 @@ import { staleUnpushed, type StaleUnpushed } from './stale-reminder.js';
 import { persistenceOf, requestPersistence, type PersistenceApi } from './storage-persistence.js';
 import { sendMergeBranch, sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit, type SubmitAnswer, type SubmitDialogInput } from './submit-dialog.js';
+import { succeededItems, successorIds, type SuccessorMovePlan } from './succeeded-branch.js';
 import {
   syncDisabledReason,
   viewDisabledReason,
@@ -89,6 +98,7 @@ import {
   type TeamScope,
   type TreeStatus
 } from './team-database.js';
+import type { TaskView } from './team-tasks.js';
 import { tx } from './translate.js';
 import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { registerUnpushedExporter } from './unpushed-exporter.js';
@@ -131,8 +141,11 @@ export interface SyncSpace {
 }
 
 /** 当前分支（ADMIN-US-249 填充）。 */
-/** 芯片上的位置状态（ADMIN-US-249）：主干、仅在此设备、已推送、审核中、已合并。 */
-export type SyncBranchState = 'trunk' | 'local' | 'pushed' | 'in-review' | 'merged';
+/**
+ * 芯片上的位置状态（ADMIN-US-249）：主干、仅在此设备、已推送、审核中、已合并，以及已被接替（ADMIN-US-256 AC#4：同一账号在另一台设备上
+ * 更新了这条分支）。
+ */
+export type SyncBranchState = 'trunk' | 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded';
 
 /**
  * 当前位置（ADMIN-US-249 填充）：分支的云端标识、名称（主干位置为空）、状态、未推送条数（与 ↑N 同口径）与落后的主干版本数。
@@ -143,6 +156,11 @@ export interface SyncBranch {
   readonly state: SyncBranchState;
   readonly unpushed: number;
   readonly behind: number;
+  /**
+   * 已被接替（`succeeded`）、沿接替关系走到头的那条接替分支也已合并（ADMIN-US-256 AC#4，按 ADMIN-US-235 的已合并规则）：拉取回到主干，修改
+   * 只能另存为新分支；芯片的说明与推送的停用原因据它改写。没有合并、或不是已被接替时没有这个键
+   */
+  readonly successorMerged?: true;
   /**
    * 「更新分支」入口（ADMIN-US-256，分支菜单里的 `branch-update`）：有编辑权（功能权限表，分支本来就是我的）、分支仅在此设备、已推送或
    * 审核中、而且落后主干时才有；停用时带原因（停用原因表，审核中与带未送审变更请求的已推送为 `change-request-open`）。不出现时没有这个键
@@ -382,6 +400,16 @@ export interface SyncWorkbenchDependencies {
    * 打开更新分支的冲突处理（ADMIN-US-256，ADMIN-US-255 的面板）：交出全部选择，取消时为 null；缺省是协作包的冲突处理对话框，单测换成替身
    */
   readonly resolveConflicts?: (request: UpdateConflictRequest) => Promise<Resolution[] | null>;
+  /**
+   * 打开「把修改搬到更新后的分支」的冲突处理（ADMIN-US-256 AC#4，同一个面板，目标一侧是更新后的分支）：交出全部选择，取消时为 null；缺省是
+   * 协作包的冲突处理对话框，单测换成替身
+   */
+  readonly resolveMoveConflicts?: (request: MoveConflictRequest) => Promise<Resolution[] | null>;
+  /**
+   * 打开「逐项选择后搬到新分支」的冲突处理（ADMIN-US-256 AC#7，同一个面板，场景 `move`、目标一侧是主干）：交出全部选择，取消时为 null；缺省
+   * 是协作包的冲突处理对话框，单测换成替身
+   */
+  readonly resolveMergedConflicts?: (request: MergedConflictRequest) => Promise<Resolution[] | null>;
   /** 单个版本的上限；缺省 10000 项、4 MiB，用例调小 */
   readonly limits?: PushLimits;
   /** 退出确认里「先去推送」记下的分支所在的存储（ADMIN-US-234，浏览器里是 `sessionStorage`）；缺省时不跟随 */
@@ -408,6 +436,26 @@ export interface SyncWorkbenchDependencies {
  */
 export interface UpdateConflictRequest {
   readonly plan: UpdatePlan;
+  readonly resolutions: readonly Resolution[];
+  readonly current: boolean;
+}
+
+/**
+ * 把修改搬到更新后的分支要逐项选择时交给冲突处理的内容（ADMIN-US-256 AC#4）：搬动计划（三方内容与冲突）、上一轮的选择，以及这些选择是否
+ * 针对同一组三方版本——确认之前这条分支或更新后的分支变了、重算之后回到面板时为 false，取值没变的标「待重新确认」。
+ */
+export interface MoveConflictRequest {
+  readonly plan: SuccessorMovePlan;
+  readonly resolutions: readonly Resolution[];
+  readonly current: boolean;
+}
+
+/**
+ * 逐项选择后搬到新分支要逐项选择时交给冲突处理的内容（ADMIN-US-256 AC#7）：搬动计划（三方内容与冲突）、上一轮的选择，以及这些选择是否针对
+ * 同一组三方版本——确认之前这条分支或本机主干变了、重算之后回到面板时为 false，取值没变的标「待重新确认」。
+ */
+export interface MergedConflictRequest {
+  readonly plan: MergedMovePlan;
   readonly resolutions: readonly Resolution[];
   readonly current: boolean;
 }
@@ -817,6 +865,17 @@ export class SyncWorkbench {
   }
 
   /**
+   * 打开「更新前的历史」（ADMIN-US-256 AC#3，分支菜单的 `branch-prior-history` 与更新分支结果提示里的同名入口）：只读列出被接替的原分支
+   * 起点之后的版本。还没进入工作台时什么都不做。
+   *
+   * @param taskId - 被接替的原分支
+   */
+  priorHistory(taskId: string): void {
+    const controller = this.#controller;
+    if (controller) priorHistoryDialog(controller, taskId);
+  }
+
+  /**
    * 最近活动（ADMIN-US-231）：本机最近 20 轮推送、拉取与检查更新，新的在前；没进入工作台时为空。其他标签页追加的随 `subscribe()`
    * 通知。
    *
@@ -860,6 +919,7 @@ export class SyncWorkbench {
       return tx('已放弃本机修改，分支「{v0}」已跟上云端', { v0: item.branchName ?? '' });
     }
     if (item.kind === 'merged') return this.#attendMerged(controller, item, action);
+    if (item.kind === 'succeeded') return this.#attendSucceeded(controller, item, action);
     if (action === 'discard') {
       // 权限变化条目（ADMIN-US-233）：条目是现算的，修改清零后随 ↑N 消失，不用撤
       await controller.discardUnpushed();
@@ -921,12 +981,13 @@ export class SyncWorkbench {
   }
 
   /**
-   * 已合并分支条目上的动作（ADMIN-US-235）：搬到新分支、查看搬到的分支、关闭与放弃修改（导出由页面直接做）。关闭与放弃之后条目消失，
-   * 它承接的通知记进待补发的已读。
+   * 已合并分支条目上的动作（ADMIN-US-235）：搬到新分支、查看搬到的分支、关闭与放弃修改（导出由页面直接做），以及搬不动时的逐项选择后搬到
+   * 新分支（ADMIN-US-256 AC#7）。关闭、放弃与逐项选择后搬完之后条目消失，它承接的通知记进待补发的已读。
    */
   async #attendMerged(controller: CollaborationController, item: AttentionItem, action: string): Promise<string> {
     const branchId = item.branchId;
     if (!branchId) throw new CollaborationError('invalid', '不支持的操作');
+    if (action === attentionActions['move-resolve'].id) return this.#moveResolved(controller, item, branchId);
     if (action === 'move') {
       const outcome = await controller.moveMerged(branchId);
       return outcome.state === 'moved' ?
@@ -943,12 +1004,78 @@ export class SyncWorkbench {
     const read = mergedNotices([item], controller.snapshot?.notifications ?? []);
     if (action === 'dismiss') controller.dismissMerged(branchId);
     else await controller.discardMerged(branchId);
-    const { user, workspace } = controller;
-    if (user && workspace && read.length) {
-      const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
-      writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
-    }
+    this.#markRead(controller, read);
     return action === 'dismiss' ? tx('已关闭') : tx('已放弃这条分支上未推送的修改');
+  }
+
+  /**
+   * 已合并分支条目上的「逐项选择后搬到新分支」（ADMIN-US-256 AC#7）：控制器先算出三方与冲突（共同起点是这条分支本机记下的云端已确认头，目标是
+   * 本机主干头；期间不改位置、不留任何新分支），有同字段冲突时打开冲突处理（目标一侧是主干），取消即零变化；确认后交第二段。第二段之前这条
+   * 分支或本机主干变了（`changed`）时重算、带着上一轮的选择回到冲突处理，取值没变的标待重新确认。搬完条目随本机记录的「已搬走且已关闭」
+   * 消失，它承接的通知同关闭一样记进待补发的已读，选择草稿清掉。
+   */
+  async #moveResolved(controller: CollaborationController, item: AttentionItem, branchId: string): Promise<string> {
+    let plan = await controller.prepareMergedMove(branchId);
+    let resolutions: readonly Resolution[] = [];
+    let current = true;
+    for (;;) {
+      if (plan.conflicts.length) {
+        const resolve = this.#deps.resolveMergedConflicts ?? mergedConflicts(controller);
+        const chosen = await resolve({ plan, resolutions, current });
+        if (!chosen) return tx('已取消：修改原样留在这条分支上');
+        resolutions = chosen;
+      } else resolutions = [];
+      try {
+        const read = mergedNotices([item], controller.snapshot?.notifications ?? []);
+        const moved = await controller.applyMergedMove(plan, resolutions);
+        this.#markRead(controller, read);
+        forgetMergedDraft(controller, branchId);
+        return tx('已把 {v0} 项修改搬到分支「{v1}」', { v0: moved.count, v1: moved.name });
+      } catch (error) {
+        if (!(error instanceof CollaborationError) || error.code !== 'changed') throw error;
+        plan = await controller.prepareMergedMove(branchId);
+        current = false;
+      }
+    }
+  }
+
+  /** 已合并分支条目承接的通知随条目消失记进待补发的已读（ADMIN-US-235 的同一事件只进一个入口）。 */
+  #markRead(controller: CollaborationController, read: readonly string[]): void {
+    const { user, workspace } = controller;
+    if (!user || !workspace || !read.length) return;
+    const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
+    writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
+  }
+
+  /**
+   * 已被接替分支条目上的「把修改搬到更新后的分支」（ADMIN-US-256 AC#4；「另存为新分支」走通用的另存）：控制器先算出三方与冲突（取回更新后的
+   * 分支、读出取值，期间不留任何新分支），有同字段冲突时打开冲突处理（目标一侧是更新后的分支），取消即零变化；确认后交第二段。第二段之前
+   * 这条分支或更新后的分支变了（`changed`）时重算、带着上一轮的选择回到冲突处理，取值没变的标待重新确认。搬完条目随这条分支的本机记录一起
+   * 消失。
+   */
+  async #attendSucceeded(controller: CollaborationController, item: AttentionItem, action: string): Promise<string> {
+    const branchId = item.branchId;
+    if (action !== attentionActions['move-successor'].id || !branchId)
+      throw new CollaborationError('invalid', '不支持的操作');
+    let plan = await controller.prepareMoveToSuccessor(branchId);
+    let resolutions: readonly Resolution[] = [];
+    let current = true;
+    for (;;) {
+      if (plan.conflicts.length) {
+        const resolve = this.#deps.resolveMoveConflicts ?? moveConflicts(controller);
+        const chosen = await resolve({ plan, resolutions, current });
+        if (!chosen) return tx('已取消：修改原样留在这条分支上');
+        resolutions = chosen;
+      } else resolutions = [];
+      try {
+        const moved = await controller.applyMoveToSuccessor(plan, resolutions);
+        return tx('已把 {v0} 项修改搬到更新后的分支「{v1}」，还没有推送', { v0: moved.count, v1: moved.name });
+      } catch (error) {
+        if (!(error instanceof CollaborationError) || error.code !== 'changed') throw error;
+        plan = await controller.prepareMoveToSuccessor(branchId);
+        current = false;
+      }
+    }
   }
 
   /**
@@ -1640,22 +1767,24 @@ export class SyncWorkbench {
 
   /**
    * 重算 ↓N（ADMIN-US-230）：空间、云端主干头、本机主干头、当前分支或它在云端与本机记下的头变了才读一次（↓N 含当前分支在云端
-   * 领先的版本）；读不出来时保留上一次的值，离线时保留并由同步组标明上次检查。
+   * 领先的版本）；当前分支已在另一台设备更新时它的接替现场（{@link successionInputs}）变了也读一次。读不出来时保留上一次的值，离线时
+   * 保留并由同步组标明上次检查。
    */
   async #recountPullable(controller: CollaborationController): Promise<void> {
     const workspace = controller.workspace;
-    const head = controller.snapshot?.head;
+    const snapshot = controller.snapshot;
     const task = controller.task;
-    const branchHead = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId)?.head;
+    const branchHead = task && snapshot?.tasks.find(item => item.id === task.context.taskId)?.head;
     const key = JSON.stringify([
       workspace?.teamId,
       workspace?.appId,
-      head,
+      snapshot?.head,
       controller.localMainHead(),
       controller.online,
       task?.context.taskId,
       task?.remoteHead,
-      branchHead
+      branchHead,
+      task && snapshot ? successionInputs(snapshot, task) : null
     ]);
     if (key === this.#pullableKey) return;
     this.#pullableKey = key;
@@ -1784,8 +1913,9 @@ export class SyncWorkbench {
       running: this.#running,
       pendingRequest,
       diverged,
-      // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已归档随 ADMIN-US-253 接入
-      branchClosed: branch?.state === 'merged' ? ('merged' as const) : null,
+      // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档随 ADMIN-US-253 接入
+      branchClosed: branch?.state === 'merged' || branch?.state === 'succeeded' ? branch.state : null,
+      successorMerged: !!branch?.successorMerged,
       pushable: this.#pushable,
       // 云端分支头不是起点：有已推送的版本（ADMIN-US-262 的「没有可送审的修改」）
       pushed: !!controller?.task && controller.task.remoteHead !== controller.task.base,
@@ -2012,12 +2142,18 @@ export class SyncWorkbench {
       task ? { id: task.context.taskId, pushable: this.#pushable } : null
     );
     this.#followNoticeReads(controller, !!permission, access.status, merged);
+    // 已被接替分支上的未推送内容（ADMIN-US-256 AC#4）：本机记录与团队页现算，重复拉取、多个标签页同一条分支只有一条
+    const succeeded = succeededItems(
+      controller?.succeededBranches() ?? [],
+      task ? { id: task.context.taskId, pushable: this.#pushable } : null
+    );
     const derived = [...this.#sources].map(source => source.list());
     return mergeAttention(
       this.#attention?.store.list() ?? [],
       uncertain,
       permission ? [permission] : [],
       merged,
+      succeeded,
       ...derived
     );
   }
@@ -2210,6 +2346,109 @@ function updateConflicts(
     });
 }
 
+/**
+ * 缺省的「把修改搬到更新后的分支」冲突处理（ADMIN-US-255 的面板，场景 `move`、目标一侧是更新后的分支，ADMIN-US-256 AC#4）：分支一侧是
+ * 「我的」，选择草稿按原分支保留（场景 `move:<分支>`）；三方版本的签名是这条分支的头、工作树修订号与更新后的分支的云端头。确认交出全部
+ * 选择并关闭面板，取消（含 Esc）交回 null。
+ */
+function moveConflicts(
+  controller: CollaborationController
+): (request: MoveConflictRequest) => Promise<Resolution[] | null> {
+  return request =>
+    new Promise((resolve, reject) => {
+      const schema = controller.schema();
+      const { user, workspace } = controller;
+      if (!schema || !user || !workspace) {
+        reject(new CollaborationError('missing', '先进入工作台'));
+        return;
+      }
+      const key = draftKey({
+        userId: user.id,
+        teamId: workspace.teamId,
+        appId: workspace.appId,
+        scenario: `move:${request.plan.taskId}`
+      });
+      const { branchHead, workingTree, successorHead } = request.plan.signature;
+      const dialog = openConflictDialog(
+        {
+          schema,
+          conflicts: request.plan.conflicts,
+          records: request.plan.records,
+          side: 'mine',
+          resolutions: request.resolutions,
+          resolutionsCurrent: request.current,
+          versions: JSON.stringify([branchHead, workingTree, successorHead]),
+          readOnly: false,
+          busy: false,
+          drafts: typeof sessionStorage !== 'undefined' ? { storage: sessionStorage, key } : null,
+          scene: 'move',
+          target: 'successor'
+        },
+        async chosen => {
+          dialog.close();
+          resolve(chosen);
+        },
+        undefined,
+        () => resolve(null)
+      );
+    });
+}
+
+/** 逐项选择后搬到新分支的冲突选择草稿键（ADMIN-US-255 的草稿，场景 `merged:<分支>`，ADMIN-US-256 AC#7）；没进入工作台时为 null。 */
+function mergedDraftKey(controller: CollaborationController, taskId: string): string | null {
+  const { user, workspace } = controller;
+  if (!user || !workspace) return null;
+  return draftKey({ userId: user.id, teamId: workspace.teamId, appId: workspace.appId, scenario: `merged:${taskId}` });
+}
+
+/** 逐项选择后搬完清掉这条分支的冲突选择草稿（同更新分支）；取消时保留（再次进入时带出）。 */
+function forgetMergedDraft(controller: CollaborationController, taskId: string): void {
+  const key = mergedDraftKey(controller, taskId);
+  if (key && typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key);
+}
+
+/**
+ * 缺省的「逐项选择后搬到新分支」冲突处理（ADMIN-US-255 的面板，场景 `move`、目标一侧是主干，ADMIN-US-256 AC#7）：分支一侧是「我的」，选择
+ * 草稿按已合并分支保留（场景 `merged:<分支>`）；三方版本的签名是这条分支的头、工作树修订号与本机主干头。确认交出全部选择并关闭面板，取消
+ * （含 Esc）交回 null。
+ */
+function mergedConflicts(
+  controller: CollaborationController
+): (request: MergedConflictRequest) => Promise<Resolution[] | null> {
+  return request =>
+    new Promise((resolve, reject) => {
+      const schema = controller.schema();
+      const key = mergedDraftKey(controller, request.plan.taskId);
+      if (!schema || !key) {
+        reject(new CollaborationError('missing', '先进入工作台'));
+        return;
+      }
+      const { branchHead, workingTree, mainHead } = request.plan.signature;
+      const dialog = openConflictDialog(
+        {
+          schema,
+          conflicts: request.plan.conflicts,
+          records: request.plan.records,
+          side: 'mine',
+          resolutions: request.resolutions,
+          resolutionsCurrent: request.current,
+          versions: JSON.stringify([branchHead, workingTree, mainHead]),
+          readOnly: false,
+          busy: false,
+          drafts: typeof sessionStorage !== 'undefined' ? { storage: sessionStorage, key } : null,
+          scene: 'move',
+          target: 'main'
+        },
+        async chosen => {
+          dialog.close();
+          resolve(chosen);
+        },
+        undefined,
+        () => resolve(null)
+      );
+    });
+}
+
 /** 分叉拒绝带回的云端头（`details.remoteHead`）；没有时为 null。 */
 function remoteHeadOf(error: CollaborationError): string | null {
   const head = error.details?.['remoteHead'];
@@ -2257,10 +2496,46 @@ function branchOf(
   const state: SyncBranchState =
     !task.registered ? 'local'
     : !controller.snapshot ? rememberedState(controller, id)
+    : succeededHere(controller, id) ? 'succeeded'
     : latest?.status === 'review' ? 'in-review'
     : latest?.status === 'merged' ? 'merged'
     : 'pushed';
-  return { id, name: task.name, state, unpushed: pushable, behind: task.behind };
+  const branch = { id, name: task.name, state, unpushed: pushable, behind: task.behind };
+  return state === 'succeeded' && successorMerged(controller, id) ? { ...branch, successorMerged: true } : branch;
+}
+
+/** 已被接替的当前分支沿接替关系走到头的那条已合并（ADMIN-US-256 AC#4）：与需要处理里 `succeeded` 条目同一个来源。 */
+function successorMerged(controller: CollaborationController, id: string): boolean {
+  return controller.succeededBranches().some(branch => branch.entry.context.taskId === id && branch.merged);
+}
+
+/**
+ * 团队页里这条分支已被接替（ADMIN-US-256 AC#4）：被谁接替不为空。此设备自己的接替登记结果还没确认（这条分支有待确认的接替登记）时不算：
+ * 服务端已接受、回应丢失时团队页里它也已被接替，确认之前仍停在更新前的分支上，推送与再次更新指向需要处理里的那一条（AC#5）。
+ */
+function succeededHere(controller: CollaborationController, id: string): boolean {
+  const remote = controller.snapshot?.tasks.find(item => item.id === id);
+  const held = controller.pendingRequests().some(request => request.type === 'succeed' && request.branchId === id);
+  return !!remote?.succeededBy && !held;
+}
+
+/**
+ * ↓N 重算依据里当前分支的接替现场（ADMIN-US-256 步骤三，{@link CollaborationController.pendingPull} 的接替部分）：接替只新增接替分支的
+ * 登记行，主干头与这条分支的头都不变，所以另记沿「被谁接替」每条接替分支的云端头与名下有没有已合并的变更请求，加上此设备上这条分支的
+ * 内容（已保存未提交、已提交未同步与没传完的上传：有内容时拉取不跟过去）。没有被接替时为 null。
+ *
+ * @param snapshot - 团队页
+ * @param task - 当前分支
+ */
+function successionInputs(snapshot: WorkspaceSummary, task: TaskView): unknown[] | null {
+  const chain = successorIds(snapshot.tasks, task.context.taskId);
+  if (!chain.length) return null;
+  const successors = chain.map(id => [
+    id,
+    snapshot.tasks.find(item => item.id === id)?.head,
+    snapshot.prs.some(pr => pr.taskId === id && pr.status === 'merged')
+  ]);
+  return [successors, task.saved, task.unpushed, task.uploads.length];
 }
 
 /** 离线冷启动没有团队页时，已登记分支的状态取上次在线记下的（ADMIN-US-252 AC#2）；没记过时按已推送。 */
@@ -2380,7 +2655,7 @@ function mainActionState(
     protection: protectionOf(data.policy.stages),
     canEdit: access.feature('create-change-request').state === 'available',
     canMerge: access.feature('merge-to-main').state === 'available',
-    branch: { owner: true, pushed: reasons.pushed, closed: branch.state === 'merged' },
+    branch: { owner: true, pushed: reasons.pushed, closed: branch.state === 'merged' || branch.state === 'succeeded' },
     prs: branchPrs(controller, task.context.taskId, merging),
     unpushed: reasons.pushable
   });

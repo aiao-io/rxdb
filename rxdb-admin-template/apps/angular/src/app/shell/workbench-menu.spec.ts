@@ -101,8 +101,10 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
       'space-my-changes',
       'space-collaboration'
     ]);
-    // 页面尚未交付的段不进侧栏
-    expect(all.find(item => item.id === 'space-audit')).toBeUndefined();
+    // 审计页已交付（ADMIN-US-259）：在「协作」组里紧跟历史；页面尚未交付的段（分支页）不进侧栏
+    const ids = all.map(item => item.id);
+    expect(ids.indexOf('space-audit')).toBe(ids.indexOf('space-history') + 1);
+    expect(ids).not.toContain('space-branches');
   });
 
   it('工作台菜单的分组标题来自协作包的 spaceMenuGroupLabels，与菜单项一样经 collaboration. 前缀翻译', () => {

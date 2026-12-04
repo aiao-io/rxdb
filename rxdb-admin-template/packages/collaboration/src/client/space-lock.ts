@@ -26,6 +26,11 @@ export type SpaceMessage =
       readonly push: false;
       /** 独占段结束后发起页所在的平台分支（跟随方据此判断位置变没变，不读自己那条连接上可能过期的缓存） */
       readonly branchId: string | null;
+      /**
+       * 撤销边界推进了没有（跟随方据此决定位置没变时清不清撤销栈，同推送段）：只读的独占段（更新分支的第一段，ADMIN-US-256）为 false，
+       * 其余为 true
+       */
+      readonly advanced: boolean;
     }
   | {
       readonly type: 'end';
@@ -57,6 +62,16 @@ export interface SpaceChannel {
   close(): void;
 }
 
+/**
+ * 跟随方拿到锁时取到的、发起页独占段结束时的情况（{@link SpaceLock.waitTurn}）：所在的平台分支与撤销边界推进了没有。
+ */
+export interface SpaceTurn {
+  /** 发起页结束时所在的平台分支（读不出来为 null） */
+  readonly branchId: string | null;
+  /** 撤销边界推进了没有：只读的独占段为 false，跟随方位置没变时不清撤销栈 */
+  readonly advanced: boolean;
+}
+
 /** 等在场标签页回执的上限（ADMIN-US-226 的 V3：实测最长约 0.1 秒）。 */
 export const ackTimeoutMs = 300;
 
@@ -76,8 +91,8 @@ export class SpaceLock {
   readonly #listeners = new Set<(message: SpaceMessage) => void>();
   /** 另一个标签页正在做的事（收到它的 `begin` 时记下、`end` 时清掉）：拿不到锁时据此写明原因。 */
   #remote: SpaceOperation | 'push' | null = null;
-  /** 最近一次收到的独占段 `end` 带来的位置；跟随方拿到锁后取走。没收到（发起页被关掉或崩溃）时为 undefined。 */
-  #position: string | null | undefined;
+  /** 最近一次收到的独占段 `end` 带来的位置与撤销边界；跟随方拿到锁后取走。没收到（发起页被关掉或崩溃）时为 undefined。 */
+  #turn: SpaceTurn | undefined;
   /** 通道已关（换空间、退出）：之后不再发消息，进行中的推送或独占段照常走完并放锁。 */
   #closed = false;
   readonly #onMessage: (event: { data: SpaceMessage }) => void;
@@ -113,15 +128,18 @@ export class SpaceLock {
    * {@link ackTimeoutMs}，其间本页的控件不能还点得到。拿不到锁时不调用；调用过就一定会执行 `work`（中间只有等回执，它只按回执或超时
    * 结束、不会失败）。撤遮罩放在这次调用结束之后（锁已放开）、且只在调用过 `entered` 时撤：`end` 的回执同样可能等满上限，在 `work`
    * 的 finally 里撤的话，其间本页的下一个动作会撞上自己还占着的锁
+   * @param advanced - 撤销边界推进了没有，随 `end` 发出（ADMIN-US-256）：只读的独占段（不写分支、不写本机记录）传 false，跟随方位置没变时
+   * 不清撤销栈；`work` 失败也照此发出（只读段失败之前同样什么都没写）。缺省为 true
    */
   async exclusive<T>(
     operation: SpaceOperation,
     work: () => Promise<T>,
     position: () => Promise<string | null> = async () => null,
-    entered?: () => void
+    entered?: () => void,
+    advanced = true
   ): Promise<T> {
     return this.#hold(lockName(this.name), 'exclusive', operation, () =>
-      this.#section(operation, work, position, entered)
+      this.#section(operation, work, position, entered, advanced)
     );
   }
 
@@ -175,13 +193,14 @@ export class SpaceLock {
 
   /**
    * 跟随方：排队拿共享锁，拿到时说明独占段已结束或发起页已消失。
-   * @returns 发起页结束时所在的平台分支；没收到 `end`（发起页被关掉或崩溃）时为 undefined，调用方自己读
+   * @returns 发起页结束时所在的平台分支与撤销边界推进了没有；没收到 `end`（发起页被关掉或崩溃）时为 undefined，调用方自己读位置、按推进了
+   * 处理
    */
-  async waitTurn(): Promise<string | null | undefined> {
+  async waitTurn(): Promise<SpaceTurn | undefined> {
     await this.locks.request(lockName(this.name), { mode: 'shared' }, () => undefined);
-    const position = this.#position;
-    this.#position = undefined;
-    return position;
+    const turn = this.#turn;
+    this.#turn = undefined;
+    return turn;
   }
 
   /**
@@ -209,12 +228,13 @@ export class SpaceLock {
     this.#listeners.clear();
   }
 
-  /** 持有主锁之后的独占段：先通知本页（`entered`），再发 `begin`、执行，无论成败都发带新位置的 `end`。 */
+  /** 持有主锁之后的独占段：先通知本页（`entered`），再发 `begin`、执行，无论成败都发带新位置与撤销边界的 `end`。 */
   async #section<T>(
     operation: SpaceOperation,
     work: () => Promise<T>,
     position: () => Promise<string | null>,
-    entered?: () => void
+    entered?: () => void,
+    advanced = true
   ): Promise<T> {
     entered?.();
     await this.#broadcast({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
@@ -223,7 +243,7 @@ export class SpaceLock {
     } finally {
       // `end` 带上新位置并等回执再放锁：跟随方拿到锁时已经记下它，不必读自己那条连接
       const branchId = await position().catch(() => null);
-      await this.#broadcast({ type: 'end', from: this.id, push: false, branchId });
+      await this.#broadcast({ type: 'end', from: this.id, push: false, branchId, advanced });
     }
   }
 
@@ -280,7 +300,7 @@ export class SpaceLock {
     if (message.type === 'end') {
       this.#remote = null;
       if (!message.push) {
-        this.#position = message.branchId;
+        this.#turn = { branchId: message.branchId, advanced: message.advanced };
         this.#post({ type: 'ack', to: message.from, from: this.id });
       }
     }

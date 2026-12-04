@@ -2,7 +2,8 @@ BEGIN;
 -- 审计归档（ADMIN-US-217 AC#6）：审计只追加，热表 public.admin_audit 随时间增长；满足策略的事件由迁移所有者分批移入归档表
 -- admin_private.audit_archive（运维命令 nx run admin-collaboration:audit-archive，按 ADMIN_AUDIT_ARCHIVE_AFTER_DAYS /
 -- ADMIN_AUDIT_KEEP_LATEST 调用下文的 admin_private.archive_audit()）。归档只是搬家：每一列（含原 seq、时间与 PR / 线程归属）原样保留，
--- 只读投影 public.admin_audit_events 把两张表合在一起，审计分页与最近一窗照常读得到归档的事件，可见范围仍只属于可读成员。
+-- 只读投影 public.admin_audit_events 把两张表合在一起，审计分页与最近一窗照常读得到归档的事件，可见范围仍只属于可读成员（投影与审计分页的
+-- 读取函数在 202612060259_audit_log.sql 定义，见下文）。
 -- 审计总数（admin_workspace_versions.audit_count）含归档，归档不改它。旧版前端只读热表，归档要在读这个投影的前端上线之后才启用。
 -- 全部语句幂等：可在已执行过前面迁移的库上重复执行，也可在它们之前或之后单独重跑，结果不变。
 
@@ -34,88 +35,10 @@ REVOKE ALL ON admin_private.audit_archive FROM PUBLIC, anon, authenticated, admi
 -- 热表按时间选归档对象：时间索引避免按时间范围全表扫描
 CREATE INDEX IF NOT EXISTS admin_audit_age ON public.admin_audit (created_at);
 
--- 只读投影：热表与归档表合在一起，两支各自按 can_read() 判定成员资格；security_barrier 保证调用方的筛选不会先于这些条件求值。
--- 一个事件同一时刻只在其中一张表里（归档在同一条语句里删除再插入），按 seq 排序、按 seq 游标翻页与归档前完全相同。
-CREATE OR REPLACE VIEW public.admin_audit_events WITH (security_barrier = true) AS
-  SELECT a.team_id, a.app_id, a.id, a.actor_id, a.action, a.details, a.created_at, a.seq, a.pr_id, a.thread_id
-  FROM public.admin_audit a
-  WHERE admin_private.can_read(a.team_id, a.app_id)
-  UNION ALL
-  SELECT r.team_id, r.app_id, r.id, r.actor_id, r.action, r.details, r.created_at, r.seq, r.pr_id, r.thread_id
-  FROM admin_private.audit_archive r
-  WHERE admin_private.can_read(r.team_id, r.app_id);
--- 授权：Supabase 给 public 下新建的视图默认授予 anon / authenticated 全部权限，这里收回，只给登录用户读；协作专用角色不读审计
-REVOKE ALL ON public.admin_audit_events FROM PUBLIC, anon, authenticated, admin_collaboration;
-GRANT SELECT ON public.admin_audit_events TO authenticated;
-
--- 审计分页的读取函数：投影 admin_audit_events 是 security_barrier 视图，外层的排序与上限推不进 UNION ALL 的两支，
--- 经它分页时每页都要读出游标之前的全部事件再排序（AC#6 部署预演：5 万条审计每页约 0.2 秒，随总量线性增长）。
--- 这里热表与归档表各自按 seq 倒序、带上限地取（索引逆序扫描，读的行数只与页大小有关），再合并取前 p_limit 条。
--- p_before 是游标事件的 seq（不含，为空时从最新的读起）；p_pr_id / p_thread_id 按写入时登记的归属筛选，各走自己的部分索引
--- （两项都给时按 PR 的索引取、再按线程筛）。返回按 seq 倒序的 [{ id, seq, details }]；工作区不可读时返回 NULL（与其余读取函数一致）。
-CREATE OR REPLACE FUNCTION public.admin_audit_page(
-  p_team_id text, p_app_id text, p_before bigint, p_limit integer, p_pr_id text DEFAULT NULL, p_thread_id text DEFAULT NULL
-) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
-DECLARE
-  v_before bigint := coalesce(p_before, 9223372036854775807);
-  v_page jsonb;
-BEGIN
-  IF NOT admin_private.can_read(p_team_id, p_app_id) THEN
-    RETURN NULL;
-  END IF;
-  IF p_limit IS NULL OR p_limit < 1 OR p_limit > 101 THEN
-    RAISE EXCEPTION 'admin_audit_page reads 1 to 101 events per page' USING ERRCODE = '22023';
-  END IF;
-  IF p_pr_id IS NOT NULL THEN
-    SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'seq', e.seq, 'details', e.details) ORDER BY e.seq DESC), '[]')
-    INTO v_page
-    FROM (
-      SELECT u.id, u.seq, u.details FROM (
-        (SELECT a.id, a.seq, a.details FROM public.admin_audit a
-          WHERE a.team_id = p_team_id AND a.app_id = p_app_id AND a.pr_id = p_pr_id AND a.seq < v_before
-            AND (p_thread_id IS NULL OR a.thread_id = p_thread_id)
-          ORDER BY a.seq DESC LIMIT p_limit)
-        UNION ALL
-        (SELECT r.id, r.seq, r.details FROM admin_private.audit_archive r
-          WHERE r.team_id = p_team_id AND r.app_id = p_app_id AND r.pr_id = p_pr_id AND r.seq < v_before
-            AND (p_thread_id IS NULL OR r.thread_id = p_thread_id)
-          ORDER BY r.seq DESC LIMIT p_limit)
-      ) u ORDER BY u.seq DESC LIMIT p_limit
-    ) e;
-  ELSIF p_thread_id IS NOT NULL THEN
-    SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'seq', e.seq, 'details', e.details) ORDER BY e.seq DESC), '[]')
-    INTO v_page
-    FROM (
-      SELECT u.id, u.seq, u.details FROM (
-        (SELECT a.id, a.seq, a.details FROM public.admin_audit a
-          WHERE a.team_id = p_team_id AND a.app_id = p_app_id AND a.thread_id = p_thread_id AND a.seq < v_before
-          ORDER BY a.seq DESC LIMIT p_limit)
-        UNION ALL
-        (SELECT r.id, r.seq, r.details FROM admin_private.audit_archive r
-          WHERE r.team_id = p_team_id AND r.app_id = p_app_id AND r.thread_id = p_thread_id AND r.seq < v_before
-          ORDER BY r.seq DESC LIMIT p_limit)
-      ) u ORDER BY u.seq DESC LIMIT p_limit
-    ) e;
-  ELSE
-    SELECT coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'seq', e.seq, 'details', e.details) ORDER BY e.seq DESC), '[]')
-    INTO v_page
-    FROM (
-      SELECT u.id, u.seq, u.details FROM (
-        (SELECT a.id, a.seq, a.details FROM public.admin_audit a
-          WHERE a.team_id = p_team_id AND a.app_id = p_app_id AND a.seq < v_before
-          ORDER BY a.seq DESC LIMIT p_limit)
-        UNION ALL
-        (SELECT r.id, r.seq, r.details FROM admin_private.audit_archive r
-          WHERE r.team_id = p_team_id AND r.app_id = p_app_id AND r.seq < v_before
-          ORDER BY r.seq DESC LIMIT p_limit)
-      ) u ORDER BY u.seq DESC LIMIT p_limit
-    ) e;
-  END IF;
-  RETURN v_page;
-END $$;
-REVOKE ALL ON FUNCTION public.admin_audit_page(text, text, bigint, integer, text, text)
-  FROM PUBLIC, anon, authenticated, admin_collaboration;
-GRANT EXECUTE ON FUNCTION public.admin_audit_page(text, text, bigint, integer, text, text) TO authenticated;
+-- 只读投影 public.admin_audit_events（两张表合在一起，两支各自按 can_read() 判定成员资格）与审计分页的读取函数
+-- public.admin_audit_page()（两张表各自按 seq 倒序、带上限地取再合并）自 ADMIN-US-259 起在 202612060259_audit_log.sql 定义：那里排除升级前
+-- 写下的订阅与标记通知已读，读取函数换成带动作与操作者筛选的签名。这里不再定义它们——迁移在每次部署时按名称顺序全部重跑（集成测试另按倒序
+-- 重跑），这里再 CREATE OR REPLACE 一遍会建回六参数的旧签名（与新签名并存，PostgREST 按参数名调用无法裁决）和不排除这两类的旧投影。
 
 -- 归档函数（只给迁移所有者，以所有者身份执行，不是定义者函数）：事件满足任一条件即归档——
 --   p_older_than 非空且 created_at 早于 now() - p_older_than；

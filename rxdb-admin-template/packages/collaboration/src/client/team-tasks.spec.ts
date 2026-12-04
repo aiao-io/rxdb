@@ -16,7 +16,7 @@ import { memoryRepairStore } from './repair-store.js';
 import { SpaceLock } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 import { TaskLedger, uploadCommand, type Context } from './task-ledger.js';
-import { openTeamDatabase, type TeamWorkingTree } from './team-database.js';
+import { openTeamDatabase, type TeamDatabase, type TeamWorkingTree } from './team-database.js';
 import { assetEntities, manifestOf, planningEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
@@ -2713,6 +2713,24 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
     expect(begun).toEqual(['update', 'update', 'update', 'update']);
   });
 
+  it('更新分支的第一段是只读的独占段：它的 end 带 advanced:false（其他标签页位置没变时不清撤销栈），第二段带 advanced:true（ADMIN-US-250 撤销边界）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const { tasks, branch } = await behindBranch({
+      coordinate: space =>
+        new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), 'a', locks, hub.open())
+    });
+    // 同一空间里的另一个标签页：记下每个独占段 end 里的撤销边界
+    const ends: boolean[] = [];
+    hub.open().addEventListener('message', ({ data }) => {
+      if (data.type === 'end' && !data.push) ends.push(data.advanced);
+    });
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    expect(ends).toEqual([false]);
+    await tasks.applyUpdate(branch, plan, { schema: assetSchema, resolutions: mine(plan) });
+    expect(ends).toEqual([false, true]);
+  });
+
   it('已推送分支的更新：重放后存成一个版本、作者是我，接替被接受后本机记录改指接替分支并停在它上面，原平台分支保留', async () => {
     const { space, act, tasks, branch } = await behindBranch({ pushed: true });
     const original = tasks.ledger.read(branch)!;
@@ -3104,6 +3122,736 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
     expect(await tasks.database!.branchIds()).not.toContain(marker.branchId);
     expect(await tasks.database!.currentBranch()).toBe(entry.branchId);
     expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(before);
+  });
+
+  it('重试前从本机库重新导出：successionCommits 从接替标记的新分支导出新起点之后的版本链，正是第一次发出的那个版本，导出之后回到原来的位置；服务端没收到第一次时按原幂等键与新分支标识发出被接受，同一请求再到一次得到原回执，云端只接替一次、只有一个版本（AC#5）', async () => {
+    const { space, act, tasks, branch } = await behindBranch({ pushed: true });
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const lost = new CollaborationError('network', '网络中断');
+    const sent: Parameters<NonNullable<UpdateApplyOptions['send']>>[] = [];
+    await expect(
+      tasks.applyUpdate(branch, plan, {
+        schema: assetSchema,
+        resolutions: mine(plan),
+        send: async (command, operationId) => {
+          sent.push([command, operationId]);
+          return { kind: 'uncertain', error: lost };
+        }
+      })
+    ).rejects.toBe(lost);
+    const [[first, operationId]] = sent;
+    const marker = tasks.ledger.read(branch)!.succession!;
+    expect(operationId).toBe(marker.operationId);
+    const position = await tasks.database!.currentBranch();
+    const replay = await tasks.successionCommits(branch, marker.operationId);
+    expect(replay).toEqual({ taskId: first.id, base: plan.newBase, commits: first.commits });
+    expect(replay!.commits.map(commit => commit.commitId)).toEqual([marker.head]);
+    expect(await tasks.database!.currentBranch()).toBe(position);
+    expect(tasks.ledger.read(branch)?.succession).toEqual(marker);
+    const resent = { ...first, commits: replay!.commits, operationId };
+    const accepted = await act(admin, resent);
+    expect(await act(admin, resent)).toEqual(accepted);
+    expect(Object.values(space.state.tasks).filter(task => task.succeededFrom === branch.taskId)).toHaveLength(1);
+    expect(space.state.tasks[marker.taskId]).toMatchObject({ base: plan.newBase, head: marker.head });
+    expect(space.store.record(marker.head)?.parentIds).toEqual([plan.newBase]);
+    expect(await tasks.adoptSuccession(branch, { operationId, head: String(accepted['head']) })).toMatchObject({
+      context: { ...branch, taskId: marker.taskId },
+      remoteHead: marker.head
+    });
+  });
+
+  it('服务端已接受、回应丢失之后重试：重新导出的版本链按原幂等键再发得到原回执，不产生第二条接替分支或第二个版本；新分支在本机已不是第一次发出的那个版本时 successionCommits 以 stale 拒绝、回到原来的位置；幂等键已不是这一次的时为 null（AC#5）', async () => {
+    const { space, act, tasks, branch, plan, head, marker } = await lostSuccession();
+    const position = await tasks.database!.currentBranch();
+    const replay = await tasks.successionCommits(branch, marker.operationId);
+    const again = await act(admin, {
+      type: 'succeed',
+      id: replay!.taskId,
+      taskId: branch.taskId,
+      expectedHead: plan.expectedHead,
+      base: replay!.base,
+      commits: replay!.commits,
+      operationId: marker.operationId
+    });
+    expect(again['head']).toBe(head);
+    expect(Object.values(space.state.tasks).filter(task => task.succeededFrom === branch.taskId)).toHaveLength(1);
+    expect(space.store.record(head)?.parentIds).toEqual([plan.newBase]);
+    expect(await tasks.successionCommits(branch, 'another-operation')).toBeNull();
+    // 接替标记记下的头不是新分支上导出的最后一个版本
+    tasks.ledger.write(branch, current => ({ ...current!, succession: { ...marker, head: marker.base } }));
+    await expect(tasks.successionCommits(branch, marker.operationId)).rejects.toMatchObject({ code: 'stale' });
+    expect(await tasks.database!.currentBranch()).toBe(position);
+    expect(await tasks.database!.branchIds()).toContain(marker.branchId);
+  });
+
+  it('重试的重新导出也在独占段里，动作是「更新分支」（update）：其他标签页的遮罩写明正在更新分支', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const { tasks, branch } = await behindBranch({
+      coordinate: space =>
+        new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), 'a', locks, hub.open())
+    });
+    const begun: string[] = [];
+    hub.open().addEventListener('message', ({ data }) => data.type === 'begin' && begun.push(data.operation));
+    const events: string[] = [];
+    tasks.onSpace(event => events.push(event.type === 'busy' ? `busy:${event.operation}` : event.type));
+    expect(await tasks.successionCommits(branch, 'gone')).toBeNull();
+    expect(events).toEqual(['busy:update', 'idle']);
+    expect(begun).toEqual(['update']);
+  });
+
+  it('已推送的分支在发出接替登记之前被打断（新分支已写入、接替标记还没记下）：下次进入删掉新分支、清掉标记，原分支不变，不补写待确认记录（AC#5）', async () => {
+    const { download, tasks, branch } = await behindBranch({ pushed: true });
+    const entry = tasks.ledger.read(branch)!;
+    const before = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    const database = tasks.database!;
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const send = vi.fn<NonNullable<UpdateApplyOptions['send']>>();
+    const reached = new Promise<void>(resolve => {
+      Reflect.set(globalThis, testPointsKey, {
+        'update-written': () => {
+          resolve();
+          return new Promise(() => undefined);
+        }
+      });
+    });
+    try {
+      const applying = tasks.applyUpdate(branch, plan, { schema: assetSchema, resolutions: mine(plan), send });
+      await Promise.race([
+        reached,
+        applying.then(() => {
+          throw new Error('更新分支没有停在 update-written');
+        })
+      ]);
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    const marker = tasks.ledger.read(branch)?.updating;
+    expect(marker).toBeDefined();
+    expect(tasks.ledger.read(branch)?.succession).toBeUndefined();
+    expect(send).not.toHaveBeenCalled();
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    const again = new TeamTasks(tasks.ledger, async () => database);
+    opened.push(again);
+    await again.login(admin.id);
+    await again.enterSpace(scope, download);
+    const view = await again.locate(scope);
+    expect(view.context).toEqual(branch);
+    expect(await database.branchIds()).not.toContain(marker!.branchId);
+    expect(again.ledger.read(branch)).toMatchObject({
+      branchId: entry.branchId,
+      registered: true,
+      remoteHead: entry.remoteHead
+    });
+    expect(again.ledger.read(branch)?.updating).toBeUndefined();
+    expect(again.ledger.read(branch)?.succession).toBeUndefined();
+    expect(again.ledger.pendingRequests(scope)).toEqual([]);
+    expect(await rows(again, 'AssetCategory', ['name', 'description'])).toEqual(before);
+  });
+
+  /**
+   * 已推送分支的接替登记结果不确定（服务端没收到）之后切到「别的」，再重开页面：新会话停在「别的」上，原分支在本会话还没解锁。交回新会话、
+   * 原分支、「别的」的平台分支与接替标记。
+   */
+  async function uncertainElsewhere() {
+    const context = await behindBranch({ pushed: true });
+    const { download, tasks, branch } = context;
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const lost = new CollaborationError('network', '网络中断');
+    await expect(
+      tasks.applyUpdate(branch, plan, {
+        schema: assetSchema,
+        resolutions: mine(plan),
+        send: async () => ({ kind: 'uncertain', error: lost })
+      })
+    ).rejects.toBe(lost);
+    const other = await tasks.createLocal(scope, '别的', 'user');
+    const database = tasks.database!;
+    const again = await session(tasks, database);
+    await again.enterSpace(scope, download);
+    expect((await again.locate(scope)).context).toEqual(other.context);
+    return {
+      ...context,
+      plan,
+      again,
+      database,
+      elsewhere: other.branchId,
+      marker: again.ledger.read(branch)!.succession!
+    };
+  }
+  /**
+   * 同一份本机记录与本机库上的新会话（重开页面、或另一个不带空间锁的标签页）：任务都还没在本会话解锁。旧会话不再收尾（库只关一次）。
+   */
+  async function session(previous: TeamTasks, database: TeamDatabase) {
+    opened.splice(opened.indexOf(previous), 1);
+    const next = new TeamTasks(previous.ledger, async () => database);
+    opened.push(next);
+    await next.login(admin.id);
+    return next;
+  }
+
+  it('结果不确定之后切到别的分支、重开页面（新会话停在别的分支上）：重试前的重新导出与确认结果的改指照常，不按已锁定拒绝、不切走当前位置（AC#5）', async () => {
+    const { act, branch, plan, again, database, elsewhere, marker } = await uncertainElsewhere();
+    const replay = await again.successionCommits(branch, marker.operationId);
+    expect(replay).toMatchObject({ taskId: marker.taskId, base: plan.newBase });
+    expect(await database.currentBranch()).toBe(elsewhere);
+    const accepted = await act(admin, {
+      type: 'succeed',
+      id: replay!.taskId,
+      taskId: branch.taskId,
+      expectedHead: plan.expectedHead,
+      base: replay!.base,
+      commits: replay!.commits,
+      operationId: marker.operationId
+    });
+    // 再开一个会话（另一个标签页、或又重开了一次）点「确认结果」：改指写在本机记录里，位置不动
+    const third = await session(again, database);
+    await third.locate(scope);
+    expect(
+      await third.adoptSuccession(branch, { operationId: marker.operationId, head: String(accepted['head']) })
+    ).toBeNull();
+    expect(third.ledger.read({ ...branch, taskId: marker.taskId })).toMatchObject({ branchId: marker.branchId });
+    expect(third.ledger.read(branch)).toBeUndefined();
+    expect(await database.currentBranch()).toBe(elsewhere);
+  });
+
+  it('结果不确定之后切到别的分支、重开页面：放弃照常删掉新分支、清掉标记，不按已锁定拒绝；退出时锁定的原分支仍按已锁定拒绝（AC#5）', async () => {
+    const { branch, again, database, elsewhere, marker } = await uncertainElsewhere();
+    again.ledger.write(branch, current => ({ ...current!, locked: true }));
+    // 已锁定在进独占段之前就拒绝（同步抛出，经控制器的 async 方法成为拒绝）
+    const later = <T>(work: () => Promise<T>) => Promise.resolve().then(work);
+    await expect(later(() => again.dropSuccession(branch, marker.operationId))).rejects.toMatchObject({
+      code: 'locked'
+    });
+    await expect(later(() => again.successionCommits(branch, marker.operationId))).rejects.toMatchObject({
+      code: 'locked'
+    });
+    expect(await database.branchIds()).toContain(marker.branchId);
+    again.ledger.write(branch, current => ({ ...current!, locked: false }));
+    await again.dropSuccession(branch, marker.operationId);
+    expect(await database.branchIds()).not.toContain(marker.branchId);
+    expect(again.ledger.read(branch)?.succession).toBeUndefined();
+    expect(await database.currentBranch()).toBe(elsewhere);
+  });
+
+  it('接替标记留着、待确认记录不在（发出途中标签页被关掉）而这条分支的云端头之后变了：下次进入补写的记录仍用第一次发出时的预期头，重试不会接替缺了那次推送的分支（AC#5）', async () => {
+    const { branch, plan, again, marker } = await uncertainElsewhere();
+    expect(marker.expectedHead).toBe(plan.expectedHead);
+    // 记录没写下（发出途中被关掉），另一个标签页随后推送了原分支
+    again.ledger.removePending(scope, marker.operationId);
+    again.ledger.write(branch, current => ({ ...current!, remoteHead: 'pushed-later' }));
+    await again.locate(scope);
+    const [record] = again.ledger.pendingRequests(scope);
+    expect(record).toMatchObject({ operationId: marker.operationId, type: 'succeed', branchId: branch.taskId });
+    expect(record!.command).toMatchObject({ expectedHead: plan.expectedHead });
+  });
+
+  /**
+   * 另一台设备（ADMIN-US-256 AC#4）：设备二在更新之前打开过已推送的「调价」（只有已推送的那个版本）；设备一（`tasks`）随后更新了它，云端
+   * 登记了接替分支。`moreMain` 时设备一更新之前主干又前进了一个版本（设备二还没拉取它）。
+   */
+  async function updatedElsewhere(options: { readonly moreMain?: boolean } = {}) {
+    const context = await behindBranch({ pushed: true });
+    const { space, act, download, other, tasks, branch, office } = context;
+    const second = await device();
+    await second.prepare(branch, space.state.tasks[branch.taskId]!, download);
+    if (options.moreMain) {
+      await other.prepare(contextOf('main-2'), await task(space, act, 'main-2'), download);
+      await create(other, 'AssetCategory', { name: '主干再新增' });
+      await sync(other, contextOf('main-2'), act, '主干又一版');
+      await merge(space, act, 'main-2');
+      await tasks.pullMain(branch, download);
+    }
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const applied = await tasks.applyUpdate(branch, plan, {
+      schema: assetSchema,
+      resolutions: mine(plan),
+      send: sender(act)
+    });
+    const successor = space.state.tasks[applied.view.context.taskId]!;
+    return { ...context, second, successor, office };
+  }
+
+  it('跟到接替分支：在接替分支起点另起并导入，原条目与平台分支删除', async () => {
+    const { download, second, successor, branch } = await updatedElsewhere({ moreMain: true });
+    const original = second.ledger.read(branch)!;
+    // 本机主干还没有接替分支的起点：先拉取，什么都不动
+    const untouched = { branches: (await second.database!.branchIds()).sort(), entries: second.ledger.list(admin.id) };
+    await expect(second.followSuccessor(branch, successor, download)).rejects.toMatchObject({ code: 'behind' });
+    expect({ branches: (await second.database!.branchIds()).sort(), entries: second.ledger.list(admin.id) }).toEqual(
+      untouched
+    );
+    expect(await second.database!.currentBranch()).toBe(original.branchId);
+    await second.pullMain(branch, download);
+    const view = await second.followSuccessor(branch, successor, download);
+    expect(view).toMatchObject({
+      context: { ...branch, taskId: successor.id },
+      name: '调价',
+      nameSource: 'user',
+      registered: true,
+      base: successor.base,
+      remoteHead: successor.head,
+      saved: 0,
+      unpushed: 0,
+      behind: 0
+    });
+    expect(second.ledger.read(branch)).toBeUndefined();
+    expect(second.ledger.read(view.context)).toMatchObject({
+      succeededFrom: branch.taskId,
+      originBase: successor.originBase
+    });
+    expect(second.ledger.read(view.context)?.updating).toBeUndefined();
+    expect(second.ledger.pullOrigin(scope)).toBeNull();
+    expect(await second.database!.branchIds()).not.toContain(original.branchId);
+    expect(await second.database!.currentBranch()).toBe(view.branchId);
+    // 列表是最新数据：最新主干加更新后的那个版本
+    expect(named(await rows(second, 'AssetCategory', ['name', 'description']))).toEqual({
+      办公: '我的说明',
+      仓储: '旧仓储',
+      已推送的: null,
+      新增的: null,
+      主干新增: null,
+      主干再新增: null
+    });
+  });
+
+  it('跟到接替分支只在这条分支此设备上没有内容时：有未推送的修改时拒绝（dirty），分支、记录与修改原样不动', async () => {
+    const { download, second, successor, branch, office } = await updatedElsewhere();
+    await update(second, 'AssetCategory', office, { description: '设备二的说明' });
+    const before = await snapshot(second, branch);
+    await expect(second.followSuccessor(branch, successor, download)).rejects.toMatchObject({ code: 'dirty' });
+    expect(await snapshot(second, branch)).toEqual(before);
+  });
+
+  it('搬到更新后的分支：起点取 remoteHead，取值不同的进面板，完成后修改在接替分支上未推送、原条目删除；取消零变化', async () => {
+    const { download, second, successor, branch, office, store } = await updatedElsewhere();
+    const original = second.ledger.read(branch)!;
+    // 设备二在原分支上的两项修改：办公的说明（更新后的分支也改了，取值不同）与仓储的说明（更新后的分支没动）
+    await update(second, 'AssetCategory', office, { description: '设备二的说明' });
+    await update(second, 'AssetCategory', store, { description: '设备二的仓储' });
+    const before = await snapshot(second, branch);
+    const plan = await second.prepareMoveToSuccessor(branch, successor, { download, schema: assetSchema });
+    expect(plan).toMatchObject({
+      taskId: branch.taskId,
+      name: '调价',
+      successor: { id: successor.id, base: successor.base, head: successor.head },
+      count: 2,
+      signature: { successorHead: successor.head }
+    });
+    // 共同起点是原分支在此设备上记下的云端头时的取值，不是主干或接替分支的
+    expect(plan.records.base[office]?.fields['description']).toBe('旧说明');
+    expect(plan.records.target[office]?.fields['description']).toBe('我的说明');
+    expect(plan.conflicts.map(conflict => conflict.key)).toEqual([`${office}/description`]);
+    // 准备这一段零变化：临时导入接替分支的平台分支已删掉，位置、记录与修改都没动（在冲突处理里取消即到此为止）
+    expect(await snapshot(second, branch)).toEqual(before);
+    expect(second.ledger.read(branch)?.updating).toBeUndefined();
+    expect(second.ledger.pullOrigin(scope)).toBeNull();
+    // 还有冲突没选：不动
+    await expect(
+      second.applyMoveToSuccessor(branch, plan, { download, schema: assetSchema, resolutions: [] })
+    ).rejects.toMatchObject({ code: 'invalid' });
+    expect(await snapshot(second, branch)).toEqual(before);
+    const moved = await second.applyMoveToSuccessor(branch, plan, {
+      download,
+      schema: assetSchema,
+      resolutions: [{ key: `${office}/description`, choice: 'source' }]
+    });
+    expect(moved.count).toBe(2);
+    expect(moved.view).toMatchObject({
+      context: { ...branch, taskId: successor.id },
+      name: '调价',
+      registered: true,
+      base: successor.base,
+      remoteHead: successor.head,
+      saved: 2,
+      unpushed: 0
+    });
+    expect(second.ledger.read(branch)).toBeUndefined();
+    expect(second.ledger.read(moved.view.context)).toMatchObject({ unpushed: 2, succeededFrom: branch.taskId });
+    expect(await second.database!.branchIds()).not.toContain(original.branchId);
+    expect(await second.database!.currentBranch()).toBe(moved.view.branchId);
+    expect(named(await rows(second, 'AssetCategory', ['name', 'description']))).toEqual({
+      办公: '设备二的说明',
+      仓储: '设备二的仓储',
+      已推送的: null,
+      新增的: null,
+      主干新增: null
+    });
+  });
+
+  it('搬到更新后的分支：确认之前这条分支又有了修改、或更新后的分支在云端又前进了时抛 changed、零变化（调用方重算）；中途被打断时下次进入删掉新分支、修改都还在原分支上', async () => {
+    const { act, download, second, successor, branch, office, store, tasks } = await updatedElsewhere();
+    await update(second, 'AssetCategory', office, { description: '设备二的说明' });
+    const plan = await second.prepareMoveToSuccessor(branch, successor, { download, schema: assetSchema });
+    const resolutions: Resolution[] = [{ key: `${office}/description`, choice: 'source' }];
+    await update(second, 'AssetCategory', store, { description: '之后又改了' });
+    const changed = await snapshot(second, branch);
+    await expect(
+      second.applyMoveToSuccessor(branch, plan, { download, schema: assetSchema, resolutions })
+    ).rejects.toMatchObject({ code: 'changed' });
+    expect(await snapshot(second, branch)).toEqual(changed);
+    // 设备一在更新后的分支上又推送了一个版本
+    const again = await second.prepareMoveToSuccessor(branch, successor, { download, schema: assetSchema });
+    const successorContext = { ...branch, taskId: successor.id };
+    await create(tasks, 'AssetCategory', { name: '设备一后来的' });
+    await sync(tasks, successorContext, act, '后来的');
+    await expect(
+      second.applyMoveToSuccessor(branch, again, { download, schema: assetSchema, resolutions })
+    ).rejects.toMatchObject({ code: 'changed' });
+    expect(await snapshot(second, branch)).toEqual(changed);
+    // 中途被打断，按本机记录续做（同更新分支的写入进行中标记）：新分支还没被任何记录引用时删掉它、回到原分支，修改都还在原分支上
+    const stray = 'task/stray/interrupted';
+    const original = second.ledger.read(branch)!;
+    await second.database!.tree.createBranchFromCommit(stray, original.remoteHead);
+    second.ledger.write(branch, current => ({ ...current!, updating: { branchId: stray } }));
+    await second.locate(scope);
+    expect(await second.database!.branchIds()).not.toContain(stray);
+    // 进入时重新核对过身份（verifiedAt 是此刻），其余与打断之前相同
+    const verified = (state: typeof changed) => ({
+      ...state,
+      entries: state.entries.map(entry => ({ ...entry, verifiedAt: 0 }))
+    });
+    expect(verified(await snapshot(second, branch))).toEqual(verified(changed));
+    // 接替分支的记录已写下（指向新分支）、原记录还没删时被打断：搬已完成，删掉原记录、留在接替分支上
+    const moved = await second.applyMoveToSuccessor(
+      branch,
+      await second.prepareMoveToSuccessor(
+        branch,
+        { ...successor, head: tasks.ledger.read(successorContext)!.remoteHead },
+        {
+          download,
+          schema: assetSchema
+        }
+      ),
+      { download, schema: assetSchema, resolutions }
+    );
+    second.ledger.write(branch, () => ({ ...original, updating: { branchId: moved.view.branchId } }));
+    await second.locate(scope);
+    expect(second.ledger.read(branch)).toBeUndefined();
+    expect(second.ledger.read(successorContext)).toMatchObject({ branchId: moved.view.branchId, unpushed: 2 });
+    expect(await second.database!.branchIds()).toContain(moved.view.branchId);
+  });
+});
+
+describe('已合并分支上搬不动的修改：逐项选择后搬到新分支（ADMIN-US-256 步骤三，AC#7）', { timeout: 120_000 }, () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /**
+   * 主干上先有「办公」与「仓储」（另一台设备合并进来）。此设备在本机主干头建分支「调价」、新增「已推送的」并推送（已登记），之后在调价上把
+   * 办公与仓储的说明各改了一次（2 项未推送）。调价随后被合并；另一台设备再把办公的说明改成「主干的说明」并合并，此设备拉取。整批搬不动
+   * （办公的说明同字段不一致）已记在本机记录里（ADMIN-US-235 的 `blocked`）。
+   */
+  async function mergedBranch() {
+    const { space, act, download } = await workspace();
+    const other = await device();
+    await other.prepare(contextOf('seed'), await task(space, act, 'seed'), download);
+    const office = await create(other, 'AssetCategory', { name: '办公', description: '旧说明' });
+    const store = await create(other, 'AssetCategory', { name: '仓储', description: '旧仓储' });
+    await sync(other, contextOf('seed'), act, '种子');
+    await merge(space, act, 'seed');
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const branch = (await tasks.createLocal(scope, '调价', 'user')).context;
+    await create(tasks, 'AssetCategory', { name: '已推送的' });
+    await tasks.commit(branch, '调价');
+    const next = await tasks.nextUpload(branch);
+    const accepted = await act(admin, { ...uploadCommand(branch.taskId, next!.upload, next!.commits) });
+    await tasks.acknowledge(branch, next!.upload.operationId, String(accepted['head']), tasks.epoch);
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    await update(tasks, 'AssetCategory', store, { description: '我的仓储' });
+    await merge(space, act, branch.taskId);
+    await other.prepare(contextOf('main-1'), await task(space, act, 'main-1'), download);
+    await update(other, 'AssetCategory', office, { description: '主干的说明' });
+    await sync(other, contextOf('main-1'), act, '主干');
+    await merge(space, act, 'main-1');
+    await tasks.pullMain(branch, download);
+    tasks.ledger.write(branch, current => ({
+      ...current!,
+      mergedMove: {
+        state: 'blocked',
+        problems: [{ kind: 'field', entity: 'AssetCategory', recordId: office, name: '办公', label: '说明' }]
+      }
+    }));
+    return { space, act, download, other, tasks, branch, office, store };
+  }
+  /** 零变化的核对口径：平台分支、当前分支、本机记录、已合并分支的状态与它上面的分类。 */
+  async function snapshot(tasks: TeamTasks, context: Context) {
+    const current = await tasks.database!.currentBranch();
+    return {
+      branches: (await tasks.database!.branchIds()).sort(),
+      current,
+      entries: tasks.ledger.list(admin.id),
+      view: await tasks.view(context),
+      rows: await rows(tasks, 'AssetCategory', ['name', 'description'])
+    };
+  }
+  /** 云端的分支、主干头、变更请求与修订号（不发任何命令：都不变）。 */
+  const cloud = (space: MemoryWorkspace) =>
+    structuredClone({
+      tasks: space.state.tasks,
+      head: space.state.head,
+      prs: space.state.prs,
+      revision: space.state.revision
+    });
+  const named = (found: Record<string, unknown>[]) =>
+    Object.fromEntries(found.map(row => [String(row['name']), row['description'] ?? null]));
+  /** 本机记录里这个账号的未推送总数（退出确认与「此设备上的数据」的口径，ADMIN-US-234）。 */
+  const ledgerUnpushed = (tasks: TeamTasks) =>
+    tasks.ledger.list(admin.id).reduce((sum, entry) => sum + entry.unpushed, 0);
+  /** 让动作停在注入点不再动库（像页面被关掉一样），到达后返回。 */
+  async function interrupted(tasks: TeamTasks, point: string, start: () => Promise<unknown>) {
+    const reached = new Promise<void>(resolve => {
+      Reflect.set(globalThis, testPointsKey, {
+        [point]: () => {
+          resolve();
+          return new Promise(() => undefined);
+        }
+      });
+    });
+    try {
+      void start();
+      await reached;
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+  }
+  /** 丢下被打断的会话，在同一个库上重新进入工作台（下次打开页面）。 */
+  async function reopened(tasks: TeamTasks, database: TeamDatabase, download: ExchangeDownload) {
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    const again = new TeamTasks(tasks.ledger, async () => database);
+    opened.push(again);
+    await again.login(admin.id);
+    await again.enterSpace(scope, download);
+    return again;
+  }
+
+  it('逐项选择后搬：三方起点取已合并分支的 remoteHead，同字段不一致的 1 处进冲突处理；取消零变化；按所选写到以本机主干头为起点、仅在此设备的新分支，原分支的修改清掉、记为已搬走且已关闭，云端不变', async () => {
+    const { space, tasks, branch, office, store } = await mergedBranch();
+    const original = tasks.ledger.read(branch)!;
+    const cloudBefore = cloud(space);
+    const before = await snapshot(tasks, branch);
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    expect(plan).toMatchObject({
+      taskId: branch.taskId,
+      name: '调价',
+      count: 2,
+      signature: { mainHead: tasks.ledger.mainHead(scope), branchHead: original.remoteHead }
+    });
+    expect(plan.touched).toEqual([office, store].sort());
+    // 共同起点是本机记下的云端已确认头时的取值（合并进主干的那个版本），不是主干的
+    expect(plan.records.base[office]?.fields['description']).toBe('旧说明');
+    expect(plan.records.source[office]?.fields['description']).toBe('我的说明');
+    expect(plan.records.target[office]?.fields['description']).toBe('主干的说明');
+    expect(plan.conflicts.map(conflict => conflict.key)).toEqual([`${office}/description`]);
+    // 第一段零变化：读完回到这条分支，位置、记录与修改都没动（在冲突处理里取消即到此为止）
+    expect(await snapshot(tasks, branch)).toEqual(before);
+    // 还有冲突没选：不动
+    const options = { schema: assetSchema, name: '调价（合并后的修改）', others: [] };
+    await expect(tasks.applyMergedMove(branch, plan, { ...options, resolutions: [] })).rejects.toMatchObject({
+      code: 'invalid'
+    });
+    expect(await snapshot(tasks, branch)).toEqual(before);
+    const moved = await tasks.applyMergedMove(branch, plan, {
+      ...options,
+      resolutions: [{ key: `${office}/description`, choice: 'source' }]
+    });
+    const mainHead = tasks.ledger.mainHead(scope);
+    expect(moved.move).toEqual({
+      state: 'moved',
+      taskId: moved.view!.context.taskId,
+      name: '调价（合并后的修改）',
+      count: 2,
+      dismissed: true
+    });
+    // 停在新分支上：以本机主干头为起点、仅在此设备、用户起名，2 项修改未推送
+    expect(moved.view).toMatchObject({
+      name: '调价（合并后的修改）',
+      nameSource: 'user',
+      registered: false,
+      base: mainHead,
+      remoteHead: mainHead,
+      saved: 2
+    });
+    expect(await tasks.database!.currentBranch()).toBe(moved.view!.branchId);
+    // 列表是最新主干加这 2 项修改：选了「用我的」的办公是我的说明，已合并进主干的「已推送的」也在
+    expect(named(await rows(tasks, 'AssetCategory', ['name', 'description']))).toEqual({
+      办公: '我的说明',
+      仓储: '我的仓储',
+      已推送的: null
+    });
+    // 已合并的分支：修改清掉、不再计未推送，记为已搬走且已关闭（条目随之消失）；进行中标记已清
+    expect(tasks.ledger.read(branch)).toMatchObject({ unpushed: 0, mergedMove: moved.move, registered: true });
+    expect(tasks.ledger.read(branch)?.carrying).toBeUndefined();
+    // 不发任何命令：已合并的分支、它的变更请求与主干都不变，云端没有新分支、没有接替
+    expect(cloud(space)).toEqual(cloudBefore);
+    expect(space.state.tasks[moved.move.taskId]).toBeUndefined();
+    // 再来一次（另一个标签页的旧计划）：已搬走，不再搬，不产生第二条新分支
+    await expect(
+      tasks.applyMergedMove(branch, plan, { ...options, name: '又一条', resolutions: [] })
+    ).rejects.toMatchObject({ code: 'stale' });
+    expect(tasks.ledger.list(admin.id).filter(entry => entry.name.startsWith('调价（合并后的修改）'))).toHaveLength(1);
+    // 切回已合并的分支：工作树已放弃（修改只在新分支上一份）
+    expect(await tasks.resume(branch)).toMatchObject({ saved: 0 });
+  });
+
+  it('写入失败时删掉新分支、原分支修改都在：位置、本机记录与搬不动的条目都不变（零变化）', async () => {
+    const { space, tasks, branch, office } = await mergedBranch();
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    const before = await snapshot(tasks, branch);
+    const cloudBefore = cloud(space);
+    const refusal = new Error('本机库拒绝写入');
+    const writes = vi.spyOn(tasks.database!, 'writeChanges').mockRejectedValueOnce(refusal);
+    await expect(
+      tasks.applyMergedMove(branch, plan, {
+        schema: assetSchema,
+        name: '调价（合并后的修改）',
+        others: [],
+        resolutions: [{ key: `${office}/description`, choice: 'source' }]
+      })
+    ).rejects.toBe(refusal);
+    expect(writes).toHaveBeenCalledOnce();
+    expect(await snapshot(tasks, branch)).toEqual(before);
+    expect(tasks.ledger.read(branch)?.mergedMove).toMatchObject({ state: 'blocked' });
+    expect(cloud(space)).toEqual(cloudBefore);
+  });
+
+  it('不停在这条分支上时：读与写都切过去做，第一段零变化，搬完回到原来的位置；新分支仅在此设备、它的 ↑N 记进本机记录（此设备的未推送总数不变）、可以离线打开', async () => {
+    const { tasks, branch, office } = await mergedBranch();
+    // 回到「主干」位置（工作分支），已合并的分支留在本机记录里
+    const trunk = await tasks.trunk(scope, { context: branch, unpushed: 2 });
+    expect(ledgerUnpushed(tasks)).toBe(2);
+    const before = await snapshot(tasks, trunk.context);
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    expect(plan.conflicts.map(conflict => conflict.key)).toEqual([`${office}/description`]);
+    expect(await snapshot(tasks, trunk.context)).toEqual(before);
+    const moved = await tasks.applyMergedMove(branch, plan, {
+      schema: assetSchema,
+      name: '调价（合并后的修改）',
+      others: [],
+      resolutions: [{ key: `${office}/description`, choice: 'source' }]
+    });
+    // 位置不变：仍在「主干」位置，没有交回新分支的状态
+    expect(moved.view).toBeNull();
+    expect(await tasks.database!.currentBranch()).toBe(trunk.branchId);
+    expect(tasks.ledger.read(branch)).toMatchObject({ unpushed: 0, mergedMove: moved.move });
+    const created = { ...branch, taskId: moved.move.taskId };
+    expect(tasks.ledger.read(created)).toMatchObject({ name: '调价（合并后的修改）', registered: false });
+    // 新分支不是当前分支，内核不会替它重算 ↑N：退出确认、「此设备上的数据」与分支菜单只读本机记录，搬完时就记下这 2 项
+    expect(tasks.ledger.read(created)).toMatchObject({ unpushed: 2, unpushedSince: expect.any(Number) });
+    expect(ledgerUnpushed(tasks)).toBe(2);
+    // 之后能打开它（本会话已解锁），2 项修改在上面
+    const reopened = await tasks.openLocal(created);
+    expect(reopened).toMatchObject({ saved: 2, registered: false, base: tasks.ledger.mainHead(scope) });
+    expect(named(await rows(tasks, 'AssetCategory', ['name', 'description']))).toMatchObject({
+      办公: '我的说明',
+      仓储: '我的仓储'
+    });
+  });
+
+  it('新分支写入之后被打断：下次进入补做放弃、记为已搬走（条目改为写明搬到哪条分支，不自行关闭），修改只在新分支上一份（不重复也不丢）', async () => {
+    const { download, tasks, branch, office } = await mergedBranch();
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    const database = tasks.database!;
+    // 注入点停在「新分支已写入」（同 ADMIN-US-273 的带走）：这个会话停在那里不再动库，像页面被关掉一样
+    await interrupted(tasks, 'carry-written', () =>
+      tasks.applyMergedMove(branch, plan, {
+        schema: assetSchema,
+        name: '调价（合并后的修改）',
+        others: [],
+        resolutions: [{ key: `${office}/description`, choice: 'source' }]
+      })
+    );
+    const marker = tasks.ledger.read(branch)?.carrying;
+    expect(marker).toMatchObject({ count: 2 });
+    expect(marker?.origin).toBeUndefined();
+    expect(tasks.ledger.read(branch)?.mergedMove).toMatchObject({ state: 'blocked' });
+    const again = await reopened(tasks, database, download);
+    const located = await again.locate(scope);
+    // 停到新分支上，2 项修改在它上面；已合并分支上清掉，条目记为已搬走、写明搬到哪条分支（不自行关闭：没看到搬完的结果，承接的通知
+    // 等用户关闭条目时才标为已读，同 ADMIN-US-235 的同一事件只进一个入口）
+    expect(located).toMatchObject({
+      name: '调价（合并后的修改）',
+      registered: false,
+      saved: 2,
+      branchId: marker!.branchId
+    });
+    expect(again.ledger.read(branch)).toMatchObject({ unpushed: 0 });
+    expect(again.ledger.read(branch)?.mergedMove).toEqual({
+      state: 'moved',
+      taskId: marker!.taskId,
+      name: '调价（合并后的修改）',
+      count: 2
+    });
+    expect(again.ledger.read(branch)?.carrying).toBeUndefined();
+    expect(again.ledger.list(admin.id).filter(entry => entry.name === '调价（合并后的修改）')).toHaveLength(1);
+    expect(ledgerUnpushed(again)).toBe(2);
+  });
+
+  it('从别的位置发起、新分支写入之后被打断：下次进入补做放弃并回到原来的位置，新分支的 ↑N 记进它的本机记录', async () => {
+    const { download, tasks, branch, office } = await mergedBranch();
+    const trunk = await tasks.trunk(scope, { context: branch, unpushed: 2 });
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    const database = tasks.database!;
+    await interrupted(tasks, 'carry-written', () =>
+      tasks.applyMergedMove(branch, plan, {
+        schema: assetSchema,
+        name: '调价（合并后的修改）',
+        others: [],
+        resolutions: [{ key: `${office}/description`, choice: 'source' }]
+      })
+    );
+    const marker = tasks.ledger.read(branch)?.carrying;
+    expect(marker).toMatchObject({ count: 2 });
+    const again = await reopened(tasks, database, download);
+    const located = await again.locate(scope);
+    // 回到发起时的「主干」位置，不停到新分支、更不停到已合并（推送停用、分支菜单里切不过去）的那条上
+    expect(located.branchId).toBe(trunk.branchId);
+    expect(await database.currentBranch()).toBe(trunk.branchId);
+    const created = { ...branch, taskId: marker!.taskId };
+    expect(again.ledger.read(created)).toMatchObject({ name: '调价（合并后的修改）', registered: false, unpushed: 2 });
+    expect(again.ledger.read(branch)).toMatchObject({ unpushed: 0, mergedMove: { state: 'moved', count: 2 } });
+    expect(again.ledger.read(branch)?.carrying).toBeUndefined();
+    expect(ledgerUnpushed(again)).toBe(2);
+    expect(await again.openLocal(created)).toMatchObject({ saved: 2, branchId: marker!.branchId });
+    // 发起时的位置记在进行中标记上（本机记录，页面关掉也在）
+    expect(marker?.origin).toBe(trunk.branchId);
+  });
+
+  it('从别的位置发起、新分支没写完就被打断：下次进入删掉新分支并回到原来的位置，修改原样留在已合并的分支上、仍是搬不动', async () => {
+    const { download, tasks, branch, office } = await mergedBranch();
+    const trunk = await tasks.trunk(scope, { context: branch, unpushed: 2 });
+    const plan = await tasks.prepareMergedMove(branch, { schema: assetSchema });
+    const database = tasks.database!;
+    // 写入新分支的途中页面被关掉：这个会话停在写入里不再动库，新分支已建、条目数还不够
+    const writing = new Promise<void>(resolve => {
+      vi.spyOn(database, 'writeChanges').mockImplementationOnce(() => {
+        resolve();
+        return new Promise(() => undefined);
+      });
+    });
+    void tasks.applyMergedMove(branch, plan, {
+      schema: assetSchema,
+      name: '调价（合并后的修改）',
+      others: [],
+      resolutions: [{ key: `${office}/description`, choice: 'source' }]
+    });
+    await writing;
+    vi.mocked(database.writeChanges).mockRestore();
+    const marker = tasks.ledger.read(branch)?.carrying;
+    expect(marker).toMatchObject({ count: 2 });
+    const again = await reopened(tasks, database, download);
+    const located = await again.locate(scope);
+    expect(located.branchId).toBe(trunk.branchId);
+    expect(await database.branchIds()).not.toContain(marker!.branchId);
+    expect(again.ledger.read({ ...branch, taskId: marker!.taskId })).toBeUndefined();
+    expect(again.ledger.read(branch)).toMatchObject({ unpushed: 2, mergedMove: { state: 'blocked' } });
+    expect(again.ledger.read(branch)?.carrying).toBeUndefined();
+    // 2 项修改原样在已合并的分支上：还能再逐项选择后搬（第一段只读，读完仍在原来的位置）
+    expect(await again.prepareMergedMove(branch, { schema: assetSchema })).toMatchObject({ count: 2 });
+    expect(await database.currentBranch()).toBe(trunk.branchId);
+    expect(marker?.origin).toBe(trunk.branchId);
   });
 });
 

@@ -10,7 +10,7 @@
  */
 
 /** 条目类型；之后的故事在 {@link attentionKinds} 里追加（`permission`、`merged`、`local-copy` 等）。 */
-export type AttentionKind = 'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy';
+export type AttentionKind = 'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded';
 
 /** 条目上的一个动作（`attention-action` 的 `data-action`）。 */
 export interface AttentionAction {
@@ -44,7 +44,11 @@ export const attentionActions = {
   // 继续修复要下载主干，需要联网
   'move-mirror': { id: 'move-mirror', label: '搬到新分支', online: false },
   reload: { id: 'reload', label: '重新载入本机副本', online: true },
-  resume: { id: 'resume', label: '继续修复', online: true }
+  resume: { id: 'resume', label: '继续修复', online: true },
+  // 已被接替的分支（ADMIN-US-256 AC#4）：把此设备上的修改搬到更新后的分支，要先取回更新后的分支，需要联网
+  'move-successor': { id: 'move-successor', label: '把修改搬到更新后的分支', online: true },
+  // 已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：同字段不一致的逐项选择后搬到新分支；同 `move` 要先确认本机主干已是最新，需要联网
+  'move-resolve': { id: 'move-resolve', label: '逐项选择后搬到新分支', online: true }
 } as const satisfies Readonly<Record<string, AttentionAction>>;
 
 /** 本故事登记的动作标识。 */
@@ -71,7 +75,9 @@ export const attentionKinds: Readonly<Record<AttentionKind, AttentionKindEntry>>
   merged: { source: 'derived', blocks: false },
   // 本机副本需要修复（ADMIN-US-236）：只有本机知道，落盘；子类 `mirror`（误写）与 `reload`（重新载入）各一条。拉取由停用原因
   // `local-copy` 停用；损坏涉及当前分支时那一条自己带 `blocks`
-  'local-copy': { source: 'stored', blocks: false }
+  'local-copy': { source: 'stored', blocks: false },
+  // 已被接替的分支上还有未推送的内容（ADMIN-US-256 AC#4）：由本机记录与团队页现算，不拦命令（已被接替的分支本来就不能推送）
+  succeeded: { source: 'derived', blocks: false }
 };
 
 /** 技术详情的一行：标签（中文原文，经 `tx()`）与原样显示的值（错误码、版本标识、幂等键）。 */

@@ -84,6 +84,7 @@ const h = vi.hoisted(() => {
     heldNotices: ReadonlySet<string> = new Set();
     holdNotices = vi.fn();
     mergedBranches = vi.fn((): unknown[] => []);
+    succeededBranches = vi.fn((): unknown[] => []);
     messageDetail: { code: string; raw: string } | null = null;
     selectWorkspace = vi.fn(async (workspace: WorkspaceEntry) => {
       this.workspace = workspace;
@@ -224,6 +225,10 @@ const h = vi.hoisted(() => {
     membersNavigate: undefined as ((path: string) => void) | undefined,
     /** 主干保护页拿到的应用内跳转（合格审核者不足时的出路用，ADMIN-US-243）。 */
     protectionNavigate: undefined as ((path: string) => void) | undefined,
+    /** 审计页拿到的应用内跳转（换筛选条件时写进地址，ADMIN-US-259 AC#4）。 */
+    auditNavigate: undefined as ((path: string) => void) | undefined,
+    /** 审计页画出的次数（判断收到变化之后有没有重绘）。 */
+    auditRenders: 0,
     /** 邀请页每次画出时拿到的入口参数（ADMIN-US-263 AC#3：从清单上的「邀请审核者」进入时把焦点放在角色下拉上）。 */
     inviteOptions: [] as { focusRole?: boolean }[]
   };
@@ -260,6 +265,29 @@ vi.mock('./history-view.js', () => ({
     h.perform = perform;
     h.openChangeRequest = options.openChangeRequest;
     return document.createElement('div');
+  }
+}));
+vi.mock('./audit-view.js', () => ({
+  // 审计页（ADMIN-US-259）：记下画出时是否在线（离线冷启动时由审计页自己写明需要联网）与地址里的查询（筛选条件），并留下它的导航；
+  // 每次画出都是新元素（带画出的次数），里面放一个取值只来自地址的筛选下拉（`data-route-control`）
+  auditView: (
+    controller: { online: boolean },
+    _perform: unknown,
+    _disclosures: unknown,
+    options: { search: string; navigate: (path: string) => void }
+  ) => {
+    h.auditNavigate = options.navigate;
+    const node = document.createElement('div');
+    node.dataset['view'] = 'audit';
+    node.dataset['online'] = String(controller.online);
+    node.dataset['search'] = options.search;
+    node.dataset['renders'] = String(++h.auditRenders);
+    const filter = document.createElement('select');
+    filter.setAttribute('aria-label', '类别');
+    filter.dataset['testid'] = 'audit-filter-category';
+    filter.dataset['routeControl'] = 'audit-filter-category';
+    node.append(filter);
+    return node;
   }
 }));
 vi.mock('./members-view.js', () => ({
@@ -376,11 +404,12 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 /** 应用路由的替身：导航即按站点根下的地址改位置并通知订阅者（同真实路由，地址变了才重绘）。 */
 class FakeRoute {
-  state: SpaceRouteState = { section: 'entities', changeId: null };
+  state: SpaceRouteState = { section: 'entities', changeId: null, search: '' };
   readonly listeners = new Set<() => void>();
   readonly navigate = vi.fn((path: string) => this.go(path));
   go(path: string) {
-    this.state = spaceRouteOf(new URL(path, 'https://app.test').pathname).location;
+    const url = new URL(path, 'https://app.test');
+    this.state = { ...spaceRouteOf(url.pathname).location, search: url.search };
     for (const listener of [...this.listeners]) listener();
   }
   readonly current = () => this.state;
@@ -565,6 +594,48 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     await settle();
     expect(page.controller.selectWorkspace).toHaveBeenCalledTimes(1);
   });
+  it('地址 /audit 是审计页（ADMIN-US-259）：渲染审计页，地址不被带走', async () => {
+    const page = setup(member, '/audit');
+    await settle();
+    expect(page.view()).toBe('audit');
+    expect(page.host.dataset['section']).toBe('audit');
+    expect(page.route.current().section).toBe('audit');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('审计页的筛选写在地址的查询里（ADMIN-US-259 AC#4）：审计页拿到当前查询；只换查询时按新查询重绘；审计页经路由导航', async () => {
+    const page = setup(member, '/audit?category=members&actor=u-yi');
+    await settle();
+    const audit = () => page.host.querySelector<HTMLElement>('[data-view="audit"]');
+    expect(audit()?.dataset['search']).toBe('?category=members&actor=u-yi');
+    h.auditNavigate?.('/audit?category=branches');
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/audit?category=branches');
+    expect(page.view()).toBe('audit');
+    expect(audit()?.dataset['search']).toBe('?category=branches');
+    page.route.go('/audit');
+    await settle();
+    expect(audit()?.dataset['search']).toBe('');
+  });
+  it('取值只来自地址的下拉（审计页的筛选，ADMIN-US-259 AC#10）：换了条件按新地址重绘、之后收到变化照常重绘，焦点都接回同一个下拉', async () => {
+    const page = setup(member, '/audit');
+    await settle();
+    const audit = () => page.host.querySelector<HTMLElement>('[data-view="audit"]')!;
+    const filter = () => page.host.querySelector<HTMLSelectElement>('[data-route-control="audit-filter-category"]')!;
+    const before = filter();
+    before.focus();
+    h.auditNavigate?.('/audit?category=members');
+    await settle();
+    expect(audit().dataset['search']).toBe('?category=members');
+    expect(filter()).not.toBe(before);
+    expect(document.activeElement).toBe(filter());
+    // 第一页读到（控制器的变化）：下拉的取值由地址画回，不算打字，不推迟重绘；焦点照样接回
+    const renders = Number(audit().dataset['renders']);
+    const shown = filter();
+    page.controller.changed();
+    expect(Number(audit().dataset['renders'])).toBeGreaterThan(renders);
+    expect(filter()).not.toBe(shown);
+    expect(document.activeElement).toBe(filter());
+  });
   it('在分区里打开了另一条分支（如从历史恢复）：回到实体页', async () => {
     const page = setup(member, '/history');
     await settle();
@@ -630,7 +701,7 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     const page = setup(member, '/entities');
     await settle();
     page.route.navigate.mockClear();
-    page.route.state = { section: 'page', changeId: null };
+    page.route.state = { section: 'page', changeId: null, search: '' };
     for (const listener of [...page.route.listeners]) listener();
     page.controller.changed();
     await settle();
@@ -1047,7 +1118,7 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.host.querySelector('[data-unsaved-input]')).not.toBeNull();
     page.controller.unsavedInput = false;
     // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）同实体页
-    page.route.state = { section: 'page', changeId: null };
+    page.route.state = { section: 'page', changeId: null, search: '' };
     for (const listener of [...page.route.listeners]) listener();
     await settle();
     bare();
@@ -1108,6 +1179,16 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
       expect(page.route.navigate).not.toHaveBeenCalled();
     }
   );
+  it('离线冷启动打开审计页：审计页自己写明查看审计需要联网（ADMIN-US-259 AC#7），不是统一的说明，不显示载入中、地址不被带走', async () => {
+    const page = setup(offline(true), '/audit');
+    await settle();
+    expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
+    expect(page.view()).toBe('audit');
+    expect(page.host.querySelector<HTMLElement>('[data-view="audit"]')?.dataset['online']).toBe('false');
+    expect(page.host.querySelector('[data-testid="space-online-required"]')).toBeNull();
+    expect(page.host.textContent).not.toContain('正在进入工作台…');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
   it('此设备没载入过工作台时，成员页的地址同样只说明首次进入需要联网，不显示成员页（ADMIN-US-241 AC#1）', async () => {
     const page = setup(offline(false), '/members');
     await settle();
@@ -1480,7 +1561,7 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     // 地址还停在通知页：这次重绘之后地址跟上（下一个微任务导航、整页重绘），在那次重绘之前定位的焦点会随重绘丢到 body，所以先不定位
     expect(prs.focusThread).toBe('th1');
     await settle();
-    expect(route.state).toEqual({ section: 'changes', changeId: 'p1' });
+    expect(route.state).toEqual({ section: 'changes', changeId: 'p1', search: '' });
     expect(view()).toBe('prs');
     // 通知列表已被变更请求页替换：地址跟上之后的那次重绘把焦点移到那条讨论上，键盘与读屏从这里接着读（AC#8「打开后落在这条讨论上」）
     expect(document.activeElement?.id).toBe('thread-th1');

@@ -79,6 +79,7 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'changes',
       'changes/:id',
       'history',
+      'audit',
       'notifications',
       'members',
       'invite',
@@ -86,6 +87,14 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'protection'
     ]);
     expect(spaceRoutes.filter(route => route.path.includes(':')).every(route => route.menu === null)).toBe(true);
+    // 信息架构的「协作：变更请求、分支、历史、审计」：历史页只剩版本历史，审计是单独一页（ADMIN-US-259）
+    expect(spaceRoutes.find(route => route.path === 'history')?.menu?.label).toBe('历史');
+    expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({
+      key: 'space-audit',
+      label: '审计',
+      icon: 'scroll-text',
+      group: 'collaboration'
+    });
     expect(
       Object.fromEntries(spaceRoutes.filter(route => route.menu).map(route => [route.menu!.key, route.menu!.group]))
     ).toEqual({
@@ -187,7 +196,8 @@ describe('三端共用的地址解析', () => {
     expect(spaceRouteOf('/changes/a/b').redirect).toBe('/entities');
     // 已登记、页面尚未交付的段
     expect(spaceRouteOf('/branches').redirect).toBe('/entities');
-    expect(spaceRouteOf('/audit').redirect).toBe('/entities');
+    // 审计页已交付（ADMIN-US-259）：不再改去第一段
+    expect(spaceRouteOf('/audit')).toEqual({ location: { section: 'audit', changeId: null }, redirect: null });
   });
 });
 

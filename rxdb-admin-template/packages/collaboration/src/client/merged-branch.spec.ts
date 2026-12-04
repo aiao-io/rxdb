@@ -74,7 +74,27 @@ describe('已合并分支的需要处理条目（ADMIN-US-235 步骤三）', () 
     );
     expect(item!.subkind).toBe('blocked');
     expect(item!.values).toEqual({ v0: '「办公用品」的「分类名」与本机主干不一致' });
-    expect(item!.actions.map(action => action.id)).toEqual(['export', 'discard']);
+    expect(item!.actions.map(action => action.id)).toEqual(['move-resolve', 'export', 'discard']);
+  });
+
+  it('搬不动的条目多一条逐项选择后搬到新分支，导出与放弃仍在（ADMIN-US-256 AC#7）', () => {
+    const blocked: MergedMove = {
+      state: 'blocked',
+      problems: [{ kind: 'field', entity: 'AssetCategory', recordId: 'r1', name: '办公用品', label: '分类名' }]
+    };
+    const [item] = mergedItems([branch(2, blocked)], null);
+    expect(item!.actions).toEqual([
+      { id: 'move-resolve', label: '逐项选择后搬到新分支', online: true },
+      { id: 'export', label: '导出修改清单', online: false },
+      { id: 'discard', label: '放弃修改', online: false }
+    ]);
+    // 说明写明三条出路：逐项选择后搬到新分支，或导出之后放弃
+    expect(item!.reason).toBe(
+      '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可以逐项选择后搬到新分支；或先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改'
+    );
+    // 逐项选择后搬完（记为已搬走且已关闭）条目随之消失，不再出现已搬走的那一种
+    const moved: MergedMove = { state: 'moved', taskId: 't2', name: '调价（合并后的修改）', count: 2, dismissed: true };
+    expect(mergedItems([branch(0, moved)], null)).toEqual([]);
   });
 
   it('承接的通知：条目对应的变更请求名下、不带讨论标识的未读通知；已读的与讨论的不算', () => {

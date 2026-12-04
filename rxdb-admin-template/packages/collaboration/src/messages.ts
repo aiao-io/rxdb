@@ -1236,6 +1236,16 @@ export const collaborationEnglish: Record<string, string> = {
   '这条分支已合并，{v0} 项修改已搬到分支「{v1}」': 'This branch has been merged. {v0} changes moved to branch “{v1}”',
   '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改':
     'This branch has been merged, but your changes conflict with the new main versions and were not moved: {v0}. Export the list first, re-enter the changes you want to keep on main, then discard these changes',
+  // 搬不动的条目多一条出路（ADMIN-US-256 AC#7）：逐项选择后搬到新分支
+  '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可以逐项选择后搬到新分支；或先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改':
+    'This branch has been merged, but your changes conflict with the new main versions and were not moved: {v0}. You can choose item by item and move them to a new branch, or export the list first, re-enter the changes you want to keep on main, then discard these changes',
+  逐项选择后搬到新分支: 'Choose item by item and move to a new branch',
+  '这条分支上的修改已经搬走或放弃，不用再搬':
+    'The changes on this branch were already moved or discarded; nothing to move',
+  '上一次搬到新分支还没做完：重新打开工作台会接着做完，之后再试':
+    'The last move to a new branch has not finished. Reopen the workbench to finish it, then try again',
+  '按所选没有要搬到新分支的修改：主干上已是这些取值，可以在需要处理里放弃这些修改':
+    'With these choices there is nothing to move to a new branch: main already has these values. You can discard these changes under Needs attention',
   搬到新分支: 'Move to a new branch',
   查看搬到的分支: 'Open the new branch',
   '{v0}（合并后的修改）': '{v0} (changes after merge)',
@@ -1669,8 +1679,9 @@ export const collaborationEnglish: Record<string, string> = {
   '这条分支已在最新的主干上，不需要更新': 'This branch is already on the latest main, so it does not need an update',
   '更新后的版本超过单个请求的上限，暂时不能更新这条分支':
     'The updated version exceeds the limit for a single request, so this branch cannot be updated for now',
-  '更新分支的结果还没确认：先点「确认结果」，暂时不能在这里重试':
-    'The result of the branch update is not confirmed yet. Click Confirm result first; retrying here is not available yet',
+  // 重试待确认的接替登记时接替标记已不在（ADMIN-US-256 步骤六）
+  '这次更新分支在此设备上已经结束（结果已确认或已放弃），已清掉这条记录':
+    'This branch update has already ended on this device (its result was confirmed or discarded), so the record was cleared',
   // 更新分支被未完成的推送或待确认的接替登记拦下、确认结果之后的改指（ADMIN-US-256 修复）
   '这条分支有一批版本还没推送完：先推送，再更新分支':
     'Some versions of this branch have not finished pushing. Push first, then update the branch',
@@ -1680,6 +1691,70 @@ export const collaborationEnglish: Record<string, string> = {
     'The result of the branch update is not confirmed yet. Confirm the result or discard it under Needs attention on the My changes page first',
   '另一次更新分支还没结束，稍后再试': 'Another branch update has not finished yet. Try again later',
   更新后的分支不在此设备上: 'The updated branch is not on this device',
+  // 更新前的历史与另一台设备（ADMIN-US-256 步骤三，计划步骤五）：已被接替的状态、跟到更新后的分支、succeeded 条目与搬到更新后的分支
+  把修改搬到更新后的分支: 'Move changes to the updated branch',
+  '这条分支已在另一台设备更新，此设备还有 {v0} 项未推送的修改：可以搬到更新后的分支，或另存为新分支':
+    'This branch was updated on another device, and this device still has {v0} unpushed changes. Move them to the updated branch, or save them as a new branch',
+  更新后的分支: 'Updated branch',
+  '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选把修改搬到新分支':
+    'Each conflict lists the common starting point, mine, and main side by side. Once all are resolved, move your changes to a new branch with your choices',
+  按所选搬到新分支: 'Move to a new branch with these choices',
+  '每处冲突并排列出共同起点、我的与更新后的分支三方的取值；全部处理后按所选把修改搬到更新后的分支':
+    'Each conflict lists the common starting point, mine, and the updated branch side by side. Once all are resolved, move your changes to the updated branch with your choices',
+  按所选搬到更新后的分支: 'Move to the updated branch with these choices',
+  用更新后的分支: "Use the updated branch's",
+  '其余全部用更新后的分支（{v0} 处）': "Use the updated branch's for the rest ({v0})",
+  用更新后的分支的整条: "Use the updated branch's whole record",
+  '我删除了这条记录，更新后的分支改了下列字段': 'I deleted this record; the updated branch changed the fields below',
+  '更新后的分支删除了这条记录，我改了下列字段': 'The updated branch deleted this record; I changed the fields below',
+  '这条分支更新之前的版本，只读；展开一行可以查看那个版本的改动':
+    'Versions of this branch from before the update, read-only. Expand a row to see the changes in that version',
+  '分支「{v0}」更新之前的版本': 'Versions of branch “{v0}” from before the update',
+  '更早：这条分支更新之前的历史': 'Earlier: history of this branch before its previous update',
+  这条分支更新之前没有版本: 'This branch had no versions before the update',
+  需要联网才能读取更新前的历史: 'Reading the history before the update needs a connection',
+  '此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支':
+    'This branch was updated on another device and can no longer be pushed. Under Needs attention on the My changes page, move your changes to the updated branch or save them as a new branch',
+  '此分支已在另一台设备更新，不能再推送；拉取后跟到更新后的分支':
+    'This branch was updated on another device and can no longer be pushed. Pull to follow the updated branch',
+  拉取后跟到更新后的分支: 'Pull to follow the updated branch',
+  '先切到这条分支，再把修改搬到更新后的分支':
+    'Switch to this branch first, then move the changes to the updated branch',
+  '没有编辑权，不能把修改搬到更新后的分支': 'Without edit access you cannot move changes to the updated branch',
+  这条分支没有在另一台设备更新: 'This branch was not updated on another device',
+  '更新后的分支已经合并：把修改另存为新分支': 'The updated branch is already merged. Save your changes as a new branch',
+  '当前分支已变化，请重新把修改搬到更新后的分支':
+    'The current branch has changed. Move the changes to the updated branch again',
+  '已取消：修改原样留在这条分支上': 'Canceled. Your changes stay on this branch as they were',
+  '已把 {v0} 项修改搬到更新后的分支「{v1}」，还没有推送':
+    'Moved {v0} changes to the updated branch “{v1}”. They are not pushed yet',
+  '这条分支在此设备上还有修改，没有跟到更新后的分支':
+    'This branch still has changes on this device, so it did not follow the updated branch',
+  这条分支在此设备上没有要搬的修改: 'This branch has no changes on this device to move',
+  '更新后的分支在确认之前有了新的版本，已重新计算':
+    'The updated branch got new versions before you confirmed, so it was recalculated',
+  没能把修改完整写到更新后的分支: 'Could not write all the changes to the updated branch',
+  '更新后的分支在此设备上也有未推送的修改：先推送或放弃那边的修改，再把这里的修改搬过去':
+    'The updated branch also has unpushed changes on this device. Push or discard those first, then move these changes over',
+  '这条分支上还有没结束的更新分支：先在「我的修改」页的需要处理里处理那一条':
+    'A branch update on this branch has not finished yet. Handle it under Needs attention on the My changes page first',
+  '先拉取主干的新版本，再跟到更新后的分支': 'Pull the new main versions first, then follow the updated branch',
+  '先拉取主干的新版本，再把修改搬到更新后的分支':
+    'Pull the new main versions first, then move the changes to the updated branch',
+  // 另一台设备的修复（ADMIN-US-256 计划步骤五）：更新后的分支也已合并时只能另存、拉取回到主干；搬过去的面板重开时写更新后的分支；
+  // 「更新前的历史」补读的分支清单里也没有原分支
+  '这条分支已在另一台设备更新，更新后的分支也已合并，此设备还有 {v0} 项未推送的修改：另存为新分支':
+    'This branch was updated on another device and the updated branch is already merged. This device still has {v0} unpushed changes: save them as a new branch',
+  '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；在「我的修改」页的需要处理里把修改另存为新分支':
+    'This branch was updated on another device, the updated branch is already merged, and this branch can no longer be pushed. Under Needs attention on the My changes page, save your changes as a new branch',
+  '此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；拉取后回到主干':
+    'This branch was updated on another device, the updated branch is already merged, and this branch can no longer be pushed. Pull to go back to main',
+  '在「我的修改」页的需要处理里把修改另存为新分支':
+    'Under Needs attention on the My changes page, save your changes as a new branch',
+  '分支或更新后的分支已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认':
+    'The branch or the updated branch changed: choices whose three values are unchanged were kept and marked "Needs reconfirming"; those whose values changed were cleared. Confirm each one',
+  '找不到这条分支，读不出它更新之前的历史':
+    'This branch could not be found, so its history before the update cannot be read',
   // 批准由服务端归入阶段与排除名单（ADMIN-US-263 步骤二）：变更请求页的阶段行、批准的停用原因、不合格说明，服务端对撤销阻塞意见的拒绝
   '你在当前合并预览上手动填写过取值，不能批准它':
     'You entered values by hand in the current merge preview, so you cannot approve it',
@@ -1759,7 +1834,109 @@ export const collaborationEnglish: Record<string, string> = {
   写下你对这一处的意见: 'Write what you think about this place',
   评论整条变更请求: 'Comment on the whole change request',
   '对整条变更请求发表意见；对某条记录或某个字段的意见在改动里那一行上评论':
-    'Comment on the whole change request; to comment on a record or a field, use that row under Changes'
+    'Comment on the whole change request; to comment on a record or a field, use that row under Changes',
+  // 审计页与事件文案登记表（ADMIN-US-259）
+  成员与邀请: 'Members and invitations',
+  变更请求与审核: 'Change requests and reviews',
+  进入主干: 'Into main',
+  初始化了工作台: 'Set up the workbench',
+  '初始化了工作台，主干保护为 {v0}': 'Set up the workbench with branch protection for main: {v0}',
+  修改了主干保护: 'Changed branch protection for main',
+  '登记了数据模式版本 {v0}': 'Registered data schema version {v0}',
+  登记了新的数据模式版本: 'Registered a new data schema version',
+  '创建了邀请，角色为 {v0}': 'Created an invitation as {v0}',
+  创建了邀请: 'Created an invitation',
+  撤销了一条邀请: 'Revoked an invitation',
+  '接受邀请，加入了工作台': 'Accepted an invitation and joined the workbench',
+  拒绝了邀请: 'Declined an invitation',
+  '把 {v0} 移出了工作台': 'Removed {v0} from the workbench',
+  '重新启用了 {v0}': 'Re-enabled {v0}',
+  '调整了 {v0} 的角色': 'Changed the role of {v0}',
+  退出了工作台: 'Left the workbench',
+  '新建了分支 {v0}': 'Created branch {v0}',
+  '首次推送了分支 {v0}': 'Pushed branch {v0} for the first time',
+  '向分支 {v0} 推送了新版本': 'Pushed new versions to branch {v0}',
+  '把分支 {v1} 另存为新分支 {v0}': 'Saved branch {v1} as new branch {v0}',
+  '更新了分支 {v0}，在新的主干起点上接着做': 'Updated branch {v0} to continue from a newer point on main',
+  给分支改了名: 'Renamed a branch',
+  '归档了分支 {v0}': 'Archived branch {v0}',
+  '恢复了分支 {v0}': 'Restored branch {v0}',
+  '删除了分支 {v0}': 'Deleted branch {v0}',
+  '创建了变更请求 {v0}': 'Created change request {v0}',
+  '送审了变更请求 {v0}': 'Submitted change request {v0} for review',
+  '撤回了变更请求 {v0} 的送审': 'Withdrew change request {v0} from review',
+  '关闭了变更请求 {v0}': 'Closed change request {v0}',
+  '更改了变更请求 {v0} 的状态': 'Changed the status of change request {v0}',
+  '刷新了变更请求 {v0} 的合并预览': 'Refreshed the merge preview of change request {v0}',
+  '批准了变更请求 {v0}': 'Approved change request {v0}',
+  '把变更请求 {v0} 退回修改，理由：{v1}': 'Sent back change request {v0}. Reason: {v1}',
+  '把变更请求 {v0} 退回修改': 'Sent back change request {v0}',
+  '撤销了 {v1} 在变更请求 {v0} 上的阻塞意见，理由：{v2}':
+    'Dismissed the blocking review by {v1} on change request {v0}. Reason: {v2}',
+  '把变更请求 {v0} 合并到主干': 'Merged change request {v0} into main',
+  '一键把分支 {v0} 合并到主干': 'Merged branch {v0} into main in one step',
+  '在变更请求 {v0} 里发表了必须处理的意见': 'Left a comment that must be resolved on change request {v0}',
+  '在变更请求 {v0} 里发表了评论': 'Commented on change request {v0}',
+  回复了一条讨论: 'Replied to a discussion',
+  删除了一条评论: 'Deleted a comment',
+  编辑了一条评论: 'Edited a comment',
+  重新打开了一条讨论: 'Reopened a discussion',
+  把一条讨论标为已处理: 'Marked a discussion as resolved',
+  '在变更请求 {v0} 里回复了一条讨论': 'Replied to a discussion on change request {v0}',
+  '在变更请求 {v0} 里删除了一条评论': 'Deleted a comment on change request {v0}',
+  '在变更请求 {v0} 里编辑了一条评论': 'Edited a comment on change request {v0}',
+  '在变更请求 {v0} 里重新打开了一条讨论': 'Reopened a discussion on change request {v0}',
+  '把变更请求 {v0} 里的一条讨论标为已处理': 'Marked a discussion on change request {v0} as resolved',
+  未登记的事件: 'Unregistered event',
+  '改为 {v0}': 'Changed to {v0}',
+  部署方: 'Deployer',
+  受邀人: 'Invitee',
+  已离开: 'Left',
+  '工作台里谁在何时对什么做了什么，新的在上；展开「技术详情」查看事件、操作与对象的标识':
+    'Who did what to what in the workbench, and when; newest first. Expand Technical details for the event, operation and object IDs',
+  审计条目: 'Audit entries',
+  还没有审计事件: 'No audit events yet',
+  事件标识: 'Event ID',
+  操作标识: 'Operation ID',
+  操作者标识: 'Actor ID',
+  对象标识: 'Object IDs',
+  部署运行标识: 'Deployment run ID',
+  完整时间: 'Full time',
+  加载更早的事件: 'Load earlier events',
+  没有更早的事件: 'No earlier events',
+  '查看审计需要联网：恢复联网后即可查看': 'Viewing the audit log needs a connection. It loads once you are back online',
+  '当前离线：显示的是 {v0} 读到的条目；加载更早的事件与切换筛选需要联网':
+    'Offline: showing the entries read at {v0}. Loading earlier events and changing filters need a connection',
+  类别: 'Category',
+  全部成员: 'All members',
+  没有符合筛选条件的事件: 'No events match the filters',
+  '地址里有认不出的筛选条件：{v0}': 'The address has filters that are not recognized: {v0}',
+  '为免显示与地址不符的结果，列表暂不显示：可以在上面重新选择，或清除筛选':
+    'The list is hidden so that it does not show results that differ from the address. Choose the filters again above, or clear them',
+  '清除筛选，查看全部事件': 'Clear the filters and show all events',
+  '邀请了 {v0}，角色为 {v1}': 'Invited {v0} as {v1}',
+  '邀请了 {v0}': 'Invited {v0}',
+  '撤销了对 {v0} 的邀请，角色为 {v1}': 'Revoked the invitation for {v0} as {v1}',
+  '撤销了对 {v0} 的邀请': 'Revoked the invitation for {v0}',
+  '拒绝了邀请，角色为 {v0}': 'Declined an invitation as {v0}',
+  '接受邀请，以 {v0} 加入了工作台': 'Accepted an invitation and joined the workbench as {v0}',
+  合并追溯: 'Merge trace',
+  冲突选择: 'Conflict choices',
+  批准人: 'Approved by',
+  被撤销的阻塞意见: 'Dismissed blocking reviews',
+  主干版本: 'Main version',
+  来源分支上的版本: 'Versions on the source branch',
+  还没读到: 'Not loaded yet',
+  '{v1} 于 {v0} 生成': 'Generated by {v1} at {v0}',
+  没有冲突选择: 'No conflict choices',
+  '{v0} · {v1}：{v2}': '{v0} · {v1}: {v2}',
+  没有批准: 'No approvals',
+  没有被撤销的阻塞意见: 'No blocking reviews were dismissed',
+  '{v0} 撤销了 {v1} 的阻塞意见，理由：{v2}': "{v0} dismissed {v1}'s blocking review. Reason: {v2}",
+  '修订 {v0}，{v1}': 'Revision {v0}, {v1}',
+  没有记下: 'Not recorded',
+  没有版本: 'No versions',
+  在历史页查看更早的版本: 'View earlier versions on the history page'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

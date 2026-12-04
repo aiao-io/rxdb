@@ -479,7 +479,10 @@ export interface Presence {
   prId: string | null;
   recordId: string | null;
 }
-/** 审计事件：操作者、动作与不含敏感字段（令牌摘要、邮箱、完整提交内容）的详情。 */
+/**
+ * 审计事件：操作者、动作与详情。详情按命令的白名单收录（ADMIN-US-259，`server/audit-details.ts`），不含评论正文、说明、令牌摘要、邮箱、
+ * 版本内容、数据模式清单与冲突选择；新写入的事件另带 {@link AuditSnapshot}（`details.snapshot`）。
+ */
 export interface Audit {
   id: string;
   actorId: string;
@@ -487,6 +490,29 @@ export interface Audit {
   operationId: string;
   at: number;
   details: Record<string, unknown>;
+}
+/**
+ * 审计事件写入时记下的称呼与对象名称（ADMIN-US-259，`details.snapshot`）：服务端执行命令时从已加载的状态算出，不取自命令入参；
+ * 审计对全体可读成员公开，所以人只记脱敏邮箱（`j***@example.com`，见 `server/audit-details.ts` 的 `maskEmail()`），对象只记名称。
+ * 事件涉及的行这条命令没有加载时不记那一项；升级前写下的事件没有快照。
+ */
+export interface AuditSnapshot {
+  /** 操作者的脱敏邮箱：之后离开了工作台，审计页仍能写明是谁 */
+  actor: string;
+  /** 事件涉及的分支当时的名称 */
+  branch?: string;
+  /** 事件涉及的变更请求当时的标题 */
+  request?: string;
+  /** 受邀人的脱敏邮箱（邀请的创建、撤销、拒绝与接受） */
+  invitee?: string;
+  /** 邀请的角色（同上） */
+  role?: Role;
+  /** 被调整角色或被移出的成员的脱敏邮箱 */
+  member?: string;
+  /** 阻塞意见被撤销的审核者的脱敏邮箱 */
+  reviewer?: string;
+  /** 合并追溯点名的人（计入的批准人、撤销阻塞意见的人与被撤销的审核者、合并预览的生成者）的脱敏邮箱，以成员标识为键（只有合并） */
+  people?: Record<string, string>;
 }
 /**
  * 幂等回执：同一 `operationId` 在保留期（{@link receiptRetentionMs}）内重复提交时原样返回已记录的结果；
@@ -704,6 +730,12 @@ export interface AuditQuery {
   prId?: string;
   /** 只返回该讨论线程的创建、回复、编辑与解决事件。 */
   threadId?: string;
+  /**
+   * 只返回这些动作的事件（ADMIN-US-259：审计页的类别展开成动作名，1～32 个），在服务端筛选；不能与 `prId`、`threadId` 同用。
+   */
+  actions?: readonly string[];
+  /** 只返回该操作者的事件（ADMIN-US-259），在服务端筛选；不能与 `prId`、`threadId` 同用。 */
+  actorId?: string;
 }
 /** 审计的一页：`events` 按时间从新到旧；`nextBefore` 是继续往前读取用的游标，没有更早事件时为 null。 */
 export interface AuditPage {

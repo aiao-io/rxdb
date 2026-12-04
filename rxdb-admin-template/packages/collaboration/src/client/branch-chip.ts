@@ -1,5 +1,5 @@
 import { CollaborationError } from '../model.js';
-import { branchBehind, branchContext } from './branch-context.js';
+import { branchBehind, branchContext, unpushedDeviceOnly } from './branch-context.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import {
@@ -32,6 +32,8 @@ export interface BranchChipOptions {
     readonly submit?: SyncWorkbench['submit'];
     /** 更新分支（ADMIN-US-256）；单测可不给，下拉里不出现「更新分支」 */
     readonly updateBranch?: SyncWorkbench['updateBranch'];
+    /** 「更新前的历史」（ADMIN-US-256 AC#3）；单测可不给，下拉里不出现这一项 */
+    readonly priorHistory?: SyncWorkbench['priorHistory'];
   };
   /** 站内导航（ADMIN-US-262）：主动作打开变更请求页；不给时下拉里不出现主动作 */
   readonly navigate?: (path: string) => void;
@@ -47,7 +49,9 @@ const stateLabels: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> =
   local: '仅在此设备',
   pushed: '已推送',
   'in-review': '审核中',
-  merged: '已合并'
+  merged: '已合并',
+  // 已被接替（ADMIN-US-256 AC#4，C09 的词）：同一账号在另一台设备上更新了这条分支
+  succeeded: '已被接替'
 };
 
 /**
@@ -203,9 +207,12 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     // 离线（ADMIN-US-252 AC#2）：写明当前离线、各分支的状态是上次联网时的值；此设备没有取回的、已锁定的分支停用并写明需要联网
     const offline = !workbench.state.online;
     // 实体页上方的旧面板撤下之后（D-28）：上下文条与落后说明在这里，紧挨着下面「主干」一项（回到主干，分支与修改原样保留）
-    const notes = [offline ? offlineNote() : null, branchContext(branch), branchBehind(branch, canPush())].filter(
-      note => !!note
-    );
+    // 已被接替（ADMIN-US-256 步骤三）：说明另写（不能再推送、修改的两条出路），不写落后说明——拉取后跟到更新后的分支，不在这条上合并主干
+    const notes = [
+      offline ? offlineNote() : null,
+      branch.state === 'succeeded' ? succeededContext(branch) : branchContext(branch),
+      branch.state === 'succeeded' ? null : branchBehind(branch, canPush())
+    ].filter(note => !!note);
     for (const note of notes) note.id = `${noteIds}-${note.dataset['testid']}`;
     // 说明不是可选的一项、方向键不经过它们：作为菜单的描述（`aria-describedby`），焦点进入菜单时读出（ADMIN-US-249）
     if (notes.length) list.setAttribute('aria-describedby', notes.map(note => note.id).join(' '));
@@ -245,6 +252,8 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       list.append(item('新建分支…', 'new', '', false, busy, () => newBranchDialog(branch, controller), 'branch-new'));
     if (branch.state === 'local')
       list.append(item('改名…', 'rename', '', false, busy, () => renameDialog(branch), 'branch-rename'));
+    const prior = priorHistoryItem(branch, controller);
+    if (prior) list.append(prior);
     // 已合并、还留着未推送修改（ADMIN-US-249 AC#17）：另存为新分支，原来在实体页上方的操作条里（D-28）
     if (branch.state === 'merged' && branch.unpushed)
       list.append(
@@ -329,6 +338,28 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     if (reason) node.dataset['disabledReason'] = reason.code;
     return entry;
   }
+  /**
+   * 「更新前的历史」（ADMIN-US-256 AC#3，`branch-prior-history`）：当前分支是更新出来的（团队页里它接替自另一条）时才有。只读，离线也
+   * 可以打开（没读过时写明需要联网）。点了收起下拉、焦点回到芯片，再打开被它接替的那条原分支的历史。
+   */
+  function priorHistoryItem(branch: SyncBranch, controller: CollaborationController): HTMLElement | null {
+    const open = workbench.priorHistory?.bind(workbench);
+    if (!open || branch.state === 'trunk') return null;
+    const origin = controller.snapshot?.tasks.find(task => task.id === branch.id)?.succeededFrom;
+    if (!origin) return null;
+    return item(
+      '更新前的历史',
+      'prior-history',
+      '',
+      false,
+      '',
+      () => {
+        toggle(false, true);
+        open(origin);
+      },
+      'branch-prior-history'
+    );
+  }
   /** 下拉里的一项；`disabled` 非空时停用但仍可聚焦，并关联原因（AC#18）。 */
   function item(
     text: string | HTMLElement,
@@ -404,6 +435,31 @@ function menuNote(note: HTMLElement): HTMLElement {
   li.setAttribute('role', 'none');
   li.append(note);
   return li;
+}
+
+/**
+ * 已被接替的当前分支的说明（ADMIN-US-256 步骤三，`branch-context`，`data-branch-state="succeeded"`）：已在另一台设备更新、不能再推送；
+ * 还有未推送的修改时写明两条出路与「只存在于此设备」，没有时写明拉取后跟到更新后的分支。更新后的分支也已合并时按已合并的规则：修改只能
+ * 另存，拉取回到主干。
+ */
+function succeededContext(branch: SyncBranch): HTMLElement {
+  const node = element('p', '', 'rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm');
+  node.append(element('span', succeededText(branch), '', true));
+  if (branch.unpushed) node.append(document.createTextNode(tx('；')), unpushedDeviceOnly(branch.unpushed));
+  node.dataset['testid'] = 'branch-context';
+  node.dataset['branchState'] = branch.state;
+  return node;
+}
+
+/** {@link succeededContext} 的正文：有没有修改 × 更新后的分支合并了没有。 */
+function succeededText(branch: SyncBranch): string {
+  if (branch.successorMerged)
+    return branch.unpushed ?
+        tx('此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；在「我的修改」页的需要处理里把修改另存为新分支')
+      : tx('此分支已在另一台设备更新，更新后的分支也已合并，不能再推送；拉取后回到主干');
+  return branch.unpushed ?
+      tx('此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
+    : tx('此分支已在另一台设备更新，不能再推送；拉取后跟到更新后的分支');
 }
 
 /** 离线时下拉里的说明（ADMIN-US-252 AC#2）：各分支的状态是上次联网时的值。 */

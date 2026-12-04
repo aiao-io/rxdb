@@ -7,6 +7,7 @@ import {
   CollaborationError,
   demand,
   type Audit,
+  type AuditPage,
   type Candidate,
   type Command,
   type Commit,
@@ -38,7 +39,15 @@ import {
   type SpaceGrants
 } from '../space-features.js';
 import { CollaborationApi } from './api.js';
-import { AuditTimeline } from './audit-timeline.js';
+import {
+  AuditFeed,
+  auditFeedFilterOf,
+  auditFeedKey,
+  auditQueryOf,
+  AuditTimeline,
+  type AuditFeedFilter,
+  type AuditFeedView
+} from './audit-timeline.js';
 import type { BranchUpdateResult, UpdatePlan, UpdateProblem } from './branch-update.js';
 import { carryBlocker, type CarryProblem } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
@@ -59,7 +68,7 @@ import {
   type LocalCopyReport,
   type MirrorRecord
 } from './local-copy-repair.js';
-import type { MergedBranch } from './merged-branch.js';
+import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import {
   blocksCommand,
   declareUnrecorded,
@@ -72,6 +81,7 @@ import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
+import { finalSuccessor, successorIds, type SucceededBranch, type SuccessorMovePlan } from './succeeded-branch.js';
 import {
   retryWindowPassed,
   TaskLedger,
@@ -132,8 +142,10 @@ declareUnrecorded(...tokenCommands);
 const uncertainCodes = ['internal', 'uncertain', 'unavailable', 'cancelled', 'network'];
 /** 这条分支上一次发往云端的操作还没收到结果时，新命令被拦下的说法（指向需要处理里的那一条）。 */
 const pendingBlocked = '这条分支上一次发往云端的操作还没收到结果：先在「我的修改」页的需要处理里确认结果或重试';
-/** 待确认的接替登记暂不能重试的说法（ADMIN-US-256 步骤六交付重试之前）：确认结果照常。 */
-const succeedReplayPending = '更新分支的结果还没确认：先点「确认结果」，暂时不能在这里重试';
+/**
+ * 重试待确认的接替登记时接替标记已不在的说法（ADMIN-US-256）：另一个标签页已确认结果或放弃了这次更新，记录随之清掉，不再发出。
+ */
+const succeedReplayEnded = '这次更新分支在此设备上已经结束（结果已确认或已放弃），已清掉这条记录';
 /** 离线时云端命令被拦下的说法：不发出请求，也不留待确认记录。 */
 const offlineBlocked = '当前离线：联网后再试，离线时不会发出请求';
 /**
@@ -203,11 +215,14 @@ export type SpaceGate =
       readonly branchId: string;
     };
 
-/** 芯片下拉里「我的分支」的一项（ADMIN-US-249）。 */
+/**
+ * 芯片下拉里「我的分支」的一项（ADMIN-US-249）。`succeeded` 是已在另一台设备更新（被接替）、此设备上还有内容而照列的原分支
+ * （ADMIN-US-256 步骤三）。
+ */
 export interface BranchMenuItem {
   readonly id: string;
   readonly name: string;
-  readonly state: 'local' | 'pushed' | 'in-review' | 'merged';
+  readonly state: 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded';
   readonly unpushed: number;
   /** 此设备有没有这条分支（没有的点选时取回） */
   readonly fetched: boolean;
@@ -367,6 +382,16 @@ export class CollaborationController extends EventTarget {
     error => this.contentFailed(error)
   );
   private readonly timeline = new AuditTimeline();
+  /** 审计时间线，按筛选条件各一条（ADMIN-US-259）：只在内存里，切换工作台、退出或锁定时清空。 */
+  private readonly auditFeeds = new Map<string, AuditFeed>();
+  /**
+   * 各组筛选条件的第一页（ADMIN-US-259），按筛选条件的键缓存：修订号变化即丢弃；只有被读到的那组（页面正在看的）才重读，读完并入它的时间线。
+   */
+  private readonly auditFirstPages = new ContentCache<AuditPage>(
+    key => this.reader.audit(this.activeWorkspace(), auditQueryOf(auditFeedFilterOf(key))),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
   /** 历史行的记录数与来源（ADMIN-US-258）：版本不可变，读到就一直有效，换工作台时丢弃。 */
   private readonly facts = new VersionFacts(
     () => {
@@ -826,7 +851,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 「确认结果」（ADMIN-US-232）：只按原幂等键查回执，不重发。已被接受的按成功处理（推送按已推送记账，另存在本机落地并跟上），
    * 记录清掉；查不到时记录保留并写明服务端没有收到。离线时不查（`offline`）。接替登记（ADMIN-US-256）被接受时先按接替标记改指
-   * （{@link CollaborationController.settleSuccession}），改指成功之后才清记录，失败时记录留着。
+   * （{@link CollaborationController.landSuccession}），改指成功之后才清记录，失败时记录留着并改写为服务端已接受、本机还没落地。
    * @returns `accepted` 或 `missing`
    */
   async confirmRequest(operationId: string): Promise<'accepted' | 'missing'> {
@@ -838,10 +863,8 @@ export class CollaborationController extends EventTarget {
       this.changed();
       return 'missing';
     }
-    if (request.type === 'succeed') {
-      await this.settleSuccession(request, receipt.value);
-      this.tasks.ledger.removePending(scope, operationId);
-    } else {
+    if (request.type === 'succeed') await this.landSuccession(scope, request, receipt.value);
+    else {
       this.tasks.ledger.removePending(scope, operationId);
       await this.settleAccepted(request, receipt.value);
     }
@@ -984,6 +1007,8 @@ export class CollaborationController extends EventTarget {
   async openTask(id: string): Promise<void> {
     this.assertSaved();
     demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
+    // 此设备上还没确认的接替分支（ADMIN-US-256 AC#5）：经需要处理里的「确认结果」「重试」改指过去，不从云端另取一份
+    demand(![...this.heldSuccessions(this.user.id, this.workspace).values()].includes(id), 'pending', pendingBlocked);
     await this.current(this.refresh());
     const workspace = this.workspace;
     const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: id };
@@ -1039,6 +1064,23 @@ export class CollaborationController extends EventTarget {
       };
     });
     return [...local, ...remote];
+  }
+  /**
+   * 我在这个工作台里已在另一台设备更新的本机分支（ADMIN-US-256 步骤三，AC#4）：本机记录里已登记、团队页里被接替了的，各带沿接替关系走到头
+   * 的那条接替分支与它是否已合并（第一条还没读进团队页的不列）。此设备自己发出、结果还不确定的接替登记不在其中（AC#5 由确认结果接手）。需要处理里的
+   * `succeeded` 条目据它现算（`succeeded-branch.ts` 的 `succeededItems()`）。
+   */
+  succeededBranches(): SucceededBranch[] {
+    const user = this.user;
+    const workspace = this.workspace;
+    if (!user || !workspace) return [];
+    return this.tasks.ledger
+      .list(user.id)
+      .filter(entry => entry.registered && sameSpace(entry.context, workspace))
+      .flatMap(entry => {
+        const successor = this.successorOf(entry.context.taskId);
+        return successor ? [{ entry, successor, merged: this.branchMerged(successor.id) }] : [];
+      });
   }
   /**
    * 在芯片下拉里切换位置（ADMIN-US-249）：`null` 回到「主干」位置，否则切到那条分支（此设备没有的先取回）。离开的分支记下此刻的
@@ -1099,7 +1141,7 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 搬到新分支（ADMIN-US-235 AC#3、AC#4）：把已合并分支上的未推送修改带到一条以本机主干头为起点、名为「原分支名（合并后的修改）」的
-   * 新分支（ADMIN-US-273 的三方判定与带走，新分支仅在此设备、用户起名）。本机主干要先拉取到最新（↓N 为 0）；这条分支上没传完的上传先
+   * 新分支（ADMIN-US-273 的三方判定与带走，新分支仅在此设备、用户起名）。本机主干要先拉取到最新（↓N 的主干部分为 0）；这条分支上没传完的上传先
    * 按原幂等键确认结果；这条分支不是当前分支时先停过去，结束后回到执行前的位置。整组能带走就带过去，本机记录记下去向；与主干新版本
    * 不一致时零变化，记下不一致的那几项。确认之后仍有存成了却没被接受的版本时拒绝（`pending`）。
    * @param branchId - 已合并的分支
@@ -1109,7 +1151,7 @@ export class CollaborationController extends EventTarget {
     this.assertSaved();
     demand(this.user && this.workspace, 'locked', '先进入工作台');
     demand(this.branchMerged(branchId), 'state', '这条分支还没有合并');
-    const behind = await this.pendingPull();
+    const behind = await this.pendingMain();
     demand(behind !== null, 'offline', offlineBlocked);
     demand(behind === 0, 'behind', '先拉取主干的新版本，再搬到新分支');
     // 上次没传完的版本先按原幂等键确认结果（ADMIN-US-232）：已被接受的已随合并进了主干，不再算作要搬的修改
@@ -1135,6 +1177,48 @@ export class CollaborationController extends EventTarget {
       return outcome;
     } finally {
       if (away) await this.switchBranch(origin && origin.nameSource !== 'unnamed' ? origin.context.taskId : null);
+      this.changed();
+    }
+  }
+  /**
+   * 逐项选择后搬到新分支的第一段（ADMIN-US-256 AC#7）：已合并分支上的修改整批搬不动（ADMIN-US-235 的 `blocked`）时由需要处理里的条目发起。
+   * 前置同 {@link CollaborationController.moveMerged}：有未保存的输入时拦下；本机主干要先拉取到最新（↓N 的主干部分为 0，否则 `behind`；
+   * 离线读不到时 `offline`）；这条分支上没传完的上传先按原幂等键确认结果。只读：切过去读三方、回到原来的位置，不改位置、不写本机记录，
+   * 在冲突处理里取消即零变化；不发云端命令。
+   *
+   * @param branchId - 已合并的分支
+   * @returns 搬动计划：三方内容、冲突与要搬的项数
+   */
+  async prepareMergedMove(branchId: string): Promise<MergedMovePlan> {
+    const context = await this.mergedMoveContext(branchId);
+    const schema = await this.loadSchema();
+    return this.current(this.tasks.prepareMergedMove(context, { schema }));
+  }
+  /**
+   * 逐项选择后搬到新分支的第二段（ADMIN-US-256 AC#7）：前置同第一段（确认之前主干在云端又前进了时同样 `behind`，要以最新主干为起点）；按所选
+   * 把修改写到一条以本机主干头为起点、仅在此设备、名为「原分支名（合并后的修改）」的新分支（与我的分支重名时加序号），已合并分支上放弃这些
+   * 修改，本机记录记为已搬走且已关闭（条目随之消失）。这条分支原来是当前分支时停到新分支上，不是时位置不变。不发云端命令、不登记接替：
+   * 已合并的分支与它的变更请求不变。`changed`（确认之前这条分支或本机主干变了）由调用方重算后带着选择回到冲突处理。
+   *
+   * @param plan - 第一段的搬动计划
+   * @param resolutions - 冲突处理面板交出的选择（没有冲突时为空）
+   * @returns 去向（已搬走且已关闭）
+   */
+  async applyMergedMove(
+    plan: MergedMovePlan,
+    resolutions: readonly Resolution[]
+  ): Promise<Extract<MergedMove, { state: 'moved' }>> {
+    const context = await this.mergedMoveContext(plan.taskId);
+    const schema = await this.loadSchema();
+    const name = this.freeName(tx('{v0}（合并后的修改）', { v0: plan.name }));
+    const others = this.ownBranchNames();
+    try {
+      const moved = await this.current(
+        this.tasks.applyMergedMove(context, plan, { schema, resolutions, name, others })
+      );
+      if (moved.view) this.task = moved.view;
+      return moved.move;
+    } finally {
       this.changed();
     }
   }
@@ -1263,6 +1347,62 @@ export class CollaborationController extends EventTarget {
     const id = crypto.randomUUID();
     await this.run({ type: 'fork', id, name, taskId: original.context.taskId, ...plan });
     await this.landFork(original.context, id);
+  }
+  /**
+   * 把修改搬到更新后的分支的第一段（ADMIN-US-256 步骤三，AC#4）：这条分支已在另一台设备更新、此设备上还有修改时由需要处理里的
+   * `succeeded` 条目发起。只对当前分支（不是时 `state`）；要联网（接替分支要从云端取回）；入口经功能权限表判定（`push`：搬过去的修改
+   * 之后要推送）；这条分支有会拦它的待确认请求时拒绝（`pending`）；沿接替关系走到头的那条已合并时拒绝（`state`，写明另存为新分支）。
+   * 只读：接替分支导入到临时分支、读完即删，取消时零变化。
+   *
+   * @param branchId - 已被接替的原分支
+   * @returns 搬动计划：三方内容、冲突与要搬的项数
+   */
+  async prepareMoveToSuccessor(branchId: string): Promise<SuccessorMovePlan> {
+    this.assertSaved();
+    const open = this.task;
+    const workspace = this.workspace;
+    demand(open && workspace && open.context.taskId === branchId, 'state', '先切到这条分支，再把修改搬到更新后的分支');
+    demand(this.online, 'offline', offlineBlocked);
+    demand(this.feature('push').state === 'available', 'forbidden', '没有编辑权，不能把修改搬到更新后的分支');
+    demand(!this.blockingRequest(branchId, 'move-successor'), 'pending', pendingBlocked);
+    const successor = this.successorOf(branchId);
+    demand(successor, 'state', '这条分支没有在另一台设备更新');
+    demand(!this.branchMerged(successor.id), 'state', '更新后的分支已经合并：把修改另存为新分支');
+    const schema = await this.loadSchema();
+    const download = this.download(workspace);
+    return this.current(this.tasks.prepareMoveToSuccessor(open.context, successor, { download, schema }));
+  }
+  /**
+   * 把修改搬到更新后的分支的第二段（ADMIN-US-256 步骤三，AC#4）：核对、取回接替分支并按所选写入，原分支的本机记录与平台分支删除，当前分支
+   * 改为接替分支（修改未推送）。`changed`（确认之前这条分支或接替分支变了）由调用方重算后带着选择回到冲突处理。
+   *
+   * @param plan - 第一段的搬动计划
+   * @param resolutions - 冲突处理面板交出的选择（没有冲突时为空）
+   * @returns 搬过去的修改项数与接替分支的名称
+   */
+  async applyMoveToSuccessor(
+    plan: SuccessorMovePlan,
+    resolutions: readonly Resolution[]
+  ): Promise<{ readonly count: number; readonly name: string }> {
+    this.assertSaved();
+    const open = this.task;
+    const workspace = this.workspace;
+    demand(
+      open && workspace && open.context.taskId === plan.taskId,
+      'stale',
+      '当前分支已变化，请重新把修改搬到更新后的分支'
+    );
+    demand(this.online, 'offline', offlineBlocked);
+    demand(this.feature('push').state === 'available', 'forbidden', '没有编辑权，不能把修改搬到更新后的分支');
+    demand(!this.blockingRequest(plan.taskId, 'move-successor'), 'pending', pendingBlocked);
+    const schema = await this.loadSchema();
+    const download = this.download(workspace);
+    const moved = await this.current(
+      this.tasks.applyMoveToSuccessor(open.context, plan, { download, schema, resolutions })
+    );
+    this.task = moved.view;
+    this.changed();
+    return { count: moved.count, name: moved.view.name };
   }
   /**
    * 更新分支的第一段（ADMIN-US-256）：有未保存的输入时拦下（`unsaved`）；入口经功能权限表判定（{@link updateFeature}，需要 edit，分支
@@ -1620,20 +1760,38 @@ export class CollaborationController extends EventTarget {
     return user && workspace ? this.tasks.ledger.mainHead({ userId: user.id, ...pick(workspace) }) : null;
   }
   /**
-   * 待拉取的版本数 ↓N（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，加上当前分支在云端领先本机的版本数（另一台
-   * 设备推送的），不按作者排除，各自最多数到 100；离线、还没进入空间或此设备没记下本机主干头时为 null（未知）。只读，不落地任何版本。
+   * ↓N 的主干部分（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，最多数到 100；离线、还没进入空间或此设备没记下本机
+   * 主干头时为 null（未知）。搬到新分支（ADMIN-US-235）只看它：当前分支在云端领先的版本、已被接替时接替分支的版本（ADMIN-US-256）都与
+   * 本机主干是否最新无关，拉取也不一定带得过来。只读。
    */
-  async pendingPull(): Promise<number | null> {
-    const user = this.user;
+  async pendingMain(): Promise<number | null> {
     const workspace = this.workspace;
     const data = this.snapshot;
-    if (!user || !workspace || !data || !this.online) return null;
+    if (!this.user || !workspace || !data || !this.online) return null;
     const local = this.localMainHead();
     if (!local) return null;
-    const main = local === data.head ? 0 : await this.mainBehind(workspace, data.head, local);
-    if (main === null) return null;
+    return local === data.head ? 0 : this.mainBehind(workspace, data.head, local);
+  }
+  /**
+   * 待拉取的版本数 ↓N（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，加上当前分支在云端领先本机的版本数（另一台
+   * 设备推送的），不按作者排除，各自最多数到 100；当前分支已在另一台设备更新时分支部分换成最终接替分支自己的版本（ADMIN-US-256 步骤三）。
+   * 离线、还没进入空间或此设备没记下本机主干头时为 null（未知）。只读，不落地任何版本。
+   */
+  async pendingPull(): Promise<number | null> {
+    const workspace = this.workspace;
+    const data = this.snapshot;
+    const main = await this.pendingMain();
+    if (main === null || !workspace || !data) return null;
     // 当前分支在云端领先本机的版本；云端头是本机自己的版本（推送已被接受、回执还没确认）时不算待拉取
     const task = this.task;
+    // 当前分支已在另一台设备更新（ADMIN-US-256 步骤三，AC#4「拉取前 ↓N 增加」）：按沿接替关系走到头的那条计，主干部分加它自己的版本；此设备
+    // 上有修改时同样计（拉取不跟过去、修改原样留着，那些版本要搬过去才到这台设备上，拉完 ↓N 仍在）。它已合并时只计主干（拉取回到主干）。
+    // 此设备上没有内容时拉取会跟过去（或回到主干），跟过去本身至少算一项：接替分支没有自己的版本、主干也没有新版本时，拉取照样可点
+    const successor = task && this.successorOf(task.context.taskId);
+    if (successor) {
+      const pending = this.branchMerged(successor.id) ? main : main + (await this.successorAhead(workspace, successor));
+      return this.keepsContent(task.context) ? pending : Math.max(pending, 1);
+    }
     const remote = task && data.tasks.find(item => item.id === task.context.taskId);
     const settled = !task || !remote || remote.head === task.remoteHead;
     if (settled || task.commits.some(commit => commit.id === remote.head)) return main;
@@ -1670,6 +1828,7 @@ export class CollaborationController extends EventTarget {
     const { summary, view } = landed;
     if (this.task?.context.taskId === open.context.taskId) this.task = view;
     await this.followMergedPull(view);
+    await this.followSucceeded(view, epoch);
     this.changed();
     return summary;
   }
@@ -1900,6 +2059,17 @@ export class CollaborationController extends EventTarget {
     this.timeline.accept(window, this.snapshot.auditCount);
     return this.timeline.events;
   }
+  /**
+   * 本次已读到的审计时间线（同步，时间正序），不发起任何读取：离线时审计页只显示已加载的条目（ADMIN-US-259 AC#7），在线重读最近一窗期间
+   * 也先显示它们。当前修订号的最近一窗读到了就并入；修订号变化后最近一窗被丢弃、还没重读时，时间线里仍是此前读到的条目（含加载的更早页）。
+   * 本次一条都没读到过（含离线冷启动）时为 undefined。
+   */
+  loadedAuditEvents(): readonly Audit[] | undefined {
+    if (!this.snapshot) return undefined;
+    const window = this.recentAudit.known(String(this.snapshot.revision));
+    if (window) this.timeline.accept(window, this.snapshot.auditCount);
+    return window !== undefined || this.timeline.events.length > 0 ? this.timeline.events : undefined;
+  }
   /** 还有更早的审计事件没有加载。 */
   hasEarlierAudit(): boolean {
     return this.timeline.hasEarlier;
@@ -1910,6 +2080,38 @@ export class CollaborationController extends EventTarget {
     demand(cursor !== undefined, 'missing', '先进入工作台');
     const page = await this.current(this.reader.audit(this.activeWorkspace(), { before: cursor }));
     if (this.timeline.prepend(cursor, page.events)) this.changed();
+  }
+  /**
+   * 一组筛选条件下的审计时间线（同步，时间正序，ADMIN-US-259）：这组条件第一次被读到时才读第一页（未命中返回 undefined 并在后台读，读完触发
+   * `change`）；修订号变化后在这里再被读到时重读第一页并按事件标识并入，所以只有页面正在看的那组条件重读。重读期间与离线时交回本次已读到的
+   * 时间线，离线不发请求；这组条件本次一页都没读到过（含离线冷启动）时为 undefined。
+   *
+   * @param filter - 筛选条件（类别展开成的动作名与操作者）
+   * @returns 时间线；还没读到时为 undefined
+   */
+  auditFeed(filter: AuditFeedFilter): AuditFeedView | undefined {
+    if (!this.snapshot) return undefined;
+    const key = auditFeedKey(filter);
+    const page = this.online ? this.auditFirstPages.peek(key) : this.auditFirstPages.known(key);
+    if (page) {
+      const feed = this.auditFeeds.get(key) ?? new AuditFeed();
+      this.auditFeeds.set(key, feed);
+      feed.acceptFirst(page, Date.now());
+    }
+    return this.auditFeeds.get(key);
+  }
+  /**
+   * 读一组筛选条件下更早的一页并接到它的时间线最前面（ADMIN-US-259）；期间时间线已重新开始则丢弃这一页。离线时拒绝，不发请求。
+   *
+   * @param filter - 筛选条件
+   */
+  async loadEarlierAuditFeed(filter: AuditFeedFilter): Promise<void> {
+    demand(this.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
+    const feed = this.auditFeeds.get(auditFeedKey(filter));
+    const cursor = feed?.cursor;
+    demand(feed && cursor, 'missing', '没有更早的事件');
+    const page = await this.current(this.reader.audit(this.activeWorkspace(), auditQueryOf(filter, cursor)));
+    if (feed.prepend(cursor, page)) this.changed();
   }
   /**
    * 我名下的云端分支（新的在上）：在线时按团队页推出状态，离线时（没有团队页）取上次在线记下的（ADMIN-US-252 AC#2）。
@@ -1925,18 +2127,46 @@ export class CollaborationController extends EventTarget {
         .map(request => request.branchId)
     );
     // 已被接替的分支（ADMIN-US-256，与已合并一样是终态、只读留档）不列：接替它的分支名称相同，列进来就是同名的两条；留档的入口是
-    // 「更新前的历史」，已归档分区随 ADMIN-US-253
+    // 「更新前的历史」，已归档分区随 ADMIN-US-253。此设备上接替登记结果还不确定的（AC#5）反过来：确认之前原分支照列（就是停着的
+    // 那条），这一次的接替分支不列（确认结果之后才改指过去）。在另一台设备更新、此设备上还有内容的（步骤三）也照列，状态为已被接替：
+    // 那些修改还在它上面，要从这里切回去搬走或另存
+    const held = this.heldSuccessions(userId, space);
+    const successors = new Set(held.values());
+    const kept = (task: Task) =>
+      !task.succeededBy || held.has(task.id) || this.keepsContent({ userId, ...pick(space), taskId: task.id });
     return data.tasks
-      .filter(task => task.ownerId === userId && !task.succeededBy)
+      .filter(task => task.ownerId === userId && kept(task) && !successors.has(task.id))
       .reverse()
       .map(task => {
         const own = data.prs.filter(pr => pr.taskId === task.id && !(merging.has(task.id) && pr.status === 'merged'));
         const state =
-          own.some(pr => pr.status === 'review') ? ('in-review' as const)
+          task.succeededBy && !held.has(task.id) ? ('succeeded' as const)
+          : own.some(pr => pr.status === 'review') ? ('in-review' as const)
           : own.some(pr => pr.status === 'merged') ? ('merged' as const)
           : ('pushed' as const);
         return { id: task.id, name: task.name, state };
       });
+  }
+  /**
+   * 此设备上这条分支还有内容（ADMIN-US-256 步骤三）：当前分支按内核现算（工作树里的修改、云端未确认的版本与没传完的上传），其余按离开时
+   * 记下的未推送数与没传完的上传。
+   */
+  private keepsContent(context: Context): boolean {
+    const open = this.task;
+    if (open?.context.taskId === context.taskId) return !settled(open);
+    const entry = this.tasks.ledger.read(context);
+    return !!entry && (entry.unpushed > 0 || entry.uploads.length > 0);
+  }
+  /**
+   * 此设备上结果不确定的接替登记（ADMIN-US-256 AC#5）：带接替标记的被接替分支 → 这一次的接替分支（云端标识）。
+   * @param userId - 我
+   * @param space - 工作台
+   */
+  private heldSuccessions(userId: string, space: SpaceKey): Map<string, string> {
+    const held = new Map<string, string>();
+    for (const entry of this.tasks.ledger.list(userId))
+      if (entry.succession && sameSpace(entry.context, space)) held.set(entry.context.taskId, entry.succession.taskId);
+    return held;
   }
   /** 我名下云端分支的名称（新建与改名查重用）：离线时取上次在线记下的（ADMIN-US-252）。 */
   private ownBranchNames(): string[] {
@@ -1991,9 +2221,11 @@ export class CollaborationController extends EventTarget {
    */
   private teamWindow(): TeamWindow {
     const taskId = this.task?.context.taskId;
+    // 打开着的分支已被接替（ADMIN-US-256 步骤三）：接替分支一并钉住，跟过去、搬过去与 ↓N 都要读到它
+    const successors = taskId && this.snapshot ? successorIds(this.snapshot.tasks, taskId) : [];
     return {
       ...this.windows,
-      taskIds: [...new Set([...(taskId ? [taskId] : []), ...this.taskIds])],
+      taskIds: [...new Set([...(taskId ? [taskId, ...successors] : []), ...this.taskIds])],
       prIds: this.prIds
     };
   }
@@ -2047,6 +2279,7 @@ export class CollaborationController extends EventTarget {
     if (previous?.revision !== data.revision) {
       this.threads.reset();
       this.recentAudit.reset();
+      this.auditFirstPages.reset();
     }
     for (const cache of [
       this.commits,
@@ -2056,7 +2289,8 @@ export class CollaborationController extends EventTarget {
       this.history,
       this.schemas,
       this.details,
-      this.recentAudit
+      this.recentAudit,
+      this.auditFirstPages
     ])
       cache.retry();
     this.forgetRejoined(data);
@@ -2262,6 +2496,8 @@ export class CollaborationController extends EventTarget {
     this.recentAudit.reset();
     this.history.reset();
     this.timeline.reset();
+    this.auditFeeds.clear();
+    this.auditFirstPages.reset();
     this.facts.reset();
     this.branchLists.reset();
     this.listedBranches.clear();
@@ -2325,15 +2561,18 @@ export class CollaborationController extends EventTarget {
     return { scope, workspace, request };
   }
   /**
-   * 重放一条待确认请求（ADMIN-US-232）：推送与另存先停到所在分支（要从本机库重新导出同一批版本），再按原幂等键发送；其余命令原样
-   * 重发。`confirmed` 表示用户已核对并确认重发，不再检查自动重试期限。
+   * 重放一条待确认请求（ADMIN-US-232）：推送与另存先停到所在分支（要从本机库重新导出同一批版本），再按原幂等键发送；接替登记
+   * （ADMIN-US-256）从接替标记的新分支重新导出（{@link CollaborationController.replaySuccession}）；其余命令原样重发。`confirmed` 表示
+   * 用户已核对并确认重发，不再检查自动重试期限。离线时什么都不做（`offline`），记录原样。
    */
   private async replayRequest(operationId: string, confirmed: boolean): Promise<void> {
     this.assertSaved();
     const { scope, request } = this.pendingOf(operationId);
-    // 接替登记的记录不存版本链（ADMIN-US-256）：重试要从接替标记的新分支重新导出，随步骤六交付；在那之前不发出缺了版本链的命令
-    demand(request.type !== 'succeed', 'invalid', succeedReplayPending);
     demand(this.online, 'offline', offlineBlocked);
+    if (request.type === 'succeed') {
+      await this.replaySuccession(request, confirmed);
+      return;
+    }
     if (request.type !== 'upload' && request.type !== 'fork') {
       demand(request.command, 'invalid', '上次请求记录损坏，已清理');
       await this.enqueue(request.command, operationId, confirmed);
@@ -2367,6 +2606,99 @@ export class CollaborationController extends EventTarget {
     );
     await this.enqueue({ ...command, commits: plan.commits }, request.operationId, confirmed);
     await this.landFork(original.context, command.id);
+  }
+  /**
+   * 重放待确认的接替登记（ADMIN-US-256 AC#5，「重试」「重新发送」）：记录不存版本链，先在独占段里从接替标记的新平台分支重新导出
+   * （{@link TeamTasks.successionCommits}），它必须与记录里的新分支标识、新起点与版本范围相同，否则不发出（`stale`）。再按原幂等键与原新分支
+   * 标识经命令队列发出（先查回执，服务端已接受时不重发；服务端按幂等键与唯一部分索引只接替一次）。被接受：按接替标记改指
+   * （{@link CollaborationController.landSuccession}），改指之后才清记录，改指失败时记录留着、「确认结果」照常接手；发出之后被明确拒绝（命令
+   * 队列已清掉记录）：见 {@link CollaborationController.refusedSuccession}；结果仍不确定、或没有发出：记录、接替标记与新分支都留着，原样抛出。
+   * 接替标记已不在时记录不再有意义，清掉：本机已有这一次的接替分支（改指在这台设备上做完了、之后的重读失败）按完成处理，否则（另一个
+   * 标签页放弃了）以 `stale` 写明这次更新已经结束。
+   */
+  private async replaySuccession(request: PendingRequest, confirmed: boolean): Promise<void> {
+    const scope = this.pendingScope();
+    const command = request.command;
+    demand(scope && request.branchId && command, 'invalid', '上次请求记录损坏，已清理');
+    const original = { ...scope, taskId: request.branchId };
+    const replay = await this.current(this.tasks.successionCommits(original, request.operationId));
+    if (!replay) {
+      this.tasks.ledger.removePending(scope, request.operationId);
+      this.changed();
+      demand(this.tasks.ledger.read({ ...scope, taskId: String(command['id']) }), 'stale', succeedReplayEnded);
+      await this.refresh(true);
+      return;
+    }
+    // 版本链为空（重放为空）时记录没有版本范围，接替分支的头就是新起点
+    const head = replay.commits.at(-1)?.commitId ?? replay.base;
+    const same =
+      command['id'] === replay.taskId &&
+      command['base'] === replay.base &&
+      head === (request.range?.head ?? command['base']);
+    demand(same, 'stale', '这条分支在本机已有变化，无法按原请求重试');
+    let result: Record<string, unknown>;
+    try {
+      result = await this.enqueue({ ...command, commits: replay.commits }, request.operationId, confirmed);
+    } catch (error) {
+      if (this.tasks.ledger.pendingRequest(scope, request.operationId)) throw error;
+      result = await this.refusedSuccession(scope, request, error);
+    }
+    await this.landSuccession(scope, request, result);
+    this.changed();
+  }
+  /**
+   * 重放的接替登记发出之后被明确拒绝（ADMIN-US-256 AC#5，命令队列已清掉记录）。以 `exists` 拒绝时先重读工作台：云端已有这一次的接替分支
+   * （同一个标识、接替自原分支；标识是此设备为这一次生成的）说明更早的一次已被接受、回执已过保留期，按被接受落地。
+   * 其余删掉接替标记的新分支、清掉标记（{@link TeamTasks.dropSuccession}），抛出服务端的拒绝。重读或删除没做成（另一个标签页正占着独占段、
+   * 工作台已切换、断网）时把记录写回再抛出服务端的拒绝：需要处理里的条目、重试与放弃都还在，这条分支的推送仍被拦着，不会留下一个没有
+   * 记录的接替标记（之后补写的记录会让重试越过那次推送）；没做成的那一步不另报，下次重试或放弃时再做。
+   */
+  private async refusedSuccession(
+    scope: { userId: string; teamId: string; appId: string },
+    request: PendingRequest,
+    refusal: unknown
+  ): Promise<Record<string, unknown>> {
+    try {
+      const earlier = await this.acceptedEarlier(request, refusal);
+      if (earlier) return earlier;
+      await this.current(this.tasks.dropSuccession({ ...scope, taskId: request.branchId! }, request.operationId));
+    } catch {
+      this.tasks.ledger.writePending(scope, { ...request, code: readableError(refusal).code });
+      this.changed();
+    }
+    throw refusal;
+  }
+  /**
+   * 重放的接替登记被以 `exists` 拒绝时，云端是不是已有这一次的接替分支（{@link CollaborationController.refusedSuccession}）：重读工作台，
+   * 记录里的接替分支接替自原分支时交回同回执的结果（接替分支的头取记录里这一次的版本，重放为空时是新起点：它之后在别的设备上又前进了
+   * 也一样，多出来的由拉取带来），否则为 null。
+   */
+  private async acceptedEarlier(request: PendingRequest, refusal: unknown): Promise<Record<string, unknown> | null> {
+    if (!(refusal instanceof CollaborationError && refusal.code === 'exists')) return null;
+    await this.current(this.refresh(true));
+    const id = request.command?.['id'];
+    const head = request.range?.head ?? request.command?.['base'];
+    const successor = this.snapshot?.tasks.find(task => task.id === id);
+    return successor?.succeededFrom === request.branchId ? { taskId: id, head } : null;
+  }
+  /**
+   * 接替登记已被服务端接受之后的本机落地（ADMIN-US-256 AC#5，「确认结果」「重试」「重新发送」）：按接替标记改指
+   * （{@link CollaborationController.settleSuccession}），之后才清记录。改指或之后的重读没做成时记录留着，改写为服务端已接受、本机还没落地
+   * （不再写服务端没有收到，错误码记下），原样抛出；再点「确认结果」照常接手。
+   */
+  private async landSuccession(
+    scope: { userId: string; teamId: string; appId: string },
+    request: PendingRequest,
+    value: Record<string, unknown>
+  ): Promise<void> {
+    try {
+      await this.settleSuccession(request, value);
+    } catch (error) {
+      this.tasks.ledger.writePending(scope, { ...request, missing: false, code: readableError(error).code });
+      this.changed();
+      throw error;
+    }
+    this.tasks.ledger.removePending(scope, request.operationId);
   }
   /**
    * 「确认结果」查到接替登记已被接受（ADMIN-US-256 AC#5）：按原分支条目上的接替标记改指（{@link TeamTasks.adoptSuccession}）——原分支此后
@@ -2578,7 +2910,8 @@ export class CollaborationController extends EventTarget {
       if (!inviteeCommands.includes(request.type)) await this.current(this.refresh(true), epoch);
       if (request.type === 'fork')
         await this.current(this.archiveFork(request, request.commits.at(-1)?.commitId), epoch);
-      if (previous) this.tasks.ledger.removePending(scope, operationId);
+      // 接替登记（ADMIN-US-256）的重放被接受时由它按接替标记改指之后再清记录：改指失败时记录留着，「确认结果」照常接手
+      if (previous && request.type !== 'succeed') this.tasks.ledger.removePending(scope, operationId);
       if (mergeCommands.includes(request.type)) await this.landMerge(operationId, result);
       return result;
     } catch (error) {
@@ -2637,6 +2970,59 @@ export class CollaborationController extends EventTarget {
     await this.moveMerged(taskId).catch((error: unknown) => {
       if (!(error instanceof CollaborationError && error.code === 'pending')) throw error;
     });
+  }
+  /**
+   * 拉取落地之后停在已在另一台设备更新的分支上（ADMIN-US-256 步骤三，AC#4）：此设备上它没有任何内容时跟到沿接替关系走到头的那条接替分支
+   * （名称不变）；那条已合并时按 ADMIN-US-235 的规则回到「主干」。有内容时不跟，修改原样留着，由需要处理里的 `succeeded` 条目写明两条出路；
+   * 此设备自己发出的接替登记结果还不确定时也不跟（确认结果接手）。
+   */
+  private async followSucceeded(view: TaskView, epoch: number): Promise<void> {
+    const taskId = view.context.taskId;
+    if (this.task?.context.taskId !== taskId || view.nameSource === 'unnamed' || !settled(view)) return;
+    const successor = this.successorOf(taskId);
+    const workspace = this.workspace;
+    if (!successor || !workspace) return;
+    if (this.branchMerged(successor.id)) return this.switchBranch(null);
+    this.task = await this.current(
+      this.tasks.followSuccessor(view.context, successor, this.download(workspace)),
+      epoch
+    );
+  }
+  /**
+   * 一条本机分支已在另一台设备更新时沿接替关系走到头的那条接替分支（ADMIN-US-256 步骤三）：团队页里它被接替了、而此设备上没有它的接替标记
+   * 与结果待确认的接替登记（那是此设备自己发出的，AC#5 由确认结果接手）。不是这样、或第一条接替分支还没读进团队页时为 null。
+   */
+  private successorOf(taskId: string): Task | null {
+    const data = this.snapshot;
+    const scope = this.pendingScope();
+    if (!data || !scope) return null;
+    if (this.tasks.ledger.read({ ...scope, taskId })?.succession) return null;
+    if (this.pendingRequests().some(request => request.type === 'succeed' && request.branchId === taskId)) return null;
+    return finalSuccessor(data.tasks, taskId);
+  }
+  /** 接替分支自己的版本数（↓N 的分支部分，ADMIN-US-256 步骤三）：云端头沿第一父链走到它的起点，最多数到 100。 */
+  private async successorAhead(workspace: WorkspaceEntry, successor: Task): Promise<number> {
+    if (successor.head === successor.base) return 0;
+    const page = await this.reader.history(workspace, { head: successor.head, until: successor.base }, { limit: 100 });
+    return page.commits.length;
+  }
+  /**
+   * 逐项选择后搬到新分支两段共同的前置（ADMIN-US-256 AC#7，同 {@link CollaborationController.moveMerged}）：有未保存的输入时拦下；这条分支
+   * 要已合并（`state`）；本机主干要已拉取到最新（`behind`，读不到时 `offline`）；这条分支上没传完的上传先按原幂等键确认结果（已被接受的已随
+   * 合并进了主干，不再算作要搬的修改；仍待确认的由本机任务以 `pending` 拒绝）。
+   * @returns 这条已合并分支的本机记录键
+   */
+  private async mergedMoveContext(branchId: string): Promise<Context> {
+    this.assertSaved();
+    const scope = this.pendingScope();
+    demand(this.user && this.workspace && scope, 'locked', '先进入工作台');
+    demand(this.branchMerged(branchId), 'state', '这条分支还没有合并');
+    const behind = await this.pendingMain();
+    demand(behind !== null, 'offline', offlineBlocked);
+    demand(behind === 0, 'behind', '先拉取主干的新版本，再搬到新分支');
+    for (const request of this.pendingRequests())
+      if (request.type === 'upload' && request.branchId === branchId) await this.confirmRequest(request.operationId);
+    return { ...scope, taskId: branchId };
   }
   /** 新分支的名字：给定的名字被我的分支占用时依次加序号。 */
   private freeName(base: string): string {
@@ -3013,10 +3399,11 @@ export class CollaborationController extends EventTarget {
     const stranded = this.gate?.reason === 'mirror-dirty' && !this.task ? this.gate : null;
     this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
     this.changed();
-    const position = await this.tasks.waitTurn();
+    const turn = await this.tasks.waitTurn();
     if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
-    if (stranded) return this.followStranded(stranded, position);
-    await this.followSpace(position);
+    if (stranded) return this.followStranded(stranded, turn?.branchId);
+    // 没收到发起页的 `end`（被关掉或崩溃）时不知道它写没写过：按撤销边界推进了处理
+    await this.followSpace(turn?.branchId, turn ? turn.advanced : true);
   }
   /**
    * 被位置自检拦在主干镜像上的本页跟随另一个标签页的独占段（ADMIN-US-236 AC#8）：那一段停在了别的分支上（搬完了），或发起页没留下
@@ -3042,10 +3429,13 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 另一个标签页的独占段结束之后跟随（ADMIN-US-250 的「跟随方」）：位置没变就清撤销栈；变了、本页没有未保存的输入就关库重开、
-   * 停到新位置并常驻提示；本页有未保存的输入就不动，遮罩换成 `moved`，给出切回与放弃输入并跟随两个出路。
+   * 另一个标签页的独占段结束之后跟随（ADMIN-US-250 的「跟随方」）：位置没变就清撤销栈——只读的独占段（更新分支与两种搬到新分支的第一段，
+   * ADMIN-US-256，`advanced` 为 false）结束时不清，那一页在冲突处理或确认框里取消时本页的撤销照常可用；变了、本页没有未保存的输入
+   * 就关库重开、停到新位置并常驻提示；本页有未保存的输入就不动，遮罩换成 `moved`，给出切回与放弃输入并跟随两个出路。
+   * @param position - 发起页结束时所在的平台分支；没收到它的 `end` 时为 undefined
+   * @param advanced - 发起页的撤销边界推进了没有（`end` 里带来的；不是跟随另一页的独占段时为 true）
    */
-  private async followSpace(position: string | null | undefined): Promise<void> {
+  private async followSpace(position: string | null | undefined, advanced = true): Promise<void> {
     const open = this.task;
     const database = this.tasks.database;
     const user = this.user;
@@ -3054,7 +3444,7 @@ export class CollaborationController extends EventTarget {
     // 位置以发起页 `end` 里带来的为准：本连接的实体缓存可能还是旧位置。发起页没留下位置（被关掉或崩溃）时有未保存输入就不动，
     // 否则下面关库重开、在新连接上读真实位置
     if (position === open.branchId || (position === undefined && this.unsavedInput)) {
-      database.resetSessionState();
+      if (advanced) database.resetSessionState();
       // 位置没变，但另一页的独占段可能推进了这条分支之外的东西（拉取落地了主干版本，落后数变了）：重读任务状态，芯片与计数跟发起页
       // 一致（ADMIN-US-250 AC#3）
       if (position === open.branchId) await this.refreshTask();

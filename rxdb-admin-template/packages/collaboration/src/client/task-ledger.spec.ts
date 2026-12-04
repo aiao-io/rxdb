@@ -5,6 +5,7 @@ import type { PendingRequest } from './pending-requests.js';
 import {
   autoRetryWindowMs,
   contextKey,
+  followedEntry,
   pendingPrefix,
   retryWindowPassed,
   successorEntry,
@@ -381,6 +382,7 @@ describe('更新分支的本机记录（ADMIN-US-256 步骤二）', () => {
         branchId: 'task/new/1',
         base: 'b1',
         head: 'h1',
+        expectedHead: 'h0',
         createdAt: 5,
         origin: { head: 'h0', workingTree: 2 }
       }
@@ -416,6 +418,7 @@ describe('更新分支的本机记录（ADMIN-US-256 步骤二）', () => {
       branchId: 'task/new/1',
       base: 'b1',
       head: 'h1',
+      expectedHead: 'h0',
       createdAt: 5,
       origin: { head: 'h0', workingTree: 2 }
     };
@@ -424,5 +427,68 @@ describe('更新分支的本机记录（ADMIN-US-256 步骤二）', () => {
       succession: marker,
       updating: { branchId: 'task/old/2' }
     });
+  });
+
+  it('跟到接替分支（另一台设备，ADMIN-US-256 步骤三）：条目改指接替分支，名称、起点、接替自与原起点取团队页里接替分支的值，云端头是导入到的头；建分支时间沿用原条目', () => {
+    const original: TaskEntry = { ...entry('old'), base: 'b0', remoteHead: 'h0', behind: 3, unpushed: 0, createdAt: 4 };
+    const successor = { id: 'new', name: '调价', base: 'b1', succeededFrom: 'old', originBase: 'b0' };
+    const followed = followedEntry(original, successor, {
+      branchId: 'task/new/1',
+      head: 'h1',
+      behind: 2,
+      unpushed: 0,
+      now: 9
+    });
+    expect(followed).toEqual({
+      context: { ...original.context, taskId: 'new' },
+      name: '调价',
+      nameSource: 'user',
+      base: 'b1',
+      branchId: 'task/new/1',
+      remoteHead: 'h1',
+      registered: true,
+      createdAt: 4,
+      unpushed: 0,
+      behind: 2,
+      uploads: [],
+      originBase: 'b0',
+      succeededFrom: 'old',
+      locked: false,
+      verifiedAt: 9
+    });
+    // 搬过来的修改：未推送数与起算时间
+    const moved = followedEntry(
+      original,
+      { ...successor, originBase: null },
+      {
+        branchId: 'task/new/1',
+        head: 'h1',
+        behind: 0,
+        unpushed: 3,
+        now: 9
+      }
+    );
+    expect(moved).toMatchObject({ unpushed: 3, unpushedSince: 9 });
+    expect(
+      followedEntry({ ...original, unpushedSince: 2 }, successor, {
+        branchId: 'task/new/1',
+        head: 'h1',
+        behind: 0,
+        unpushed: 3,
+        now: 9
+      }).unpushedSince
+    ).toBe(2);
+    expect('originBase' in moved).toBe(false);
+  });
+
+  it('离线记下的云端分支状态可以是已被接替（此设备还有内容、照列的原分支）', () => {
+    const ledger = new TaskLedger(memoryStorage());
+    const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+    const branches = [
+      { id: 'new', name: '调价', state: 'pushed' as const },
+      { id: 'old', name: '调价', state: 'succeeded' as const }
+    ];
+    ledger.rememberRemoteBranches(scope, branches);
+    expect(ledger.remoteBranches(scope)).toEqual(branches);
   });
 });

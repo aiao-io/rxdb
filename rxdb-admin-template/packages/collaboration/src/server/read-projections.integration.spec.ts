@@ -180,8 +180,12 @@ const functions: [name: string, args: (head: string) => string][] = [
   ['admin_commit_change_counts', head => `ARRAY['commit-1', '${head}']`],
   // 分支页每行的概览（迁移 202612040253，ADMIN-US-253）
   ['admin_branch_overview', () => `ARRAY['task']`],
-  // 审计分页（迁移 202611180003，ADMIN-US-217 AC#6）：热表与归档表各自带上限地取再合并
-  ['admin_audit_page', () => 'NULL, 10']
+  // 审计分页（迁移 202612060259，ADMIN-US-217 AC#6、ADMIN-US-259）：热表与归档表各自带上限地取再合并；按动作、按操作者与两者同时
+  // 筛选时，非成员、别的应用与被撤成员同样只拿到 NULL
+  ['admin_audit_page', () => 'NULL, 10'],
+  ['admin_audit_page', () => `NULL, 10, NULL, NULL, ARRAY['invite', 'accept_invite']`],
+  ['admin_audit_page', () => `NULL, 10, NULL, NULL, NULL, '${admin.id}'`],
+  ['admin_audit_page', () => `NULL, 10, NULL, NULL, ARRAY['policy'], '${admin.id}'`]
 ];
 let sharedHead = '';
 /** 共享分支的根（初始化时写下的 baseline 提交）。 */
@@ -455,6 +459,77 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       expect(text).not.toContain(fingerprint.fingerprint);
     // 提交的内容指纹不在投影里：它只随下发接口（admin_commit_exchange）交出，供导入方复算核对
     for (const commit of Object.values(uploaded)) expect(text).not.toContain(commit.contentFingerprint);
+  });
+
+  it('ADMIN-US-259 AC#9 的服务端部分：经命令入口写下的审计按白名单收录——评论类没有正文，邀请与成员只有写入时算出的脱敏邮箱；热表、投影与读取函数三处读到的一样，都没有评论正文、完整邮箱与令牌摘要', async () => {
+    type Stored = { id: string; action: string; details: Record<string, unknown> };
+    const read = (who: Identity) =>
+      as(who, async client => {
+        const scope = [teamId, 'assets'];
+        const hot = await client.query<{ details: Stored }>(
+          'SELECT details FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 ORDER BY seq',
+          scope
+        );
+        const view = await client.query<{ details: Stored }>(
+          'SELECT details FROM public.admin_audit_events WHERE team_id = $1 AND app_id = $2 ORDER BY seq',
+          scope
+        );
+        const page = await client.query<{ value: { details: Stored }[] }>(
+          'SELECT public.admin_audit_page(p_team_id => $1, p_app_id => $2, p_before => NULL, p_limit => 100) AS value',
+          scope
+        );
+        return {
+          hot: hot.rows.map(row => row.details),
+          view: view.rows.map(row => row.details),
+          page: page.rows[0].value.map(row => row.details).reverse()
+        };
+      });
+    for (const who of [admin, reviewer]) {
+      const { hot, view, page } = await read(who);
+      expect(hot.length).toBeGreaterThan(10);
+      expect(view).toEqual(hot);
+      expect(page).toEqual(hot);
+      const serialized = JSON.stringify(hot);
+      for (const secret of [
+        'Matrix discussion',
+        'Matrix reply',
+        'token-hash-',
+        admin.email,
+        reviewer.email,
+        revoked.email,
+        'matrix-pending@example.test',
+        '"body"',
+        '"email"',
+        '"tokenHash"',
+        '"commits"'
+      ])
+        expect(serialized, `${secret} for ${who.email}`).not.toContain(secret);
+      const event = (action: string, id: string) =>
+        hot.find(item => item.action === action && [item.details['id'], item.details['threadId']].includes(id))!;
+      expect(event('thread', 'thread').details).toEqual({
+        type: 'thread',
+        operationId: expect.any(String),
+        id: 'thread',
+        prId: 'pr-2',
+        required: false,
+        mentions: [reviewer.id],
+        result: { threadId: 'thread' },
+        snapshot: { actor: 'm***@example.test', request: 'Second' }
+      });
+      expect(event('reply', 'thread').details).toMatchObject({
+        threadId: 'thread',
+        snapshot: { actor: 'm***@example.test', request: 'Second' }
+      });
+      expect(event('invite', 'pending').details).toMatchObject({
+        permissions: ['read'],
+        snapshot: { actor: 'm***@example.test', invitee: 'm***@example.test', role: 'viewer' }
+      });
+      expect(hot.filter(item => item.action === 'member').at(-1)!.details).toMatchObject({
+        userId: revoked.id,
+        active: false,
+        snapshot: { actor: 'm***@example.test', member: 'm***@example.test' }
+      });
+    }
   });
 
   it('denies every write to the projections, even to a manager of the team', async () => {
@@ -785,10 +860,10 @@ describe('ADMIN-US-219 broadcast invalidation in the command transaction', () =>
     await op(admin, { type: 'policy', stages: [], expectedVersion: 2 });
     const sent = (await messages(own)).slice(before).map(message => message.payload);
     sent.forEach(assertSignal);
-    // 修改主干保护会通知其他成员（ADMIN-US-243 AC#9），这一条带上 notices
+    // 修改主干保护会通知其他成员（ADMIN-US-243 AC#9），这一条带上 notices；订阅不再写审计（ADMIN-US-259），它的广播没有 audit
     expect(sent.map(payload => payload['kinds'])).toEqual([
       ['tasks', 'audit'],
-      ['prs', 'audit'],
+      ['prs'],
       ['policy', 'notices', 'audit']
     ]);
     const revisions = sent.map(payload => Number(payload['revision']));

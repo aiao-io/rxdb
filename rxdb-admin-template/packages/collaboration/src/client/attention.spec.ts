@@ -126,14 +126,20 @@ describe('条目形状的扩展、类型表与合集（ADMIN-US-232）', () => {
       ['dismiss', false],
       ['move-mirror', false],
       ['reload', true],
-      ['resume', true]
+      ['resume', true],
+      // 已被接替的分支（ADMIN-US-256 步骤三）：搬到更新后的分支要从云端取回它
+      ['move-successor', true],
+      // 已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到新分支，同 `move` 要先确认本机主干已是最新
+      ['move-resolve', true]
     ]);
     expect(attentionKinds).toEqual({
       diverged: { source: 'stored', blocks: true },
       uncertain: { source: 'derived', blocks: false },
       permission: { source: 'derived', blocks: false },
       merged: { source: 'derived', blocks: false },
-      'local-copy': { source: 'stored', blocks: false }
+      'local-copy': { source: 'stored', blocks: false },
+      // 已被接替的分支（ADMIN-US-256 步骤三）：由本机记录与团队页现算，不拦命令（推送本来就以 branch-closed 停用）
+      succeeded: { source: 'derived', blocks: false }
     });
   });
 

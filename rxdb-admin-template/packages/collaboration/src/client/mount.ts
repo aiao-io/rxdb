@@ -1,6 +1,7 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
 import { CollaborationError, type Notice } from '../model.js';
 import { noSpaceAccess } from '../space-features.js';
+import { auditView } from './audit-view.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
@@ -90,6 +91,10 @@ export interface SpaceRouteState {
   readonly section: SpaceSection;
   /** `changes/:id` 里的变更请求标识 */
   readonly changeId: string | null;
+  /**
+   * 地址的查询（带 `?`，没有参数时为空串；片段不算）：不是位置，但读查询的页面按它重绘，例如审计页的筛选条件（ADMIN-US-259 AC#4）。
+   */
+  readonly search: string;
 }
 
 /** 应用交给协作界面的路由：读当前位置、订阅地址变化、导航到站内地址。 */
@@ -118,6 +123,7 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   'my-changes': 'my-changes',
   changes: 'prs',
   history: 'history',
+  audit: 'audit',
   notifications: 'notifications',
   members: 'members',
   invite: 'invite',
@@ -154,7 +160,7 @@ interface Regions {
  * 分区来自工作台路由（ADMIN-US-237，D-25：一个部署一个工作台，挂载即进入部署里唯一的工作台）。页面结构：吸顶的页头（标题、
  * 在线成员与刷新）、提示条，以及内容区。未登录时内容区是登录提示；不是成员时是「还不是成员」页与接受邀请；进入工作台后按分区：
  * 实体页上方的上下文区（D-28 之后在线与离线都只有出现时才有的说明，ADMIN-US-238；实体页本身由应用在工作台路由里渲染）、变更请求、
- * 历史与审计、通知与成员。
+ * 历史、审计（ADMIN-US-259）、通知与成员。
  * 各区域每次变化整块重绘。
  *
  * 空间实体页经轻量入口报告对话框里还没保存的输入（`reportSpaceUnsaved`）：有的时候分支状态里另起一行标出，离开页面前浏览器提示，
@@ -514,10 +520,18 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     offlinePrepared = database;
     refreshOfflineShell(true);
   };
-  /** 焦点在面板的输入控件里：用户正在打字，整块重绘会打断输入。 */
+  /**
+   * 焦点在面板的输入控件里：用户正在打字，整块重绘会打断输入。取值只来自地址的控件（`data-route-control`，如审计页的筛选）不算：
+   * 重绘按地址画回同一个取值，焦点由重绘接回（{@link routeControlOf}），推迟反而让新条件的结果停在占位上。
+   */
   const typing = () => {
     const active = document.activeElement;
-    return !!active && host.contains(active) && active.matches('input, select, textarea');
+    return (
+      !!active &&
+      host.contains(active) &&
+      active.matches('input, select, textarea') &&
+      !active.matches('[data-route-control]')
+    );
   };
   /** 打字期间收到变化、跳过了重绘：焦点离开输入控件之后补上，免得面板停在过期的画面上。 */
   let stale = false;
@@ -597,6 +611,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const typed = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement ? active : null;
     const focusLabel = typed ? typed.getAttribute('aria-label') : null;
     const selection = typed?.selectionStart ?? null;
+    const routeControl = routeControlOf(active);
     const kept = typed ? null : keptFocus(active);
     const layout = regions();
     // 实体页上方的上下文区只占它需要的高度，下面是应用的实体页（ADMIN-US-238）；其余分区占满页面
@@ -635,6 +650,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId])
     );
     if (focusLabel) restoreFocus(focusLabel, selection);
+    if (routeControl) restoreRouteControl(routeControl);
     if (disclosure) formDrafts.focusDisclosure(disclosure);
     if (kept) restoreKept(kept);
     reconcileRoute();
@@ -716,6 +732,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         return inviteView(controller, perform, { showMember, focusRole });
       },
       invitations: () => invitationsView(controller, perform),
+      // 审计页的筛选条件写在地址的查询里（ADMIN-US-259 AC#4）：换条件即导航，按新地址重绘
+      audit: () =>
+        auditView(controller, perform, disclosures, {
+          navigate: path => options.route.navigate(path),
+          search: route.search
+        }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) })
     }[view as Exclude<CollaborationView, 'workspace' | 'my-changes'>]();
     return { ...empty, top, main: [...landed(), content] };
@@ -767,7 +789,19 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         top,
         main: [protectionView(controller, perform, { navigate: path => options.route.navigate(path) })]
       };
-    // 依赖云端的页面（变更请求、历史与审计、通知，以及读云端工作区快照的邀请成员、邀请记录）离线且没有已加载的内容：统一的
+    // 审计页离线冷启动（ADMIN-US-259 AC#7）：审计页自己写明查看审计需要联网，不显示空列表、不发请求
+    if (view === 'audit')
+      return {
+        aside: [],
+        top,
+        main: [
+          auditView(controller, perform, disclosures, {
+            navigate: path => options.route.navigate(path),
+            search: route.search
+          })
+        ]
+      };
+    // 依赖云端的页面（变更请求、历史、通知，以及读云端工作区快照的邀请成员、邀请记录）离线且没有已加载的内容：统一的
     // 「需要联网」说明，不发请求（ADMIN-US-239、ADMIN-US-245）
     if (cloudViews.has(view)) return { aside: [], top, main: [onlineRequired()] };
     const entered = !!controller.workspace && sameSpace(controller.workspace, remembered);
@@ -1114,6 +1148,14 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const selectable =
       target instanceof HTMLTextAreaElement || ['text', 'search', 'password', 'tel', 'url'].includes(target.type);
     if (selection !== null && selectable) target.setSelectionRange(selection, selection);
+  }
+  /** 重绘前焦点所在的、取值只来自地址的控件的键（`data-route-control`）；焦点不在这样的控件上时为 undefined。 */
+  function routeControlOf(active: Element | null): string | undefined {
+    return active instanceof HTMLElement && host.contains(active) ? active.dataset['routeControl'] : undefined;
+  }
+  /** 重绘换掉了取值只来自地址的控件：同一个键的新控件接回焦点（键盘用户换了筛选条件之后不掉到页面开头，ADMIN-US-259 AC#10）。 */
+  function restoreRouteControl(key: string) {
+    host.querySelector<HTMLElement>(`[data-route-control="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   }
   /**
    * 重绘前焦点停在协作界面里一个不是输入框的元素上（停用的合并按钮、清单上的一项、讨论，ADMIN-US-263 AC#2）：记下重绘之后找回它的
