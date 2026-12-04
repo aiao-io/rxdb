@@ -28,7 +28,7 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 - [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：登记授权目标、能力声明与连接会话，供远程应用共用。
 - [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已通过本机阶段 A。跨机连接和断线追赶继续验收。[阶段 A 回归](evidence/2026-12-02/coding-stage-a.txt)
 
-- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。已用真实 Git 裸库验证双向提交清理，并验证未推送提交会更新登记基线、保留待交接变更。最近一组本机 30 次 P95 上界为 130 ms。真实网关宿主页端到端验收已通过（AC#9 回显进 Aiao Code 文件树与编辑器、watch 增量、AC#10 超 512 KiB 拒收并提示、AC#6 两端各改的冲突裁决界面保留双方），局域网采样与跨机回显待按 [LAN 验收套件](plans/lan-acceptance-kit.md) 执行（本机生产拓扑冒烟已通过，含延迟采样 overlay 段 P95 74.48 ms）。[配对实测](evidence/2026-12-02/overlay-pairing.txt) · [宿主页端到端](gateway/browser/overlay-host/echo.spec.mjs)
+- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。已用真实 Git 裸库验证双向提交清理，并验证未推送提交会更新登记基线、保留待交接变更。最近一组本机 30 次 P95 上界为 130 ms。真实网关宿主页端到端验收已通过（AC#9 回显进 Aiao Code 文件树与编辑器、watch 增量、AC#10 超 512 KiB 拒收并提示、AC#6 两端各改的冲突裁决界面保留双方），局域网采样与跨机回显待按 [LAN 验收套件](plans/lan-acceptance-kit.md) 执行（本机生产拓扑冒烟已通过，含延迟采样 overlay 段 P95 74.48 ms）。[配对实测](evidence/2026-12-02/overlay-pairing.txt) · [宿主页端到端](../gateway/browser/overlay-host/echo.spec.mjs)
 
 - [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)已验证 macOS arm64 候选磁盘映像安装、空工作区启动、退出、安装清单及首次启动中断恢复。主进程禁网时空卷也能完成初始化。整机断网下的桌面操作、安装文件替换中断、正式发布与 Windows 实机继续验收。[候选映像实测](evidence/2026-12-03/native-manual-update.json) · [启动中断重试](evidence/2026-12-03/native-first-start-interrupted.json) · [禁网初始化实测](evidence/2026-12-03/native-network-denied-init.json)
 

@@ -46,7 +46,7 @@ Finder 修复已发布到生产。部署专属地址逐文件对账通过，两�
 
 [LAN 验收套件](plans/lan-acceptance-kit.md)的三个脚本在本机按生产拓扑冒烟通过：桌面以路由拦截顶替为生产来源 `https://desktop.aiao.io`（工作台握手只信任该来源，TLS 网关也只收 https 桌面来源），网关以 TLS 监听回环、证书按 SPKI 钉扎，工作台走本地构建。整条链实测：插桩网关（stdin EOF 后继续服务，`/pair` 带来源返回 200、无来源 403）→ 桌面登记配对 → 编码窗口仓库配对 → 打开 Aiao Code → 宿主页绑定 → 文件树与编辑器注入（`lan-workbench-echo visible:true`，AC#9）→ 超 512 KiB 拒收且双端提示（`lan-workbench-oversize-rejected reasonShown:true`，AC#10）。期间修掉四个会挡住跨机验收的问题：插桩网关遇 stdin EOF 即退出、Live updates 需要先加载远程仓库身份（Check repository pairing）、桌面必须用受信生产来源（TLS 回环桌面被工作台握手拒收）、Playwright 路由逆序匹配导致本地构建顶替被 catch-all 放行到线上。异机实测仍按套件在真实设备上执行。[冒烟输出](evidence/2026-12-03/lan-echo-smoke.txt)
 
-同一天 `gateway-overlay-host-test` 新增 AC#6 用例并通过：工作台本地缓冲改成「local draft」后远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。AC#6 的桌面接线验收由此完成。[端到端用例](gateway/browser/overlay-host/echo.spec.mjs)
+同一天 `gateway-overlay-host-test` 新增 AC#6 用例并通过：工作台本地缓冲改成「local draft」后远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。AC#6 的桌面接线验收由此完成。[端到端用例](../gateway/browser/overlay-host/echo.spec.mjs)
 
 2026-12-04 延迟采样脚本（`gateway/browser/lan-latency.mjs`）的 overlay 段按同一生产拓扑通过本机冒烟：30 次样本 P95 74.48 ms，低于 1 s 阈值。[冒烟输出](evidence/2026-12-04/lan-latency-smoke.txt) 冒烟前修掉两个会挡住异机实测的脚本缺陷：`--skip` 参数只认等号形式导致跳过失效（现同时支持空格形式）；时间戳 SSE 订阅流从不关闭导致脚本无论成败都不退出（现于 finally 销毁流）。text/permission/terminal 三段的模型替身与 Docker PTY 依赖仍留待异机按套件实测。
 
@@ -120,7 +120,7 @@ macOS 隔离候选重打后，菜单恢复横排，Finder 在 Dock 自动隐藏�
 
 本机桌面的 `AskUserQuestion` 工具卡显示原问题及模型实际收到的答复。60 秒未作答时，网关发送拒绝原因并撤下表单，用户仍可取消该回合。独立正式构建 Chromium 4 项、网关 32 项、网页 2710 项、类型检查和 lint 通过。[工具卡与真实超时回归](evidence/2026-12-02/coding-tool-outcomes.txt)
 
-限时会话到期时，已认证的真实 WebSocket 自动关闭，旧令牌无法重连或读取会话。US-213 的本机 AC#15 已验收。[租期边界](evidence/2026-12-02/coding-lease-expiry.txt)
+限时会话到期时，已认证的真实 WebSocket 自动关闭，旧令牌无法重连或读取会话。US-213 的本机 AC#17 已验收。[租期边界](evidence/2026-12-02/coding-lease-expiry.txt)
 
 ## 2026-12-02 网关重启后的回放
 

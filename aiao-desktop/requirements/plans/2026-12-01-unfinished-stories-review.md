@@ -237,3 +237,7 @@ macOS 27.2.1 的系统 WKWebView 已通过独立探针实测。回环 HTTP 与 `
 | 测试                          | `apps/dev-rxdb-tauri-e2e` 的 desktop-smoke 与 devtools-smoke 在三操作系统矩阵上跑发布二进制自检；不驱动界面；打包 `--no-bundle`                                                                                     |
 | 平台故事                      | rxdb:US-210（Tauri SQLite）、US-505（Tauri 文件存储）、US-217（备份恢复）、US-905（Tauri DevTools）均为 Done                                                                                                        |
 | Aiao Desktop 侧               | `aiao-desktop/apps` 只有 web 与 e2e，没有 tauri 目录；数据层固定 sqlite-wasm 加 OPFS，另有 3 处绕过插件直接建 OPFS 后端                                                                                             |
+
+## 采纳记录（2026-12-04）
+
+「建议直接采纳」修正的落地情况：X-1（D-31）与 X-6（能力矩阵 213～215 入口）此前已落地；X-2 路线图已重写（本次补齐文件头口径与删除阈值复制）；X-3 可行性研究开放决策点已按 D-30/D-31 同步（1/3/4/5/6/8/9/11 项标拍板，丢光标限制改「仅 Monaco」，US-413 同步）；X-4 延迟 AC 已按档位拆分并补全口径（213 AC#13～#16、214 AC#11/#12、215 AC#6/#7、US-413 延迟行）；X-5 键盘/读屏/双语已补进 210/213/215 范围与 214 冲突界面、213 AC#7 补纯键盘；X-7 阶段表已补状态列。AC「按阶段分段编号」因产品门禁要求 AC 从 1 连续编号（scripts/audit/app-requirements.mjs），暂以阶段列归属代替，逐段重编号留待门禁支持新格式后一次性整理。

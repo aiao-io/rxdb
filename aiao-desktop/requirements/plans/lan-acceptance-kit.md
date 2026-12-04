@@ -5,7 +5,7 @@
 ## 前置
 
 - A、B 两机同一局域网，互通（`ping` 可达），B 机 IP 记为 `LAN_IP`。
-- 两机都装 Node 26+ 与 git；B 机另装 Docker（US-215 终端验收需要，见 [网关配置](../../../gateway/README.md#远程终端)）。
+- 两机都装 Node 26+ 与 git；B 机另装 Docker（US-215 终端验收需要，见 [网关配置](../../gateway/README.md#远程终端)）。
 - A 机检出本仓库并完成 `pnpm install`；B 机只需仓库里的 `aiao-desktop/gateway/`（连同 `test-support/` 与 `package.json` 依赖即可）。
 
 ## 第 1 步：B 机启动网关
@@ -47,7 +47,7 @@ node aiao-desktop/gateway/browser/lan-instrument.mjs
 | 换一个错误配对码 Connect | 配对被拒绝，行不进入 Connected                               |
 | 打开会话后查看目标关联   | 会话标出登记目标的名字与地址                                 |
 
-## 第 4 步：延迟采样（US-213 AC#13/14、US-215 AC#6、US-214 AC#11）
+## 第 4 步：延迟采样（US-213 AC#14/16、US-215 AC#7、US-214 AC#12 局域网档）
 
 延迟口径的起算点都在 B 机（网关进程内的时间戳），第 1 步的 lan-instrument.mjs 已带时间戳 SSE 端点与编辑驱动，沿用即可。跑 text 段时 B 机网关需要可用的模型后端：要么第 1 步给了真实 `ANTHROPIC_API_KEY`，要么重启 B 机并加上 `ANTHROPIC_BASE_URL=http://<A 机 IP>:4599`（A 机脚本会自起固定端口的模型替身）。
 
@@ -64,10 +64,10 @@ LAN_CERT=/tmp/adesk-cert.pem \
 
 | 段         | 覆盖         | 口径                                                                       | 阈值        |
 | ---------- | ------------ | -------------------------------------------------------------------------- | ----------- |
-| text       | US-213 AC#13 | 网关收到 SDK 增量（B 机通道时间戳，经 `/session` 校时折算）→ A 机 DOM 更新 | P95 ≤ 300ms |
-| permission | US-213 AC#14 | 网关 `canUseTool` 触发 → 确认卡可见                                        | P95 ≤ 300ms |
-| terminal   | US-215 AC#6  | 网关收到按键/命令输出 → 界面显示                                           | P95 ≤ 300ms |
-| overlay    | US-214 AC#11 | 远程端捕获（B 机心跳轮询）→ A 机 RxDB 行可见                               | P95 ≤ 1s    |
+| text       | US-213 AC#14 | 网关收到 SDK 增量（B 机通道时间戳，经 `/session` 校时折算）→ A 机 DOM 更新 | P95 ≤ 300ms |
+| permission | US-213 AC#16 | 网关 `canUseTool` 触发 → 确认卡可见                                        | P95 ≤ 300ms |
+| terminal   | US-215 AC#7  | 网关收到按键/命令输出 → 界面显示                                           | P95 ≤ 300ms |
+| overlay    | US-214 AC#12 | 远程端捕获（B 机心跳轮询）→ A 机 RxDB 行可见                               | P95 ≤ 1s    |
 
 脚本会打印每段的 P95 与原始样本；把输出整段贴回 [ADESK-US-2xx-evidence.md](./) 对应位置。网络中断样本（脚本中标记 `net`）单列，不计入 P95。
 

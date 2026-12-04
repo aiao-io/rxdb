@@ -55,7 +55,7 @@
 
 - 现成侵入点：`apps/aiao-vscode/src/workbench/session.ts` 的 `WorkbenchSession.applyExternalFiles(files, removedPaths)` —— 与在途保存串行化 → CAS 保存 → 合并快照（保留未保存缓冲与标签），状态变化自动刷新文件树与已打开编辑器。现调用方三处：桌面文件导入（`mount.ts`）、终端回写（`workbench-terminal.ts`）、Markdown 扩展二进制写回（`mount.ts`）。远程回显通道新增 `adjudicate` 冲突模式，既有三路保持 `merge` 语义不动。
 - 通道（已核实）：Orbit 的 `workspace` 通道是纯请求/响应（60s 时限、全文件 base64），没有宿主 → 应用的推送事件，不适合实时回显；首选复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手，Vivari/Nodepod 同款），独立部署同样成立。第一期冻结协议形态「仓库 + 路径 + 版本 + 全内容」。
-- 边界：外部变更与本地未保存草稿同路径时走明确裁决，不静默覆盖；正被编辑文件的外部变更只落已保存快照、缓冲保留；编辑器全量刷新会丢光标与撤销历史（实现注释声明，不在 v1 承诺）。
+- 边界：外部变更与本地未保存草稿同路径时走明确裁决，不静默覆盖；正被编辑文件的外部变更只落已保存快照、缓冲保留；Monaco 编辑器全量刷新会丢光标与撤销历史（默认 CodeMirror 已做最小差量更新、外部变更不进撤销历史，不在 v1 承诺）。
 
 ## 工作区 overlay 同步（RxDB）
 
@@ -76,22 +76,22 @@
 6. 可达范围与证书：纯前端浏览器页不接受自签 wss（无钉扎例外入口）；v1 限定本机/局域网或用户自有域隧道，公网直连需域名证书与 Origin 白名单。回显宿主页另有嵌入前提：宿主页需受信 HTTPS + COEP/CORP 才能被线上工作台 iframe 并激活 `crossOriginIsolated`（`runtime-host-frame.ts` 的要求），局域网明文 http 网关页不可直嵌——「宿主页可嵌入」是阶段 B 回显的准入条件。
 7. 大文件与高变更频率的复制性能（上限 + 收敛 + 批处理）。
 8. overlay 与 git 的边界：重命名、CRLF、`.gitignore` 外文件、提交清理的幂等性（blob-oid 相等判定对 rebase/amend 稳健，立项时以用例实证）。
-9. 回显保真度：全量刷新丢光标与撤销栈（协议冻结「全内容」，增量 diff 二期）。
+9. 回显保真度：Monaco 全量刷新丢光标与撤销栈（默认 CodeMirror 已做最小差量更新；协议冻结「全内容」，增量 diff 二期）。
 10. 安全边界：远程暴露放大攻击面，「允许」按钮即 RCE 授权；网关第二道闸（目录/敏感路径黑名单）为必选而非可选项。
 11. 变更捕获来源：以 git 工作树字节为真相源，避免转录截断导致内容损坏（cc-web 的 session-manager 有 4KB 截断，不可照搬）。
 
 ## 开放决策点
 
-以下决策影响故事范围与实现形态（默认值已写入故事，供拍板）：
+以下决策影响故事范围与实现形态。已拍板项标注决策出处（见 [decisions.md](../decisions.md)），未拍板项保留备选供后续评审：
 
-1. 驱动方式：Agent SDK 进程内（已写入 ADESK-US-213，备选 PTY + JSONL tail / 裸 spawn stream-json）。
+1. 驱动方式：Agent SDK 进程内（已拍板，ADESK-US-213 已交付；备选 PTY + JSONL tail / 裸 spawn stream-json）。
 2. 远程连接形态：先本机/局域网端到端（阶段 A），SSH 到自有主机为第一个远程形态；自建远程进程托管（`spawnClaudeCodeProcess` + `sessionStore`）是 ADESK-US-210 断线恢复 AC 的真正工程载体，不进本期。
-3. 引擎范围：一期只 Claude；事件信封按超集设计（预留 delta/approval 字段），Codex 二期经 app-server 接入。
-4. 内容载荷与清理语义：元数据同步 + 字节外置载荷（默认，保证「提交后清理」物理成立）；备选内容进日志（接受不可清理）或给引擎加 purge/compaction（core 新能力）。
-5. 同步方向：双向（默认）；备选 v1 只做远程 → 本地回显。
-6. 传输通道：WS 直连网关（新信封包 + 新适配器）或 HTTP pull/push + SSE 通知（复用 transport、自建远端幂等/回执），立项时二选一。
+3. 引擎范围：一期只 Claude（已拍板，D-30）；事件信封按超集设计（预留 delta/approval 字段），Codex 二期经 app-server 接入（ADESK-US-213 候选阶段 C）。
+4. 内容载荷与清理语义：元数据同步 + 字节外置载荷（已拍板，D-30，保证「提交后清理」物理成立）；备选内容进日志（接受不可清理）或给引擎加 purge/compaction（core 新能力）。
+5. 同步方向：v1 只做远程 → 本地回显（已拍板，D-30）；本地变更回写远程工作树列为候选阶段，另行评审后才可实施。
+6. 传输通道：WS 直连网关（已拍板，D-30 Q9 同日定案：宿主页 + 一次性票据）；HTTP pull/push + SSE 通知（复用 transport、自建远端幂等/回执）为备选。
 7. 回显通道：远程宿主页（iframe + MessagePort）为首选；协议第一期冻结「仓库 + 路径 + 版本 + 全内容」。
-8. 产品形态与治理归属：桌面集成应用起步（ADESK-US-213 入 EPIC-006），客户端本体架构不写死桌面耦合，按独立产品演进。
-9. 凭证与认证：v1 单用户本机；结构按「用户自带 Claude OAuth」演进（可读官方 usage 数据）。
+8. 产品形态与治理归属：桌面内置应用起步（已拍板，D-30；ADESK-US-213 入 EPIC-006），客户端本体架构不写死桌面耦合，按独立产品演进。
+9. 凭证与认证：v1 单用户本机；凭据只走用户在本机未修改的 Claude Code 里自行登录或自带 API key，桌面与网关不读不存不中转 Claude.ai 登录凭据（已拍板，D-31）。
 10. 终端视图：v1 纯结构化聊天（PTY + follower 二期再议）。
-11. 权限边界：引擎询问透传 + 网关第二道闸（已写入 ADESK-US-213 AC#8）；「记住规则」持久化后补。
+11. 权限边界：引擎询问透传 + 网关第二道闸（已写入 ADESK-US-213 AC#8）；「记住规则」已随 ADESK-US-213 AC#7 交付并可用，不再后补。
