@@ -75,7 +75,7 @@ describe('BoardView（React 视图，看板 v2）', () => {
     await mountSeeded();
     expect(texts('column-title')).toEqual(['To do', 'Doing', 'Done', 'Ideas']);
     expect(texts('column-count')).toEqual(['5', '4', '3', '0']);
-    expect(texts('rename-board')).toEqual(['rxdb 1.0 发布计划']);
+    expect(texts('rename-board')).toEqual(['rx 1.0 发布计划']);
     await waitFor(() => expect(texts('card-label').length).toBeGreaterThan(0));
     fireEvent.click(byTestId('labels-open'));
     await waitFor(() => expect(texts('label-chip')).toEqual(['核心', '文档', '测试', '发布']));
@@ -212,10 +212,10 @@ describe('BoardView（React 视图，看板 v2）', () => {
     await waitFor(() => expect(checkedTitle(selector)).toBe('第二块板'));
     expect(allByTestId('column')).toHaveLength(0);
 
-    const main = [...selector.options].find(option => option.textContent === 'rxdb 1.0 发布计划')!;
+    const main = [...selector.options].find(option => option.textContent === 'rx 1.0 发布计划')!;
     fireEvent.change(selector, { target: { value: main.value } });
     await waitFor(() => expect(allByTestId('task-card')).toHaveLength(12));
-    expect(checkedTitle(selector)).toBe('rxdb 1.0 发布计划');
+    expect(checkedTitle(selector)).toBe('rx 1.0 发布计划');
   });
 
   it('删除确认后新增的任务：执行时按确认清单复核，拒绝并提示', async () => {

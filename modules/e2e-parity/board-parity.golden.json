@@ -2,7 +2,7 @@
   "format": "aiao-rxdb-e2e-board-parity",
   "snapshot": {
     "seed": {
-      "boardTitle": "rxdb 1.0 发布计划",
+      "boardTitle": "rx 1.0 发布计划",
       "columns": [
         {
           "title": "To do",

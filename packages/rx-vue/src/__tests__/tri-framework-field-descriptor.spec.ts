@@ -7,7 +7,7 @@
  * 同一组断言，任一端行为跑偏都会在这里失败。语义能力一律直接调用 core 的
  * `describeEntityFields()` / `parseEntityFieldsDescriptor()` / `validateFieldValue()`，
  * 本端不新增专属 API —— 类型层面的那一半由 `pnpm audit:api-surface` 对
- * `requirements/api-baseline/rxdb-vue.json` 的空 diff 承担，本文件守运行时导出。
+ * `requirements/api-baseline/rx-vue.json` 的空 diff 承担，本文件守运行时导出。
  *
  * 对应文件（同名同结构，三端逐条对齐）：
  * - `packages/rx-angular/src/__tests__/tri-framework-field-descriptor.spec.ts`

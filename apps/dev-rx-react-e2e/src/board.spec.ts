@@ -294,7 +294,7 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await page.getByTestId('board-composer-input').fill('备份板');
     await page.getByTestId('board-composer-submit').click();
     await expect(page.getByTestId('rename-board')).toHaveText('备份板');
-    await page.getByTestId('board-selector').selectOption({ label: 'rxdb 1.0 发布计划' });
+    await page.getByTestId('board-selector').selectOption({ label: 'rx 1.0 发布计划' });
     await expect(page.getByTestId('task-card')).toHaveCount(12);
 
     // 删任务：详情侧栏删除入口，取消零写，确认后卡片消失且详情关闭
@@ -347,7 +347,7 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await page.getByTestId('column-composer-input').fill('归档');
     await page.getByTestId('column-composer-submit').click();
     await expect(page.getByTestId('column-title')).toHaveText(['研究', '归档']);
-    await page.getByTestId('board-selector').selectOption({ label: 'rxdb 1.0 发布计划' });
+    await page.getByTestId('board-selector').selectOption({ label: 'rx 1.0 发布计划' });
     await expect(page.getByTestId('task-card')).toHaveCount(12);
 
     // 真实拖拽：Doing 列头拖到 Done 列头右半边，落在 Done 之后（首尾越界由 AC#6 的列菜单禁用覆盖）
@@ -425,7 +425,7 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await page.getByTestId('label-editor-save').click();
     await expect(page.getByTestId('label-chip')).toHaveText(['文档']);
     await pressEscape(page);
-    await page.getByTestId('board-selector').selectOption({ label: 'rxdb 1.0 发布计划' });
+    await page.getByTestId('board-selector').selectOption({ label: 'rx 1.0 发布计划' });
     await expect(page.getByTestId('task-card')).toHaveCount(12);
     await page.reload();
     await expect(page.getByTestId('task-card')).toHaveCount(12);

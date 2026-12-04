@@ -1,4 +1,4 @@
-# e2e-parity（rxdb-model 跨框架对拍共享目录）
+# e2e-parity（rx-model 跨框架对拍共享目录）
 
 三个 e2e 项目（`apps/dev-rx-angular-e2e` / `apps/dev-rx-react-e2e` /
 `apps/dev-rx-vue-e2e`）各有一份 `entity-model-parity.spec.ts`，跑同一份 Todo

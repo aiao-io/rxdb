@@ -112,7 +112,7 @@ test('AC#10：无匹配只在查询返回后显示；有匹配的搜索刚发出
 
   // 切回主板：同词重查只给主板命中
   await closeSearch(page);
-  await page.getByTestId('board-selector').selectOption({ label: 'rxdb 1.0 发布计划' });
+  await page.getByTestId('board-selector').selectOption({ label: 'rx 1.0 发布计划' });
   await search(page);
   await expect(results(page)).toHaveCount(1);
   await expect(results(page).locator('.rxb-search-result-title')).toHaveText('修复登录 bug');

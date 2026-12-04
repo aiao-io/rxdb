@@ -270,7 +270,7 @@ describe('BoardViewComponent（Angular 视图，看板 v2）', () => {
     ($(fixture, '[data-testid="board-read-retry"]') as HTMLButtonElement).click();
     await waitFor(fixture, () => $$(fixture, '[data-testid="task-card"]').length === 12, '重试后读回');
     expect($(fixture, '[data-testid="board-read-error"]')).toBeNull();
-    expect($(fixture, '[data-testid="rename-board"]')!.textContent?.trim()).toBe('rxdb 1.0 发布计划');
+    expect($(fixture, '[data-testid="rename-board"]')!.textContent?.trim()).toBe('rx 1.0 发布计划');
     expect(($(fixture, '[data-testid="create-column"]') as HTMLButtonElement).disabled).toBe(false);
     fixture.destroy();
   });

@@ -12,7 +12,7 @@ import { matchAll } from '../query.js';
 /**
  * @fileoverview 看板确定性种子（US-540）
  *
- * 主板「rxdb 1.0 发布计划」4 列共 12 条任务（5 / 4 / 3 / 0），含板级标签与截止日；
+ * 主板「rx 1.0 发布计划」4 列共 12 条任务（5 / 4 / 3 / 0），含板级标签与截止日；
  * 同一数据集另含隔离板「引擎研究草稿」——8 条短标题任务全部含「同步」，
  * 用于板内搜索的切板隔离与分页验收（异板高排位命中不挤空当前板）。
  * demo 与 vitest 用例共用同一份；`id` 与审计时间戳由种子固定给出，
@@ -140,7 +140,7 @@ export async function seedReleaseBoardDataset(rxdb: RxDB): Promise<void> {
   const entities: SeedEntity[] = [
     instantiate(Board, {
       id: RELEASE_BOARD_ID,
-      title: 'rxdb 1.0 发布计划',
+      title: 'rx 1.0 发布计划',
       description: '1.0 发布前的全部工作。',
       createdAt: SEED_TIMESTAMP,
       updatedAt: SEED_TIMESTAMP

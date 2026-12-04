@@ -211,7 +211,7 @@ test.describe('看板备份恢复（US-539 AC#4 / #5）', () => {
       const reading = await openDetail(other, '同步协议草案');
       await expect(reading.getByTestId('detail-title')).toBeDisabled();
       await reading.getByTestId('detail-close').click();
-      await other.getByTestId('board-selector').selectOption({ label: 'rxdb 1.0 发布计划' });
+      await other.getByTestId('board-selector').selectOption({ label: 'rx 1.0 发布计划' });
       await expect(other.getByTestId('task-card')).toHaveCount(12);
       await endRestore(page);
       await expect(other.getByTestId('add-task').first()).toBeEnabled();

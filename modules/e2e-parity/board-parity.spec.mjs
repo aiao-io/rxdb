@@ -15,7 +15,7 @@ import { loadParityGolden, normalizeParitySnapshot } from './board-parity.mjs';
 function validRaw() {
   return {
     seed: {
-      boardTitle: 'rxdb 1.0 发布计划',
+      boardTitle: 'rx 1.0 发布计划',
       columns: [
         {
           title: 'To do',
@@ -55,7 +55,7 @@ test('完整原始快照归一化成语义快照：标签排序、空截止日�
     version: 1,
     snapshot: {
       seed: {
-        boardTitle: 'rxdb 1.0 发布计划',
+        boardTitle: 'rx 1.0 发布计划',
         columns: [
           {
             title: 'To do',

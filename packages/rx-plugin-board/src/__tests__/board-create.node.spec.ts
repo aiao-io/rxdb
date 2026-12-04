@@ -46,7 +46,7 @@ describe('BoardDomain 创建与归属（US-534 AC#1～5）', () => {
   };
 
   it('AC#1：板下建列、列下建任务，任务经列推导所属板', async () => {
-    const board = await createActiveBoard('rxdb 1.0 发布计划');
+    const board = await createActiveBoard('rx 1.0 发布计划');
     const columnIds: UUID[] = [];
     for (const title of ['To do', 'Doing', 'Done']) {
       columnIds.push((await domain.createColumn({ title })).id);
@@ -64,7 +64,7 @@ describe('BoardDomain 创建与归属（US-534 AC#1～5）', () => {
       expect(column[0].boardId).toBe(board.id);
     }
     const boardRow = await readFirst(boardRepo().find({ where: whereEq('id', board.id) }));
-    expect(boardRow[0].title).toBe('rxdb 1.0 发布计划');
+    expect(boardRow[0].title).toBe('rx 1.0 发布计划');
   });
 
   it('AC#2：列内创建追加到列尾，默认排序按「分组字段 + sortOrder」，列间互不影响', async () => {
