@@ -67,7 +67,7 @@ apps/（nx 项目名与目录）：
 
 - [x] 独立分支推进：`rx-rename` 分支与 worktree（基于 origin/main 21fb4dff4），走 PR 合并（main 受保护，必过 ci/gate）
 - [x] 拍板收尾（2026-12-04）：#2 改名+迁移合并发布、#8 main 线推进、#9 按处置表执行；审计 29a 已拍：全大写 RXDB_* 随品牌改 RX_*
-- [x] 基线（2026-12-04 起跑）：`test-all` 是 affected 型（`--base=main`），改名前基线须用 `nx run-many -t lint typecheck test test-memory test-browser build audit-lazy-backend --all` 全量跑；e2e 留给 CI；已知旧失败单独留档，验收时对比
+- [x] 基线（2026-12-04 完成，失败清单见下方基线失败清单）：`test-all` 是 affected 型（`--base=main`），改名前基线须用 `nx run-many -t lint typecheck test test-memory test-browser build audit-lazy-backend --all` 全量跑；e2e 留给 CI；已知旧失败单独留档，验收时对比
 - [x] 上游已拍板冻结 merge、正式分线：阶段 0 做最后一次 origin/main 大同步，之后上游只按需 cherry-pick
 - [x] 已实测盘点 7 支未合并 remote 分支（下方分支处置表）；执行窗口与 merge 顺序待拍板 #9 拍定
 - [x] 已打基线 tag `rx-rename-base`（指向 21fb4dff4）并推送 origin，任何阶段可整体回退
@@ -86,6 +86,8 @@ apps/（nx 项目名与目录）：
 | `peng/media-admin-style-hotfix`    | 12\|266       | admin 样式热修                                          | 热修小步快合（先于改名合 main）；或随 admin-template 窗口处置                                                                           |
 
 本地未推送分支（`chore/graphify-skill`、`claude/remote-coding-ui-3f5c38`、`docs/rxdb-package-name-notice`、`push-tmp`）只影响本机，改名后各自 rebase 即可，不列入处置表。
+
+**基线失败清单（2026-12-04，`nx run-many --all`，416 任务 / 59 分钟，无 --nxBail）**：main 线固有失败 12 个任务，验收时以此为对照、不新增即通过：`rxdb-client-generator:test`、`rxdb-adapter-sqlite-wasm:test`、`rxdb-plugin-search:test`、`rxdb-model-react:test`、`rxdb-plugin-board:coverage`、`rxdb-plugin-replay:test-browser`、`rxdb-adapter-electron:test`、`rxdb-plugin-board-angular:test`、`rxdb-plugin-board-react:test`、`rxdb-plugin-board-vue:test`、`rxdb-plugin-board:test`、`rxdb-admin-angular:test`。
 
 ### 阶段 A：packages/ 重命名（依赖顺序，每族一提交一门禁）
 
