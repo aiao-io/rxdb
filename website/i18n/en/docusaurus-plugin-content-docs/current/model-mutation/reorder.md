@@ -179,9 +179,9 @@ await repository.reorder(draggedId, { group: { parentId: target.id } });
 
 Cycle detection is not part of `reorder()` — the caller must reject dropping a node into its own descendants first. The tree plugin's `ISortableTreeEntity` only composes a nullable `sortOrder` from the core `SortOrderKey` type; implementing it does not grant the manual-order declaration. See the "Sortable tree entities" section of [Tree structure](/model-definition/structure-tree.md).
 
-## Drag and drop in rxdb-model entity lists
+## Drag and drop in rx-model entity lists
 
-The three-framework `EntityList` enables drag handles automatically for sortable entities that qualify (string primary key, `normal` sort state, fully loaded data, no drafts or pending edits, and so on). A drop is converted by `reorderTargetForMove` into a neighbor target and passed to `Repository.reorder()`; on failure the latest committed order is restored and the error is shown, and the next drag works again. See [Entity model (rxdb-model) entity lists](/entity-model/README.md) for usage and details.
+The three-framework `EntityList` enables drag handles automatically for sortable entities that qualify (string primary key, `normal` sort state, fully loaded data, no drafts or pending edits, and so on). A drop is converted by `reorderTargetForMove` into a neighbor target and passed to `Repository.reorder()`; on failure the latest committed order is restored and the error is shown, and the next drag works again. See [Entity model (rx-model) entity lists](/entity-model/README.md) for usage and details.
 
 ## Further reading
 

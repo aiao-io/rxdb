@@ -1,6 +1,6 @@
 # Tree structure split: core → `@aiao/rx-plugin-tree`
 
-Tree structures (the adjacency list model) were extracted from `@aiao/rx` core into a standalone plugin package, **effective from the next published version**: the entity base class, the `@TreeEntity` decorator, `TreeRepository`, the four tree query task types, and roughly 1,100 lines of tree-specific incremental merge all ship with `@aiao/rx-plugin-tree`. The four tree hooks of the three frameworks moved at the same time into `@aiao/rxdb-plugin-tree-{angular,react,vue}`.
+Tree structures (the adjacency list model) were extracted from `@aiao/rx` core into a standalone plugin package, **effective from the next published version**: the entity base class, the `@TreeEntity` decorator, `TreeRepository`, the four tree query task types, and roughly 1,100 lines of tree-specific incremental merge all ship with `@aiao/rx-plugin-tree`. The four tree hooks of the three frameworks moved at the same time into `@aiao/rx-plugin-tree-{angular,react,vue}`.
 
 **No data migration is involved.** The table structures, the `parentId` column, and existing data are untouched — the repository name is still `'TreeRepository'`, and the adapter public APIs are byte-for-byte unchanged. What must change: the dependency lists, the import sources, and the `use()` registration; besides that, this change adjusts the default depth of tree queries and removes a merge configuration entry that never took effect — migration steps below. Under the [versioning and API stability policy](../versioning.md), breaking changes are allowed in minor versions during 0.x.
 
@@ -99,7 +99,7 @@ Third-party plugins that implement their own incremental merge use this same set
 
 ## 5. The code generator must declare the tree generator explicitly
 
-Projects that generate client code with the CLI (`rxdb-client-generator`) or the Vite plugin, and have entities with `@TreeEntity`, must declare the tree repository generator in the configuration:
+Projects that generate client code with the CLI (`rx-client-generator`) or the Vite plugin, and have entities with `@TreeEntity`, must declare the tree repository generator in the configuration:
 
 ```diff
   // rxdb.config.ts

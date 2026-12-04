@@ -51,7 +51,7 @@
 | React   | `@aiao/code-editor-react`              | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | —        |
 | Vue     | `@aiao/code-editor-vue`                | `vue ^3.5.43`                                                                                                                        | —        |
 
-Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rxdb-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
+Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
 
 ## `@aiao/rx` × 适配器 / 插件
 
@@ -79,7 +79,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | `@aiao/rx-plugin-sync`         | 插件       | 推拉同步、冲突解决与离线出站队列；依赖 `@aiao/rx-plugin-history`                                                                                                                     |
 | `@aiao/rx-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                              |
 | `@aiao/rx-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                         |
-| `@aiao/rx-model`               | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxdb-model-{angular,react,vue}`                                                                           |
+| `@aiao/rx-model`               | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rx-model-{angular,react,vue}`                                                                             |
 
 新增能力按需组合：
 
@@ -93,17 +93,17 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 
 ## 运行时能力 × 适配器
 
-| 适配器                                             | 运行时       | 需要的运行时能力                                                                     | 持久化                                                           |
-| :------------------------------------------------- | :----------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| `rxdb-adapter-wa-sqlite`                           | 浏览器       | WASM；默认 IndexedDB，OPFS VFS 为实验性                                              | IDB / 显式选择的 OPFS 文件                                       |
-| `rxdb-adapter-sqlite` / `rxdb-adapter-sqlite-wasm` | 浏览器       | WASM；OPFS（推荐）或 IndexedDB 回退                                                  | OPFS 文件 / IDB                                                  |
-| `rxdb-adapter-pglite`                              | 浏览器       | WASM；IndexedDB                                                                      | IDB                                                              |
-| `rxdb-adapter-sqliteai`                            | 浏览器       | WASM                                                                                 | 取决于运行时配置                                                 |
-| `rxdb-adapter-supabase`                            | 浏览器       | fetch / WebSocket（远端）                                                            | 远端 + 本地缓存                                                  |
-| `rxdb-adapter-http`                                | 浏览器       | 全局 `fetch`（远端）                                                                 | 远端 + 独立注册的本地行缓存                                      |
-| `rxdb-adapter-miniprogram`                         | 微信小程序   | `WXWebAssembly`、`wx.getFileSystemManager()`、`BigInt` 等 11 项                      | `wx.env.USER_DATA_PATH` 下的文件                                 |
-| `rxdb-adapter-miniprogram`                         | 抖音小程序   | `TTWebAssembly`、`tt.getFileSystemManager()`、`BigInt` 等 11 项                      | `tt.getEnvInfoSync().common.USER_DATA_PATH` 下的 64 KiB 分块文件 |
-| `rxdb-adapter-miniprogram`                         | 支付宝小程序 | 逻辑层 `WebAssembly`、`my.getFileSystemManager()`、Worker 随机源等（含未文档化能力） | `my.env.USER_DATA_PATH` 下的 64 KiB 分块文件                     |
+| 适配器                                         | 运行时       | 需要的运行时能力                                                                     | 持久化                                                           |
+| :--------------------------------------------- | :----------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `rx-adapter-wa-sqlite`                         | 浏览器       | WASM；默认 IndexedDB，OPFS VFS 为实验性                                              | IDB / 显式选择的 OPFS 文件                                       |
+| `rx-adapter-sqlite` / `rx-adapter-sqlite-wasm` | 浏览器       | WASM；OPFS（推荐）或 IndexedDB 回退                                                  | OPFS 文件 / IDB                                                  |
+| `rx-adapter-pglite`                            | 浏览器       | WASM；IndexedDB                                                                      | IDB                                                              |
+| `rx-adapter-sqliteai`                          | 浏览器       | WASM                                                                                 | 取决于运行时配置                                                 |
+| `rx-adapter-supabase`                          | 浏览器       | fetch / WebSocket（远端）                                                            | 远端 + 本地缓存                                                  |
+| `rx-adapter-http`                              | 浏览器       | 全局 `fetch`（远端）                                                                 | 远端 + 独立注册的本地行缓存                                      |
+| `rx-adapter-miniprogram`                       | 微信小程序   | `WXWebAssembly`、`wx.getFileSystemManager()`、`BigInt` 等 11 项                      | `wx.env.USER_DATA_PATH` 下的文件                                 |
+| `rx-adapter-miniprogram`                       | 抖音小程序   | `TTWebAssembly`、`tt.getFileSystemManager()`、`BigInt` 等 11 项                      | `tt.getEnvInfoSync().common.USER_DATA_PATH` 下的 64 KiB 分块文件 |
+| `rx-adapter-miniprogram`                       | 支付宝小程序 | 逻辑层 `WebAssembly`、`my.getFileSystemManager()`、Worker 随机源等（含未文档化能力） | `my.env.USER_DATA_PATH` 下的 64 KiB 分块文件                     |
 
 > 全文搜索（`@aiao/rx-plugin-search`）的放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxdb/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5，`pglite` 走 `pg-tsvector`；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`，桌面宿主、`http`、`supabase` 无本地 SQL 连接，均在 `createRxDatabase` 阶段抛 `SearchUnsupportedAdapterError`。
 

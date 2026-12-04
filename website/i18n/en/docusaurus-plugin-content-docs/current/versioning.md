@@ -64,7 +64,7 @@ The only exception is asset entries with no export surface — see the next para
 
 `api-surface.mjs` also has an asset-entry whitelist (`ASSET_SUBPATHS`): such entries (wasm / CSS / worker scripts) have no export surface to scan, so they can only be skipped explicitly, with their contents guarded by supply-chain audits instead. The whitelist currently registers 6 entries across 4 packages —
 `@aiao/rx-adapter-miniprogram`'s `./alipay-random-worker.js`, `@aiao/rx-model-angular`'s `./tailwind.css`,
-`@aiao/rxdb-model-{react,vue}`'s `./index.css` and `./tailwind.css` — and it is checked in both directions:
+`@aiao/rx-model-{react,vue}`'s `./index.css` and `./tailwind.css` — and it is checked in both directions:
 an entry registered for a path that no longer exists in the package, or a registered package that has left the scan scope, also fails the gate.
 
 :::

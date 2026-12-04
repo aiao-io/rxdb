@@ -536,7 +536,7 @@ await view.close(); // 断开只读实例，删快照库与登记
 
 | 成员              | 说明                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rxdb-model 的实体列表照用            |
+| `view.rxdb`       | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rx-model 的实体列表照用              |
 | `view.entityOf()` | 主实例的实体类在快照实例上的对应类（同命名空间、同名）；快照里没有时抛 `incomplete_entities` |
 | `view.refresh()`  | 按同一个目标重建快照，交回新视图，旧的随之关闭                                               |
 | `view.close()`    | 断开、删快照库、撤销登记                                                                     |
@@ -835,7 +835,7 @@ const save = async (): Promise<void> => {
 - 换挂之后 `useWorkingTree()` 的十四格**不会自己重读**（它没有变更流，见上）。要跟着换的组件订阅 `mounted` 再重读：React `useEffect(() => …, [worktrees.mounted])`、Angular `effect()` 读 `worktrees.mounted()`、Vue `watch(worktrees.mounted, …)`，跳过第一次的初值。
 - `mounted` 从流取初值，订阅时流没交出当前那一套就抛；Angular 在注入器销毁、Vue 在作用域销毁、React 在卸载时退订。Vue 的 `useWorktrees()` 要在 `setup()` 或 `effectScope` 里调。
 
-打开只读检出位得到的视图把 `view.rxdb` 交给各端现成的 Provider，里面的查询 hook 与 rxdb-model 的实体列表照用（只读实例上列表不出写控件）：
+打开只读检出位得到的视图把 `view.rxdb` 交给各端现成的 Provider，里面的查询 hook 与 rx-model 的实体列表照用（只读实例上列表不出写控件）：
 
 - React：`<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
 - Vue：在子组件里 `provideRxDB(view.rxdb)`；视图放 `shallowRef`，RxDB 实例的私有字段过不了深层响应式代理

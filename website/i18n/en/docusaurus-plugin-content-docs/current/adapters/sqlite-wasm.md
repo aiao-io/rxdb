@@ -166,7 +166,7 @@ export default defineConfig({
 
 ## Compared with wa-sqlite
 
-| dimension               | `rxdb-adapter-sqlite-wasm`                  | `rxdb-adapter-wa-sqlite`     |
+| dimension               | `rx-adapter-sqlite-wasm`                    | `rx-adapter-wa-sqlite`       |
 | ----------------------- | ------------------------------------------- | ---------------------------- |
 | underlying WASM         | @subframe7536/sqlite-wasm                   | wa-sqlite                    |
 | FTS5 support            | ✅ built in                                 | ❌ unsupported               |

@@ -347,7 +347,7 @@ await adapter.restore(archiveStream, {
 
 :::warning 外置文件不在归档内
 
-备份范围是**数据库本身**：用户表、关系、系统表、变更历史、数据库对象与 keyring 的非秘密元数据。`rxdb-plugin-storage` 管理的外置文件本体**不在归档内**——结果与 manifest 以 `scope: { database: 'included', externalFiles: 'excluded' }` 声明这一点。调用方必须另行备份外置文件，不能据此报告「完整应用备份成功」。
+备份范围是**数据库本身**：用户表、关系、系统表、变更历史、数据库对象与 keyring 的非秘密元数据。`rx-plugin-storage` 管理的外置文件本体**不在归档内**——结果与 manifest 以 `scope: { database: 'included', externalFiles: 'excluded' }` 声明这一点。调用方必须另行备份外置文件，不能据此报告「完整应用备份成功」。
 
 :::
 

@@ -71,7 +71,7 @@ I18n 面板显示当前语言、可用语言、消息目录的来源与覆盖优
 
 ### Tauri：调试窗口与定向 transport（US-905）
 
-Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CRX 装进 Tauri」，而是**调试窗口**模型：`dev-rx-tauri` 在显式开发配置下创建一个标签固定的 `rxdb-devtools` WebView 窗口，加载与 Chrome 扩展同源的面板；release 产物里这段窗口 bootstrap、专用 command 与只服务该 label 的 capability 都不存在（`#[cfg(dev)]` 编译隔离）。
+Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CRX 装进 Tauri」，而是**调试窗口**模型：`dev-rx-tauri` 在显式开发配置下创建一个标签固定的 `rx-devtools` WebView 窗口，加载与 Chrome 扩展同源的面板；release 产物里这段窗口 bootstrap、专用 command 与只服务该 label 的 capability 都不存在（`#[cfg(dev)]` 编译隔离）。
 
 主 WebView 与调试窗口之间是一条**版本化、双向、严格校验的定向 transport**：消息绑定 session、sender 身份、主窗口 label、调试窗口 label 与 provider owner，承载握手、实体查询、全部 `RX_EVENT_TYPES`、分支操作、Storage 元数据与版本化 provider 消息。调试窗口不是第二个 RxDB writer——它不直接打开 SQLite，也没有 Tauri SQL / filesystem 原始权限；能力全部经主 WebView 里的 connector 转发，由 capability / descriptor / mutation policy 三层约束。
 

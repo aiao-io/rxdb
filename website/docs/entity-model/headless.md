@@ -117,12 +117,12 @@ const form = createEntityFormController({ fields, data: blank, mode: 'create' })
 
 ### 国际化
 
-控制器不会自动读取应用的翻译运行时：表单、详情和查询构建器的 `i18n` 选项缺省时用内置中文。把应用的运行时传进去（各框架 `@aiao/rxdb-i18n-{react,vue,angular}` 的 `useI18nRuntime()`），校验文案才跟随应用语言；内置操作符的展示文案用 `modelText(operator.labelKey, undefined, i18n)` 翻译。随包目录只带中文，要显示英文需在应用的运行时里注册英文目录，两个目录都从 `/headless` 取：
+控制器不会自动读取应用的翻译运行时：表单、详情和查询构建器的 `i18n` 选项缺省时用内置中文。把应用的运行时传进去（各框架 `@aiao/rx-i18n-{react,vue,angular}` 的 `useI18nRuntime()`），校验文案才跟随应用语言；内置操作符的展示文案用 `modelText(operator.labelKey, undefined, i18n)` 翻译。随包目录只带中文，要显示英文需在应用的运行时里注册英文目录，两个目录都从 `/headless` 取：
 
 ```ts
 import { modelEnMessages, modelMessages } from '@aiao/rx-model/headless';
 
-const catalogs = [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }];
+const catalogs = [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }];
 ```
 
 运行时带 `changes$`（应用的 `I18n` 就有）时，控制器会在语言或目录变化后用新语言重建已显示的校验文案，不必自己触发：表单与查询构建器重新发出 `validationChanged`（详情经 `formChanged` 转发），数据、输入和查询输出都不变；没有错误可刷新时不重建也不通知。重新校验不改草稿，所以详情进行中的保存不受影响。订阅只弱引用控制器：宿主不调用 `dispose()`（如 React 绑定，卸载后随组件回收）时，控制器被回收后订阅随之清理。

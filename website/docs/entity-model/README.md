@@ -1,4 +1,4 @@
-# 实体模型（rxdb-model）
+# 实体模型（rx-model）
 
 `@aiao/rx-model` 系列是**元数据驱动的实体管理 UI 工具链**：定义一次实体元数据，即可派生表单字段、详情 Tab 结构、可编辑表格列与查询条件树，并得到字段值的解析、格式化与校验能力。核心库零框架依赖，Angular / React / Vue 三端组件集 API 对称（命名、行为与状态语义功能等价）。
 
@@ -43,7 +43,7 @@ const meta = getEntityMetadata(Todo);
 
 ### Repository
 
-Repository 是实体的数据访问门面，由客户端生成器为每个实体类产出（`find` / `findAll` / `findByCursor` / `count` / `create` / `update` / `remove` 等，详见[模型查询](../model-query/README.md)）。`rxdb-model` 组件不直接持有 Repository —— 组件按 `namespace` + `name` 定位实体类，查询、写入、撤销/重做全部走实体类的 Repository 路径，因此消费方只需在应用侧提供数据库实例（Angular / Vue 的 `provideRxDB`、React 的 `RxDBProvider`），组件自己读取。
+Repository 是实体的数据访问门面，由客户端生成器为每个实体类产出（`find` / `findAll` / `findByCursor` / `count` / `create` / `update` / `remove` 等，详见[模型查询](../model-query/README.md)）。`rx-model` 组件不直接持有 Repository —— 组件按 `namespace` + `name` 定位实体类，查询、写入、撤销/重做全部走实体类的 Repository 路径，因此消费方只需在应用侧提供数据库实例（Angular / Vue 的 `provideRxDB`、React 的 `RxDBProvider`），组件自己读取。
 
 ### 查询构建器
 

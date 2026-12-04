@@ -75,7 +75,7 @@ QueryCache pulls land through **raw SQL writes that bypass the repository** (`up
 
 ### The PGlite half's contract differences (US-024)
 
-The two local row-cache backends (`rxdb-adapter-sqlite-core` and `rxdb-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'RxDBQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
+The two local row-cache backends (`rx-adapter-sqlite-core` and `rx-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'RxDBQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
 
 | Case                                              | SQLite family                                           | PGlite                                                                |
 | ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |

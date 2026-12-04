@@ -166,13 +166,13 @@ export default defineConfig({
 
 ## 与 wa-sqlite 对比
 
-| 维度         | `rxdb-adapter-sqlite-wasm`   | `rxdb-adapter-wa-sqlite` |
-| ------------ | ---------------------------- | ------------------------ |
-| 底层 WASM    | @subframe7536/sqlite-wasm    | wa-sqlite                |
-| FTS5 支持    | ✅ 内置                      | ❌ 不支持                |
-| VFS 预设     | 5 种（含 fs-handle）         | 2 种                     |
-| 全文搜索插件 | ✅ 兼容                      | ❌ 不兼容                |
-| 推荐场景     | 需要全文搜索 / 更多 VFS 选项 | 简单浏览器本地存储       |
+| 维度         | `rx-adapter-sqlite-wasm`     | `rx-adapter-wa-sqlite` |
+| ------------ | ---------------------------- | ---------------------- |
+| 底层 WASM    | @subframe7536/sqlite-wasm    | wa-sqlite              |
+| FTS5 支持    | ✅ 内置                      | ❌ 不支持              |
+| VFS 预设     | 5 种（含 fs-handle）         | 2 种                   |
+| 全文搜索插件 | ✅ 兼容                      | ❌ 不兼容              |
+| 推荐场景     | 需要全文搜索 / 更多 VFS 选项 | 简单浏览器本地存储     |
 
 ## 参考
 

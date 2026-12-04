@@ -103,10 +103,10 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 ```
 
 ```html
-<rxdb-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
+<rx-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
   <router-outlet *rxdbAdminPage />
-</rxdb-admin-layout>
+</rx-admin-layout>
 <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
 ```
 
@@ -120,7 +120,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | 读取外壳       | `useAdminShell()`            | `useAdminShell()`                   | `injectAdminShell()`                          |
 | 订阅存储       | `useAdminStore(store)` → 值  | `useAdminStore(store)` → 只读 `ref` | `injectAdminStore(store)` → `Signal`          |
 | 外壳文案       | `useAdminText()`             | `useAdminText()`                    | `injectAdminText()`                           |
-| 布局           | `<AdminLayout>`              | `<AdminLayout>`                     | `<rxdb-admin-layout>`                         |
+| 布局           | `<AdminLayout>`              | `<AdminLayout>`                     | `<rx-admin-layout>`                           |
 | 菜单图标类型   | `ReactNode`                  | `Component`                         | `AdminIcon`                                   |
 | 路由出口       | `children`                   | 默认插槽                            | 默认投影；刷新重建需 `*rxdbAdminPage`         |
 | 品牌图标       | `brandIcon`                  | 插槽 `brand-icon`                   | 投影 `[brandIcon]`                            |

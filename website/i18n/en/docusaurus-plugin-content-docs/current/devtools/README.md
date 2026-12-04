@@ -71,7 +71,7 @@ The extension source lives at [apps/rxdb-devtools-extension](https://github.com/
 
 ### Tauri: debug window and directed transport (US-905)
 
-Tauri WebViews cannot install Chrome extensions, so the Tauri side does not promise "installing the CRX into Tauri" — instead, a **debug window** model: under an explicit development configuration, `dev-rx-tauri` creates a label-pinned `rxdb-devtools` WebView window that loads the same panel as the Chrome extension; in release artifacts this window bootstrap, its dedicated commands, and the capability serving only that label do not exist (`#[cfg(dev)]` compile isolation).
+Tauri WebViews cannot install Chrome extensions, so the Tauri side does not promise "installing the CRX into Tauri" — instead, a **debug window** model: under an explicit development configuration, `dev-rx-tauri` creates a label-pinned `rx-devtools` WebView window that loads the same panel as the Chrome extension; in release artifacts this window bootstrap, its dedicated commands, and the capability serving only that label do not exist (`#[cfg(dev)]` compile isolation).
 
 Between the main WebView and the debug window runs a **versioned, bidirectional, strictly validated directed transport**: messages bind session, sender identity, main window label, debug window label, and provider owner, carrying the handshake, entity queries, all `RX_EVENT_TYPES`, branch operations, Storage metadata, and versioned provider messages. The debug window is not a second RxDB writer — it does not open SQLite directly and has no raw Tauri SQL / filesystem permissions; every capability is relayed through the connector in the main WebView, constrained by three layers: capability / descriptor / mutation policy.
 

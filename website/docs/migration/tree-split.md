@@ -1,6 +1,6 @@
 # 树结构拆包：核心 → `@aiao/rx-plugin-tree`
 
-树形结构（邻接表模型）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：实体基类、`@TreeEntity` 装饰器、`TreeRepository`、四个树查询 task 类型、以及约 1100 行树专属增量 merge 全部随 `@aiao/rx-plugin-tree` 走。三框架的四个树 hook 同时搬进 `@aiao/rxdb-plugin-tree-{angular,react,vue}`。
+树形结构（邻接表模型）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：实体基类、`@TreeEntity` 装饰器、`TreeRepository`、四个树查询 task 类型、以及约 1100 行树专属增量 merge 全部随 `@aiao/rx-plugin-tree` 走。三框架的四个树 hook 同时搬进 `@aiao/rx-plugin-tree-{angular,react,vue}`。
 
 **不涉及数据迁移。** 表结构、`parentId` 列、已有数据一样都没动——仓储名仍是 `'TreeRepository'`，适配器公开 API 一字未变。需要修改依赖清单、import 来源和 `use()` 注册；此外，本次变更调整了树查询的默认深度，并移除了未生效的 merge 配置入口，迁移步骤见下文。按[版本与 API 稳定性策略](../versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
@@ -102,7 +102,7 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 
 ## 5. 代码生成器要显式声明树生成器
 
-用 CLI（`rxdb-client-generator`）或 Vite 插件生成客户端代码、且实体上带 `@TreeEntity` 的项目，
+用 CLI（`rx-client-generator`）或 Vite 插件生成客户端代码、且实体上带 `@TreeEntity` 的项目，
 必须在配置里声明树的仓储生成器：
 
 ```diff

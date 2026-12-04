@@ -536,7 +536,7 @@ await view.close(); // disconnect the read-only instance, delete the snapshot da
 
 | Member            | Description                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rxdb-model entity lists work as usual                                           |
+| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rx-model entity lists work as usual                                             |
 | `view.entityOf()` | The corresponding class of the main instance's entity class on the snapshot instance (same namespace, same name); throws `incomplete_entities` when the snapshot does not have it |
 | `view.refresh()`  | Rebuild the snapshot against the same target, returning a new view; the old one closes with it                                                                                    |
 | `view.close()`    | Disconnect, delete the snapshot database, revoke the registration                                                                                                                 |
@@ -835,7 +835,7 @@ There is also `mounted`: the table set this instance is currently mounted on (`d
 - After a remount, `useWorkingTree()`'s fourteen cells **do not re-read on their own** (it has no change stream, see above). Components that must follow the switch subscribe to `mounted` and re-read: React `useEffect(() => …, [worktrees.mounted])`, Angular `effect()` reading `worktrees.mounted()`, Vue `watch(worktrees.mounted, …)`, skipping the first initial value.
 - `mounted` takes its initial value from the stream, and throws if the stream has not delivered the current table set when subscribed; Angular unsubscribes at injector destruction, Vue at scope destruction, React at unmount. Vue's `useWorktrees()` must be called in `setup()` or an `effectScope`.
 
-The view obtained from opening a read-only checkout hands `view.rxdb` to each framework's existing Provider, and the query hooks and rxdb-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
+The view obtained from opening a read-only checkout hands `view.rxdb` to each framework's existing Provider, and the query hooks and rx-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
 
 - React: `<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
 - Vue: `provideRxDB(view.rxdb)` in a child component; keep the view in a `shallowRef` — an RxDB instance's private fields cannot survive a deep reactive proxy
@@ -868,4 +868,4 @@ The read-only checkout suite's context has one more optional item than the other
 
 - [Data collaboration](../../collaboration/README.md) — the workflow view of branches, sync, and undo/redo
 - [Versioning and API stability policy](../../versioning.md)
-- API reference: `api/rxdb-plugin-working-tree` (this package), `api/rxdb-plugin-working-tree-angular` / `-react` / `-vue` (the binding packages)
+- API reference: `api/rx-plugin-working-tree` (this package), `api/rx-plugin-working-tree-angular` / `-react` / `-vue` (the binding packages)

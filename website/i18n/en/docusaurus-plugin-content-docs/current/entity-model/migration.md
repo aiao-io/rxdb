@@ -9,7 +9,7 @@ The open-source `@aiao/rx-model` / `@aiao/rx-model-angular` are ported from the 
 - **Styling strategy**: the consumer styling pipeline is Tailwind + daisyUI class names; the component packages do not publish compiled CSS (see [Styling](styling.md)). The enterprise packages' old style artifacts no longer apply.
 - **Copy**: UI and error copy stays in Chinese; if internationalization is needed later, it is a separate project.
 
-`rxdb-model` is a projection layer over entity metadata (forms / details / tables / query builder); it introduces no new collections or schema and needs no data migration.
+`rx-model` is a projection layer over entity metadata (forms / details / tables / query builder); it introduces no new collections or schema and needs no data migration.
 
 ## Action column delete predicate
 

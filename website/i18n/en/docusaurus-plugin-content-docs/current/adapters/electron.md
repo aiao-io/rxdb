@@ -192,9 +192,9 @@ Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` wit
 
 **Full-text search is still unavailable for both families**: `@aiao/rx-plugin-search`'s allowlist only contains in-browser engines (`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`); neither desktop adapter name is in the list, so `createRxDatabase` throws `SearchUnsupportedAdapterError` — no degradation, no `.search`.
 
-## The `./desktop` entry of rxdb-plugin-storage
+## The `./desktop` entry of rx-plugin-storage
 
-Desktop file storage and the desktop database belong to one backup domain and use **the same host channel**: the file host is `createElectronFileHost`, exported from the `/host` entry, with no new preload method. Usage is documented in [rxdb-plugin-storage docs](/plugins/rx-plugin-storage/README.md):
+Desktop file storage and the desktop database belong to one backup domain and use **the same host channel**: the file host is `createElectronFileHost`, exported from the `/host` entry, with no new preload method. Usage is documented in [rx-plugin-storage docs](/plugins/rx-plugin-storage/README.md):
 
 ```typescript
 import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';

@@ -347,7 +347,7 @@ An archive can only be restored to a target with the **same adapter and the same
 
 :::warning External files are not in the archive
 
-The backup scope is the **database itself**: user tables, relations, system tables, change history, database objects, and the keyring's non-secret metadata. The external file bodies managed by `rxdb-plugin-storage` are **not in the archive** — the result and manifest declare this as `scope: { database: 'included', externalFiles: 'excluded' }`. Callers must back up external files separately and must not report "full application backup succeeded" on this basis.
+The backup scope is the **database itself**: user tables, relations, system tables, change history, database objects, and the keyring's non-secret metadata. The external file bodies managed by `rx-plugin-storage` are **not in the archive** — the result and manifest declare this as `scope: { database: 'included', externalFiles: 'excluded' }`. Callers must back up external files separately and must not report "full application backup succeeded" on this basis.
 
 :::
 

@@ -117,12 +117,12 @@ Alternatively, persist only the `changes` returned by `submit()`: untouched fiel
 
 ### Internationalization
 
-The controllers do not read the app's translation runtime automatically: the form, detail, and query builder `i18n` option defaults to built-in Chinese. Pass the app's runtime in (each framework's `useI18nRuntime()` from `@aiao/rxdb-i18n-{react,vue,angular}`) so validation copy follows the app language; display text for built-in operators is translated with `modelText(operator.labelKey, undefined, i18n)`. The published catalogs carry only Chinese; to display English, register the English catalog in the app's runtime — both catalogs come from `/headless`:
+The controllers do not read the app's translation runtime automatically: the form, detail, and query builder `i18n` option defaults to built-in Chinese. Pass the app's runtime in (each framework's `useI18nRuntime()` from `@aiao/rx-i18n-{react,vue,angular}`) so validation copy follows the app language; display text for built-in operators is translated with `modelText(operator.labelKey, undefined, i18n)`. The published catalogs carry only Chinese; to display English, register the English catalog in the app's runtime — both catalogs come from `/headless`:
 
 ```ts
 import { modelEnMessages, modelMessages } from '@aiao/rx-model/headless';
 
-const catalogs = [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }];
+const catalogs = [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }];
 ```
 
 When the runtime has `changes$` (the app's `I18n` does), the controllers rebuild already-displayed validation copy in the new language after a language or catalog change — no need to trigger it yourself: the form and query builder re-emit `validationChanged` (the detail forwards through `formChanged`), while data, inputs, and query output stay the same; with no errors to refresh, nothing is rebuilt or notified. Revalidation does not touch drafts, so an in-flight detail save is unaffected. Subscriptions hold only weak references to the controller: when the host does not call `dispose()` (like the React binding, collected with the component after unmount), the subscriptions clean up once the controller is collected.

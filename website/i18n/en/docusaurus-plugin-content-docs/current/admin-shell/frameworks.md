@@ -103,10 +103,10 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 ```
 
 ```html
-<rxdb-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
+<rx-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
   <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
   <router-outlet *rxdbAdminPage />
-</rxdb-admin-layout>
+</rx-admin-layout>
 <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
 ```
 
@@ -120,7 +120,7 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 | Read the shell      | `useAdminShell()`              | `useAdminShell()`                       | `injectAdminShell()`                                        |
 | Subscribe to stores | `useAdminStore(store)` → value | `useAdminStore(store)` → readonly `ref` | `injectAdminStore(store)` → `Signal`                        |
 | Shell text          | `useAdminText()`               | `useAdminText()`                        | `injectAdminText()`                                         |
-| Layout              | `<AdminLayout>`                | `<AdminLayout>`                         | `<rxdb-admin-layout>`                                       |
+| Layout              | `<AdminLayout>`                | `<AdminLayout>`                         | `<rx-admin-layout>`                                         |
 | Menu icon type      | `ReactNode`                    | `Component`                             | `AdminIcon`                                                 |
 | Router outlet       | `children`                     | default slot                            | default projection; refresh/recreate needs `*rxdbAdminPage` |
 | Brand icon          | `brandIcon`                    | `brand-icon` slot                       | `[brandIcon]` projection                                    |
