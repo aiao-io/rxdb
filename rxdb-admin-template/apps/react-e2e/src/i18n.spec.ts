@@ -180,11 +180,10 @@ test.describe('工作台完整国际化', () => {
     await page.locator('.rxdb-query-rule').first().locator('button[data-rxdb-query-picker]').first().click();
     await expect(page.locator('[role="treeitem"][data-rxdb-field="name"]')).toContainText('Category name');
     await page.locator('[role="treeitem"][data-rxdb-field="name"]').click();
+    // 第一次 Escape 关字段选择器，第二次关筛选弹层：弹层打开时整页是 inert，不关掉点不了导航
     await page.keyboard.press('Escape');
-    // 筛选弹层打开时整页是 inert：选择器关掉之后，弹层本身也要关掉才能点导航
-    const filterDialog = page.getByRole('dialog', { name: 'Filter', exact: true });
-    if (await filterDialog.isVisible()) await page.keyboard.press('Escape');
-    await expect(filterDialog).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Filter', exact: true })).toBeHidden();
 
     await page.getByTestId('search-nav-link').click();
     await page.getByTestId('search-input').fill('办公设备');
