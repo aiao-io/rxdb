@@ -8,6 +8,7 @@ import {
   closeSpaceTabs,
   isLocalDataPath,
   locationGrants,
+  opensLocalLibraryOnEntry,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
@@ -72,14 +73,16 @@ function AppLayout() {
 
   // 离线外壳（ADMIN-US-237 AC#10）：本机数据子树里，本机数据的库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面
   // 离线也打得开（工作台路由由协作界面在工作台库打开之后准备）。只含它的轻量子入口，不把协作代码带进首屏
+  // 备份页除外：它的恢复只支持还没连接的空库，外壳抢先连上会让恢复被拒（{@link opensLocalLibraryOnEntry}）
+  const opensLocalLibrary = opensLocalLibraryOnEntry(location.pathname);
   useEffect(() => {
     const adapter = rxdb.config.sync.local?.adapter;
-    if (!adapter || !local) return;
+    if (!adapter || !opensLocalLibrary) return;
     void rxdb
       .connect(adapter)
       .then(() => prepareOfflineShell())
       .catch((error: unknown) => console.error('离线外壳准备失败', error));
-  }, [rxdb, local]);
+  }, [rxdb, opensLocalLibrary]);
 
   // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台库还是原账号的，
   // 重新载入，换到那个账号自己的库（ADMIN-US-222）

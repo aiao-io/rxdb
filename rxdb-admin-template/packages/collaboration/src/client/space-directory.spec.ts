@@ -12,6 +12,7 @@ import {
   isWorkbenchPath,
   legacyWorkbenchPath,
   localDataPath,
+  opensLocalLibraryOnEntry,
   pickWorkbench,
   spaceEntityMenuPrefix,
   spaceMenuVisible,
@@ -138,6 +139,17 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(isLocalDataPath('/local/search')).toBe(true);
     expect(isLocalDataPath('/locale')).toBe(false);
     expect(isLocalDataPath('/entities/assets/Asset')).toBe(false);
+  });
+
+  it('进入本机数据子树就连库只限不要求空库的页面：首页与备份页提供恢复，恢复只支持未连接的空库，不能被外壳抢先连上', () => {
+    expect(opensLocalLibraryOnEntry('/local')).toBe(false);
+    expect(opensLocalLibraryOnEntry('/local/')).toBe(false);
+    expect(opensLocalLibraryOnEntry('/local/backup')).toBe(false);
+    expect(opensLocalLibraryOnEntry('/local/backup/')).toBe(false);
+    expect(opensLocalLibraryOnEntry('/local/entities/assets/Asset')).toBe(true);
+    expect(opensLocalLibraryOnEntry('/local/dashboard')).toBe(true);
+    expect(opensLocalLibraryOnEntry('/local/backups')).toBe(true);
+    expect(opensLocalLibraryOnEntry('/entities/assets/Asset')).toBe(false);
   });
 
   it('工作台地址：站点根与清单里的段（含未交付的段）；本机数据、登录页与旧地址不是', () => {

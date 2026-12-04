@@ -7,6 +7,7 @@ import {
   authSession,
   closeSpaceTabs,
   isLocalDataPath,
+  opensLocalLibraryOnEntry,
   locationGrants,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
@@ -51,11 +52,13 @@ watchEffect(onCleanup => {
 });
 // 离线外壳（ADMIN-US-237 AC#10）：本机数据子树里，本机数据的库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面
 // 离线也打得开（工作台路由由协作界面在工作台库打开之后准备）。只含它的轻量子入口，不把协作代码带进首屏
+// 备份页除外：它的恢复只支持还没连接的空库，外壳抢先连上会让恢复被拒（opensLocalLibraryOnEntry）
 const adapter = db.config.sync.local?.adapter;
+const opensLocalLibrary = computed(() => opensLocalLibraryOnEntry(route.path));
 watch(
-  local,
-  inLocal => {
-    if (!adapter || !inLocal) return;
+  opensLocalLibrary,
+  opens => {
+    if (!adapter || !opens) return;
     void db
       .connect(adapter)
       .then(() => prepareOfflineShell())

@@ -228,6 +228,23 @@ export function isLocalDataPath(pathname: string): boolean {
   return pathname === localDataRoot || pathname.startsWith(`${localDataRoot}/`);
 }
 
+/**
+ * 进入这个地址时外壳是否替页面把本机数据的库连上（用于准备离线外壳，ADMIN-US-237 AC#10）。
+ *
+ * @remarks
+ * 本机数据子树里的页面几乎都要库，由外壳在进入时统一连上；本机数据首页与备份页除外——它们提供「从备份恢复」，
+ * 恢复只支持还没连接的空库（`BackupController.restore()` 看到已连接就拒绝），外壳抢先连上会让每次恢复都被拒。
+ * 这两页自己在恢复完成后连库，进入别的页面时外壳再连。
+ *
+ * @param pathname - 站内地址（不带查询与片段）
+ * @returns 在本机数据子树里，且不是首页与备份页
+ */
+export function opensLocalLibraryOnEntry(pathname: string): boolean {
+  if (!isLocalDataPath(pathname)) return false;
+  const path = pathname.replace(/\/+$/, '');
+  return path !== localDataRoot && path !== `${localDataRoot}/backup`;
+}
+
 /** 清单里各段的第一级（含未交付的段）。 */
 const workbenchSegments = new Set(spaceRoutes.map(route => route.path.split('/')[0]));
 

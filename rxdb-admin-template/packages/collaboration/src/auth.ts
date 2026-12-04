@@ -39,6 +39,7 @@ export {
   legacyWorkbenchPath,
   localDataPath,
   localDataRoot,
+  opensLocalLibraryOnEntry,
   pickWorkbench,
   sameSpace,
   spaceEntityMenuPrefix,
