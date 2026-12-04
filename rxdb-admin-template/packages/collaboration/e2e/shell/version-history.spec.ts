@@ -694,7 +694,7 @@ test('离线（AC#7）：离线前已打开历史页，离线后已加载的行�
 });
 
 test(
-  '「我的修改」页的历史页签（AC#12）：分待拉取、本分支 X 的版本与主干的版本三组，待拉取的各行标明尚未拉取；展开有逐字段改动、没有恢复入口，「在历史页查看」跳到历史页的同一行；拉取后原来的版本出现在本分支与主干两组的顶部，未推送的 1 项不受影响；在「主干」位置只有待拉取与主干两组',
+  '「我的修改」页的历史页签（AC#12）：分待拉取、本分支 X 的版本与主干的版本三组，待拉取的各行标明尚未拉取；展开有逐字段改动、没有恢复入口，「在历史页查看」跳到历史页的同一行；拉取后主干的版本出现在主干组顶部，X 的云端新版本与本机未推送修改成真分叉、进「需要处理」且未推送的 1 项不受影响；在「主干」位置只有待拉取与主干两组',
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.slow();
@@ -773,16 +773,21 @@ test(
     await expect(page).toHaveURL(new RegExp(`/history\\?version=${m2}$`));
     await expect(row(page, m2!)).toHaveAttribute('data-located', 'true', { timeout: 20_000 });
     await expect(row(page, m2!).locator(':scope > details')).toHaveAttribute('open', '');
-    // 回到页签拉取：待拉取一组写明已是最新，原来的版本出现在两组的顶部，未推送的 1 项不受影响
+    // 回到页签拉取：主干两个版本落地；X 的云端新版本与本机的未推送修改成真分叉（ADMIN-US-232），分支版本暂不落地、
+    // 进「需要处理」，本机的 1 项修改不受影响（ADMIN-US-258 AC#12 的「已是最新」只在无分叉时成立，偏差见故事证据）
     await historyTab();
     await pullBranch(page);
-    await expect(mine.getByTestId('my-changes-up-to-date')).toBeVisible({ timeout: 30_000 });
-    await expect
-      .poll(() => groupIds('branch'), { timeout: 20_000 })
-      .toEqual(expect.arrayContaining([elsewhere.commitId]));
-    expect((await groupIds('branch'))[0]).toBe(elsewhere.commitId);
-    await expect.poll(async () => (await groupIds('main'))[0], { timeout: 20_000 }).toBe(m2);
+    await expect(mine.locator('[data-testid="my-changes-incoming-row"][data-group="main"]')).toHaveCount(0);
+    await expect.poll(() => groupIds('main'), { timeout: 20_000 }).toEqual(expect.arrayContaining([m2]));
     expect((await groupIds('main')).slice(0, 2)).toEqual([m2, m1]);
+    // 分叉的分支版本留在待拉取里，需要处理写明两条出路
+    await expect(mine.locator('[data-testid="my-changes-incoming-row"][data-group="branch"]')).toHaveCount(1);
+    await expect(mine.getByTestId('my-changes-incoming-pending')).toHaveCount(1);
+    const attention = mine.getByTestId('attention-item');
+    await expect(attention).toHaveCount(1);
+    await expect(attention).toHaveAttribute('data-kind', 'diverged');
+    await expect(attention.locator('[data-testid="attention-action"][data-action="fork"]')).toBeVisible();
+    await expect(attention.locator('[data-testid="attention-action"][data-action="discard-follow"]')).toBeVisible();
     await expectUnpushed(page, 1);
     // 「主干」位置：只有待拉取与主干两组
     await branchChip(page).click();
