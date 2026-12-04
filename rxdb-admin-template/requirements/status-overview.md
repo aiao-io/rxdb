@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   32 |
-| 🚧 In Progress |   22 |
-| 👀 In Review   |    0 |
-| 📝 Backlog     |   22 |
+| 🚧 In Progress |   21 |
+| 👀 In Review   |    3 |
+| 📝 Backlog     |   20 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（22 条）
+## 进行中（21 条）
 
 - [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：内核、三端绑定、停用原因表与替换示例已有实现；D-26 改写（2026-12-01）后顶栏只留全局入口、同步组改为单个同步按钮（先拉取后推送），单按钮、收起六个平台部件、账号只显示头像与对应的浏览器用例未做
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
@@ -22,13 +22,10 @@
 - [ADMIN-US-236 本机副本自检与修复](stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)：步骤一、二已合入：位置自检与分类器（只读不写）、主干镜像上有本机修改时的遮罩与需要处理条目、停用原因、轻修复「搬到新分支」（修复包分步续做、离线可做、不下载），单测与集成测试通过；接上同步工作台与「我的修改」页、空间锁的修复动作随后接上；重修复（重新载入本机副本，步骤三至五）未做；三端用例待 e2e 注入方式定下来（ADMIN-US-225 负责人与产品负责人）
 - [ADMIN-US-237 进入共享工作台、路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)：D-25 改写（2026-12-01）为进入共享工作台：已有的进入即开库、首次载入与离线进入照用，本机数据横幅已开工；切换器、空间列表与 `/s/:空间` 路由要下线并重定向、业务路由挂到站点根、本机库移到 `/local/…`，新的 AC 都待验收
 - [ADMIN-US-238 工作台的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、授权未知已实现；D-28 撤下实体页上方的旧「工作台」面板（上下文条、落后说明与另存进分支菜单）并移除「从本机数据导入…」，单测通过，三端用例已改写待全栈入口复验
-- [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)：三步都已实现：首次载入的进度页、续传与存储写不下；离线浏览（预取懒加载路由、按应用版本分代的离线缓存与就绪标记、清单落盘、需要联网的说明）；D-28 移除「从本机数据导入…」，导入验收（AC#5～AC#8）改为三端共用的移除回归 `local-import-removed.spec.ts`。AC#9、AC#10 有单测与集成证据，其余三端用例已在全栈入口运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#13 通过
-- [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)：「还不是成员」页的说明、工作台实体页的空态（三端；D-28 后没有导入入口）与首次保存、首次推送、首次拉取三条说明已实现并有单测；三端浏览器用例 `e2e/shell/first-use.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#8 通过。
 - [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)：AC#18 的独立安全评审已收口（两条发现都已修复并复核为 Resolved）；三端浏览器用例在 `e2e/shell/invite.spec.ts`，2026-12-03 的 React 复跑里两条仍失败，修好之后逐条转 ✅
 - [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)：步骤一（声明与门禁）已有实现：工作台实体由注册清单派生（planning 随之进入工作台，数据模式编号升到 2，新增锁文件）、启动期校验、清单生成命令与指纹表、服务端清单拒绝加密字段；客户端判定（步骤二）、部署升级（步骤三）与 planning 的文档（步骤四）未做——两步都合入之前不发布改动了数据模式的版本
 - [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A、B、C 都已有实现（位置模型、保存即得名、芯片下拉、改名、新建分支与带走修改）；D-25、D-26 后直接推送的例外删去，芯片在平台状态栏插槽（根 US-545）交付后移到底部、菜单加条件主动作；工作分支与芯片下拉、新建分支的浏览器用例已在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04）；其余 AC（窄屏、撤销、注入、取回与已合并呈现）的浏览器用例未做
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩与跟随已有实现（单测）；D-25 后遮罩的出路改为经账号菜单进入本机数据；双标签页浏览器用例、事后核对与刷新后的撤销边界未做
-- [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)：补上两处缺口（升级后首次载入切回原来激活的分支；找回的旧任务分支在云端我名下时记为已登记、名称取云端），内核与控制器两层单测（`src/client/upgrade.spec.ts`）与 README 升级说明已完成；三端浏览器用例 `e2e/shell/upgrade-existing.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#5 通过
 - [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)：离线保存即有分支、离线新建与切换分支（含下拉写明离线、没取回的分支停用）、以云端确认为准的恢复联网与重试、联网提示 `sync-reconnect`（拉取在推送之前、关闭按工作台记下、跨标签页收起）已实现并有单测；三端浏览器用例 `e2e/shell/offline-start.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#3、AC#5～AC#10 通过；AC#4 推送后芯片上的落后数要等已登记分支的落后读取（ADMIN-US-230），保持 ⚠️
 - [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至三已有实现：送审命令与同一事务重算（服务端合一）；「我的修改」页与分支菜单的主动作、送审对话框、撤回与重新打开（主动作与对话框）；列表与页面的预览待刷新、打开即重算、被请求审核、被请求合并与有新版本三类通知（预览待刷新与通知）。一键合并到主干（步骤四）与退回修改、必须处理的讨论按分支延续（步骤五，AC#13）也已实现；Edge 三档实测在门槛内；独立安全评审三轮共五条发现均已修复并复核为 Resolved（另存为新分支继承拦截项即 AC#14，来源链封顶 100 层）；三端与中英文一遍只差「两个标签页同时送审」一条（本机库跨标签页撞锁，随 ADMIN-US-250）；本机落地随 ADMIN-US-235、分支归档随 ADMIN-US-253
 - [ADMIN-US-235 合并之后的本机落地](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)：步骤一（合并人一侧：限定到这次合并的本机快进、结果提示、跨标签页只落地一次、快进被打断与结果不确定时退回 ↓N、来源分支是当前分支时回到主干）已实现，浏览器用例 `e2e/shell/merge-landing.spec.ts` 在真栈上三端运行通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#6、AC#10 通过；步骤二（作者一侧的检测与回到主干）与步骤三（搬迁）进行中
@@ -37,11 +34,14 @@
 - [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)：三步都已实现：历史页每行的合并人、来源分支与记录数（新读取函数 `admin_commit_change_counts`，一份迁移）、尚未拉取标记、位置选择器与分支的版本；两个版本的净差异对比；纯本机恢复（确认框、仅在此设备的新分支、失败回退与中途被打断的清理）；「我的修改」页的历史页签。单测与真库集成测试通过，三端用例 `e2e/shell/version-history.spec.ts` 在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#11 通过，AC#12 有已拍板的偏差（保持现状，见故事证据：分叉时分支版本留在待拉取、进「需要处理」）；旧用例 `collaboration.spec.ts` 的两条恢复用例待改到新入口
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现：服务端与客户端共用一份合并条件规则（不改行为），契约测试逐状态比对清单的第一项未满足条件与服务端拒绝码、钉住核对顺序；批准由服务端归入阶段、批准的门、「后续阶段可以审核了」通知与撤销阻塞意见的回避；一屏布局、合并条件清单与结论动作、改动上评论与被提及、被退回修改、已合并三类通知。真栈三端用例与 PostgreSQL 集成层、边缘函数包复跑通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#2、AC#4、AC#8 通过，AC#3 场景一等 ADMIN-US-254，第 3 步（批准并合并与自动合并，AC#5、AC#6）未开始，AC#9（只用键盘与读屏）待补浏览器用例
 - [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)：对照表与证据入口校验已随产品根 `test` 运行；登记的全部证据入口通过待全栈用例三端复验
+- [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)：服务端写入、主干判定、读面与客户端追溯已实现；三端全栈用例 18 条通过（2026-12-04），AC#1～AC#5、AC#8、AC#9 通过；AC#6、AC#7 只有服务端层证据
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入
 
-## 待评审（0 条）
+## 待评审（3 条）
 
-当前没有待评审的故事。
+- [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)：三步都已实现：首次载入的进度页、续传与存储写不下；离线浏览（预取懒加载路由、按应用版本分代的离线缓存与就绪标记、清单落盘、需要联网的说明）；D-28 移除「从本机数据导入…」，导入验收（AC#5～AC#8）改为三端共用的移除回归 `local-import-removed.spec.ts`。AC#9、AC#10 有单测与集成证据，其余三端用例已在全栈入口运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#13 通过
+- [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)：「还不是成员」页的说明、工作台实体页的空态（三端；D-28 后没有导入入口）与首次保存、首次推送、首次拉取三条说明已实现并有单测；三端浏览器用例 `e2e/shell/first-use.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#8 通过。
+- [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)：补上两处缺口（升级后首次载入切回原来激活的分支；找回的旧任务分支在云端我名下时记为已登记、名称取云端），内核与控制器两层单测（`src/client/upgrade.spec.ts`）与 README 升级说明已完成；三端浏览器用例 `e2e/shell/upgrade-existing.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#5 通过
 
 ## 按 Epic 索引
 
@@ -111,8 +111,8 @@
 
 - 🚧 [ADMIN-US-237 进入共享工作台、路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)
 - 🚧 [ADMIN-US-238 工作台的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)
-- ✅ [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)
-- ✅ [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)
+- 👀 [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)
+- 👀 [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)
 - ⬜ [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)
 - ⬜ [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)
 - ⬜ [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)
@@ -129,7 +129,7 @@
 
 - 🚧 [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
 - 🚧 [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
-- ✅ [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
+- 👀 [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - 🚧 [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - ⬜ [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
 - ⬜ [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
@@ -147,7 +147,7 @@
 - 🚧 [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
 - 🚧 [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
 - ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)（价值待证）
-- ⬜ [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)
+- 🚧 [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)
 - ⬜ [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
 
 ### ADMIN-EPIC-010 本机工作台库下线

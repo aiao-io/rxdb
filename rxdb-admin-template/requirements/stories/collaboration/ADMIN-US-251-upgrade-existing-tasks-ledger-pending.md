@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-251
 title: 升级后存量分支与变更请求照常可用
-status: Done
+status: In Review
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29

@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-235
 title: 合并之后的本机落地
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
