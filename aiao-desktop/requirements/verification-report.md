@@ -240,6 +240,8 @@ Chromium 经回环配对网关连接 Docker Linux。远程和本地标签并存�
 
 SQLite 启动探测改为一次读取表和列，避免逐表往返 Worker。六轮交替样本的冷启动中位数从 2989.5 ms 降至 2920 ms。产品回归同机运行时，另测 30 轮冷启动 P95 为 3425 ms。定向单测、存储故障、双标签和中断恢复通过。Chromium 与 WebKit 的 Finder 和原生安全策略也通过。冷启动门槛待独立复测。[构建摘要及原始样本](evidence/2026-12-03/sqlite-startup-schema-batch.json)
 
+2026-12-04 独立复测（采样期间无并发回归）：同一固定产物按标准口径 30 轮冷启动 P95 **2988 ms**（≤ 3000 ms 门槛）、30 轮热打开 P95 **59 ms**，A07 冷启动门槛达成。[原始样本](evidence/2026-12-04/launch-latency.json)
+
 ## 2026-12-03 OPFS 打开回归
 
 全仓串行校验在 React 的 US-221 用例稳定复现数据库打开失败。SQLite VFS 的等待超时后，共用重试逻辑会在剩余退避时间内检查同步句柄，确认释放后重开一次。占用持续时保留库名和 SQLite 原始错误。共有逻辑 18 项、Wasm 22 项及 React、Vue 各两项端到端用例通过。两个适配器包的 lint 与类型检查通过。[定向复现和复验](evidence/2026-12-03/opfs-open-contention-regression.json)

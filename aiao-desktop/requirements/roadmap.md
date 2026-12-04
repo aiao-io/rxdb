@@ -8,7 +8,7 @@
 
 1. **发布本次构建**：线上生产已是含 i18n 的构建（schema `2026112601`）；本次首屏体积收口（sqlite 适配器、Quick Look 与「显示简介」面板改为按需加载）尚未发布。发布按 [D-16](decisions.md#d-16发布到-cloudflare-pages一键发布命令) 的一键命令执行并做线上对账，需要用户放行。schema 未变，回滚目标的边界与 [US-106](stories/desktop/ADESK-US-106-database-upgrade-path.md) 的登记一致。
 2. **[US-108](stories/desktop/ADESK-US-108-accessibility.md) VoiceOver 实际播报**：只剩 AC#6 的人工验收（V01～V14），需要用户在真实 VoiceOver 下执行，按 2026-11-15 的指示延期。
-3. **A06 内置应用验收**已完成 B03～B07。B08 等待产品和全仓门禁，A07 继续缩短冷启动时间。[逐应用台账](plans/2026-11-17-builtin-workflows.md) · [自动完成计划](plans/2026-11-17-autonomous-completion.md)
+3. **A06 内置应用验收**已完成 B03～B08。A07 冷启动门槛 2026-12-04 达成（独立复测 P95 2988 ms）；A08 全仓门禁与 A09 证据复核继续。[逐应用台账](plans/2026-11-17-builtin-workflows.md) · [自动完成计划](plans/2026-11-17-autonomous-completion.md)
 4. **[远程编码](epics/ADESK-EPIC-006.md)**：US-213 阶段 A 已完成。下一步在真实授权设备上验收 US-210 的连接和 US-213 的恢复及延迟。
 5. **[Tauri 安装版](epics/ADESK-EPIC-005.md)**：引擎矩阵、签名渠道和设备证据来源待定，再按 US-010 → US-011 → US-012 推进。
 
