@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { auditActionsOf, auditCategories } from '../../src/client/audit-text.js';
-import { auditPath } from '../../src/client/audit-view.js';
+import { workbenchPath } from '../../src/client/space-directory.js';
 import { rolePresets } from '../../src/roles.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
@@ -45,6 +45,15 @@ import {
   uiLanguage
 } from '../support/index.js';
 import { expectNoRetiredTerms } from '../support/terms.js';
+
+/** 审计页的地址（与 `audit-view.ts` 的 `auditPath()` 同一拼法；不导入视图模块，免得整套用例加载时拉进画布表格依赖）。 */
+function auditPath(filter: { category?: string | null; actor?: string | null }): string {
+  const query = new URLSearchParams();
+  if (filter.category) query.set('category', filter.category);
+  if (filter.actor) query.set('actor', filter.actor);
+  const search = query.toString();
+  return search ? `${workbenchPath('audit')}?${search}` : workbenchPath('audit');
+}
 
 /**
  * 审计页（ADMIN-US-259 步骤一：页面与事件文案登记表；步骤二：服务端按类别与操作者筛选、筛选条件进地址、实时按当前筛选重读）的三端用例：
