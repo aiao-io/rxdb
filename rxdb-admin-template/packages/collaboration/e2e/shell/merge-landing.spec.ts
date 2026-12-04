@@ -402,14 +402,16 @@ test(
     const inconsistent = tPattern('「{v0}」的「{v1}」与本机主干不一致', { v0: '.+' }, { v1: t('名称') });
     await expect(mergedItem(page)).toContainText(new RegExp(inconsistent.source.slice(1, -1)));
     const actions = mergedItem(page).locator('[data-testid="attention-action"]');
-    await expect(actions).toHaveCount(2);
-    await expect(actions.nth(0)).toHaveAttribute('data-action', 'export');
-    await actions.nth(1).click();
+    // ADMIN-US-256 AC#7 给搬不动的条目加了「逐项选择后搬到新分支」，排在导出与放弃之前
+    await expect(actions).toHaveCount(3);
+    await expect(actions.nth(0)).toHaveAttribute('data-action', 'move-resolve');
+    await expect(actions.nth(1)).toHaveAttribute('data-action', 'export');
+    await actions.nth(2).click();
     const dialog = page.getByTestId('attention-discard-dialog');
     await expect(dialog.getByTestId('attention-discard-row')).toHaveCount(1);
     await dialog.getByTestId('attention-discard-cancel').click();
     await expectUnpushed(page, 1);
-    await actions.nth(1).click();
+    await actions.nth(2).click();
     await dialog.getByTestId('attention-discard-confirm').click();
     await expect(mergedItem(page)).toHaveCount(0, { timeout: 30_000 });
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');

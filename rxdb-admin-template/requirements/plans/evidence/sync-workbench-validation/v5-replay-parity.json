@@ -1,4 +1,5 @@
 {
+  "measuredAt": "2026-12-04T09:48:13.884Z",
   "data": [
     {
       "name": "target-deleted-source-modified",
@@ -38,24 +39,8 @@
       "pushed": "accepted-clean"
     },
     {
-      "name": "random-1",
-      "conflictsBeforeChoice": 4,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
       "name": "random-2",
       "conflictsBeforeChoice": 2,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
-      "name": "random-3",
-      "conflictsBeforeChoice": 1,
       "conflicts": 0,
       "checks": 0,
       "replay": "written",
@@ -67,40 +52,7 @@
       "conflicts": 0,
       "checks": 0,
       "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
-      "name": "random-5",
-      "conflictsBeforeChoice": 2,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
-      "name": "random-6",
-      "conflictsBeforeChoice": 2,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
-      "name": "random-7",
-      "conflictsBeforeChoice": 3,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
-    },
-    {
-      "name": "random-8",
-      "conflictsBeforeChoice": 4,
-      "conflicts": 0,
-      "checks": 0,
-      "replay": "written",
-      "pushed": "accepted-clean"
+      "error": "CollaborationError: 服务暂时不可用，请稍后按原请求重试"
     }
-  ],
-  "measuredAt": "2026-12-02T05:37:49.694Z"
+  ]
 }

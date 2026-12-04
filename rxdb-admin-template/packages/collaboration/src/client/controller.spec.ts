@@ -66,10 +66,32 @@ function teamDatabases() {
  * 已登录、选中团队并打开了自己的任务 `task` 的控制器。服务端是内存工作区（与 PostgreSQL 同一个引擎），下发接口经
  * {@link memoryDownload}；团队页、回执与数据模式的读取各有替身；团队库是内存桩，任务分支从共享分支根建出。
  */
-async function setup(coordinate?: SpaceCoordinator) {
+async function setup(coordinate?: SpaceCoordinator, opts: { readonly noDocument?: boolean } = {}) {
   vi.stubGlobal('navigator', { onLine: true });
   vi.stubGlobal('localStorage', browserStorage());
   vi.stubGlobal('sessionStorage', browserStorage());
+  if (!opts.noDocument) {
+    // 最小 document 桩：控制器在进入工作台后监听 visibilitychange（ADMIN-US-263 AC#4），用例经 dispatchEvent 驱动它
+    const documentListeners = new Map<string, Array<(event: Event) => void>>();
+    vi.stubGlobal('document', {
+      visibilityState: 'visible',
+      addEventListener: (type: string, fn: (event: Event) => void) => {
+        const list = documentListeners.get(type) ?? [];
+        list.push(fn);
+        documentListeners.set(type, list);
+      },
+      removeEventListener: (type: string, fn: (event: Event) => void) => {
+        documentListeners.set(
+          type,
+          (documentListeners.get(type) ?? []).filter(listener => listener !== fn)
+        );
+      },
+      dispatchEvent: (event: Event) => {
+        for (const fn of documentListeners.get(event.type) ?? []) fn(event);
+        return true;
+      }
+    });
+  }
   const storage = memoryStorage();
   const databases = teamDatabases();
   const ledger = new TaskLedger(storage);
@@ -206,8 +228,8 @@ function authFixture(userId = 'alice') {
   } as unknown as ReturnType<typeof createClient>);
   return { session, auth, channel, emit: (event: string, value: Session | null) => listener(event, value) };
 }
-async function initialized(userId = 'alice') {
-  const setupValue = await setup();
+async function initialized(userId = 'alice', opts: { readonly noDocument?: boolean } = {}) {
+  const setupValue = await setup(undefined, opts);
   const fixture = authFixture(userId);
   vi.spyOn(setupValue.controller.api, 'config').mockResolvedValue({
     supabaseUrl: 'http://auth.test',
@@ -2947,8 +2969,8 @@ type Listener = (message: Record<string, unknown>) => void;
  * 已登录并加入了团队频道的控制器：从假频道上取出 Broadcast、Presence 与状态回调，用例直接驱动它们，
  * 就像 Realtime 推来了失效通知、撤权事件、在线状态与连接状态变化。
  */
-async function joined() {
-  const value = await initialized();
+async function joined(opts: { readonly noDocument?: boolean } = {}) {
+  const value = await initialized('alice', opts);
   const { controller, channel } = value;
   await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
   const handler = (type: string, event: string) =>
@@ -3231,6 +3253,74 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     send.mockImplementation(async () => ({ taskId: 'task', head: pendingUpload(ledger).head }));
     await push(controller);
     expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
+  });
+  it('进入工作台后周期核对修订号：频道掉线也不停，落后即整页重读（ADMIN-US-263 AC#4：观察页不依赖单条信号）', async () => {
+    const ticks: Array<() => void> = [];
+    const interval = vi.spyOn(globalThis, 'setInterval').mockImplementation(fn => {
+      ticks.push(fn as () => void);
+      return 1 as never;
+    });
+    try {
+      const { controller, status, revision } = await joined();
+      const version = vi
+        .spyOn(controller.reader, 'version')
+        .mockResolvedValue({ revision: revision + 1, auditCount: 2, head: root });
+      const refresh = vi.spyOn(controller, 'refresh').mockResolvedValue();
+      status('LOST');
+      expect(ticks.length).toBeGreaterThan(0);
+      for (const tick of ticks) await tick();
+      expect(version).toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalled();
+    } finally {
+      interval.mockRestore();
+    }
+  });
+  it('页面回到前台立即核对修订号：隐藏时不读，可见且落后即整页重读（ADMIN-US-263 AC#4）', async () => {
+    const { controller, revision } = await joined();
+    const version = vi
+      .spyOn(controller.reader, 'version')
+      .mockResolvedValue({ revision: revision + 1, auditCount: 2, head: root });
+    const refresh = vi.spyOn(controller, 'refresh').mockResolvedValue();
+    const show = (value: string) => Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+    show('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(version).not.toHaveBeenCalled();
+    show('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(version).toHaveBeenCalled();
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+  it('频道被服务端关闭后重新加入：realtime-js 不会自动重订阅已关闭的频道，订阅成功照常上报在线状态（ADMIN-US-263 AC#4）', async () => {
+    const { controller, status, channel } = await joined();
+    const client = vi.mocked(createClient).mock.results.at(-1)!.value as {
+      channel: ReturnType<typeof vi.fn>;
+    };
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({
+      revision: controller.snapshot!.revision,
+      auditCount: 1,
+      head: root
+    });
+    expect(client.channel).toHaveBeenCalledTimes(1);
+    status('CLOSED');
+    expect(client.channel).toHaveBeenCalledTimes(2);
+    expect(channel.subscribe).toHaveBeenCalledTimes(2);
+    const resubscribed = channel.subscribe.mock.calls.at(-1)![0] as (value: string) => void;
+    resubscribed('SUBSCRIBED');
+    expect(channel.track).toHaveBeenCalled();
+  });
+  it('没有 document 的环境（Node）：周期核对照常挂、不监听 visibilitychange，dispose 不抛（ADMIN-US-263 AC#4）', async () => {
+    const ticks: Array<() => void> = [];
+    const interval = vi.spyOn(globalThis, 'setInterval').mockImplementation(fn => {
+      ticks.push(fn as () => void);
+      return 1 as never;
+    });
+    try {
+      const { controller } = await joined({ noDocument: true });
+      expect(ticks.length).toBeGreaterThan(0);
+      expect(() => controller.dispose()).not.toThrow();
+    } finally {
+      interval.mockRestore();
+    }
   });
 });
 

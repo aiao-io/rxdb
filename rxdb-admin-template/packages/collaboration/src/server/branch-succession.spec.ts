@@ -480,6 +480,10 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
         base: main,
         previousBase: root,
         originBase: root
+      },
+      snapshot: {
+        actor: 'o***@example.test',
+        branch: '调价'
       }
     });
     expect(JSON.stringify(event.details)).not.toContain('category-tiaojia');

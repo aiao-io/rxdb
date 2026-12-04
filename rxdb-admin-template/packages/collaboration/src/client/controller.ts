@@ -320,6 +320,11 @@ export class CollaborationController extends EventTarget {
   private draining?: Promise<void>;
   /** 实时频道当前是否已订阅；从已订阅变为异常时补齐一次，频道反复重试时不重复读取。 */
   private live = false;
+  /**
+   * 进入工作台后的周期修订号核对（ADMIN-US-263 AC#4）：观察页不依赖单条信号，错过广播或频道静默断线也能在下一轮补齐；
+   * 页面回到前台时也立即核对一次（见 {@link CollaborationController.onPageVisible}）。
+   */
+  private catchUpTimer?: ReturnType<typeof setInterval>;
   /** 本页的退出命令在途（ADMIN-US-272）：期间收到自己的撤权事件不当作被移出，由退出的结果锁定 */
   private leaving = false;
   /** 提交不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
@@ -651,6 +656,7 @@ export class CollaborationController extends EventTarget {
     this.resetContents();
     this.adopt(data);
     this.feed?.start(workspace, { userId: user.id, sessionId: this.sessionId });
+    this.startRevisionWatch();
     this.changed();
     await this.loadSpace(workspace, user, epoch);
   }
@@ -788,6 +794,7 @@ export class CollaborationController extends EventTarget {
     this.online = true;
     if (this.user && this.feed && !this.feed.active)
       this.feed.start(workspace, { userId: this.user.id, sessionId: this.sessionId });
+    this.startRevisionWatch();
     await this.refreshGrants(epoch);
     this.assertDraftAccess();
     this.changed();
@@ -1916,6 +1923,9 @@ export class CollaborationController extends EventTarget {
     this.disposed = true;
     this.generation++;
     this.authGeneration++;
+    clearInterval(this.catchUpTimer);
+    this.catchUpTimer = undefined;
+    this.visibility?.removeEventListener('visibilitychange', this.onPageVisible);
     this.feed?.stop();
     this.resetContents();
     this.closeTask();
@@ -2471,6 +2481,10 @@ export class CollaborationController extends EventTarget {
     this.live = recovered;
     if (recovered && this.message === realtimeUnavailable) this.notify('');
     if (!recovered) this.notify(realtimeUnavailable, 'warning');
+    // 频道被服务端关闭后 realtime-js 不会自动重订阅已关闭的频道：重新加入一个（旧的被 start 里的 stop 撤销，迟到的回调一律丢弃）。
+    // 只在 CLOSED 时重启：订阅被拒是 CHANNEL_ERROR、加入超时是 TIMED_OUT，频道仍会随套接字重连自行重试，重启反而会空转
+    if (status === 'CLOSED' && this.workspace && this.user && this.feed)
+      this.feed.start(this.workspace, { userId: this.user.id, sessionId: this.sessionId });
     if (recovered || lost) void this.catchUp().catch(error => this.failure(error));
     this.changed();
   }
@@ -3081,6 +3095,33 @@ export class CollaborationController extends EventTarget {
   /** 全局会话的身份确认或变化了：跟随它（串行，后到的等前一个落定）。 */
   private readonly identityChanged = () => {
     void this.follow().catch(error => this.failure(error));
+  };
+  /**
+   * `visibilitychange` 的来源：浏览器里是 `document`，Node 环境没有。没有来源时只挂周期核对，
+   * 页面回到前台的立即核对无从监听（Node 也没有页面），`dispose` 同样不碰它——周期核对与浏览器无关，照常运行。
+   */
+  private get visibility(): (EventTarget & { readonly visibilityState?: string }) | undefined {
+    return typeof document === 'undefined' ? undefined : document;
+  }
+  /**
+   * 进入工作台后开始周期修订号核对（ADMIN-US-263 AC#4）：观察页不依赖单条信号，错过广播或频道静默断线也能在下一轮补齐；
+   * 只在第一次进入时建立，切换团队、断线期间照常运行，页面回到前台时另按 {@link CollaborationController.onPageVisible} 立即核对一次。
+   */
+  private startRevisionWatch(): void {
+    if (this.catchUpTimer) return;
+    this.catchUpTimer = setInterval(() => {
+      if (this.disposed) return;
+      void this.catchUp().catch(error => this.failure(error));
+    }, 10_000);
+    this.visibility?.addEventListener('visibilitychange', this.onPageVisible);
+  }
+  /**
+   * 页面回到前台立即按修订号核对一次（ADMIN-US-263 AC#4）：后台标签页的定时器会被浏览器节流，周期核对可能被压到很久之后，
+   * 回到前台时比等下一轮更快补齐错过的广播。
+   */
+  private readonly onPageVisible = () => {
+    if (!this.disposed && this.visibility?.visibilityState === 'visible')
+      void this.catchUp().catch(error => this.failure(error));
   };
   /**
    * 跟随全局会话的身份：没有身份即锁定（离线时说明要先联网验证）；换了账号先锁定原账号的本机上下文；

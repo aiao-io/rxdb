@@ -1402,9 +1402,9 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     await op({ type: 'upload', register: null, taskId: id, expectedHead: root, commits: [commit] });
     return commit.commitId;
   }
-  const comment = (prId: string, body: string) => ({
+  const comment = (prId: string, body: string, id = randomUUID()) => ({
     type: 'thread',
-    id: randomUUID(),
+    id,
     prId,
     candidateId: null,
     recordId: null,
@@ -1448,10 +1448,11 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await op({ type: 'pr', id: `pr-${id}`, taskId: id, title: id, description: '', target: 'shared' });
     const comments = await suspend(
       'pause_comment',
-      `NEW.action = 'thread' AND NEW.details->'details'->>'body' = 'slow'`
+      // 评论正文不在审计详情白名单里（ADMIN-US-259），挂起按讨论标识匹配
+      `NEW.action = 'thread' AND NEW.details->'details'->>'id' = 'comment-slow'`
     );
     try {
-      const slow = op(comment('pr-slow', 'slow'));
+      const slow = op(comment('pr-slow', 'slow', 'comment-slow'));
       await expect(outcomeWithin(slow, 300)).resolves.toBe('pending');
       // 别的 PR 上的评论立即完成；同一个 PR 上的评论排在 PR 行锁后面
       await expect(outcomeWithin(op(comment('pr-fast', 'fast')), 3000)).resolves.toBe('resolved');

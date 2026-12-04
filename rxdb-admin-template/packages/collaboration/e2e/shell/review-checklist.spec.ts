@@ -23,8 +23,8 @@ import {
 } from '../support/index.js';
 
 /**
- * 审核一屏完成（ADMIN-US-263 交付阶段第 1 步）的三端用例：一屏布局与离线（AC#1）、合并条件清单的四种状态（AC#2）、没有可以批准的成员
- * （AC#3 场景一）。三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`；界面文案经 `t()` 取，用户数据照旧写中文）。
+ * 审核一屏完成（ADMIN-US-263 交付阶段第 1 步）的三端用例：一屏布局与离线（AC#1）、合并条件清单的四种状态（AC#2）。「没有可以批准的成员」（AC#3
+ * 场景一）的前置要等 ADMIN-US-254 的第三类进排除名单，它的用例随 ADMIN-US-254 交付阶段的步骤二补上。三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`；界面文案经 `t()` 取，用户数据照旧写中文）。
  * 清单是 `merge-checklist`，每项是 `merge-condition`（`#merge-condition-<键>`，带 `data-condition` 与 `data-state`）；合并停用的原因在
  * `pr-merge-reason`（`data-code`），离线说明是 `pr-offline`。变更请求、冲突处理与审核经命令入口准备（与界面上的同一条命令），界面只验呈现。
  */
@@ -193,14 +193,19 @@ const condition = (page: Page, key: ConditionKey) => page.locator(`#merge-condit
 const reviewing = (title: string) => `${title} · ${t('待审核')}`;
 /** 别人的命令经实时通道到达停在页面上的人：整轮负载下超过默认的 5 秒。 */
 const live = { timeout: 20_000 };
-/** 页面（与协作区）没有横向滚动条。 */
+/** 页面（与协作区）没有横向滚动条。改视口后的重排是异步的：先等测量不再溢出，再等两帧复测，稳定才算数。 */
 async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() =>
-    [document.documentElement, ...document.querySelectorAll<HTMLElement>('.collaboration')].some(
-      node => node.scrollWidth > node.clientWidth
-    )
+  const overflow = () =>
+    page.evaluate(() =>
+      [document.documentElement, ...document.querySelectorAll<HTMLElement>('.collaboration')].some(
+        node => node.scrollWidth > node.clientWidth
+      )
+    );
+  await expect.poll(overflow, { timeout: 10_000 }).toBe(false);
+  await page.evaluate(
+    () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   );
-  expect(overflow).toBe(false);
+  expect(await overflow()).toBe(false);
 }
 
 test(
