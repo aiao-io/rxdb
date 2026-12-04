@@ -6,16 +6,16 @@
 
 ## 1. 实测结论（第 0 步已完成）
 
-| 项 | 实测结果 | 结论 |
-| --- | --- | --- |
-| npm `rx`（非 scoped） | 已被占：Reactive-Extensions `rx@4.1.0` | 非 scoped 名不可用，必须走 `@aiao/rx` |
-| npm `rxdb`（非 scoped） | 已被占：上游 `rxdb@17.6.0` | 同上 |
-| npm `rx-angular`（非 scoped） | 已被占（1.1.3） | 与 RxAngular 社区项目邻接，scoped 下无碍 |
-| npm `@aiao/rx` | **空闲** | 核心包新名可用 |
-| npm `@aiao/rxdb` | 现有发布 `0.0.28` | 旧名，发版后打 deprecated |
-| GitHub `github.com/rx` | 被占（另有账号） | 不影响（仓库在 aiao-io org 下） |
-| GitHub `aiao-io/rx` | **404，空闲** | 仓库改名目标可用（见待拍板 #1） |
-| GitHub 现状 | monorepo = `aiao-io/rxdb`（git remote 确认）；`aiao-io/rx` 空闲 | 已拍板：一并改名为 `aiao-io/rx` |
+| 项                            | 实测结果                                                        | 结论                                     |
+| ----------------------------- | --------------------------------------------------------------- | ---------------------------------------- |
+| npm `rx`（非 scoped）         | 已被占：Reactive-Extensions `rx@4.1.0`                          | 非 scoped 名不可用，必须走 `@aiao/rx`    |
+| npm `rxdb`（非 scoped）       | 已被占：上游 `rxdb@17.6.0`                                      | 同上                                     |
+| npm `rx-angular`（非 scoped） | 已被占（1.1.3）                                                 | 与 RxAngular 社区项目邻接，scoped 下无碍 |
+| npm `@aiao/rx`                | **空闲**                                                        | 核心包新名可用                           |
+| npm `@aiao/rxdb`              | 现有发布 `0.0.28`                                               | 旧名，发版后打 deprecated                |
+| GitHub `github.com/rx`        | 被占（另有账号）                                                | 不影响（仓库在 aiao-io org 下）          |
+| GitHub `aiao-io/rx`           | **404，空闲**                                                   | 仓库改名目标可用（见待拍板 #1）          |
+| GitHub 现状                   | monorepo = `aiao-io/rxdb`（git remote 确认）；`aiao-io/rx` 空闲 | 已拍板：一并改名为 `aiao-io/rx`          |
 
 **规模**：`packages/` 65 个目录中 59 个带 `rxdb` 前缀；`apps/` 34 个项目中 32 个带 `rxdb` 前缀。**合计 91 个包/nx 项目改名**，另有 `aiao-vscode`、`aiao-vscode-e2e` 只改内部 imports。
 
@@ -25,27 +25,27 @@
 
 前缀 `rxdb` → `rx`，纯机械替换，无例外：
 
-| 家族 | 旧 | 新 | 数量 |
-| --- | --- | --- | --- |
-| 核心 | `@aiao/rxdb` | `@aiao/rx` | 1 |
-| 适配器 | `@aiao/rxdb-adapter-*`（electron / encrypted / http / miniprogram / pglite / sqlite / sqlite-core / sqlite-wasm / sqliteai / supabase / tauri / wa-sqlite） | `@aiao/rx-adapter-*` | 12 |
-| Admin | `@aiao/rxdb-admin`（-angular / -react / -vue） | `@aiao/rx-admin*` | 4 |
-| 三框架绑定 | `@aiao/rxdb-angular` / `-react` / `-vue` | `@aiao/rx-angular` / `-react` / `-vue` | 3 |
-| 工具 | `@aiao/rxdb-client-generator` / `-devtools` / `-taro` / `-test` | `@aiao/rx-*` | 4 |
-| i18n | `@aiao/rxdb-i18n`（-angular / -react / -vue） | `@aiao/rx-i18n*` | 4 |
-| Model | `@aiao/rxdb-model`（-angular / -react / -vue） | `@aiao/rx-model*` | 4 |
-| 插件 | `@aiao/rxdb-plugin-*`（board×4 / graph / history / p2p / querycache / replay×4 / search×4 / storage / sync / tree×4 / working-tree×4 / workspace） | `@aiao/rx-plugin-*` | 27 |
+| 家族       | 旧                                                                                                                                                          | 新                                     | 数量 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---- |
+| 核心       | `@aiao/rxdb`                                                                                                                                                | `@aiao/rx`                             | 1    |
+| 适配器     | `@aiao/rxdb-adapter-*`（electron / encrypted / http / miniprogram / pglite / sqlite / sqlite-core / sqlite-wasm / sqliteai / supabase / tauri / wa-sqlite） | `@aiao/rx-adapter-*`                   | 12   |
+| Admin      | `@aiao/rxdb-admin`（-angular / -react / -vue）                                                                                                              | `@aiao/rx-admin*`                      | 4    |
+| 三框架绑定 | `@aiao/rxdb-angular` / `-react` / `-vue`                                                                                                                    | `@aiao/rx-angular` / `-react` / `-vue` | 3    |
+| 工具       | `@aiao/rxdb-client-generator` / `-devtools` / `-taro` / `-test`                                                                                             | `@aiao/rx-*`                           | 4    |
+| i18n       | `@aiao/rxdb-i18n`（-angular / -react / -vue）                                                                                                               | `@aiao/rx-i18n*`                       | 4    |
+| Model      | `@aiao/rxdb-model`（-angular / -react / -vue）                                                                                                              | `@aiao/rx-model*`                      | 4    |
+| 插件       | `@aiao/rxdb-plugin-*`（board×4 / graph / history / p2p / querycache / replay×4 / search×4 / storage / sync / tree×4 / working-tree×4 / workspace）          | `@aiao/rx-plugin-*`                    | 27   |
 
 **不动**：`@aiao/code-editor*`（4）、`@aiao/orbit`（1）、`@aiao/utils`（1）。
 
 apps/（nx 项目名与目录）：
 
-| 家族 | 旧 | 新 | 数量 |
-| --- | --- | --- | --- |
-| 演示 app | `dev-rxdb-*`（angular / board / electron / http / http-server / miniprogram 系 / p2p / react / supabase / tauri / vue，含全部 -e2e） | `dev-rx-*` | 24 |
-| Admin 模板 | `rxdb-admin-template-*`（三框架 + e2e） | `rx-admin-template-*` | 6 |
-| DevTools 扩展 | `rxdb-devtools-extension`（-e2e） | `rx-devtools-extension*` | 2 |
-| 不动 | `aiao-vscode`、`aiao-vscode-e2e` | 仅改内部 imports | 2 |
+| 家族          | 旧                                                                                                                                   | 新                       | 数量 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ | ---- |
+| 演示 app      | `dev-rxdb-*`（angular / board / electron / http / http-server / miniprogram 系 / p2p / react / supabase / tauri / vue，含全部 -e2e） | `dev-rx-*`               | 24   |
+| Admin 模板    | `rxdb-admin-template-*`（三框架 + e2e）                                                                                              | `rx-admin-template-*`    | 6    |
+| DevTools 扩展 | `rxdb-devtools-extension`（-e2e）                                                                                                    | `rx-devtools-extension*` | 2    |
+| 不动          | `aiao-vscode`、`aiao-vscode-e2e`                                                                                                     | 仅改内部 imports         | 2    |
 
 **API 不动**：Rx 前缀的类名、方法、导出保持原样——这是选 rx 的最大收益，否则换成任何其他名字都要面对"产品改名 + 全 API 改名"双重成本。
 
@@ -60,12 +60,14 @@ apps/（nx 项目名与目录）：
 ## 4. 分阶段执行
 
 ### 阶段 0：预备
+
 - [ ] 独立分支推进（不与当前分支的 overlay 工作混叠），走 PR 合并（main 受保护，必过 ci/gate）
 - [x] 拍板完成（2026-12-04，见 §6）
 - [ ] 跑一次 `pnpm test-all` 记录基线（已知旧失败单独留档，验收时对比）
 - [x] 上游已拍板冻结 merge、正式分线：阶段 0 做最后一次 origin/main 大同步，之后上游只按需 cherry-pick
 
 ### 阶段 A：packages/ 重命名（依赖顺序，每族一提交一门禁）
+
 1. 核心 `rxdb` → `rx`
 2. 基础包：`rxdb-test`、`rxdb-model*`、`rxdb-client-generator`
 3. 三框架绑定：`rxdb-angular` / `rxdb-react` / `rxdb-vue`
@@ -73,27 +75,32 @@ apps/（nx 项目名与目录）：
 5. 插件全族（27 个）、`rxdb-admin*`、`rxdb-i18n*`、`rxdb-devtools`、`rxdb-taro`
 
 每族门禁：
+
 - `nx lint + test`（worktree 内先 `export NX_WORKSPACE_ROOT_PATH="$PWD" NX_DAEMON=false`）
 - 改核心导出后 **api-baseline 测试首跑失败属正常**（基线 diff 随提交更新）
 - **dist 依赖链**：rxdb-model-vue 单测吃 model 的 dist、board 绑定吃核心 dist、后端测试从 dist 取共享套件——改完核心先 `build` 再用 `--skip-nx-cache` 带依赖跑下游
 - 三框架族完成后跑 `tri-framework-check`
 
 ### 阶段 B：apps/ 与 nx 项目名
+
 - 32 个项目目录、project.json name、e2e 目标、imports
 - `aiao-vscode` / `aiao-vscode-e2e` 只改 imports
 - 门禁：`nx affected lint test build`
 
 ### 阶段 C：仓库级收尾
+
 - requirements/ 需求文档（含历史文档术语全量替换，纯措辞不改语义）、scripts/audit、CI workflows、README、CLAUDE.md / AGENTS.md
 - 数字生成物重算：`requirements --update`、`package-graph --update`（三份生成物一起提交）
 - `graphify update .`
 
 ### 阶段 D：文档站点与域名
+
 - website/ 引用与 api-docs 生成物（先跑 website:api-docs；check-doc-code 扫的是生成物）
 - 域名 `rxdb.aiao.io` → `rx.aiao.io`（DNS + 部署 + 旧域名 301 长期保留）
 - 所有包 `homepage` / `bugs` / `repository` 字段更新
 
 ### 阶段 E：发布切换
+
 - `@aiao/rx` 全系首发（npm 发布需浏览器 2FA，走用户终端的可重跑脚本；核对完整 packument shasum）
 - 旧 `@aiao/rxdb` 全系打 deprecation，文案指向新名（时点待拍板 #3）
 - 发版后必须打 `v<版本>` tag（规范）
