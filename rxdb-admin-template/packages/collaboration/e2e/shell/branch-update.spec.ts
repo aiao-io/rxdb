@@ -609,7 +609,13 @@ test.describe('更新前的历史与另一名成员（ADMIN-US-256 步骤三，A
         await expect(row.getByTestId('history-records')).toContainText(t('改了 {v0} 条记录', { v0: 1 }));
       }
       // 没有任何编辑入口：勾选、对比、恢复与拉取都不给，唯一的按钮是「关闭」
-      for (const testid of ['history-select', 'history-compare-bar', 'history-compare', 'history-restore', 'history-pull'])
+      for (const testid of [
+        'history-select',
+        'history-compare-bar',
+        'history-compare',
+        'history-restore',
+        'history-pull'
+      ])
         await expect(dialog.getByTestId(testid)).toHaveCount(0);
       const firstRow = versions.getByTestId('history-row').first();
       await firstRow.locator('summary').click();
@@ -658,7 +664,13 @@ test.describe('更新前的历史与另一名成员（ADMIN-US-256 步骤三，A
         taskId: original.id,
         expectedHead: original.head,
         commits: [
-          exchangeCommit(randomUUID(), original.head, fixture.accounts.editor.id, '绕过界面', insertCategory('绕过界面'))
+          exchangeCommit(
+            randomUUID(),
+            original.head,
+            fixture.accounts.editor.id,
+            '绕过界面',
+            insertCategory('绕过界面')
+          )
         ]
       });
       expect(upload.status, JSON.stringify(upload.body)).toBe(409);
@@ -949,8 +961,11 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
     bilingual,
     async ({ page, browser, baseURL }) => {
       // 注入点：确认之后、接替登记发出时网络中断——命令入口的请求在发出即断（服务端收不到），自动重发 4 次全部断在发出时
-      const { fixture, original } = await updateWithInjection(page, browser, baseURL, context =>
-        void context.route(commandEntry, route => route.abort('internetdisconnected'))
+      const { fixture, original } = await updateWithInjection(
+        page,
+        browser,
+        baseURL,
+        context => void context.route(commandEntry, route => route.abort('internetdisconnected'))
       );
       // 服务端确实没有收到：云端没有新分支
       expect(
@@ -979,10 +994,9 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
       await reopened.context().setOffline(true);
       await expect(reopened.getByTestId('sync-status')).toHaveText(t('离线'));
       await reopened.context().setOffline(false);
-      await expect(uncertain).toContainText(
-        t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('更新分支') }),
-        { timeout: 30_000 }
-      );
+      await expect(uncertain).toContainText(t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('更新分支') }), {
+        timeout: 30_000
+      });
       expect(commands()).toBe(0);
       // 点「重试」：按原幂等键从本机库重新导出同一个版本发出，完成后与 AC#1 相同
       await actionOf(reopened, 'uncertain', 'retry').click();
@@ -1024,8 +1038,11 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
     async ({ page, browser, baseURL }) => {
       // 注入点：确认之后、接替登记发出时回应丢失——请求照常转发、服务端接受并生效，浏览器却收不到回执（连接被重置），
       // 自动重发 4 次全部如此，之后记下待确认记录
-      const { fixture, original } = await updateWithInjection(page, browser, baseURL, context =>
-        void loseReceipts(context, 4)
+      const { fixture, original } = await updateWithInjection(
+        page,
+        browser,
+        baseURL,
+        context => void loseReceipts(context, 4)
       );
       // 服务端已接受：云端已有接替分支（以最新主干为起点、只有 1 个版本），原分支已被接替
       const [successor] = await rows<{ id: string; base: string; head: string }>(
@@ -1098,90 +1115,89 @@ test.describe('已合并分支上搬不动的修改（ADMIN-US-256 步骤三，A
     await mergerSide.context.close();
   }
 
-  test(
-    '已合并分支上搬不动的修改：逐项选择后搬到新分支（AC#7）',
-    bilingual,
-    async ({ page, browser, baseURL }) => {
-      const fixture = await roleFixture(page.request, 0, 'none');
-      const { editor, admin } = fixture.accounts;
-      const shared = randomUUID();
-      const adminContext = await accountContext(browser, baseURL, admin);
-      await mergedElsewhere(adminContext.page, fixture, admin.id, '办公用品', insertCategory('办公用品', shared));
-      await login(page, editor);
-      await enterWorkbench(page);
-      await pullBranch(page);
-      await createTask(page, '调价');
-      await createRecord(page, '资产分类', { 分类名: '已推送的' });
-      await pushBranch(page);
-      await createPr(page);
-      // 我在分支上改「办公用品」的名称、另加一条，都不推送；管理员在主干上把同一字段改成了别的
-      await editRecord(page, '资产分类', ['name', '办公用品'], { 分类名: ['办公用品', '编辑者改的'] });
-      await createRecord(page, '资产分类', { 分类名: '未推送的' });
-      await expectUnpushed(page, 2);
-      await mergedElsewhere(adminContext.page, fixture, admin.id, '改名', renameCategory(shared, '办公用品', '管理员改的'));
-      await adminContext.context.close();
-      await mergeRequest(page, browser, baseURL, fixture, '调价');
-      const gate = page.getByTestId('space-gate');
-      await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
-      await gate.getByTestId('merged-gate-pull').click();
-      await expect(gate).toHaveCount(0);
-      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
-      await expectUnpushed(page, 2);
-      await openMyChanges(page);
-      const item = itemOf(page, 'merged');
-      await expect(item).toHaveAttribute('data-subkind', 'blocked', { timeout: 30_000 });
-      const before = await state(page, fixture, fixture.workbench);
-      // 搬不动的条目多一条出路「逐项选择后搬到新分支」，排在导出与放弃之前
-      const actions = item.locator('[data-testid="attention-action"]');
-      await expect(actions).toHaveCount(3);
-      await expect(actions.nth(0)).toHaveAttribute('data-action', 'move-resolve');
-      await expect(actions.nth(1)).toHaveAttribute('data-action', 'export');
-      await expect(actions.nth(2)).toHaveAttribute('data-action', 'discard');
-      // 先取消一次：零变化，条目与三条出路都在
-      await actions.nth(0).click();
-      const conflicts = moveConflicts(page, 'main');
-      await expect(conflicts).toBeVisible();
-      await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
-      await expect(conflicts.getByTestId('conflict-item').first()).toHaveAttribute(
-        'data-conflict-key',
-        `${shared}/name`
-      );
-      await conflicts.getByTestId('conflict-cancel').click();
-      await expect(conflicts).toHaveCount(0);
-      await expect(item).toBeVisible();
-      await expectUnpushed(page, 2);
-      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
-      // 再进入，选「用我的」并确认
-      await actions.nth(0).click();
-      await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
-      await conflicts.getByTestId('conflict-item').first().getByTestId('conflict-use-source').check();
-      await expect(conflicts.getByTestId('conflict-confirm-reason')).toHaveCount(0);
-      await conflicts.getByTestId('conflict-confirm').click();
-      await expect(conflicts).toHaveCount(0);
-      const moved = t('{v0}（合并后的修改）', { v0: '调价' });
-      const result = myChanges(page).getByTestId('attention-result');
-      await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
-      await expect(result).toHaveText(t('已把 {v0} 项修改搬到分支「{v1}」', { v0: 2, v1: moved }));
-      // 条目消失；2 项修改出现在一条以最新主干为起点、仅在此设备的新分支上，列表是最新主干加这 2 项修改
-      await expect(item).toHaveCount(0, { timeout: 30_000 });
-      await expect(attentionCount(page)).toHaveCount(0);
-      await expect(branchChip(page)).toContainText(moved);
-      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
-      await expectUnpushed(page, 2);
-      await expectList(page, '资产分类', 'name', ['编辑者改的', '已推送的', '未推送的']);
-      // 已合并的分支与它的变更请求不变，云端没有登记任何接替
-      const after = await state(page, fixture, fixture.workbench);
-      expect(after.tasks.map(task => ({ id: task.id, head: task.head }))).toEqual(
-        before.tasks.map(task => ({ id: task.id, head: task.head }))
-      );
-      expect(after.prs.filter(pr => pr.title === '调价')).toHaveLength(1);
-      expect(
-        await rows<{ id: string }>(
-          page,
-          fixture,
-          `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
-        )
-      ).toEqual([]);
-    }
-  );
+  test('已合并分支上搬不动的修改：逐项选择后搬到新分支（AC#7）', bilingual, async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { editor, admin } = fixture.accounts;
+    const shared = randomUUID();
+    const adminContext = await accountContext(browser, baseURL, admin);
+    await mergedElsewhere(adminContext.page, fixture, admin.id, '办公用品', insertCategory('办公用品', shared));
+    await login(page, editor);
+    await enterWorkbench(page);
+    await pullBranch(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '已推送的' });
+    await pushBranch(page);
+    await createPr(page);
+    // 我在分支上改「办公用品」的名称、另加一条，都不推送；管理员在主干上把同一字段改成了别的
+    await editRecord(page, '资产分类', ['name', '办公用品'], { 分类名: ['办公用品', '编辑者改的'] });
+    await createRecord(page, '资产分类', { 分类名: '未推送的' });
+    await expectUnpushed(page, 2);
+    await mergedElsewhere(
+      adminContext.page,
+      fixture,
+      admin.id,
+      '改名',
+      renameCategory(shared, '办公用品', '管理员改的')
+    );
+    await adminContext.context.close();
+    await mergeRequest(page, browser, baseURL, fixture, '调价');
+    const gate = page.getByTestId('space-gate');
+    await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+    await gate.getByTestId('merged-gate-pull').click();
+    await expect(gate).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+    await expectUnpushed(page, 2);
+    await openMyChanges(page);
+    const item = itemOf(page, 'merged');
+    await expect(item).toHaveAttribute('data-subkind', 'blocked', { timeout: 30_000 });
+    const before = await state(page, fixture, fixture.workbench);
+    // 搬不动的条目多一条出路「逐项选择后搬到新分支」，排在导出与放弃之前
+    const actions = item.locator('[data-testid="attention-action"]');
+    await expect(actions).toHaveCount(3);
+    await expect(actions.nth(0)).toHaveAttribute('data-action', 'move-resolve');
+    await expect(actions.nth(1)).toHaveAttribute('data-action', 'export');
+    await expect(actions.nth(2)).toHaveAttribute('data-action', 'discard');
+    // 先取消一次：零变化，条目与三条出路都在
+    await actions.nth(0).click();
+    const conflicts = moveConflicts(page, 'main');
+    await expect(conflicts).toBeVisible();
+    await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
+    await expect(conflicts.getByTestId('conflict-item').first()).toHaveAttribute('data-conflict-key', `${shared}/name`);
+    await conflicts.getByTestId('conflict-cancel').click();
+    await expect(conflicts).toHaveCount(0);
+    await expect(item).toBeVisible();
+    await expectUnpushed(page, 2);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
+    // 再进入，选「用我的」并确认
+    await actions.nth(0).click();
+    await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
+    await conflicts.getByTestId('conflict-item').first().getByTestId('conflict-use-source').check();
+    await expect(conflicts.getByTestId('conflict-confirm-reason')).toHaveCount(0);
+    await conflicts.getByTestId('conflict-confirm').click();
+    await expect(conflicts).toHaveCount(0);
+    const moved = t('{v0}（合并后的修改）', { v0: '调价' });
+    const result = myChanges(page).getByTestId('attention-result');
+    await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+    await expect(result).toHaveText(t('已把 {v0} 项修改搬到分支「{v1}」', { v0: 2, v1: moved }));
+    // 条目消失；2 项修改出现在一条以最新主干为起点、仅在此设备的新分支上，列表是最新主干加这 2 项修改
+    await expect(item).toHaveCount(0, { timeout: 30_000 });
+    await expect(attentionCount(page)).toHaveCount(0);
+    await expect(branchChip(page)).toContainText(moved);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
+    await expectUnpushed(page, 2);
+    await expectList(page, '资产分类', 'name', ['编辑者改的', '已推送的', '未推送的']);
+    // 已合并的分支与它的变更请求不变，云端没有登记任何接替
+    const after = await state(page, fixture, fixture.workbench);
+    expect(after.tasks.map(task => ({ id: task.id, head: task.head }))).toEqual(
+      before.tasks.map(task => ({ id: task.id, head: task.head }))
+    );
+    expect(after.prs.filter(pr => pr.title === '调价')).toHaveLength(1);
+    expect(
+      await rows<{ id: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
+      )
+    ).toEqual([]);
+  });
 });

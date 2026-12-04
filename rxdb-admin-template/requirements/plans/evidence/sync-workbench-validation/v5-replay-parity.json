@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-04T09:48:13.884Z",
   "data": [
     {
       "name": "target-deleted-source-modified",
@@ -54,5 +53,6 @@
       "replay": "written",
       "error": "CollaborationError: 服务暂时不可用，请稍后按原请求重试"
     }
-  ]
+  ],
+  "measuredAt": "2026-12-04T09:48:13.884Z"
 }
