@@ -87,9 +87,14 @@ const progress = (approved: number, done: boolean) =>
   done ?
     t('{v0}：已满足（已有 {v1} 人）', { v0: '审核', v1: approved })
   : t('{v0}：已有 {v1} 人，还差 {v2} 人', { v0: '审核', v1: approved, v2: 1 - approved });
-/** 合并预览的冲突数与检查错误数那一行。 */
+/** 合并条件清单上冲突与检查两项（ADMIN-US-263）：没有时为已满足，有时写明处数与项数。 */
 const issueCounts = (page: Page, conflicts: number, checks: number) =>
-  page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: conflicts, v1: checks }), { exact: true });
+  page
+    .getByTestId('merge-checklist')
+    .filter({ has: page.locator(`#merge-condition-conflicts[data-state="${conflicts ? 'unmet' : 'met'}"]`) })
+    .filter({ has: page.locator(`#merge-condition-checks[data-state="${checks ? 'unmet' : 'met'}"]`) })
+    .filter({ hasText: conflicts ? t('还有 {v0} 处未解决的冲突', { v0: conflicts }) : t('没有未解决的冲突') })
+    .filter({ hasText: checks ? t('{v0} 项检查未通过', { v0: checks }) : t('检查全部通过') });
 /** 作者送审（经分支菜单里的主动作，送审时服务端即生成合并预览，ADMIN-US-262），等它进入审核中、检查通过。 */
 async function submit(page: Page, title: string) {
   await createPr(page);
@@ -181,11 +186,11 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
   await expect(summary).toContainText('合并：调价');
   await expect(summary).toContainText(`合并人：${merger.email}`);
   await expect(summary).not.toContainText('Merge');
-  // 追溯：从主干版本打开对应的变更请求，停在「版本」页签，列出分支上的 3 个版本与作者甲
+  // 追溯：从主干版本打开对应的变更请求，「版本与历史合并预览」展开着，列出分支上的 3 个版本与作者甲
   await summary.click();
   await item.getByRole('button', { name: '查看变更请求', exact: true }).click();
   await expect(yi).toHaveURL(new RegExp(`/changes/${pr.id}(\\?|$)`));
-  await expect(yi.getByRole('tab', { name: '版本', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(yi.getByTestId('pr-history')).toHaveJSProperty('open', true);
   for (const id of branch) await expect(yi.locator(`details[data-commit-id="${id}"]`)).toContainText(editor.email);
   // 审计：合并人乙，详情记下来源分支、合并时的来源头与合并预览
   const audit = after.audit.filter(event => event.action === 'merge').at(-1)!;

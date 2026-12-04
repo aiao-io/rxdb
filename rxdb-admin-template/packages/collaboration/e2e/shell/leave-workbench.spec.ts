@@ -371,7 +371,6 @@ test('退出之前先按原幂等键核对待确认请求（AC#4）：已被接�
     .getByRole('button', { name: new RegExp(requestId) })
     .first()
     .click();
-  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
   await page.getByLabel(t('新评论'), { exact: true }).fill('退出前的评论');
   await page.route(commandRoute, route => route.abort('internetdisconnected'));
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();

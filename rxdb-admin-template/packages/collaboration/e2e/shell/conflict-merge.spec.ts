@@ -47,17 +47,13 @@ test(
     // 作者打开自己的 PR：送审之后主干前进、有同字段冲突，分支所有者打开即重算出一份带冲突的合并预览，页面写明更新分支的出路
     await enterWorkbench(page);
     await openPr(page, `${baseline.pr.title} · ${t('待审核')}`);
-    await expect(
-      page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 1, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(page.locator('#merge-condition-conflicts')).toContainText(t('还有 {v0} 处未解决的冲突', { v0: 1 }));
     await expect(page.getByTestId('preview-outlet')).toHaveText(
-      t(
-        '合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式',
-        { v0: 1 }
-      )
+      t('合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式', {
+        v0: 1
+      })
     );
     // 三方合并预览列出这处冲突，选择之前批准与合并都不可用
-    await page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
     // 冲突在「处理冲突」对话框里逐项处理（ADMIN-US-255 步骤二）
     await page.getByTestId('conflict-open').click();
     const dialog = page.getByTestId('conflict-dialog');
@@ -67,16 +63,13 @@ test(
     await expect(page.getByTestId('pr-merge')).toHaveCount(0);
     await item.getByTestId('conflict-use-source').check();
     await dialog.getByTestId('conflict-confirm').click();
-    await expect(
-      page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 审核者打开同一 PR：没有改冲突取值的控件；批准当前候选
     await enterWorkbench(reviewerSide.page);
     await openPr(reviewerSide.page, `${baseline.pr.title} · ${t('待审核')}`);
-    await reviewerSide.page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
-    await expect(
-      reviewerSide.page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(reviewerSide.page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(reviewerSide.page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 审核者只能查看冲突：对话框里没有可改的控件与确认按钮（ADMIN-US-255 AC#8）
     const view = reviewerSide.page.getByTestId('conflict-open');
     await expect(view).toHaveText(t('查看冲突'));
@@ -92,7 +85,6 @@ test(
     // 合并者合并
     await enterWorkbench(mergerSide.page);
     await openPr(mergerSide.page, `${baseline.pr.title} · ${t('待审核')}`);
-    await mergerSide.page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
     await mergerSide.page.getByTestId('pr-merge').click();
     await expect
       .poll(async () => (await state(page, fixture, space)).prs.find(pr => pr.id === baseline.pr.id)?.candidateId)

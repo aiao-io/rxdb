@@ -207,7 +207,9 @@ const h = vi.hoisted(() => {
     /** 成员页拿到的应用内跳转（确认框里「去调整审批阶段」用，ADMIN-US-241）。 */
     membersNavigate: undefined as ((path: string) => void) | undefined,
     /** 主干保护页拿到的应用内跳转（合格审核者不足时的出路用，ADMIN-US-243）。 */
-    protectionNavigate: undefined as ((path: string) => void) | undefined
+    protectionNavigate: undefined as ((path: string) => void) | undefined,
+    /** 邀请页每次画出时拿到的入口参数（ADMIN-US-263 AC#3：从清单上的「邀请审核者」进入时把焦点放在角色下拉上）。 */
+    inviteOptions: [] as { focusRole?: boolean }[]
   };
 });
 type FakeController = InstanceType<typeof h.FakeController>;
@@ -254,7 +256,8 @@ vi.mock('./members-view.js', () => ({
 }));
 vi.mock('./invite-view.js', () => ({
   // 邀请页：放一个输入框与按钮，用来模拟用户在协作界面里打字、点按钮（D-28 之后实体页上方没有可输入的面板）
-  inviteView: () => {
+  inviteView: (_controller: unknown, _perform: unknown, options: { focusRole?: boolean }) => {
+    h.inviteOptions.push(options);
     const node = document.createElement('div');
     if (!h.state.sharedInput) return node;
     const input = document.createElement('input');
@@ -1486,6 +1489,19 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     expect(route.navigate).toHaveBeenLastCalledWith('/invite');
     prs.navigate('/protection');
     expect(route.navigate).toHaveBeenLastCalledWith('/protection');
+  });
+  it('从清单上的「邀请审核者」进入邀请页：这一次画出把焦点放在角色下拉上，之后的重绘与从别处进入都不移焦点（AC#3）', async () => {
+    const { controller, prs, route } = await inPullRequest();
+    h.inviteOptions.length = 0;
+    prs.navigate('/invite');
+    await settle();
+    expect(route.state.section).toBe('invite');
+    expect(h.inviteOptions.map(options => options.focusRole)).toEqual([true]);
+    controller.changed();
+    expect(h.inviteOptions.at(-1)?.focusRole).toBe(false);
+    route.go('/changes/p1');
+    route.go('/invite');
+    expect(h.inviteOptions.at(-1)?.focusRole).toBe(false);
   });
 });
 

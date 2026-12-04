@@ -94,9 +94,8 @@ test(
     await enterWorkbench(merger);
     await openPr(merger, `乙 · ${t('待审核')}`);
     // 送审时服务端已生成合并预览（ADMIN-US-262），打开即可合并
-    await expect(
-      merger.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(merger.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(merger.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     await merger.getByTestId('pr-merge').click();
     await expect(
       merger.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('已合并')}`, exact: true })

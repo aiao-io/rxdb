@@ -155,9 +155,8 @@ test(
     // 一次确认：推送一轮、紧接着送审，页面切到这条变更请求
     await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
     await expect(listed(page, `季度调价 · ${t('待审核')}`)).toBeVisible();
-    await expect(
-      page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     await expectUnpushed(page, 0);
     expect(await changeRequestsOf(page, fixture, '季度调价')).toHaveLength(1);
     await branchChip(page).click();
@@ -352,9 +351,8 @@ test(
     await openPr(page, `撤回再打开 · ${t('已关闭')}`);
     await page.getByTestId('change-request-reopen').click();
     await expect(listed(page, `撤回再打开 · ${t('待审核')}`)).toBeVisible(settled);
-    await expect(
-      page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     const reopened = await changeRequestsOf(page, fixture, '撤回再打开');
     expect(reopened.map(pr => pr.id)).toEqual([submitted.id]);
     expect(reopened[0].candidateId).not.toBeNull();
@@ -406,9 +404,8 @@ test(
     await expect(submitDialog(page).getByTestId('submit-dialog-description')).toHaveValue('原说明甲');
     await submitDialog(page).getByTestId('submit-dialog-confirm').click();
     await expect(listed(page, `原标题甲 · ${t('待审核')}`)).toBeVisible(settled);
-    await expect(
-      page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
+    await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+    await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     // 第二条撤回
     await openPr(page, `原标题乙 · ${t('未送审')}`);
     await page.getByTestId('change-request-withdraw').click();

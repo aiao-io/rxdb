@@ -88,10 +88,10 @@ async function submittedPr(author: Page, authorId: string, fixture: RoleFixture,
   return id;
 }
 
-/** 打开一条变更请求，等页签与审核区出现（入口的显隐在这之后才有意义）。 */
+/** 打开一条变更请求，等合并条件清单出现（入口的显隐在这之后才有意义；一屏，ADMIN-US-263）。 */
 async function openChangeRequest(page: Page, prId: string) {
   await page.goto(`/changes/${prId}`);
-  await expect(page.getByRole('tab', { name: t('检查'), exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('merge-checklist')).toBeVisible({ timeout: 20_000 });
 }
 
 /** 断言一个账号在侧栏、分支菜单与变更请求页上的入口与功能权限表逐项相符（变更请求由别人发起）。 */
@@ -105,7 +105,6 @@ async function expectEntries(page: Page, held: readonly Permission[], prId: stri
   // 撤销阻塞意见只在有阻塞意见时出现：用例都让审核者先退回修改
   for (const [testid, key] of prEntries)
     await expect(page.getByTestId(testid), testid).toHaveCount(allows(held, key) ? 1 : 0);
-  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
   await expect(page.getByTestId('pr-comment')).toHaveCount(allows(held, 'comment') ? 1 : 0);
   await expect(page.getByTestId('pr-comment-required')).toHaveCount(allows(held, 'mark-required') ? 1 : 0);
 }

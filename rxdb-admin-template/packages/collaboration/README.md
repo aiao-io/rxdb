@@ -326,6 +326,20 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - `pr-dismiss` 不对排除名单上的人渲染（只按这一条变更请求判定）；服务端 `dismiss` 按整条分支上未合并的变更请求判定，在任一条的名单上都以 `forbidden` 拒绝。
 - 「后续阶段可以审核了」的通知行带 `data-notice-kind="stage-ready"`。
 
+### 变更请求页一屏：合并条件清单、改动、讨论与版本（ADMIN-US-263 步骤三）
+
+变更请求页是一屏，没有页签（原来的「改动」「检查」「讨论」「版本」页签与它们的 `role="tab"` 都已去掉）。清单按 `src/merge-conditions.ts` 的
+`detailConditions()` 现算（顺序同服务端合并校验的 `mergeConditions()`，第一项未满足之后的各项为等待中），结论动作的停用原因取 `firstUnmet()`。
+
+- 布局：`pr-detail`（尺寸容器）、`pr-header`（标题卡）、`pr-changes`（改动）、`pr-discussions`（讨论）、`pr-history`（「版本与历史合并预览」，`<details>`，默认收起；从历史页打开时展开一次）。
+- 清单：`merge-checklist`，每一项 `merge-condition`（`id="merge-condition-<key>"`，带 `data-condition` 与 `data-state`：`met`、`unmet`、`waiting`），合并预览摘要 `pr-preview-summary`；已合并的变更请求只显示一行 `merge-checklist-merged`，没有逐项与结论动作。
+- 审批阶段的出路：`stage-approvers`（还能批准的人）、`stage-no-approver`（当前没有可以批准的成员）、`stage-outlet-invite`（「邀请审核者」，打开邀请页并把焦点放在角色下拉上）、`stage-outlet-protection`（「修改主干保护」）、`stage-admins`（可以联系的管理员）。
+- 离线：`pr-offline`（`role="status"`，`data-code="offline"`）；停用的结论与评论入口带 `data-disabled-reason="offline"`，以 `aria-describedby` 指向它，点击时焦点移到它上面。
+- 评论：改动里的 `change-comment`（带 `data-record-id`、`data-field`）与其下的 `change-composer`，提及成员的 `pr-mention`（fieldset，内含 `input[data-member-id]`），评论整条变更请求的 `pr-comment-form`，评论的保存与删除 `pr-comment-save`、`pr-comment-delete`。
+- 讨论：`thread-anchor`（讨论落在哪条记录、哪个字段）、`thread-locate`（「定位到改动」），讨论本身 `id="thread-<id>"`（`tabIndex = -1`，清单的「查看讨论」与通知打开时焦点移到它上面）。
+- 改动：检查未通过的标记 `diff-check-issue`（落在对应字段行上，不在改动字段里的落在记录行上），锚点 `id="diff:<key>:<record>[:<field>]"`。
+- 通知：被提及（`mentioned`，打开时定位到那条讨论）、被退回修改（`returned`）与已合并（`merged`）的通知行带对应的 `data-notice-kind`。
+
 ### 邀请落地卡片与邀请页的标识（ADMIN-US-245）
 
 落地卡片（`src/client/invitation-card.ts`，三端同一份原生 DOM）出现在「还不是成员」页与无权访问页（曾是成员、此设备留有锁定副本）的说明上方，已是成员时出现在落地页面的内容区上方；

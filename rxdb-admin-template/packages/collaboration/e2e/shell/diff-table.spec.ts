@@ -89,10 +89,9 @@ async function submitted(page: Page, fixture: RoleFixture, title: string, before
   return { title, checkCount: Number(result['checkCount']) };
 }
 
-/** 打开变更请求的「数据变更」页签，等差异表出现。 */
+/** 打开变更请求，等改动区块里的差异表出现（与清单同屏，ADMIN-US-263）。 */
 async function openChanges(page: Page, title: string) {
   await openPr(page, new RegExp(`^${title} · `));
-  await page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
   await expect(diff(page)).toBeVisible({ timeout: 20_000 });
 }
 
@@ -235,7 +234,6 @@ test(
     const { title, checkCount } = await submitted(page, fixture, '检查定位用例', main, branch);
     expect(checkCount).toBe(2);
     await openPr(page, new RegExp(`^${title} · `));
-    await page.getByRole('tab', { name: t('检查'), exact: true }).click();
     const checks = page.locator('[data-testid="preview-issue"][data-issue="check"]');
     await expect(checks).toHaveCount(2, { timeout: 20_000 });
     const unique = checks.filter({ hasText: t('名称必须唯一') });
@@ -247,9 +245,7 @@ test(
       for (const id of [kept, dup, printer, ev]) await expect(check).not.toContainText(id);
     }
     await unique.getByTestId('diff-check').click();
-    await expect(page.getByRole('tab', { name: t('数据变更'), exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(field(page, dup, 'name')).toHaveAttribute('data-highlighted', 'true');
-    await page.getByRole('tab', { name: t('检查'), exact: true }).click();
     await relation.getByTestId('diff-check').click();
     // 维护记录本身没改：照样列出、标未改动，关联字段被高亮，改后一侧写已删除的记录
     await expect(record(page, ev)).toHaveAttribute('data-change-kind', 'unchanged');

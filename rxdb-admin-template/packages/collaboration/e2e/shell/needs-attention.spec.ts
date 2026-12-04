@@ -325,8 +325,7 @@ test('结果不确定的推送只拦同一条分支：另一条分支照常推�
     .getByRole('button', { name: /分支甲/ })
     .first()
     .click();
-  // 变更请求默认打开「数据变更」页签，评论框在「讨论」页签上
-  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
+  // 变更请求一屏（ADMIN-US-263）：评论框就在讨论区块里
   await page.getByLabel(t('新评论'), { exact: true }).fill('看一下');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
   await expect(page.getByText('看一下', { exact: true }).first()).toBeVisible();

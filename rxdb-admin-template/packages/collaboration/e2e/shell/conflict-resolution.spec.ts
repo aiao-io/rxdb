@@ -25,7 +25,7 @@ import {
  * 冲突处理面板（ADMIN-US-255 步骤二：AC#3～AC#6、AC#8，AC#9 的三端与双语）的三端用例，中文与英文各一遍（`@bilingual`）。
  *
  * 主干的数据由管理员绕过界面一键合并进去（无需审核的工作台）；分支经命令入口推送，送审之前主干又改了同一批字段，送审生成的合并预览
- * 因此带冲突（与界面上的推送、送审同一条命令）。界面只验变更请求「数据变更」里的冲突处理：`conflict-open` 打开对话框
+ * 因此带冲突（与界面上的推送、送审同一条命令）。界面只验变更请求「改动」里的冲突处理：`conflict-open` 打开对话框
  * `conflict-dialog`，面板 `conflict-panel`，每处 `conflict-item`（`data-conflict-key`、`data-conflict-state`），选项
  * `conflict-use-source` / `conflict-use-target` / `conflict-custom`，手动填写 `conflict-custom-input`，批量 `conflict-rest-source` /
  * `conflict-rest-target`，进度 `conflict-progress`，确认 `conflict-confirm`。
@@ -117,10 +117,9 @@ async function values(page: Page, id: string, name: string) {
   const cells = diffRecord(page, id).locator(`[data-testid="diff-field"][data-field="${name}"] td`);
   return [await cells.nth(1).textContent(), await cells.nth(2).textContent()];
 }
-/** 打开变更请求的「数据变更」页签。 */
+/** 打开变更请求（改动区块与清单同屏，ADMIN-US-263）。 */
 async function openChanges(page: Page, title: string) {
   await openPr(page, new RegExp(`^${title} · `));
-  await page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
 }
 /** 打开冲突处理（或只读的查看冲突），交回对话框。 */
 async function openConflicts(page: Page) {
@@ -131,8 +130,14 @@ async function openConflicts(page: Page) {
 }
 const item = (dialog: Locator, key: string) =>
   dialog.locator(`[data-testid="conflict-item"][data-conflict-key="${key}"]`);
+/** 合并条件清单上冲突与检查两项（ADMIN-US-263）。 */
 const confirmIssues = (page: Page, conflicts: number, checks: number) =>
-  page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: conflicts, v1: checks }), { exact: true });
+  page
+    .getByTestId('merge-checklist')
+    .filter({ has: page.locator(`#merge-condition-conflicts[data-state="${conflicts ? 'unmet' : 'met'}"]`) })
+    .filter({ has: page.locator(`#merge-condition-checks[data-state="${checks ? 'unmet' : 'met'}"]`) })
+    .filter({ hasText: conflicts ? t('还有 {v0} 处未解决的冲突', { v0: conflicts }) : t('没有未解决的冲突') })
+    .filter({ hasText: checks ? t('{v0} 项检查未通过', { v0: checks }) : t('检查全部通过') });
 /** 英文界面里残留的中文：去掉用户录入的数据之后，文本里剩下的汉字片段。 */
 const untranslated = (text: string, data: readonly string[]) =>
   data.reduce((rest, value) => rest.split(value).join(' '), text).match(/[㐀-鿿]+/g) ?? [];

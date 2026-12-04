@@ -360,7 +360,6 @@ test(
     // 两条变更请求：草稿显示为「未送审」，待审核的照常可用，讨论还在
     await openPr(page, itemText('戊', t('未送审')));
     await openPr(page, itemText('己', t('待审核')));
-    await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
     await expect(page.getByTestId('space-page')).toContainText('数量再核对一下');
 
     // 在待审核那条的分支上取回并再推送：变更请求指向新版本，审核中不变

@@ -117,10 +117,9 @@ async function confirmMergeToMain(page: Page) {
   await expect(dialog).toHaveAttribute('data-mode', 'merge-to-main');
   await dialog.getByTestId('submit-dialog-confirm').click();
 }
-/** 在一条变更请求（缺省已关闭）上把唯一那条讨论标记已解决（「讨论」页签）。 */
+/** 在一条变更请求（缺省已关闭）上把唯一那条讨论标记已解决（讨论区块，与清单同屏）。 */
 async function resolveDiscussion(page: Page, title: string, status: '已关闭' | '待审核' = '已关闭') {
   await openPr(page, listed(title, status));
-  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
   const resolve = page.getByTestId('pr-resolve-thread');
   await expect(resolve).toHaveText(t('标记已解决'));
   // 已关闭的变更请求上只能处理讨论，不能回复

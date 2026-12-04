@@ -261,12 +261,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
   // 变更请求页写明本机还有几项未推送（ADMIN-US-262 AC#5）：本机打开着的分支与 ↑N 取同步工作台内核的；合并条件清单上缺人时的出路
   // 经应用路由打开「邀请成员」「主干保护」（ADMIN-US-263 AC#3）
+  /** 下一次画出「邀请成员」页时把焦点放在角色下拉上：从变更请求页清单上的「邀请审核者」进入（ADMIN-US-263 AC#3），画出一次即清掉。 */
+  let inviteFocusRole = false;
   const prs = new PullRequestView(
     controller,
     perform,
     render,
     disclosures,
-    path => options.route.navigate(path),
+    path => {
+      inviteFocusRole = path === workbenchPath('invite');
+      options.route.navigate(path);
+    },
     () => workbench.state.branch
   );
   /** 回到工作区并清掉 PR 的选中状态。 */
@@ -703,7 +708,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         }),
       notifications: () => notificationsView(controller, perform, openNotice),
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
-      invite: () => inviteView(controller, perform, { showMember }),
+      invite: () => {
+        const focusRole = inviteFocusRole;
+        inviteFocusRole = false;
+        return inviteView(controller, perform, { showMember, focusRole });
+      },
       invitations: () => invitationsView(controller, perform),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) })
     }[view as Exclude<CollaborationView, 'workspace' | 'my-changes'>]();

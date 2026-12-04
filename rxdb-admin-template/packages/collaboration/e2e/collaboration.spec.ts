@@ -144,12 +144,12 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     reviewPage.getByText(`退回修改：${fixture.reviewer.email} — 请先确认采购范围`, { exact: true })
   ).toBeVisible();
   // 退回修改不让预览过期：仍是送审时生成的那一份，不再手动生成（重新生成会换掉审核者看过的预览）
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  for (const tab of ['讨论', '版本', '检查', '数据变更']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
-    await expect(page.getByRole('tab', { name: tab, exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel', { name: tab, exact: true })).toBeVisible();
-  }
+  await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+  await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
+  // 一屏（ADMIN-US-263）：没有页签，清单、改动与讨论同屏，版本与历史合并预览收在可展开区里
+  await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
+  for (const testid of ['merge-checklist', 'pr-changes', 'pr-discussions', 'pr-history'])
+    await expect(page.getByTestId(testid), testid).toBeVisible();
 
   // 合并入口按未解除的退回修改停用、保留焦点并写明原因（ADMIN-US-262 AC#4），不再点了才由服务端拒绝
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
@@ -160,24 +160,28 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(reviewPage.getByTestId('pr-merge')).toHaveCount(0);
   await enterWorkbench(page);
   await openPr(page, '采购电脑 · 待审核');
-  await page.getByRole('tab', { name: '讨论', exact: true }).click();
   await fillSettled(page.getByLabel('新评论', { exact: true }), '请核对整单采购');
   await page.getByLabel('必须处理', { exact: true }).check();
-  await page.getByLabel('提及成员', { exact: true }).selectOption(fixture.reviewer.id);
+  // 提及改为多选（ADMIN-US-263 AC#8）
+  await page
+    .getByTestId('pr-comment-form')
+    .locator(`[data-testid="pr-mention"] input[data-member-id="${fixture.reviewer.id}"]`)
+    .check();
   await page.getByRole('button', { name: '发表评论', exact: true }).click();
   // 评论按作者分行显示：作者是成员邮箱，正文单独一段
   const adminComment = page.locator(`[data-author-id="${fixture.admin.id}"]`).filter({ hasText: '请核对整单采购' });
   await expect(adminComment).toContainText(fixture.admin.email);
   await expect(page.getByText('请核对整单采购', { exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: '数据变更', exact: true }).click();
   // 未解决的必须处理讨论同样让合并入口停用并写明原因（ADMIN-US-262 AC#4）
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('pr-merge-reason')).toHaveText('必须处理的讨论尚未解决');
   await checkUpdates(reviewPage);
-  // 通知分区里新的在上：最新一条是被提及的那条讨论，点开即切到 PR 的讨论页签
+  // 通知分区里新的在上：最新一条是被提及的那条讨论（ADMIN-US-263 的「被提及」），点开即定位到那条讨论
   await openView(reviewPage, '通知');
   await reviewPage.locator('.collaboration').getByRole('button').filter({ hasText: '采购电脑' }).first().click();
-  await expect(reviewPage.getByRole('tab', { name: '讨论', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(
+    reviewPage.getByTestId('pr-discussions').locator('[id^="thread-"]').filter({ hasText: '请核对整单采购' })
+  ).toBeInViewport();
   const adminText = reviewPage.getByText('请核对整单采购', { exact: true });
   await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('required');
   await expect(adminText).toBeVisible();
@@ -291,7 +295,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await pushBranch(page);
   await createPr(page);
   await expect(page.getByRole('button', { name: '级联删除预览 · 待审核', exact: true })).toBeVisible();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+  await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
   // 停留在变更请求页期间主干保护多了一个修订（ADMIN-US-262 步骤三）：预览待刷新，页面只标出待刷新并给出「刷新合并预览」，
   // 不自动重算、不换掉正在看的内容
   const [policy] = await rows<{ policy_version: number; policy_stages: unknown[] }>(
@@ -321,8 +326,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await refresh.click();
   await expect(page.getByText('服务暂时不可用，请稍后按原请求重试', { exact: true })).toBeVisible();
   // 刷新失败不影响送审时生成的那一份，也不循环重试：页面仍是待刷新与「刷新合并预览」
-  await page.getByRole('tab', { name: '检查', exact: true }).click();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  // 合并预览一项仍写着送审时那一份、待刷新（预览不是当前的时候冲突与检查两项为等待中）
+  await expect(page.getByTestId('pr-preview-summary')).toHaveText(/ · 预览待刷新$/);
   await expect(refresh).toBeVisible();
   // 结果不确定的请求是「我的修改」页需要处理里的一条（ADMIN-US-232）：在条目上按原幂等键重试，再回到变更请求
   await openView(page, '我的修改');
@@ -330,14 +335,13 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await uncertain.locator('[data-testid="attention-action"][data-action="retry"]').click();
   await expect(uncertain).toHaveCount(0);
   await page.goBack();
-  await page.getByRole('tab', { name: '检查', exact: true }).click();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+  await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
   await expect(page.getByText(/ · 当前版本$/)).toBeVisible();
   await expect(page.getByTestId('preview-refresh')).toHaveCount(0);
   expect(candidateRequests).toHaveLength(2);
   expect(candidateRequests[1]).toBe(candidateRequests[0]);
-  await page.getByRole('tab', { name: '数据变更', exact: true }).click();
-  const changes = page.getByRole('tabpanel', { name: '数据变更', exact: true });
+  const changes = page.getByTestId('pr-changes');
   await expect(changes).toContainText('工作站');
   await expect(changes).toContainText('安装系统');
   // 差异表按记录分组（ADMIN-US-255）：删除的三条记录各标「删除」
@@ -782,7 +786,6 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     await openPr(other, 'permission · 待审核');
   };
   await grants(['read']);
-  await other.getByRole('tab', { name: '讨论', exact: true }).click();
   for (const label of ['发表评论', '发送回复', '标记已解决', '批准当前合并预览', '合并到主干'])
     await expect(other.getByRole('button', { name: label, exact: true })).toHaveCount(0);
   // 只读：工作区没有「我的任务」与新建任务，也没有成员与权限分区
@@ -838,7 +841,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     (await api(other, fixture, { type: 'resolve_thread', threadId: 'thread', resolved: true, expectedRevision: 0 }))
       .status
   ).toBe(403);
-  /** 每项权限对应的界面入口：按钮与它所在的分区（PR 详情里的讨论页签，或工作区、成员与权限分区）。 */
+  /** 每项权限对应的界面入口：按钮与它所在的分区（PR 详情里的讨论区块，或工作区、成员与权限分区）。 */
   const buttons: Record<string, { label: string; where: () => Promise<void> }> = {
     edit: {
       label: '新建分支…',
@@ -847,7 +850,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
         await branchChip(other).click();
       }
     },
-    comment: { label: '发送回复', where: () => other.getByRole('tab', { name: '讨论', exact: true }).click() },
+    comment: { label: '发送回复', where: async () => undefined },
     review: { label: '批准当前合并预览', where: async () => undefined },
     manage: { label: '创建邀请链接', where: () => openView(other, '邀请成员') }
   };
@@ -862,7 +865,6 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     await act(other, fixture, operations[permission]);
   }
   await grants(['read', 'merge']);
-  await other.getByRole('tab', { name: '数据变更', exact: true }).click();
   await expect(other.getByTestId('pr-merge')).toBeVisible();
   expect((await api(other, fixture, operations['merge'])).status).toBe(409);
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
@@ -1047,7 +1049,6 @@ test('Broadcast 驱动刷新：他人的变更请求、成员、讨论与通知�
     page.locator('section').filter({ has: page.getByRole('heading', { name: '成员与权限', exact: true }) })
   ).toContainText(fixture.reviewer.email);
   await openPr(page, 'live · 待审核');
-  await page.getByRole('tab', { name: '讨论', exact: true }).click();
   await act(other, fixture, {
     type: 'thread',
     id: 'live-thread',
@@ -1183,7 +1184,6 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   await enterWorkbench(page);
   await preparePr(page, fixture, 'gap');
   await openPr(page, 'gap · 待审核');
-  await page.getByRole('tab', { name: '讨论', exact: true }).click();
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
@@ -1214,10 +1214,11 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
     required: false,
     mentions: []
   });
-  // 断线期间没有通知可收：页面停在断开前的版本，界面照常可用（切换页签不报错）
+  // 断线期间没有通知可收：页面停在断开前的版本，界面照常可用（展开、收起版本与历史合并预览不报错）
   const missed = page.getByText('断线期间的评论', { exact: true });
-  await page.getByRole('tab', { name: '版本', exact: true }).click();
-  await page.getByRole('tab', { name: '讨论', exact: true }).click();
+  const history = page.getByTestId('pr-history').locator(':scope > summary');
+  await history.click();
+  await history.click();
   await expect(missed).toHaveCount(0);
   blocked = false;
   // 频道重连成功后按修订号补齐：工作区行的修订号比手里的新，整页重读，漏掉的评论出现，不需要手动刷新
@@ -1371,7 +1372,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await createPr(page);
   await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 待审核$/ })).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
+  await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
   await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   const reviewContext = await browser.newContext({ baseURL });

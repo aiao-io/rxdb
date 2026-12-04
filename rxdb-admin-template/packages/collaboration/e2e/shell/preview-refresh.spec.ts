@@ -48,7 +48,7 @@ const staleMarker = (page: Page, prId: string, place: 'list' | 'page') =>
   page.locator(`[data-testid="preview-stale"][data-pr-id="${prId}"][data-place="${place}"]`);
 /** 预览待刷新时写明的下一步。 */
 const refreshNote = (page: Page) => page.getByTestId('preview-refresh-note');
-/** 审核区里合并预览那一行：「合并预览 … · 主干保护修订号 N · 当前版本」。 */
+/** 合并条件清单上合并预览一项里的那一行（`pr-preview-summary`）：「合并预览 … · 主干保护修订号 N · 当前版本」。 */
 const currentPreview = (page: Page) =>
   page.getByText(
     tPattern('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', { v0: '.+', v1: '\\d+' }, { v2: t('当前版本') })
@@ -58,14 +58,19 @@ const progress = (approved: number, done: boolean) =>
   done ?
     t('{v0}：已满足（已有 {v1} 人）', { v0: '审核', v1: approved })
   : t('{v0}：已有 {v1} 人，还差 {v2} 人', { v0: '审核', v1: approved, v2: 1 - approved });
-/** 合并预览的冲突数与检查错误数那一行。 */
+/** 合并条件清单上冲突与检查两项（ADMIN-US-263）：没有时为已满足，有时写明处数与项数。 */
 const issueCounts = (page: Page, conflicts: number, checks: number) =>
-  page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: conflicts, v1: checks }), { exact: true });
+  page
+    .getByTestId('merge-checklist')
+    .filter({ has: page.locator(`#merge-condition-conflicts[data-state="${conflicts ? 'unmet' : 'met'}"]`) })
+    .filter({ has: page.locator(`#merge-condition-checks[data-state="${checks ? 'unmet' : 'met'}"]`) })
+    .filter({ hasText: conflicts ? t('还有 {v0} 处未解决的冲突', { v0: conflicts }) : t('没有未解决的冲突') })
+    .filter({ hasText: checks ? t('{v0} 项检查未通过', { v0: checks }) : t('检查全部通过') });
 /** 变更请求列表与页面上「标题 · 待审核」那一项。 */
 const reviewing = (title: string) => `${title} · ${t('待审核')}`;
 /** 合并预览有冲突时页面写明的出路（`preview-outlet`）。 */
 const conflictOutlet = (count: number) =>
-  t('合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式', {
+  t('合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式', {
     v0: count
   });
 /** 一条资产分类（共同起点里没有它时是新增）。 */
@@ -327,14 +332,13 @@ test(
     });
     expect([early.status, early.body['error']]).toEqual([409, 'state']);
     expect((await previewsOf(page, fixture, request.id)).current).toBe(owned.current);
-    // 乙的页面随之换成这份带冲突的预览：批准停用并写明原因；检查页签用记录显示名与字段标签写明冲突在哪与出路
+    // 乙的页面随之换成这份带冲突的预览：批准停用并写明原因；清单的冲突一项用记录显示名与字段标签写明冲突在哪与出路
     await expect(yi.page.getByTestId('pr-approve-reason')).toHaveText(t('还有未解决的冲突'), { timeout: 20_000 });
-    await yi.page.getByRole('tab', { name: t('检查'), exact: true }).click();
     const issue = yi.page.locator('[data-testid="preview-issue"][data-issue="conflict"]');
     await expect(issue).toContainText(t('冲突：{v0}', { v0: `${name} · ${t('说明')}` }));
     await expect(issue).toContainText(
       t('出路：{v0}', {
-        v0: t('分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式')
+        v0: t('分支所有者更新分支，或由分支所有者、有合并权的成员在「改动」里逐项选择处理方式')
       })
     );
     for (const context of [reviewerSide, mergerSide]) await context.context.close();
@@ -462,11 +466,9 @@ test(
     );
     await expect(yi.page.getByTestId('pr-approve')).toHaveAttribute('aria-disabled', 'true');
     await expect(yi.page.getByTestId('pr-approve-reason')).toHaveText(t('还有未解决的冲突'));
-    await yi.page.getByRole('tab', { name: t('检查'), exact: true }).click();
     await expect(yi.page.locator('[data-testid="preview-issue"][data-issue="conflict"]')).toContainText(
       t('冲突：{v0}', { v0: `${name} · ${t('说明')}` })
     );
-    await yi.page.getByRole('tab', { name: t('讨论'), exact: true }).click();
     await expect(yi.page.getByTestId('pr-comment')).toBeVisible();
     // 合并者丙打开检查不通过的那一条：写明哪项检查不通过与出路，合并停用并写明原因
     await openPr(bing.page, reviewing(failing.title));
@@ -476,7 +478,6 @@ test(
     );
     await expect(bing.page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
     await expect(bing.page.getByTestId('pr-merge-reason')).toHaveText(t('最终结果检查未通过'));
-    await bing.page.getByRole('tab', { name: t('检查'), exact: true }).click();
     const check = bing.page.locator('[data-testid="preview-issue"][data-issue="check"]').first();
     await expect(check).toContainText(
       t('检查不通过：{v0}：{v1}', { v0: `${name} · ${t('名称')}`, v1: t('名称必须唯一') })
