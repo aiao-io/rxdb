@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/generators/entity-properties
  */
 
-import { EntityMetadata, EntityPropertyMetadata, PropertyType } from '@aiao/rxdb';
+import { EntityMetadata, EntityPropertyMetadata, PropertyType } from '@aiao/rx';
 import {
   getFlatMapInterfaceName,
   getKeyValueInterfaceProperties,
@@ -92,7 +92,7 @@ export const generateEntityProperties = ({
         rxdbNamedImports.add('UUID');
         break;
     }
-    // 空 schema 的 keyValue 声明成核心的 `KeyValue`（可空时是 `KeyValue | null`），要随 `@aiao/rxdb` 导入
+    // 空 schema 的 keyValue 声明成核心的 `KeyValue`（可空时是 `KeyValue | null`），要随 `@aiao/rx` 导入
     if (property.type === PropertyType.keyValue && getKeyValuePreciseType(property, metadata) === KEY_VALUE_TYPE) {
       rxdbNamedImports.add(KEY_VALUE_TYPE);
     }

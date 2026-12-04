@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rxdb';
+import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

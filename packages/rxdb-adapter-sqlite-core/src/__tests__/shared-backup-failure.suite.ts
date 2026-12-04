@@ -3,7 +3,7 @@
  *
  * 每条持久化目标上的失败都同时断言两件事：错误码对，且目标回到「从未恢复过」（没有任何对象、没有标记）。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from '../backup/sqlite-backup.interface.js';

@@ -1,6 +1,6 @@
 # RepositoryIdentifier
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L375)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L375)
 
 Repository identifier
 Uniquely identifies an entity type
@@ -13,7 +13,7 @@ Uniquely identifies an entity type
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L386)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L386)
 
 Entity name
 
@@ -31,7 +31,7 @@ Entity name
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L380)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L380)
 
 Entity namespace
 

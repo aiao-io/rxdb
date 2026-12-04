@@ -9,7 +9,7 @@
  * 并发覆盖同一 host 的其他窗口与共用数据根目录的其他 host 进程：谁先取得目标的独占权谁就拥有它，
  * 其余的恢复、清理与连接请求在独占期间一律被拒绝，且都不改动目标。
  */
-import { isRxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { isRxDBBackupError, type RxDB } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rxdb-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';

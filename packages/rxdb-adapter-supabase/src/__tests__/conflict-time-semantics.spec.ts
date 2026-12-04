@@ -6,7 +6,7 @@
  *
  * 实体经各自实例的 `entityManager` 读写：`new Todo()` 绑定全局实例，两个实例并存时会写错库。
  */
-import { getRxDBChangeEntityIdQueryValues, RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { getRxDBChangeEntityIdQueryValues, RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

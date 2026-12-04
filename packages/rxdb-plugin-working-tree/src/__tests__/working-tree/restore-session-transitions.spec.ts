@@ -31,7 +31,7 @@
  * 出发，只盯它怎么结束。
  */
 
-import { getEntityColumnName, getEntityMetadata } from '@aiao/rxdb';
+import { getEntityColumnName, getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { Commit } from '../../commit/commit.entity.js';

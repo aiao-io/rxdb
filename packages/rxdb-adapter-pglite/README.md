@@ -3,11 +3,11 @@
 Run PostgreSQL locally with PGlite. Use this adapter for PostgreSQL types and SQL semantics, or for a self-contained in-memory database in tests.
 
 ```sh
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-pglite rxjs
+pnpm add @aiao/rx @aiao/rxdb-adapter-pglite rxjs
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 
 const rxdb = new RxDB({

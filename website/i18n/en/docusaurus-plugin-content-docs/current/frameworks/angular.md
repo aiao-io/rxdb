@@ -5,7 +5,7 @@
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rxdb-angular
 ```
 
 ## Provide the database

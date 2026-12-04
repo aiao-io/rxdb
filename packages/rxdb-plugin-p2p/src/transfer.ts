@@ -1,6 +1,6 @@
 /** 分块直传、续传、多源与坏 peer 隔离。 */
 
-import { createSha256 } from '@aiao/rxdb';
+import { createSha256 } from '@aiao/rx';
 import { describeChunks, verifyChunk, type P2PChunkDescriptor, type P2PFileManifest } from './chunking.js';
 import { P2PTransferError } from './errors.js';
 import { isValidChunkRange, MAX_P2P_BUFFERED_CHUNKS } from './limits.js';

@@ -1,4 +1,4 @@
-import { EntityType } from '@aiao/rxdb';
+import { EntityType } from '@aiao/rx';
 import { FindNeighborsOptions, FindPathsOptions } from './graph-repository.interface.js';
 
 /**

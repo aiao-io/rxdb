@@ -7,7 +7,7 @@
  * QueryCache 实体记日志又从不进影子表集，正中这一条。
  */
 
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import { remove_all_triggers_sql } from '../../table/remove_trigger_sql.js';

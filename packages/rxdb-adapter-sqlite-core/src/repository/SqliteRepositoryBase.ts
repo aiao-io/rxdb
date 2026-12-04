@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityType, getEntityMetadata, getEntityStatus, RepositoryBase } from '@aiao/rxdb';
+import { EntityMetadata, EntityType, getEntityMetadata, getEntityStatus, RepositoryBase } from '@aiao/rx';
 import { find_by_row_ids_sql } from '../query/find_by_row_ids_sql.js';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { RowId, SqliteSuccessResult } from '../sqlite-core.interface.js';

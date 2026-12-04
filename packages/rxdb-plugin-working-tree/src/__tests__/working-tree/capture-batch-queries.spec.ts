@@ -22,7 +22,7 @@
  * 那种批次不该为了「先把状态行读出来备用」付一次 IO。
  */
 
-import { getEntityMetadata, RxDBBranch, uuid, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBBranch, uuid, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   captureChanges,

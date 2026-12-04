@@ -11,7 +11,7 @@
 - 当前清单检查通过只说明历史声明可读取，不说明下一次迁移发布已就绪。开发、测试、合入不受发布时点阻塞。
 - 发布前必须跑绿 `pnpm run release:preflight`；该入口会禁用 Nx 构建缓存重建全部发布包，并把全包校验结果绑定到待发布提交和产物，当前已接入两个手工入口，待受控 registry 验收。
 
-基线可用 `git show v0.0.28:packages/rxdb/src/system/migration.ts`、当前 `RXDB_SYSTEM_SCHEMA_VERSION` 与 `RXDB_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
+基线可用 `git show v0.0.28:packages/rx/src/system/migration.ts`、当前 `RXDB_SYSTEM_SCHEMA_VERSION` 与 `RXDB_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
 
 ## 开项：版本漂移
 
@@ -66,7 +66,7 @@ CHANGELOG 从 `v0.0.28` 起量。自动生成结果须人工复核：规范提�
 2. 推 tag、完成 npm 发布并核对产物后，再把 `release` 切到新 tag、重新生成，单独评审该登记变更。生成检查不自动判断是否选了最新发布。
 3. 删除仍在登记发布中的包时，先标 `retired: true` 保留投递边界；新登记已不含该包时，再删事实源条目。
 
-生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rxdb/skills/aiao-rxdb/SKILL.md`；站点只读取提交的生成物。
+生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rx/skills/aiao-rxdb/SKILL.md`；站点只读取提交的生成物。
 
 ## 桥接锚点定案
 

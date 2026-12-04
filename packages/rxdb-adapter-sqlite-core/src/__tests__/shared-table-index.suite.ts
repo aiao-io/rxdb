@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, WorktreeTableSet } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../index.js';
 import { create_table_sql } from '../index.js';

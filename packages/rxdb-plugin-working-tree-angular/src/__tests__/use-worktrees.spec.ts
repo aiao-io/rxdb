@@ -5,7 +5,7 @@
  * 与 React / Vue 的同名测试逐条对齐：同名方法、同名状态字段、同一组相位、同一个 `mounted`。
  * 只有容器形态不同 —— Angular 是 `Signal`。桩取自核心包的 `createWorktreeHookStubs()`。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDB } from '@aiao/rx';
 import { provideRxDB } from '@aiao/rxdb-angular';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rxdb-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rxdb-plugin-working-tree/testing';

@@ -8,7 +8,7 @@
  * 读远端、做清理都用 authenticated 客户端：service_role 没有 shop schema 的权限。日志行只能由 service_role 删，
  * 且只删本文件写下的那几个实体 id，不碰共用栈上别的数据。
  */
-import { Entity, EntityBase, PropertyType, RelationKind, RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind, RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

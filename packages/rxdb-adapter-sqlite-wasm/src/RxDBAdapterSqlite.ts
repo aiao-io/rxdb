@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   deleteIndexedDatabase,
   removeOpfsFiles,
@@ -113,7 +113,7 @@ export class RxDBAdapterSqlite extends RxDBAdapterSqliteBase {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterSqlite;
   }

@@ -1,4 +1,4 @@
-import { sha256Hex } from '@aiao/rxdb';
+import { sha256Hex } from '@aiao/rx';
 import { createP2PFileManifest, MAX_P2P_CHUNK_SIZE, type P2PFileManifest } from './chunking.js';
 import type { P2PPrincipal } from './session/identity.js';
 

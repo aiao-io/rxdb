@@ -4,7 +4,7 @@ sidebar_label: 'EntityMutationsOptions⟨T⟩'
 
 # EntityMutationsOptions`<T>`
 
-Defined in: [packages/rxdb/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.utils.ts#L452)
+Defined in: [packages/rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L452)
 
 Parameters of [getEntityMutations](../functions/getEntityMutations.md)
 
@@ -26,7 +26,7 @@ Previously it was not exported, and its fields were snake_case: `getEntityMutati
 needRemoveEntities: object[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.utils.ts#L461)
+Defined in: [packages/rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L461)
 
 Entities to be removed
 
@@ -42,6 +42,6 @@ Same source as getNeedRemoveEntities: it holds the Junctions on the other side o
 needSaveEntities: (InstanceType < T) > [];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.utils.ts#L454)
+Defined in: [packages/rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.utils.ts#L454)
 
 Entities to be written (whether each is an insert or an update is decided by its own [getEntityStatus](../functions/getEntityStatus.md))

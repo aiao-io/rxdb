@@ -47,7 +47,7 @@ const commonOptimizeExclude = [
   '@aiao/rxdb-test',
   '@aiao/rxdb-test/entities',
   '@aiao/rxdb-test/shop',
-  '@aiao/rxdb',
+  '@aiao/rx',
   '@aiao/rxdb-adapter-sqlite-core',
   '@aiao/utils',
   'comlink',
@@ -134,7 +134,7 @@ const coreAliases = [
   },
   {
     find: /^@aiao\/rxdb$/,
-    replacement: path.join(workspaceRoot, 'packages/rxdb/dist/index.js')
+    replacement: path.join(workspaceRoot, 'packages/rx/dist/index.js')
   },
   {
     find: /^@aiao\/utils$/,

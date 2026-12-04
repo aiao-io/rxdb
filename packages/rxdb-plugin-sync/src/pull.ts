@@ -18,7 +18,7 @@ import {
   SyncCompleteEvent,
   SyncErrorEvent,
   type SyncFailure
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BulkSyncOptions } from './bulk-sync.js';
 import { buildDependencyGraph, type DependencyGraph } from './dependency-graph.js';
 import { RxDBForeignKeyCycleError } from './foreign-key-cycle-error.js';

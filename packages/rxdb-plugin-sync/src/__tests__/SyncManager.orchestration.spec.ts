@@ -9,7 +9,7 @@
  * 本包要守的是**传过去的是不是原件**：选项与结果原样交出，两边的口径才不会漂。
  */
 
-import { RxDB, RxDBBranch, RxDBChange, RxDBError, RxDBPartialSyncError, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, RxDBBranch, RxDBChange, RxDBError, RxDBPartialSyncError, WorktreeTableSet } from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncManager } from '../SyncManager.js';

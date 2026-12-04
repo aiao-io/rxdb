@@ -9,7 +9,7 @@
  *
  * 这里两条都不抄：
  *
- * 1. **类型只从公开入口取。** `import from '@aiao/rxdb'`（推拉的契约形状）或 `'../../index.js'`
+ * 1. **类型只从公开入口取。** `import from '@aiao/rx'`（推拉的契约形状）或 `'../../index.js'`
  *    （本包的桶）——那正是消费者手上的路径。反过来从 `RxDB['syncManager']` 的方法签名
  *    `Parameters<...>` 反推是**不够**的：那样导出的类型换成另一份等价结构也照样绿，而用户
  *    `import type { BulkSyncOptions }` 拿到的是桶里那一份。所以这里具名导入、再拿签名去比它。
@@ -36,7 +36,7 @@ import type {
   RxDB,
   SyncRepositoryOptions,
   SyncRepositoryResult
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type {
   BulkSyncOptions,
   BulkSyncResult,

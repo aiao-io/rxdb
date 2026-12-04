@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryQueryExtensions⟨T⟩'
 
 # RepositoryQueryExtensions`<T>`
 
-Defined in: [packages/rxdb/src/repository/QueryManager.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.interface.ts#L75)
+Defined in: [packages/rx/src/repository/QueryManager.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L75)
 
 Query tasks appended by Repository plugins through module extension.
 
@@ -22,7 +22,7 @@ Query tasks appended by Repository plugins through module extension.
 readonly __extensionBrand: object;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.interface.ts#L76)
+Defined in: [packages/rx/src/repository/QueryManager.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.interface.ts#L76)
 
 #### entityType
 

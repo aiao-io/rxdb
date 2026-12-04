@@ -15,7 +15,7 @@ export default defineConfig(() => ({
       compilerOptions: {
         baseUrl: import.meta.dirname,
         paths: {
-          '@aiao/rxdb': ['../rxdb/src/index.ts'],
+          '@aiao/rx': ['../rxdb/src/index.ts'],
           '@aiao/utils': ['../utils/src/index.ts']
         }
       },
@@ -58,7 +58,7 @@ export default defineConfig(() => ({
     rolldownOptions: {
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
-      // 不打进库里的外部依赖。`@aiao/rxdb` 必须外置且理由比别的更硬：本包靠
+      // 不打进库里的外部依赖。`@aiao/rx` 必须外置且理由比别的更硬：本包靠
       // `setWorkingTreeCaptureHook()` 往核心的适配器基类上装运行时，内联一份核心进来，
       // 装上去的就是**另一个模块实例**的槽位，宿主那一份永远是 undefined。
       // `vitest` 同理——`./testing` 入口的断言必须登记到调用方那一个 vitest 实例上。
@@ -69,7 +69,7 @@ export default defineConfig(() => ({
       // 带了进来），而 `@aiao/utils` 不在本包的 dependencies 里，谁从 dist 解析本包就在那一行
       // 炸掉；深层是历史插件被复制成第二份实例，宿主的 `rxdb.versionManager` 与
       // `inject: ['plugin:history']` 认的都不会是它。
-      external: ['@aiao/rxdb', '@aiao/rxdb-plugin-history', '@aiao/utils', 'rxjs', 'uuid', 'vitest']
+      external: ['@aiao/rx', '@aiao/rxdb-plugin-history', '@aiao/utils', 'rxjs', 'uuid', 'vitest']
     }
   },
   test: {

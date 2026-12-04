@@ -1,4 +1,4 @@
-import { getEntityStatus, type UUID } from '@aiao/rxdb';
+import { getEntityStatus, type UUID } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase, SqliteSuccessResult } from '../index.js';

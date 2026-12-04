@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import type { EntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 
 import { DEFAULT_FTS_REGCONFIG, loadPgFtsAdapter } from './pg-fts-contract.js';
 

@@ -12,7 +12,7 @@ import {
   isSystemEntity,
   type RepositoryIdentifier,
   type SyncStateHub
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isIgnorableDetachedVersionEventError } from '@aiao/rxdb-plugin-history';
 import { combineLatest, merge, type Observable, Subscription } from 'rxjs';
 import { distinctUntilChanged, exhaustMap, filter, map, withLatestFrom } from 'rxjs/operators';

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, isEntityMatchWhere, PropertyType, type RuleGroup } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, isEntityMatchWhere, PropertyType, type RuleGroup } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { assertOo1Static, type Oo1Static } from '../oo1-types.js';
 import { buildRuleGroup } from '../query/query_sql.js';

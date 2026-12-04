@@ -53,7 +53,7 @@ describe('CLI 装载配置声明的 Repository 生成器', () => {
     await writeFile(
       path.join(packageDir, 'GeoEntityBase.ts'),
       `
-        import { Entity, EntityBase, EntityMetadataOptions } from '@aiao/rxdb';
+        import { Entity, EntityBase, EntityMetadataOptions } from '@aiao/rx';
 
         // 插件基类的装饰器实参是常量标识符，CLI 的静态求值取不到它的值，
         // 只能由生成器随身携带的 abstractEntityMetadata 回填。
@@ -71,7 +71,7 @@ describe('CLI 装载配置声明的 Repository 生成器', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, PropertyType } from '@aiao/rxdb';
+        import { Entity, PropertyType } from '@aiao/rx';
         import { GeoEntityBase } from '../geo-pkg/GeoEntityBase.js';
 
         @Entity({
@@ -100,7 +100,7 @@ describe('CLI 装载配置声明的 Repository 生成器', () => {
 
     const declaration = await readFile(path.join(outDir, 'index.d.ts'), 'utf8');
     expect(declaration).toContain('findNearby');
-    // 基类来自插件包而不是 @aiao/rxdb —— entityBaseModuleSpecifier 生效
+    // 基类来自插件包而不是 @aiao/rx —— entityBaseModuleSpecifier 生效
     expect(declaration).toContain(`from '@fixture/geo'`);
     expect(declaration).toMatch(/class Place extends GeoEntityBase/);
     // 基类元数据回填后，继承来的 id 属性仍在
@@ -121,7 +121,7 @@ describe('CLI 装载配置声明的 Repository 生成器', () => {
     await writeFile(
       standaloneFile,
       `
-        import { Entity, PropertyType } from '@aiao/rxdb';
+        import { Entity, PropertyType } from '@aiao/rx';
 
         @Entity({
           name: 'Marker',
@@ -286,7 +286,7 @@ describe('CLI 在配置目录之外的 cwd 装载 repositoryGenerators（跨 cwd
     await writeFile(
       path.join(entityDir, 'Thing.ts'),
       `
-        import { Entity } from '@aiao/rxdb';
+        import { Entity } from '@aiao/rx';
 
         @Entity({ name: 'Thing', properties: [] })
         class Thing {}

@@ -8,7 +8,7 @@
  *
  * 商品声明了按租户的成员写权限（US-234 阶段 B）：脚本化远端不报告授权，快照由应用设入本租户的 `edit`。
  */
-import { type RemoteChange, RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { type RemoteChange, RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { CatalogItem } from '@aiao/rxdb-test/entities';

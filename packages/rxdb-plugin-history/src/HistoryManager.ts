@@ -14,7 +14,7 @@ import {
   TrustedWriteIntent,
   type EntityMetadata,
   type RepositoryIdentifier
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   BehaviorSubject,
   catchError,

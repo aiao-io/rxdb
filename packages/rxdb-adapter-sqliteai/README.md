@@ -1,11 +1,11 @@
 # @aiao/rxdb-adapter-sqliteai
 
-`@aiao/rxdb` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。
+`@aiao/rx` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqliteai rxjs
+pnpm add @aiao/rx @aiao/rxdb-adapter-sqliteai rxjs
 ```
 
 ## 用法
@@ -14,7 +14,7 @@ pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqliteai rxjs
 import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rxdb-adapter-sqliteai';
 ```
 
-- `RxDBAdapterSqliteai`：接入 `@aiao/rxdb` 的适配器实现
+- `RxDBAdapterSqliteai`：接入 `@aiao/rx` 的适配器实现
 - `createSqliteClient` / `SqliteaiClient`：sqliteai 客户端
 - `sqliteaiLoad`：运行时加载
 - 类型：`SqliteaiOptions`

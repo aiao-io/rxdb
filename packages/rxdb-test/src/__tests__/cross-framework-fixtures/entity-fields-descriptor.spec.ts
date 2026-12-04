@@ -11,7 +11,7 @@
  * 这里断言的是**三张期望表与夹具实体彼此对得上**。另外补了一条三端没有的基线 ——
  * 未改写的草稿必须解析通过，否则九条「解析拒绝」用例会在夹具本身就非法时集体空转变成假绿。
  */
-import { parseEntityFieldsDescriptor, validateFieldValue, type EntityFieldDescriptor } from '@aiao/rxdb';
+import { parseEntityFieldsDescriptor, validateFieldValue, type EntityFieldDescriptor } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import {

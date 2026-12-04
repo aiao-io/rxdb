@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',

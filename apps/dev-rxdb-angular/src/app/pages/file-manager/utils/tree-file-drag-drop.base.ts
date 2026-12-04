@@ -1,5 +1,5 @@
 /* eslint-disable @angular-eslint/prefer-inject */
-import type { HistoryScopeAPI } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
 import { DestroyRef, Directive, inject, Signal } from '@angular/core';
 import { FileTreeEntityConstructor, FileTreeInstance } from '../models/file-node.interface';
 import { TreeFileBase } from './tree-file.base';

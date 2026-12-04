@@ -6,7 +6,7 @@
  * `deleteDatabase` 会一直卡在 `blocked`。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

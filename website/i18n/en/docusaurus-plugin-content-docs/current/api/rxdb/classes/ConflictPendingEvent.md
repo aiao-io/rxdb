@@ -1,6 +1,6 @@
 # ConflictPendingEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L549)
+Defined in: [packages/rx/src/rxdb-events.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L549)
 
 Conflict pending event
 
@@ -14,7 +14,7 @@ Fired when a conflict resolution result is DEFER
 new ConflictPendingEvent(conflicts): ConflictPendingEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L552)
+Defined in: [packages/rx/src/rxdb-events.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L552)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:552](https://github.com/aiao-io/rx
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:554](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L554)
+Defined in: [packages/rx/src/rxdb-events.ts:554](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L554)
 
 The pending conflict list
 
@@ -46,4 +46,4 @@ The pending conflict list
 readonly type: "CONFLICT_PENDING" = CONFLICT_PENDING_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:550](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L550)
+Defined in: [packages/rx/src/rxdb-events.ts:550](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L550)

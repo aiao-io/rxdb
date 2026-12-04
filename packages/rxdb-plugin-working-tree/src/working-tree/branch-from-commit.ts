@@ -9,8 +9,8 @@
  * 提交图损坏先抛。被拒的三种成因走返回值，与 `restore()` 一样不是崩溃。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDBBranch, RxDBError } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDBBranch, RxDBError } from '@aiao/rx';
 import type { CommitForkPoint } from '../commit/commit-fork-point.entity.js';
 import { isForkPointLineageRewritten, readCommitForkPoint } from '../commit/commit-fork-point.js';
 import { assertCommitGraphIntact } from '../commit/commit-graph-guard.js';

@@ -6,7 +6,7 @@
  * `PGRST202`（真栈上的这一形状由 `caller-grants-source.spec.ts` 实测），映射成指向部署文档的配置错误；形状不对报数据错误。
  * 真实的授权裁决（成员表、RLS）在真栈用例里验。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

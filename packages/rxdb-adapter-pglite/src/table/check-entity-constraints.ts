@@ -12,7 +12,7 @@
  * `init()` 就被报「多余」（AC#16）。
  */
 
-import type { EntityType, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityType, WorktreeTableSet } from '@aiao/rx';
 import {
   assertNoEntityConstraintDrift,
   CHECK_NAME_PREFIX,
@@ -22,7 +22,7 @@ import {
   expectedExclusionConstraintNames,
   getEntityMetadata,
   UNIQUE_INDEX_NAME_PREFIX
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getSchemaName } from '../table-name-resolver.js';

@@ -6,7 +6,7 @@
 - `'system'`：只留给系统写，用户经公开写入口写会被当场拒绝并指名实体与操作
 - `{ requires: '<权限名>' }`：按这一行所属的作用域判定，调用者在那个作用域上要有这项成员权限，见[按作用域的成员权限](#scoped-member-permissions)
 
-同一份声明同时驱动两件事：写入口的快速失败（抛 `PermissionDeniedError`），以及实体管理界面（Angular / React / Vue 的 `EntityList`）的新增、编辑、删除入口显隐。权限声明在 `@aiao/rxdb` 核心包里，不需要额外安装。
+同一份声明同时驱动两件事：写入口的快速失败（抛 `PermissionDeniedError`），以及实体管理界面（Angular / React / Vue 的 `EntityList`）的新增、编辑、删除入口显隐。权限声明在 `@aiao/rx` 核心包里，不需要额外安装。
 
 :::warning 这是快速失败，不是防御边界
 权限判定只设在公开写入口（门面 `Repository` 与 `EntityManager`）。适配器 / 执行器层的写不判定——同步拉取、迁移、历史回放、工作树物化都走那一层。所以「没报错」不代表「拦住了」；要真正的不可变需要 SQL 触发器兜底，那超出了本模型的语义。
@@ -24,7 +24,7 @@
 
 ## 声明方式
 
-权限类型来自 `@aiao/rxdb`：
+权限类型来自 `@aiao/rx`：
 
 ```ts
 type EntityOperation = 'create' | 'update' | 'delete';
@@ -44,7 +44,7 @@ interface EntityPermissionOptions {
 在 `@Entity` 装饰器的 `permissions` 键上声明：
 
 ```ts
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 
 @Entity({
   name: 'ExchangeRate',
@@ -85,7 +85,7 @@ export class ExchangeRate extends EntityBase {}
 
 系统表是「15 张表各自显式声明」：核心 5 张 + working-tree 插件贡献 10 张，每张都在自己的 `@Entity` 上写着 `permissions: SYSTEM_ENTITY_PERMISSIONS`（即三操作都为 `'system'`）。
 
-核心 5 张（`packages/rxdb/src/system/`、`packages/rxdb/src/grants/`）：
+核心 5 张（`packages/rx/src/system/`、`packages/rx/src/grants/`）：
 
 | 实体             | 说明                                           |
 | ---------------- | ---------------------------------------------- |
@@ -180,7 +180,7 @@ try {
 实体管理界面的入口显隐统一由 `@aiao/rxdb-model` 的 `deriveEntityCapabilities()` 从元数据派生：
 
 ```ts
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { deriveEntityCapabilities } from '@aiao/rxdb-model';
 
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
@@ -220,7 +220,7 @@ const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMeta
 ### 声明作用域与所需权限
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'CatalogItem',
@@ -275,7 +275,7 @@ interface PermissionRuleViolation extends PermissionViolation {
 ```
 
 ```ts
-import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rxdb';
+import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rx';
 
 try {
   await item.save();

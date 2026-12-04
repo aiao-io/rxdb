@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { AsyncQueueExecutor } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

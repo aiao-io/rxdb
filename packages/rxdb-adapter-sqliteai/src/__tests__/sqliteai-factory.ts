@@ -1,4 +1,4 @@
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rxdb-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

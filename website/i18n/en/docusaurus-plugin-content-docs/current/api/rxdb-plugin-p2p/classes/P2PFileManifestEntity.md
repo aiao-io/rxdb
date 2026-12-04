@@ -16,7 +16,7 @@ A P2P holder record replicated via sync; file bytes still travel over the P2P ch
 new P2PFileManifestEntity(initData?): P2PFileManifestEntity;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:117
+Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 
 Entity base class constructor
 Subclasses augment this constructor through the Entity decorator
@@ -79,7 +79,7 @@ SHA-256 of the whole file (lowercase hex).
 readonly createdAt: Date;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:36
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 Creation time
 Automatically set to the current time when the entity is created
@@ -96,7 +96,7 @@ Automatically set to the current time when the entity is created
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:46
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 Creator ID
 Records the ID of the user who created this entity
@@ -137,7 +137,7 @@ Holder ID derived from the authenticated principal and device.
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:31
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 Entity unique identifier
 An auto-generated UUID used as the primary key
@@ -154,7 +154,7 @@ An auto-generated UUID used as the primary key
 remove: () => Promise<P2PFileManifestEntity>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:97
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 Delete
 
@@ -174,7 +174,7 @@ Delete
 reset: () => void;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:101
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 Reset data
 
@@ -194,7 +194,7 @@ Reset data
 save: () => Promise<P2PFileManifestEntity>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:110
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 Saves the entity.
 
@@ -260,7 +260,7 @@ The EntityBase Date timestamp is the local time source for the manifest wire `up
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:51
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 Updater ID
 Records the ID of the user who last updated this entity
@@ -277,7 +277,7 @@ Records the ID of the user who last updated this entity
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:93
+Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 Queries the number of entities
 
@@ -312,7 +312,7 @@ The count wrapped in an Observable
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:75
+Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 Queries multiple entities
 
@@ -347,7 +347,7 @@ Array of entity instances wrapped in an Observable
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:81
+Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 Queries all entities
 
@@ -382,7 +382,7 @@ Array of entity instances wrapped in an Observable
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:87
+Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 Paginated query via cursor
 
@@ -417,7 +417,7 @@ Array of entity instances wrapped in an Observable
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:63
+Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 Finds one entity
 
@@ -452,7 +452,7 @@ An entity instance or null, wrapped in an Observable
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:69
+Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 Finds one entity and throws when none is found
 
@@ -487,7 +487,7 @@ An entity instance wrapped in an Observable
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:57
+Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 Gets an entity by id
 

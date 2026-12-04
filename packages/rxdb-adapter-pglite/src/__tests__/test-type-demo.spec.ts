@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, type EntityMetadata } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rxdb-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildRuleGroupPG, generate_find_sql } from '../query/query_sql.js';

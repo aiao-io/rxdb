@@ -151,7 +151,7 @@ inherited_acs:
 
 ✅ 符号名作链接文字 + 原文引用，不带行号：
 
-[`RxDB.#install_plugin()`](../packages/rxdb/src/RxDB.ts) 被放在 `try` 块**之外**：
+[`RxDB.#install_plugin()`](../packages/rx/src/RxDB.ts) 被放在 `try` 块**之外**：
 
 ```ts
 this.#install_plugin();

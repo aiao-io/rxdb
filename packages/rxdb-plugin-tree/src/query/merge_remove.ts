@@ -12,7 +12,7 @@ import {
   RefreshMatchRules,
   RxDBEntityId,
   RxDBEntityLocalRemovedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { TREE_QUERY_TYPES } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
 import { buildEntityMap, isTreeBaseMember, traverseAncestors } from './query-tree.utils.js';

@@ -24,7 +24,7 @@
  * });
  * ```
  */
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { QcContractBlob, QcContractMapped, QcContractMember, QcContractRecipe, QcContractTeam } from './fixtures.js';

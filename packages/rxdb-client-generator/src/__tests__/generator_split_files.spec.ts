@@ -1,9 +1,4 @@
-import {
-  PropertyType,
-  RelationKind,
-  transitionMetadata as createEntityMetadata,
-  type EntityMetadata
-} from '@aiao/rxdb';
+import { PropertyType, RelationKind, transitionMetadata as createEntityMetadata, type EntityMetadata } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { Project } from '../core/ts-morph-browser.js';
@@ -43,7 +38,7 @@ describe('generator_split_files', () => {
       const userFile = generator.getSourceFiles().find(f => f.getFilePath() === 'User.js');
       const content = userFile!.getText();
 
-      expect(content).toContain("import { Entity, __decorateClass } from '@aiao/rxdb'");
+      expect(content).toContain("import { Entity, __decorateClass } from '@aiao/rx'");
       expect(content).toContain('let User = class  {};');
       expect(content).toContain('export { User };');
     });
@@ -235,7 +230,7 @@ describe('generator_split_files', () => {
       const indexDtsFile = generator.getSourceFiles().find(f => f.getFilePath() === 'index.d.ts');
       const content = indexDtsFile!.getText();
 
-      expect(content).toContain('"@aiao/rxdb"');
+      expect(content).toContain('"@aiao/rx"');
       expect(content).toContain('interface RxDB');
       expect(content).toContain('Widget');
     });
@@ -259,7 +254,7 @@ describe('generator_split_files', () => {
       const content = widgetDtsFile!.getText();
 
       expect(content).toContain('declare class Widget');
-      expect(content).toContain("from '@aiao/rxdb'");
+      expect(content).toContain("from '@aiao/rx'");
     });
 
     // `extends: []` 是 README 与两个 CLI fixture 里的入门写法。空基类名一旦进入 import 名单，
@@ -349,7 +344,7 @@ describe('generator_split_files — generated consumer declarations', () => {
         generator.getSourceFiles(),
         [
           "import './generated/index.js';",
-          "import type { RxDB } from '@aiao/rxdb';",
+          "import type { RxDB } from '@aiao/rx';",
           'declare const db: RxDB;',
           'db.auth.User;',
           'db.auth.Role;'

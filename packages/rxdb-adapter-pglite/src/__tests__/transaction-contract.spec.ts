@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import {
   runBootstrapAtomicitySuite,
   runReadinessSuite,

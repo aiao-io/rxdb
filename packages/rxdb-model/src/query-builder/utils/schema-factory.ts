@@ -3,7 +3,7 @@
  * 提供便捷的工厂方法从 RxDB 实体创建 SchemaParser 实例并解析字段
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import type { FieldMetadata } from '../models/query-builder-state.js';
 import { createSchemaParser, type SchemaParserOptions } from '../services/schema-parser.service.js';
 

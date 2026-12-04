@@ -11,7 +11,7 @@ const knowledge = {
   delivery: {
     packages: [
       {
-        name: '@aiao/rxdb',
+        name: '@aiao/rx',
         description: '核心',
         role: 'core',
         slots: [],
@@ -56,14 +56,14 @@ const knowledge = {
     scenarios: [
       {
         description: '纯本地',
-        packages: ['@aiao/rxdb', '@aiao/rxdb-adapter-pglite'],
+        packages: ['@aiao/rx', '@aiao/rxdb-adapter-pglite'],
         slots: { local: '@aiao/rxdb-adapter-pglite' },
         plugins: [],
         timing: ['use-before-connect']
       },
       {
         description: 'HTTP QueryCache',
-        packages: ['@aiao/rxdb'],
+        packages: ['@aiao/rx'],
         slots: {},
         plugins: [{ factory: 'rxDBPluginHistory' }, { factory: 'rxDBPluginQueryCache' }],
         timing: []
@@ -73,12 +73,12 @@ const knowledge = {
   development: {
     packages: [
       { name: '@aiao/rxdb-model', description: '开发包' },
-      { name: '@aiao/rxdb', description: '核心' },
+      { name: '@aiao/rx', description: '核心' },
       { name: '@aiao/rxdb-adapter-pglite', description: '本地后端' }
     ]
   },
   sample: {
-    install: 'pnpm add @aiao/rxdb@^1.2.3 @aiao/rxdb-adapter-pglite@^1.2.3',
+    install: 'pnpm add @aiao/rx@^1.2.3 @aiao/rxdb-adapter-pglite@^1.2.3',
     devInstall: 'pnpm add -D typescript@~6.0.3',
     source: 'console.log("offline");'
   }

@@ -16,7 +16,7 @@ Options for generating insert SQL.
 clientId?: string;
 ```
 
-Defined in: packages/rxdb/dist/rxdb.interface.d.ts:69
+Defined in: packages/rx/dist/rxdb.interface.d.ts:69
 
 Unique client ID
 
@@ -36,7 +36,7 @@ Unique client ID
 createdAt?: Date;
 ```
 
-Defined in: packages/rxdb/dist/repository/query.interface.d.ts:109
+Defined in: packages/rx/dist/repository/query.interface.d.ts:109
 
 #### Inherited from
 
@@ -60,7 +60,7 @@ Defined in: [packages/rxdb-adapter-sqlite-core/src/entity/insert\_sql.ts:26](htt
 returning?: false;
 ```
 
-Defined in: packages/rxdb/dist/repository/query.interface.d.ts:104
+Defined in: packages/rx/dist/repository/query.interface.d.ts:104
 
 Whether to return data
 
@@ -76,7 +76,7 @@ Whether to return data
 updatedAt?: Date;
 ```
 
-Defined in: packages/rxdb/dist/repository/query.interface.d.ts:108
+Defined in: packages/rx/dist/repository/query.interface.d.ts:108
 
 Custom update time
 
@@ -102,7 +102,7 @@ Defined in: [packages/rxdb-adapter-sqlite-core/src/entity/insert\_sql.ts:25](htt
 userId?: string;
 ```
 
-Defined in: packages/rxdb/dist/rxdb.interface.d.ts:59
+Defined in: packages/rx/dist/rxdb.interface.d.ts:59
 
 Currently logged-in user ID
 

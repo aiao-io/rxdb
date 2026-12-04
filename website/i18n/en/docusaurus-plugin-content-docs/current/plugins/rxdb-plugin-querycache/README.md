@@ -4,12 +4,12 @@
 
 The read engine for `SyncType.QueryCache`: fetch from the remote by `where`, compare `updatedAt` metadata, write results into a local disposable cache, and deduplicate concurrent identical queries.
 
-The `SyncType.QueryCache` value and the primitive contracts adapters implement (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` and so on) stay in `@aiao/rxdb`; this package provides the read path that consumes those primitives. Applications that do not use this strategy do not install this package, and core does not contain this code.
+The `SyncType.QueryCache` value and the primitive contracts adapters implement (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` and so on) stay in `@aiao/rx`; this package provides the read path that consumes those primitives. Applications that do not use this strategy do not install this package, and core does not contain this code.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+npm install @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
 ```
 
 The QueryCache **write** path depends on the outbound queue provided by `@aiao/rxdb-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. Missing any of the three plugin packages makes `connect()` throw `RxDBMissingPluginError`.
@@ -17,7 +17,7 @@ The QueryCache **write** path depends on the outbound queue provided by `@aiao/r
 ## Usage
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

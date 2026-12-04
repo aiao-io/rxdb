@@ -25,7 +25,7 @@
  * 本层只用得到这两个属性，多桩出来的每一个都会变成一处与真库无关的约束。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitCapabilityInfo } from '../../commit/commit-capability.js';
 import type { CommitChangeSetPage } from '../../commit/commit-changes.js';

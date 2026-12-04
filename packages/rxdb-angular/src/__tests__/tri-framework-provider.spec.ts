@@ -16,7 +16,7 @@
  * - `packages/rxdb-react/src/__tests__/tri-framework-provider.spec.ts`
  * - `packages/rxdb-vue/src/__tests__/tri-framework-provider.spec.ts`
  */
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { type EnvironmentProviders } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import { provideRxDB, useRxDB, useRxDBOptional, type RxDBSource } from '../index';

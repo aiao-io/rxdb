@@ -8,7 +8,7 @@
  * 参考：packages/rxdb-adapter-wa-sqlite/src/__tests__/transaction_sqlite_result.spec.ts
  */
 
-import { RxDB, SyncType, getEntityStatus } from '@aiao/rxdb';
+import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

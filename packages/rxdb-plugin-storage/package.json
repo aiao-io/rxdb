@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "storage",
     "opfs",
     "files",
@@ -73,7 +73,7 @@
     "rxjs": "^7.8.2"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-adapter-sqlite-core": "workspace:^",
     "@aiao/rxdb-devtools": "workspace:^",
     "vitest": "4.1.11"

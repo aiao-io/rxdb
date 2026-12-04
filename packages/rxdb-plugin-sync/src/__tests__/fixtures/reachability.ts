@@ -10,7 +10,7 @@
  * 理由见该包 README 的「什么不搬进来」。
  */
 
-import { ReachabilityMonitor, type ReachabilityOptions } from '@aiao/rxdb';
+import { ReachabilityMonitor, type ReachabilityOptions } from '@aiao/rx';
 
 /**
  * 造一个与宿主网络脱钩的可达性监视器

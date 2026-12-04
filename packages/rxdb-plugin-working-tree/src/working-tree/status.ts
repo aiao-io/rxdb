@@ -19,8 +19,8 @@
  * 那个问题，它必须一条针对条目表的查询都不发。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import { readCommitBranchRef } from '../commit/list-commits.js';
 import { readActiveBranchToken, readWorkingTreeStateRow } from './capture-runtime.js';
 import { readActiveRestoreSessionRow } from './restore-session-transitions.js';
@@ -144,7 +144,7 @@ const countEntriesOfOrigin = (
  *
  * **一个 `GROUP BY origin` 能把这两次顺序查询并成一次，挡住它的不是收益判断，是没有 API。**
  * `IRepository` 只有 `find` / `count` / `create` / `update` / `remove`，一格聚合都没有
- * （见 `packages/rxdb/src/repository/repository.interface.ts`）。剩下两条路都要先决策，
+ * （见 `packages/rx/src/repository/repository.interface.ts`）。剩下两条路都要先决策，
  * 所以这里维持两次 `count()`：
  *
  * 1. 走 `executor.query()` 裸 SQL——会是本插件的**第一处生产裸读**，而各方言 `COUNT(*)` 的

@@ -33,7 +33,7 @@
  *    「这是不是已加密的形态」在形状上无法判定；自己猜一套规则出来，等于给 FR-038
  *    装一个会看走眼的门卫。
  * 2. 权威判定器是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`，而
- *    `@aiao/rxdb` **不能**依赖它——后者 peer-depend 前者，依赖方向是反的
+ *    `@aiao/rx` **不能**依赖它——后者 peer-depend 前者，依赖方向是反的
  *    （既有先例见 `entity/metadata-transition.ts`）。
  *
  * ## 没给判定器时 fail-closed
@@ -48,7 +48,7 @@
  * 不提供任何 encode 入口——提供了就一定有人调用。
  */
 
-import { RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rxdb';
+import { RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnitContent } from '../../commit/change-unit.js';
 import type { CommitChangeSetRow, CommitPatchCodecContext } from '../../commit/commit-codec.js';

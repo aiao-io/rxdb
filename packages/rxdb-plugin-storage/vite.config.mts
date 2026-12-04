@@ -68,7 +68,7 @@ export default defineConfig(() => ({
       // `@aiao/rxdb-adapter-electron` 不在表内：三个构建入口（index / desktop / testing）
       // 都不引它，desktop 入口只经 `sqlite-core/desktop-host` 说话。它只出现在 `__tests__`
       // 里，那条路径由下面 vitest 的 `server.deps.external` 负责，两处别混。
-      external: ['@aiao/rxdb', '@aiao/rxdb-adapter-sqlite-core/desktop-host', 'rxjs', 'vitest']
+      external: ['@aiao/rx', '@aiao/rxdb-adapter-sqlite-core/desktop-host', 'rxjs', 'vitest']
     }
   },
   server: {
@@ -84,7 +84,7 @@ export default defineConfig(() => ({
     exclude: [
       '@aiao/rxdb-test',
       '@aiao/rxdb-test/entities',
-      '@aiao/rxdb',
+      '@aiao/rx',
       '@aiao/utils',
       '@aiao/rxdb-adapter-wa-sqlite',
       'comlink',

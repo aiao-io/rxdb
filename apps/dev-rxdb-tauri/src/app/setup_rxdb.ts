@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { DESKTOP_DEMO_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
 import { readForcedVfs, type DevToolsForcedVfs } from './devtools-runtime-config';
 import { selectLocalBackend, type LocalBackendCandidate } from './local-backend';

@@ -69,7 +69,7 @@ export default defineConfig(() => ({
       // 不打进库里的外部依赖。
       // `node:` 用正则整体外置：逐条枚举漏一个（比如 `node:os`）不会报错，
       // 只会被打成空对象的 stub，等到运行时才炸成 `tmpdir is not a function`。
-      external: [/^node:/u, 'ts-morph', '@aiao/utils', '@aiao/rxdb', 'jiti', 'path', 'fs', 'fs/promises', 'glob'],
+      external: [/^node:/u, 'ts-morph', '@aiao/utils', '@aiao/rx', 'jiti', 'path', 'fs', 'fs/promises', 'glob'],
       input: {
         index: 'src/index.ts',
         cli: 'src/cli/cli.ts',

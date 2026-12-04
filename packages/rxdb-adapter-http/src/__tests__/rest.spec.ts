@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RuleGroup, type SyncOptions } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RuleGroup, type SyncOptions } from '@aiao/rx';
 import { firstValueFrom, lastValueFrom, toArray } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {

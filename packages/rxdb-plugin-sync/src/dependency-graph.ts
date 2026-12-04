@@ -9,7 +9,7 @@
  * 排序把环当作一个单元，推拉按环调度。
  */
 
-import { RelationKind, type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rxdb';
+import { RelationKind, type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rx';
 
 /** 依赖图读到的一条关系 */
 interface DependencyGraphEntityRelation {

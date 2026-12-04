@@ -4,7 +4,7 @@
 function assertRxDBBackupCompatible(manifest, expected): void;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-manifest.ts#L138)
+Defined in: [packages/rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-manifest.ts#L138)
 
 Judges whether an archive can be restored to the target configuration.
 

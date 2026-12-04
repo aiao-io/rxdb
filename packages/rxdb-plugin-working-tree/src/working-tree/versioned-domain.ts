@@ -23,7 +23,7 @@
  * 本地用户。把它当豁免最省事，代价是一次 pull 之后 HEAD 与工作树永久对不上，且不可见、不可恢复。
  */
 
-import { ENTITY_BOOKKEEPING_FIELDS, RxDBError, RxDBMixedVersionedCacheTransactionError, SyncType } from '@aiao/rxdb';
+import { ENTITY_BOOKKEEPING_FIELDS, RxDBError, RxDBMixedVersionedCacheTransactionError, SyncType } from '@aiao/rx';
 
 /**
  * 第二类 untracked：实体行上的簿记字段，**全域**豁免

@@ -1,6 +1,6 @@
 # CapabilityEnabledEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:656](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L656)
+Defined in: [packages/rx/src/rxdb-events.ts:656](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L656)
 
 Capability enabled event (FR-037).
 
@@ -17,7 +17,7 @@ The sender does **not** receive this event of its own: it already wired itself s
 new CapabilityEnabledEvent(capability): CapabilityEnabledEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:659](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L659)
+Defined in: [packages/rx/src/rxdb-events.ts:659](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L659)
 
 #### Parameters
 
@@ -37,7 +37,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:659](https://github.com/aiao-io/rx
 readonly capability: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:661](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L661)
+Defined in: [packages/rx/src/rxdb-events.ts:661](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L661)
 
 The capability name, the same value as `RxDBSystemContribution.capability`
 
@@ -49,4 +49,4 @@ The capability name, the same value as `RxDBSystemContribution.capability`
 readonly type: "CAPABILITY_ENABLED" = CAPABILITY_ENABLED_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:657](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L657)
+Defined in: [packages/rx/src/rxdb-events.ts:657](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L657)

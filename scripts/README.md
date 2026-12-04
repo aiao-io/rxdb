@@ -56,7 +56,7 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | `audit/desktop-lazy-backend.mjs`                                            | 改桌面 demo 后                               | 校验 electron/tauri 两个 demo 的本地后端两条分支各自成 chunk，且不在首屏加载图里（US-207 E11 / US-505 AC#10） | `pnpm audit:lazy-backend`（CI 桌面链路 nx target）                            |
 | `audit/working-tree-suite-callsites.mjs`                                    | 改工作树适配器后                             | 校验 6 个 v1 适配器包都在顶层调用三套工作树一致性套件（SC-006）                                               | `pnpm audit:suite-callsites`（CI 经 test-scripts 的真实仓库用例）             |
 | `audit/working-tree-callsite-drift.mjs`                                     | 改批量写调用点后                             | 仓库里每一处批量重写要么带登记在案的意图，要么报未知入口（R5 / SC-010）                                       | `pnpm audit:callsite-drift`                                                   |
-| `audit/core-plugin-boundary.mjs`                                            | 改 `packages/rxdb/src` 后                    | 核心代码对 `commit/` 与 `working-tree/` 两个待抽出目录只能有登记在案的依赖                                    | `pnpm audit:core-boundary`                                                    |
+| `audit/core-plugin-boundary.mjs`                                            | 改 `packages/rx/src` 后                      | 核心代码对 `commit/` 与 `working-tree/` 两个待抽出目录只能有登记在案的依赖                                    | `pnpm audit:core-boundary`                                                    |
 | `audit/docs-plugin-surface.mjs`                                             | 改 `website/docs` 后                         | 文档与插件运行期面一致性：移走的方法不得再挂 `versionManager`、示例装包要装齐                                 | `pnpm audit:docs-plugins`（CI setup job）                                     |
 | `audit/workspace-patches.mjs`                                               | 改 `pnpm-workspace.yaml` 的补丁后            | `patchedDependencies` 不得覆盖可发布包的运行时依赖（补丁不随包发出，npm 用户拿到的是原包）                    | `pnpm audit:workspace-patches`（CI setup job 阻塞门禁）                       |
 | `audit/workflow-action-pins.mjs`                                            | 改 workflow 后                               | 第三方 action 钉 40 位 commit SHA，拒绝任何可变引用（tag / 分支 / 短 SHA）                                    | `pnpm audit:action-pins`（CI setup job 阻塞门禁）                             |
@@ -175,7 +175,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   - `pnpm test-scripts` → 连同其它脚本 spec 一起跑 `check-migration-release-gate.spec.mjs`，用 Node 自带 test runner 覆盖 `validateManifest` 的所有分支。
 - **做什么**：纯函数 `validateManifest(manifest, options)` 校验 `requirements/migration-release.json`：
   - `$schemaVersion`、`release.kind`（normal / bridge / migration）、`release.version`（semver）、`protocolVersion`、schema/codec upgrade 布尔位；
-  - `release.version` 必须同时等于发布 tag（去掉 `v`）与 `packages/rxdb/package.json` 的 `version`——两处任一漂移即 fail；
+  - `release.version` 必须同时等于发布 tag（去掉 `v`）与 `packages/rx/package.json` 的 `version`——两处任一漂移即 fail；
   - `normal` 与 `bridge` 都禁止升级系统 schema / change codec；`normal` 额外要求 `bridge.tag` / `bridge.version` 为 null（不进入 bridge 链）；
   - migration 必须有 `bridge.tag`、bridge 与 release 的协议兼容性、bridge tag 必须存在且是 release 的祖先、bridge tag 上的 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 与 upgrade 布尔位吻合（声明升级则 bridge 严格更旧，未声明则必须相等）；
   - migration 还要求 `bridge.version` **严格大于** `LAST_INELIGIBLE_BRIDGE_VERSION`（当前 `0.0.25`）——`v0.0.24` 这类「是祖先但早于桥接改造」的空桥只有这条下限挡得住，上面的版本常量判据对它恒真；
@@ -184,7 +184,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   - 通过注入 `bridgeTagExists / bridgeTagIsAncestor / bridgeTagSupportsProtocol / bridgeTagVersionConstants`、`releaseTagExists / previousReleaseTag / previousReleaseVersionConstants` 等钩子和 `packageVersion`，纯函数可在测试里无网络跑通。
 - **发版后必须打 `v<版本>` tag**：否则后续每个 PR 都会把这份清单当成未发布的候选，去和更早的 tag 比版本常量。
 - **三种 kind 怎么选**：日常发布一律 `normal`；只有真正发布 writer lease/upgrade guard 协议的那一次写 `bridge`（它才能被后续 migration 引用为 `bridge.tag`）；带系统 schema 或 change codec 升级的写 `migration`。
-- **清单何时改**：`release.version` 跟着 `packages/rxdb/package.json` 走，**在版本 bump 的同一个提交里更新**；`nx release` 不会替你改清单，漏改会被门禁拦下。
+- **清单何时改**：`release.version` 跟着 `packages/rx/package.json` 走，**在版本 bump 的同一个提交里更新**；`nx release` 不会替你改清单，漏改会被门禁拦下。
 - **何时手动跑**：改了 `requirements/migration-release.json` 想确认字段没写歪；写 release 流程前 dry-run。
 
 ---

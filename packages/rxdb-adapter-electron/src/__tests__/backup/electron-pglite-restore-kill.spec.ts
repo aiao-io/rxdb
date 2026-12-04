@@ -7,7 +7,7 @@
  * 起一个新 host、用新实例打开目标：判定只能依赖盘上的状态，不依赖发起恢复的进程还活着。
  * 窗口关闭与正常退出见 `electron-pglite-restore-concurrency.spec.ts`。
  */
-import { isRxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { isRxDBBackupError, type RxDB } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rxdb-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { mkdtempSync, rmSync } from 'node:fs';

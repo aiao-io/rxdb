@@ -2,7 +2,7 @@
  * @fileoverview 图实体的节点表在本实例挂的那套表里的物理名，以及节点表主键的物理列。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import {
   get_table_name_by_metadata,
   quote_sql_identifier,

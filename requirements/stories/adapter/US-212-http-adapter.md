@@ -42,7 +42,7 @@ Full-sync changelog 传输（`pullChanges` / `mergeChanges` 真实现）是另�
 
 产品选择：**远端权威 HTTP + 独立注册 sqlite 行缓存**。仓库的同步配置只有 `sync.local` 与 `sync.remote` 两个槽位（插件侧对应 `adapter:local` / `adapter:remote` 两个依赖 token），没有第三种 cache adapter。HTTP **不得内部拥有 sqlite**。search / graph / encryption 绑独立 local adapter——HTTP 若自己 new 一份 sqlite，插件会绑错库。
 
-**写缓存的是 QueryCache 读引擎（`@aiao/rxdb-plugin-querycache`），不是本包。** 行缓存最终经 [`QueryCacheEngine`](../../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts) 落到 `localAdapter.upsertMany()` / `deleteByIds()`——那两个方法是 [`RxDBAdapterLocalBase`](../../../packages/rxdb/src/rxdb-adapter.ts) 的 abstract 成员，本包（RemoteBase）身上**没有也不该有**。本包在 QueryCache 里的全部职责是 `fetchMetadata` / `findByIds` 两个 remote duck（见 [`query-cache-primary.ts`](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts) 的 `REMOTE_DUCKS`）加可选写入口。这条边界决定了 AC#19 的形状：本包能担保的是**结构隔离**，不是「调用时挑实体」。
+**写缓存的是 QueryCache 读引擎（`@aiao/rxdb-plugin-querycache`），不是本包。** 行缓存最终经 [`QueryCacheEngine`](../../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts) 落到 `localAdapter.upsertMany()` / `deleteByIds()`——那两个方法是 [`RxDBAdapterLocalBase`](../../../packages/rx/src/rxdb-adapter.ts) 的 abstract 成员，本包（RemoteBase）身上**没有也不该有**。本包在 QueryCache 里的全部职责是 `fetchMetadata` / `findByIds` 两个 remote duck（见 [`query-cache-primary.ts`](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts) 的 `REMOTE_DUCKS`）加可选写入口。这条边界决定了 AC#19 的形状：本包能担保的是**结构隔离**，不是「调用时挑实体」。
 
 现有唯一远程适配器是 [US-203](./US-203-supabase-adapter.md)（Done）。本故事不改 US-203，不 inherit 其 AC#6。HTTP 复制 supabase 在 QueryCache 上已经付过学费的契约：翻页与分块。PostgREST `max-rows` 静默截断时，被截掉的 metadata id 会被当成「远端已删除」，变成假孤儿。HTTP 一样。
 
@@ -57,9 +57,9 @@ Full-sync changelog 传输（`pullChanges` / `mergeChanges` 真实现）是另�
 - `fetchMetadata` 的[发射契约](#fetchmetadata对-core-的发射契约)：全部页拼成**一次**发射后 `complete`（core 用 `forkJoin` 并联，多次发射 = 只留最后一页 = 大规模假孤儿；不 complete = 查询永久挂起）。`findByIds` [同款契约](#findbyids-的发射契约不是-fetchmetadata-那条的附属)、独立 AC（#33）
 - **单请求超时**（`requestTimeoutMs`，默认 30s）：超时抛 core 的 `NetworkOfflineError`，不得让裸 `AbortError` 上抛。理由见[请求超时](#请求超时不是可选项)——不防挂起等于只堵了「查询永远不返回」的一半成因
 - `IRxDBAdapter` **9 个必选成员**的 HTTP 语义，语义表见[「生命周期成员」](#生命周期成员的-http-语义)：`connect` / `disconnect` / `version` / `isTableExisted` 需要定义（AC#24），`getRepository` / `saveMany` / `removeMany` / `mutations` 在 v1 下 throw unsupported（AC#32）
-- metadata 的 `updatedAt` 是**规范化 ISO 8601 字符串**（UTC `Z` + 3 位毫秒），与 [`QueryCacheEntityMetadata`](../../../packages/rxdb/src/entity/sync-options.interface.ts) 一致；不得是 `Date`、不得走实体解码。规范化理由见[技术笔记](#updatedat-必须是规范化-iso-字符串)
+- metadata 的 `updatedAt` 是**规范化 ISO 8601 字符串**（UTC `Z` + 3 位毫秒），与 [`QueryCacheEntityMetadata`](../../../packages/rx/src/entity/sync-options.interface.ts) 一致；不得是 `Date`、不得走实体解码。规范化理由见[技术笔记](#updatedat-必须是规范化-iso-字符串)
 - `pullChanges` / `mergeChanges` / `getChangeCount` throw `HttpChangelogUnsupportedError`（类名判别，名字在 plan 定）；`pullChangesBatch` 是 optional，**不实现**即可（调用点做特性探测），无论如何**不得假空**
-- 错误分类锚定 core 已冻结的 [`isNetworkError`](../../../packages/rxdb/src/repository/network-error.ts)：HTTP 响应错误带数字 `status`；传输失败抛 core 的 `NetworkOfflineError`（不得包进本包自定义类，也不得原样上抛 `TypeError`，理由见[错误分类](#错误分类锚定-isnetworkerror)）
+- 错误分类锚定 core 已冻结的 [`isNetworkError`](../../../packages/rx/src/repository/network-error.ts)：HTTP 响应错误带数字 `status`；传输失败抛 core 的 `NetworkOfflineError`（不得包进本包自定义类，也不得原样上抛 `TypeError`，理由见[错误分类](#错误分类锚定-isnetworkerror)）
 - auth hook（注入 token / header，不内置 OAuth 流程）——由适配器在发请求前调用，因此「hook 抛错则请求不发出」可由本包担保（AC#16）
 - bigint / binary 字段 fail-fast，抛 `HttpUnsupportedWireTypeError`（本故事不定义这两类的 wire codec）
 - **结构隔离不变量**：本包不实现、不调用 `upsertMany()` / `deleteByIds()` / `getMetadataByIds()`，不实现 `rawQuery`，不持有任何 `QueryCacheLocalAdapter`，构造函数不 `new` 任何本地存储。由本包一条契约测试冻结（AC#19 + AC#25）
@@ -150,7 +150,7 @@ handler 字段名在 plan 可调，但**不要取成 `fetchMetadata` / `findById
 因此每个 HTTP 请求 MUST 挂 `requestTimeoutMs` 的超时，超时后 MUST 抛 core 的 **`NetworkOfflineError`**（AC#34）：
 
 - **计时粒度是单请求，不是整个 `fetchMetadata`。** 翻 200 页的合法查询不该因为总耗时长被判超时；真正要杀的是卡死在某一页上的那一个请求。
-- **不得依赖 `AbortError` 自动被认成网络错误。** `isNetworkError` 的 [`NETWORK_ERROR_NAMES`](../../../packages/rxdb/src/repository/network-error.ts) 明确**排除** `AbortError`（注释写着：那是调用方主动取消，当成离线会让「取消」静默变成「返回缓存」）。所以裸用 `AbortSignal.timeout()` 让 `AbortError` 上抛会被判 `false`，`offlineFallback` 静默失效——与 AC#13 的坑同源。超时必须由本包显式转成 `NetworkOfflineError`。
+- **不得依赖 `AbortError` 自动被认成网络错误。** `isNetworkError` 的 [`NETWORK_ERROR_NAMES`](../../../packages/rx/src/repository/network-error.ts) 明确**排除** `AbortError`（注释写着：那是调用方主动取消，当成离线会让「取消」静默变成「返回缓存」）。所以裸用 `AbortSignal.timeout()` 让 `AbortError` 上抛会被判 `false`，`offlineFallback` 静默失效——与 AC#13 的坑同源。超时必须由本包显式转成 `NetworkOfflineError`。
 - **与 `disconnect()` 的取消共用一个 `AbortController` 但结论不同**：超时 → `NetworkOfflineError`（可降级到缓存）；`disconnect()` 主动取消 → 抛 `HttpDisconnectedError`（**不**是网络错误，不得降级）。两条路径的错误必须可区分。
 
 ### `fetchMetadata`：对 core 的发射契约
@@ -164,14 +164,14 @@ forkJoin({
 });
 ```
 
-`forkJoin` 的两条语义直接决定正确性，而 [`RxDBAdapterRemoteBase.fetchMetadata`](../../../packages/rxdb/src/rxdb-adapter.ts) 的**类型签名** `Observable<QueryCacheEntityMetadata[]>` 对它们完全沉默（约束写在该方法的 TSDoc 里，类型检查拦不住违约）：
+`forkJoin` 的两条语义直接决定正确性，而 [`RxDBAdapterRemoteBase.fetchMetadata`](../../../packages/rx/src/rxdb-adapter.ts) 的**类型签名** `Observable<QueryCacheEntityMetadata[]>` 对它们完全沉默（约束写在该方法的 TSDoc 里，类型检查拦不住违约）：
 
 1. **只保留最后一次发射。** 翻页若实现成「每翻一页 `emit` 一次」——在 Observable 里是最自然的写法，判别式游标分页更是明着诱导——core 只看得到最后一页，前面所有页的 id 全部缺席，被判成远端已删除，即**大规模假孤儿**。这与 PostgREST `max-rows` 静默截断是同一症状、不同成因；本故事其余条款只防了后者。
 2. **要求上游 `complete`。** 不 complete 的 Observable 会让 `forkJoin` 永久挂起：查询既不返回也不报错，比返回错数据更难排查。阶段 B 的可选 SSE / invalidation（AC#29）最容易踩这条——**SSE 只能用于通知失效并触发下一次查询，不得让 `fetchMetadata` 变成长连接流**。
 
 **另一个调用点的语义正好相反，同样承重。** [`query-cache-primary.ts`](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts) 的 `#fetchMetadata` 用 `firstValueFrom`——**只取第一次发射**。逐页发射在 `forkJoin` 侧丢掉除末页外的全部元数据，在 `firstValueFrom` 侧则只看得到首页。两条理由不同，指向同一条结论，所以「单次发射」不是可以在某一侧优化掉的实现细节。
 
-因此本包的 `fetchMetadata` **MUST 把所有页拼成一次发射后 complete**（AC#23）。这条契约已冻结在 [`RxDBAdapterRemoteBase.fetchMetadata` 的 TSDoc](../../../packages/rxdb/src/rxdb-adapter.ts) 里（两个调用点都写明），supabase 侧已有回归测试；本包是照约实现，不是自行发明。顺带记一笔：supabase 满足这条属于结构巧合——`RxDBAdapterSupabase.fetchMetadata` 用 `from(promise)` 包 `select_all_pages`，`from(Promise)` 天然单发射 + complete——本包的翻页循环没有这层天然保护，必须显式拼接。
+因此本包的 `fetchMetadata` **MUST 把所有页拼成一次发射后 complete**（AC#23）。这条契约已冻结在 [`RxDBAdapterRemoteBase.fetchMetadata` 的 TSDoc](../../../packages/rx/src/rxdb-adapter.ts) 里（两个调用点都写明），supabase 侧已有回归测试；本包是照约实现，不是自行发明。顺带记一笔：supabase 满足这条属于结构巧合——`RxDBAdapterSupabase.fetchMetadata` 用 `from(promise)` 包 `select_all_pages`，`from(Promise)` 天然单发射 + complete——本包的翻页循环没有这层天然保护，必须显式拼接。
 
 ### `fetchMetadata`：判别式返回
 
@@ -275,7 +275,7 @@ type FindByIdsHandler = {
 };
 ```
 
-> `ids` 是 `string[]` 而非 `RxDBEntityId[]`，这是**遵守 core 契约**不是遗漏：QueryCache 通道在 core 侧端到端就是 string——[`QueryCacheEntityMetadata.id: string`](../../../packages/rxdb/src/entity/sync-options.interface.ts)、[`RxDBAdapterRemoteBase.findByIds(entityName, ids: string[])`](../../../packages/rxdb/src/rxdb-adapter.ts)、`getMetadataByIds(entityName, ids: string[])` 三处一致。数字主键实体在 QueryCache 下如何工作是 core 的既有问题，不由本故事关闭。
+> `ids` 是 `string[]` 而非 `RxDBEntityId[]`，这是**遵守 core 契约**不是遗漏：QueryCache 通道在 core 侧端到端就是 string——[`QueryCacheEntityMetadata.id: string`](../../../packages/rx/src/entity/sync-options.interface.ts)、[`RxDBAdapterRemoteBase.findByIds(entityName, ids: string[])`](../../../packages/rx/src/rxdb-adapter.ts)、`getMetadataByIds(entityName, ids: string[])` 三处一致。数字主键实体在 QueryCache 下如何工作是 core 的既有问题，不由本故事关闭。
 
 - 分块尺寸取 `idChunkSize`（默认与调整口径见上方[可配置项](#可配置项与默认值)）。
 - 任一块 reject → 整个 `findByIds` reject。**不得**把失败块当成空块继续合并——那会让该块的 id 在下一轮被判成远端已删。
@@ -284,13 +284,13 @@ type FindByIdsHandler = {
 
 #### `findByIds` 的发射契约不是 `fetchMetadata` 那条的附属
 
-它在 [`RxDBAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rxdb/src/rxdb-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
+它在 [`RxDBAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rx/src/rxdb-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
 
 supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[RxDBAdapterSupabase.ts](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
 
 ### 生命周期成员的 HTTP 语义
 
-[`IRxDBAdapter`](../../../packages/rxdb/src/rxdb-adapter.ts) 共 9 个必选成员，本包全部要有答案：下表前四个是「HTTP 没有天然概念、必须定义」的（AC#24），后四个是「答案是 throw，但空着同样没法验收」的（AC#32）。不定义就会各实现自定，`isTableExisted` 尤其容易退化成恒 `true`。
+[`IRxDBAdapter`](../../../packages/rx/src/rxdb-adapter.ts) 共 9 个必选成员，本包全部要有答案：下表前四个是「HTTP 没有天然概念、必须定义」的（AC#24），后四个是「答案是 throw，但空着同样没法验收」的（AC#32）。不定义就会各实现自定，`isTableExisted` 尤其容易退化成恒 `true`。
 
 | 成员                     | HTTP 语义                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -299,7 +299,7 @@ supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#f
 | `version()`              | 返回**远端服务端版本**，与 sqlite / pglite / supabase 三家口径一致（它们都返回后端引擎版本，不是适配器包版本）。HTTP 没有内建 RPC，因此配一个可选 `onVersion` handler；**未配置则抛 unsupported**，不得回落到本包 `package.json` 的版本号——那是拿适配器版本冒充后端版本。core 目前不调用 `version()`，抛错不影响连接流程                      |
 | `isTableExisted(entity)` | 按**远端资源可达性**回答，**不得**恒 `true` 蒙混。语义是「该实体对应的远端资源存在且可访问」：2xx → `true`，404 → `false`，其余状态码与传输失败 → 抛错（不是返回 `false`，「不知道」和「不存在」必须区分）。判定用哪个请求由 handler 给，缺省可复用 `onFetchMetadata` 的 `limit: 1` 探测                                                      |
 
-> **`isTableExisted` 不在连接流程上，它是给调用方用的公开 API。** core 调用它的地方都收窄在 local 一侧：[`RxDB.connect()`](../../../packages/rxdb/src/RxDB.ts) 的 `if (isLocalAdapter(...))` 分支内，与 `#ensureSystemTables` / `#ensureEntityTables`（形参都是 `RxDBAdapterLocalBase`）内。remote 适配器的这个方法**不会被 core 的连接流程调用**——所以「恒 `true` 会让连不上的远端跑到首次查询才暴露」不成立，恒 `true` 的真实代价是「调用方问一个可达性问题，拿到一个恒真的假答案」。
+> **`isTableExisted` 不在连接流程上，它是给调用方用的公开 API。** core 调用它的地方都收窄在 local 一侧：[`RxDB.connect()`](../../../packages/rx/src/RxDB.ts) 的 `if (isLocalAdapter(...))` 分支内，与 `#ensureSystemTables` / `#ensureEntityTables`（形参都是 `RxDBAdapterLocalBase`）内。remote 适配器的这个方法**不会被 core 的连接流程调用**——所以「恒 `true` 会让连不上的远端跑到首次查询才暴露」不成立，恒 `true` 的真实代价是「调用方问一个可达性问题，拿到一个恒真的假答案」。
 >
 > 也因此**连接期不做可达性探测**：`connect()` 那一行「不得发探测请求」是本故事的决定，`isTableExisted` 不承担兜底职责，两者不冲突。想在启动时确认远端可达的应用自己调 `isTableExisted`，这是显式选择，不是框架行为。
 
@@ -309,7 +309,7 @@ supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#f
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `getRepository(E)`        | throw。它是 `RxDBAdapterBase` 的 abstract，本包必须有实现体，但 v1 没有可返回的东西：QueryCache 的主仓储由 `@aiao/rxdb-plugin-querycache` 的 `query-cache-primary` 用 **local** 适配器的 `getRepository` 组装，本包这一侧只在 `SyncType.None` + remote-only 配置下才会被订阅，而 v1 不支持那种配置 |
 | `saveMany` / `removeMany` | throw。二者是 Full/Filter 的写路径入口，v1 无 Full-sync（与 changelog 方法同口径）                                                                                                                                                                                                                 |
-| `mutations`               | throw。QueryCache 的批量写**不经过它**：`EntityManager.mutations` 判定为 QueryCache 批后走 `#mutations_query_cache` 的 remote-then-local（见 [`primary-adapter.ts`](../../../packages/rxdb/src/entity/primary-adapter.ts) 的 `isQueryCacheBatch`）。因此这里 throw 不影响 AC#3 的写路径            |
+| `mutations`               | throw。QueryCache 的批量写**不经过它**：`EntityManager.mutations` 判定为 QueryCache 批后走 `#mutations_query_cache` 的 remote-then-local（见 [`primary-adapter.ts`](../../../packages/rx/src/entity/primary-adapter.ts) 的 `isQueryCacheBatch`）。因此这里 throw 不影响 AC#3 的写路径              |
 
 QueryCache 的写入口是 `create` / `update` / `delete` 三个 optional duck（见[命名方向表](#责任划分适配器持有-transport)），与这四个成员是两条互不相干的路径——把写委托给 `mutations` 是错的方向。
 
@@ -393,7 +393,7 @@ rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl, handlers, auth }))
 
 **没有 `createRxDatabase()` 这个函数**——仓库的适配器注册入口只有 `RxDB.prototype.adapter()`。
 
-同样，**适配器身上没有 `inject`**。`inject` 是 [`IRxDBPlugin`](../../../packages/rxdb/src/rxdb-plugin.ts) 的字段，`'adapter:remote'` 是**插件**声明依赖用的 token，由 `RxDB` 从 `config.sync.remote.adapter` 反解成实例。本包要写的是 `declare module` 扩 `RxDBAdapters`，不是 `inject`。
+同样，**适配器身上没有 `inject`**。`inject` 是 [`IRxDBPlugin`](../../../packages/rx/src/rxdb-plugin.ts) 的字段，`'adapter:remote'` 是**插件**声明依赖用的 token，由 `RxDB` 从 `config.sync.remote.adapter` 反解成实例。本包要写的是 `declare module` 扩 `RxDBAdapters`，不是 `inject`。
 
 AC#19 是这条的可执行形式。注意它**不是**「调用这两个方法前先判 `sync.type`」——本包身上根本没有这两个方法，写一条「挑实体调用」的测试只能靠临时造一条现实中不存在的调用路径，得到的是一条永远绿、什么也没证明的用例。能担保的是结构隔离：不实现、不调用、不持有。
 
@@ -405,7 +405,7 @@ AC#19 是这条的可执行形式。注意它**不是**「调用这两个方法�
 
 ### `updatedAt` 必须是规范化 ISO 字符串
 
-[`QueryCacheEntityMetadata.updatedAt`](../../../packages/rxdb/src/entity/sync-options.interface.ts) 的类型是 `string`（ISO 8601）。core 的 `diffMetadata` 经 `isRemoteNewer` 把两侧解析成**时间点**再比较，解析不出抛 `TypeError`。这里有**两个**独立的坑，AC#14 两个都要防。
+[`QueryCacheEntityMetadata.updatedAt`](../../../packages/rx/src/entity/sync-options.interface.ts) 的类型是 `string`（ISO 8601）。core 的 `diffMetadata` 经 `isRemoteNewer` 把两侧解析成**时间点**再比较，解析不出抛 `TypeError`。这里有**两个**独立的坑，AC#14 两个都要防。
 
 #### 坑一：解成 `Date`（US-020 阶段 B 实测踩过）
 
@@ -417,7 +417,7 @@ HTTP 包最容易复现的姿势就是「把响应过一遍实体解码再返回
 
 **「是合法 ISO 8601」不等于「是约定的 wire 形式」。** 两侧形态不同：
 
-- 远端侧：[`diffMetadata`](../../../packages/rxdb/src/repository/diff-metadata.ts) 经 [`isRemoteNewer`](../../../packages/rxdb/src/repository/updated-at.utils.ts) 用 `Date.parse` 解析成时间点再比较，所以偏移量、缺省毫秒、`+00:00` 代替 `Z` 本身不再改变新鲜度结论。
+- 远端侧：[`diffMetadata`](../../../packages/rx/src/repository/diff-metadata.ts) 经 [`isRemoteNewer`](../../../packages/rx/src/repository/updated-at.utils.ts) 用 `Date.parse` 解析成时间点再比较，所以偏移量、缺省毫秒、`+00:00` 代替 `Z` 本身不再改变新鲜度结论。
 - 本地侧：读引擎用 `toISOString()` 归一（[`QueryCacheEngine`](../../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts)），**恒为 UTC `Z` + 3 位毫秒**。
 
 但 `Date.parse` 对**缺时区标识**的串按本机时区解析（`2026-08-23T10:00:00` 在不同机器上是不同时刻），对 `'Aug 23, 2026'` 这类非 ISO 形态也照收不误——那是不确定性，不是不规范。
@@ -428,7 +428,7 @@ HTTP 包最容易复现的姿势就是「把响应过一遍实体解码再返回
 
 ### 错误分类锚定 `isNetworkError`
 
-core 已经把口径冻结在 [`isNetworkError`](../../../packages/rxdb/src/repository/network-error.ts)，该函数的 `@packageDocumentation` 直接点名本故事：
+core 已经把口径冻结在 [`isNetworkError`](../../../packages/rx/src/repository/network-error.ts)，该函数的 `@packageDocumentation` 直接点名本故事：
 
 ```ts
  * QueryCache 的 `offlineFallback`（US-020 AC#16）与后续的同步重试策略（US-212）。
@@ -460,11 +460,11 @@ v1 不实现 Full-sync。`pullChanges` / `mergeChanges` / `getChangeCount` 若�
 
 本故事提到的 `remote_changelog_unsupported` / `unsupported_wire_type` 是**症状名，不是已定的 `code` 字面量**。落地前必须先对齐仓库里并存的三套口径，否则接入方写断言时无从下手：
 
-| 来源                                                                                                                                          | 判别位             | 形态                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                       | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
-| supabase 附带的 `code`                                                                                                                        | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
-| [`RxDBError.ts`](../../../packages/rxdb/src/RxDBError.ts) 的 `RxDBMixedVersionedCacheTransactionError`、working-tree 插件的 `CommitErrorCode` | `code`（主判别位） | snake_case：`mixed_versioned_cache_transaction`、`commit_capability_mismatch` |
+| 来源                                                                                                                                        | 判别位             | 形态                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                     | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
+| supabase 附带的 `code`                                                                                                                      | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
+| [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的 `RxDBMixedVersionedCacheTransactionError`、working-tree 插件的 `CommitErrorCode` | `code`（主判别位） | snake_case：`mixed_versioned_cache_transaction`、`commit_capability_mismatch` |
 
 第三行是**少数按 `code` 判别的特例**：`mixed_versioned_cache_transaction` 由 `US-306 FR-046` 指定、跨故事复用、不得改名，`CommitErrorCode` 码表迁就的正是它。其余各包的新错误仍按「类名主判别」，本包不照抄 snake_case 形态。
 

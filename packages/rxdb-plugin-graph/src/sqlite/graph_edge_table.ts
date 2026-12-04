@@ -2,7 +2,7 @@
  * @fileoverview 图实体的边表在本实例挂的那套表里的物理名（US-314 B2.1）。
  */
 
-import { RxDBError, type EntityMetadata } from '@aiao/rxdb';
+import { RxDBError, type EntityMetadata } from '@aiao/rx';
 import {
   get_table_name_by_metadata,
   quote_sql_identifier,

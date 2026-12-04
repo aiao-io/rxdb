@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/__tests__/fixtures/geo-repository-generator
  */
 
-import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadataOptions } from '@aiao/rxdb';
+import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadataOptions } from '@aiao/rx';
 import type { GeneratorContext, IRepositoryGenerator } from '../../generators/RepositoryGenerator.interface.js';
 
 /** 夹具插件包名，与 {@link GeoRepositoryGenerator.entityBaseModuleSpecifier} 一致。 */

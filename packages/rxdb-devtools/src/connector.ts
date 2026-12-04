@@ -1,4 +1,4 @@
-import type { RxDBEvent, RxDBEventMap } from '@aiao/rxdb';
+import type { RxDBEvent, RxDBEventMap } from '@aiao/rx';
 
 import { EventBuffer } from './buffer.js';
 import {
@@ -120,7 +120,7 @@ const DEFAULT_QUERY_LIMIT = 1000;
 /** 分支表的取数上限：分支是人手工建的，量级远小于业务表。 */
 const BRANCH_QUERY_LIMIT = 1000;
 
-/** 上游分支实体的注册名（`@aiao/rxdb` 的 `RxDBBranch`）。 */
+/** 上游分支实体的注册名（`@aiao/rx` 的 `RxDBBranch`）。 */
 const BRANCH_ENTITY_NAME = 'RxDBBranch' as const;
 
 /**
@@ -208,8 +208,8 @@ export class DevToolsConnector {
   /**
    * 初始化连接器并注册唯一的 RxDB 实例。
    *
-   * @param rxdb - 要观测的 RxDB 实例；`@aiao/rxdb` 的 `RxDB` 可直接传入，无需断言
-   * @param getEntityMetadata - 实体元数据读取函数（通常是 `@aiao/rxdb` 的
+   * @param rxdb - 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言
+   * @param getEntityMetadata - 实体元数据读取函数（通常是 `@aiao/rx` 的
    *   `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、
    *   `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文）
    * @param options - 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。

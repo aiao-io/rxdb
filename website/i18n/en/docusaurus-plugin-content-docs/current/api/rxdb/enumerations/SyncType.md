@@ -1,6 +1,6 @@
 # SyncType
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L28)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L28)
 
 Sync type enumeration
 Defines different data sync strategies, controlling how data is synced between local and remote
@@ -19,7 +19,7 @@ Three sync strategies are supported:
 Filter: 'filter';
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L37)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L37)
 
 Syncs based on filter conditions
 
@@ -31,7 +31,7 @@ Syncs based on filter conditions
 Full: 'full';
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L32)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L32)
 
 Full sync
 
@@ -43,7 +43,7 @@ Full sync
 None: 'none';
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L58)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L58)
 
 No sync
 
@@ -55,7 +55,7 @@ No sync
 QueryCache: 'QueryCache';
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L53)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L53)
 
 Query cache sync mode: remote authority + local row cache, synced incrementally by query `where`.
 

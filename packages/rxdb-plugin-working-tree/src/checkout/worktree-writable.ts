@@ -9,8 +9,8 @@
  * 持有分支要先看那一行有没有被占：`activeKey` 的唯一索引只拦「两行写同一个键」，拦不住把别人的键覆盖掉。
  */
 
-import type { EntityManager, LocalRxDBAdapter, TransactionExecutor, WorktreeTableSet } from '@aiao/rxdb';
-import { ACTIVE_BRANCH_KEY, RxDBBranch, sha256Hex, WorktreeBranchHeldError } from '@aiao/rxdb';
+import type { EntityManager, LocalRxDBAdapter, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, RxDBBranch, sha256Hex, WorktreeBranchHeldError } from '@aiao/rx';
 import { activationStateIdOf, createWorkingTreeActivationRow } from '../working-tree/activation-state.js';
 import { WorkingTreeActivationState } from '../working-tree/working-tree-activation-state.entity.js';
 import { WorktreeUnavailableError } from './worktree-errors.js';

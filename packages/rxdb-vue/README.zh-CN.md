@@ -1,11 +1,11 @@
 # @aiao/rxdb-vue
 
-`@aiao/rxdb-vue` 把 `@aiao/rxdb` 的实时查询接入 Vue 3 Composition API。该包提供依赖注入、响应式查询 hooks 和游标无限滚动，不包含 UI 组件。
+`@aiao/rxdb-vue` 把 `@aiao/rx` 的实时查询接入 Vue 3 Composition API。该包提供依赖注入、响应式查询 hooks 和游标无限滚动，不包含 UI 组件。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-vue rxjs vue
+pnpm add @aiao/rx @aiao/rxdb-vue rxjs vue
 ```
 
 `vue >= 3.5` 与 `rxjs ^7.8` 是 peer dependencies。
@@ -54,7 +54,7 @@ provideRxDB(async () => {
 `Ref` 形态是 Vue 独有的：由调用方自己持有、自己决定何时填上。
 
 ```ts
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { provideRxDB, useRxDBRef } from '@aiao/rxdb-vue';
 import { shallowRef } from 'vue';
 

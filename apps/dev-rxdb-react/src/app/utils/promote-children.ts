@@ -1,4 +1,4 @@
-import { getEntityMutations, getEntityStatus, type RxDB } from '@aiao/rxdb';
+import { getEntityMutations, getEntityStatus, type RxDB } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
 
 /**

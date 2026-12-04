@@ -2,7 +2,7 @@
  * @fileoverview SchemaParser 单元测试
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SchemaParser, createSchemaParser } from '../../../query-builder/services/schema-parser.service.js';
 

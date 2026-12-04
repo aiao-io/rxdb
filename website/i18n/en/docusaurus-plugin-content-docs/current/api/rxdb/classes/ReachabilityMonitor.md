@@ -1,6 +1,6 @@
 # ReachabilityMonitor
 
-Defined in: [packages/rxdb/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L118)
+Defined in: [packages/rx/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L118)
 
 Remote reachability monitor
 
@@ -48,7 +48,7 @@ monitor.wakeup$.pipe(exhaustMap(() => flushPendingWrites())).subscribe();
 new ReachabilityMonitor(options?): ReachabilityMonitor;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L152)
+Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L152)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [packages/rxdb/src/network/reachability.ts:152](https://github.com/a
 readonly online$: Observable<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L135)
+Defined in: [packages/rx/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L135)
 
 The change stream of the current reachability judgment (deduplicated, subscribing yields the current value immediately)
 
@@ -80,7 +80,7 @@ The change stream of the current reachability judgment (deduplicated, subscribin
 readonly wakeup$: Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L145)
+Defined in: [packages/rx/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L145)
 
 The "you may retry a sync now" beat
 
@@ -100,7 +100,7 @@ and the browser `online` event also prompts one. Subscribers should consume it w
 get online(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L148)
+Defined in: [packages/rx/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L148)
 
 Whether it is currently judged reachable
 
@@ -116,7 +116,7 @@ Whether it is currently judged reachable
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L231)
+Defined in: [packages/rx/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L231)
 
 Stops monitoring: removes the event listeners and cancels the pending beat
 
@@ -136,7 +136,7 @@ Idempotent. After `destroy()`, [ReachabilityMonitor.report](#report) no longer c
 report(error): void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L214)
+Defined in: [packages/rx/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L214)
 
 Reports the result of one remote call
 
@@ -163,7 +163,7 @@ means the connection works, 401 / 422 / 503 are all answers given by the remote,
 watch(): () => void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L187)
+Defined in: [packages/rx/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L187)
 
 Starts receiving the host's `online` / `offline` events
 

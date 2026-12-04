@@ -1,4 +1,4 @@
-import { junctionEntityId, type RxDBChange, type SyncRejection } from '@aiao/rxdb';
+import { junctionEntityId, type RxDBChange, type SyncRejection } from '@aiao/rx';
 import { ORDER_ITEM_CATEGORY_JUNCTION, type DemoOrderItem } from './order-entities';
 
 /** 新建订单项要填的字段 */

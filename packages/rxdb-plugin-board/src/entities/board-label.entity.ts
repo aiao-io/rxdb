@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind, type UUID } from '@aiao/rx';
 
 /**
  * `BoardLabel` —— 板级标签定义：板内唯一的名字 + 颜色，任务以多对多引用（US-536）。

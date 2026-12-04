@@ -1,4 +1,4 @@
-import { type RxDBEntityId, SortOrderError, type UUID } from '@aiao/rxdb';
+import { type RxDBEntityId, SortOrderError, type UUID } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

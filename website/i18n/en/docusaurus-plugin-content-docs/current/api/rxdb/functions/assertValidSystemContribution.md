@@ -4,7 +4,7 @@
 function assertValidSystemContribution(contribution, pluginName): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L439)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L439)
 
 Validates the shape of a contribution.
 

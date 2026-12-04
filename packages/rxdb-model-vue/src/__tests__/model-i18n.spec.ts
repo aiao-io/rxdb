@@ -1,4 +1,4 @@
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n } from '@aiao/rxdb-i18n-vue';
 import { buildPropertyColumn, defaultModelI18n, formatDateValue, localizeEntityMetadata } from '@aiao/rxdb-model';

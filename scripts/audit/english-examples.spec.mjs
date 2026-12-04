@@ -32,10 +32,10 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
   const fixture = write(
     'context.d.ts',
     `
-    declare const database: import('@aiao/rxdb').RxDB;
+    declare const database: import('@aiao/rx').RxDB;
     declare const rxdb: typeof database;
     declare const runtime: import('@aiao/rxdb-i18n').I18n;
-    declare const metadata: import('@aiao/rxdb').EntityMetadata;
+    declare const metadata: import('@aiao/rx').EntityMetadata;
     declare const catalogs: import('@aiao/rxdb-i18n').MessageCatalog[];
     declare const Todo: typeof import('./getting-started').Todo;
     type Todo = InstanceType<typeof Todo>;
@@ -45,10 +45,10 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
     declare function TodoList(): import('react').ReactElement;
   `
   );
-  write('database.ts', "export declare const database: import('@aiao/rxdb').RxDB;");
+  write('database.ts', "export declare const database: import('@aiao/rx').RxDB;");
   const complete = [
     ['README.md', 'root'],
-    ['packages/rxdb/README.md', 'core'],
+    ['packages/rx/README.md', 'core'],
     [`${guides}/getting-started/README.md`, 'getting-started']
   ];
   const files = [fixture, ...complete.map(([path, name]) => write(`${name}.ts`, examples(path).join('\n')))];

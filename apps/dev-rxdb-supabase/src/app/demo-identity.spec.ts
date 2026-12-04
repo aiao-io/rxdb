@@ -1,4 +1,4 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rxdb';
+import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { currentIdentityChoice, describeIdentity, IDENTITY_CHOICES } from './demo-identity';
 import { DEMO_ACCOUNTS, type DemoSessionIdentity } from './supabase-session';

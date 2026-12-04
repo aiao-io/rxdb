@@ -52,34 +52,34 @@ INVEST 检查清单:
 
    ```jsonc
    // packages/rxdb-angular/package.json
-   "peerDependencies": { "@aiao/rxdb": "^0.0.26", "@aiao/rxdb-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
+   "peerDependencies": { "@aiao/rx": "^0.0.26", "@aiao/rxdb-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
    // packages/rxdb-adapter-http/package.json
-   "peerDependencies": { "@aiao/rxdb": "workspace:*" }
+   "peerDependencies": { "@aiao/rx": "workspace:*" }
    // packages/rxdb-adapter-wa-sqlite/package.json
-   "dependencies":     { "@aiao/rxdb": "workspace:*", "@aiao/rxdb-adapter-sqlite-core": "workspace:*" }
+   "dependencies":     { "@aiao/rx": "workspace:*", "@aiao/rxdb-adapter-sqlite-core": "workspace:*" }
    ```
 
    `dependencies` 本身不必然装出两份核心，peer 也不必然让用户亲手安装；但对一个靠装饰器元数据注册表的库，
    各包对核心给出互不相同的版本约束，就让「核心是否必须单实例、消费者要不要直接装」无从读出，版本错位时核心被装成两份实例是已知故障模式。
 
-   这不是个别包的笔误。**源码计数**：`packages/` 下 24 个包把 `@aiao/rxdb` 放在 `dependencies`，17 个放在
+   这不是个别包的笔误。**源码计数**：`packages/` 下 24 个包把 `@aiao/rx` 放在 `dependencies`，17 个放在
    `peerDependencies`，后者内部又混用 `workspace:*`（3 个）、`*`（12 个）与 `^0.0.26`（`rxdb-angular`、`rxdb-model-angular`，该写法尚未随已发布产物面世）；兄弟边上还有 `>=0.0.26`
    （`code-editor-angular`）。**npm 产物计数**见技术笔记「依赖写法」。框架绑定本身就不对称，且已发布：
    `@aiao/rxdb-angular@0.0.26`（已发布产物）对核心是 peer `*`，`@aiao/rxdb-react@0.0.26` 是 `dependencies` 精确 `0.0.26`，违反三框架对称。
-   **复验方式**：`node -e` 遍历 `packages/*/package.json`，按 `@aiao/rxdb` 出现在哪个字段分组计数；产物侧 `npm view <pkg>@latest dependencies peerDependencies`。
+   **复验方式**：`node -e` 遍历 `packages/*/package.json`，按 `@aiao/rx` 出现在哪个字段分组计数；产物侧 `npm view <pkg>@latest dependencies peerDependencies`。
 
 3. **致命约束不在高频入口的声明旁**。
    - **插件早装**：贡献仓储的插件必须在 `init()` 之前 `use()`。已发布的例子是 `@aiao/rxdb-plugin-graph`：
      [`RxDBPluginGraph.install`](../../../packages/rxdb-plugin-graph/src/plugin.ts) 调 `this.rxdb.repository('GraphRepository', …)`，
-     而 [`RxDB.init`](../../../packages/rxdb/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
+     而 [`RxDB.init`](../../../packages/rx/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
      `RxDB.connect()` 在异步启动前调 `init()`，所以实际就是第一次 `connect()` 之前。
      带系统贡献的插件晚装由 `#register_system_contribution()` 直接抛错（例如未发布的 `rxdb-plugin-working-tree`；
      未发布的 `rxdb-plugin-tree` 属于贡献仓储一类，发布后同样适用）。**普通插件晚装合法**——`RxDB.use` 的 TSDoc
      「`init()` 之后注册的插件立即安装」对它们是对的，缺的是对前两类的区分，照着 `.d.ts` 推理会把它推广到所有插件。
-   - **事务内 `await entity.save()`**：会落回队列并永久挂起（[rxdb README](../../../packages/rxdb/README.md)）。
-     事务入口是 [`RxDBAdapterLocalBase.transaction`](../../../packages/rxdb/src/rxdb-adapter.ts) 的两个抽象重载，各具体适配器覆写
+   - **事务内 `await entity.save()`**：会落回队列并永久挂起（[rxdb README](../../../packages/rx/README.md)）。
+     事务入口是 [`RxDBAdapterLocalBase.transaction`](../../../packages/rx/src/rxdb-adapter.ts) 的两个抽象重载，各具体适配器覆写
      （如 `RxDBAdapterPGlite.transaction`）；`IRxDBAdapter` 接口上没有 `transaction`，`RxDB` 上也没有；
-     [`TransactionExecutor`](../../../packages/rxdb/src/transaction/transaction-executor.interface.ts) 的 TSDoc 已写明
+     [`TransactionExecutor`](../../../packages/rx/src/transaction/transaction-executor.interface.ts) 的 TSDoc 已写明
      「持有它才属于本事务，未持有必须重新排队」并给了正例，缺的是 `transaction()` 入口旁的 ❌ 反例。
 
 **已经做对、本故事不重做的部分**：TSDoc 完整保留进 `.d.ts`，且带 ✅/❌ 对照的 `@example`——
@@ -191,9 +191,9 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 
 **探针（2026-10-12）**：按 References 钉住的提交核实两条候选后，锁定 **antfu/skills-npm 路线，`skills-npm@4.0.0`**——钉住提交 35ec05a 的源码与已发布的 4.0.0 一致（lock 字段为 `skillPath`；3.0.0 仍是旧 `skillFolder`），npm 上 14 个版本、latest 即 4.0.0；onmax/npm-agentskills 在 npm 上 404，无法锁定包名与版本，弃用。锁定的行为：命令 `npx skills-npm`（默认 sync，旗标与 `skills experimental_sync` 同构，`--agents claude-code` 选择目标助手）；默认只扫直接依赖（`dependencies` + `devDependencies`，不读 peerDependencies；`--source node_modules` 才扫全部 hoisted）；输出为指向 node_modules 的相对符号链接（非复制）；frontmatter schema 为纯 `---` 围栏 YAML 的 `name` + `description` 两个必需字段；manifest 无 `agents` 字段，`files` 必须含 `"skills"`。
 
-探针技术验证（工作区外临时消费者，真实核心 tgz 为直接依赖，执行 `npx skills-npm --yes --no-remote --agents claude-code --force`）：发现并导出成功——`.claude/skills/aiao-rxdb → ../../node_modules/@aiao/rxdb/skills/aiao-rxdb`，内容与安装包逐字节一致，经链接的相对引用可解析，lock 记录 `skillPath`。反向用例与文档口径一致并明确报告：核心仅被 peer 自动安装时不发现（`Scanned 1 package, no skills found`）、`files` 去掉 `"skills"` 时 tgz 不含 SKILL.md 且不发现（`Scanned 2 packages, no skills found`）。
+探针技术验证（工作区外临时消费者，真实核心 tgz 为直接依赖，执行 `npx skills-npm --yes --no-remote --agents claude-code --force`）：发现并导出成功——`.claude/skills/aiao-rxdb → ../../node_modules/@aiao/rx/skills/aiao-rxdb`，内容与安装包逐字节一致，经链接的相对引用可解析，lock 记录 `skillPath`。反向用例与文档口径一致并明确报告：核心仅被 peer 自动安装时不发现（`Scanned 1 package, no skills found`）、`files` 去掉 `"skills"` 时 tgz 不含 SKILL.md 且不发现（`Scanned 2 packages, no skills found`）。
 
-**实现**：生成器 `scripts/audit/generate-skill.mjs` + 模板 `scripts/audit/templates/skill-aiao-rxdb.md` + 渲染库 `scripts/audit/lib/package-skill.mjs`（`renderSkill`：8192 字节硬门禁、frontmatter 校验、时序令牌展开，超限报错不截断）。SKILL.md 与 A1 生成物同源（事实源 + manifest + 插件源码 + 样例），只取 `delivery` 投递范围；语义事实直接读事实源，投递快照（已发布包名与版本）读提交的 `requirements/generated/package-knowledge.json`——由门禁保证与登记发布标签树一致，因此**构建期不碰 git**（CI 的构建 lane 是浅克隆、没有 tag，与 B 的站点生成器同口径）。`package-graph.mjs` 的 `--update`/`--check` 把 SKILL.md 纳入提交生成物与防漂移门禁；`packages/rxdb/project.json` 新增 `generate-skill` 目标（无 outputs、不可缓存，每次 build 前重生成），build 的 inputs/dependsOn 声明事实源、投递快照、模板、样例与生成器（AC#17 生命周期）；主包 `package.json` 的 `files` 加 `"skills"`、`keywords` 加 `agent-skills`（锁定 schema 无 `agents` 字段，不预设）。
+**实现**：生成器 `scripts/audit/generate-skill.mjs` + 模板 `scripts/audit/templates/skill-aiao-rxdb.md` + 渲染库 `scripts/audit/lib/package-skill.mjs`（`renderSkill`：8192 字节硬门禁、frontmatter 校验、时序令牌展开，超限报错不截断）。SKILL.md 与 A1 生成物同源（事实源 + manifest + 插件源码 + 样例），只取 `delivery` 投递范围；语义事实直接读事实源，投递快照（已发布包名与版本）读提交的 `requirements/generated/package-knowledge.json`——由门禁保证与登记发布标签树一致，因此**构建期不碰 git**（CI 的构建 lane 是浅克隆、没有 tag，与 B 的站点生成器同口径）。`package-graph.mjs` 的 `--update`/`--check` 把 SKILL.md 纳入提交生成物与防漂移门禁；`packages/rx/project.json` 新增 `generate-skill` 目标（无 outputs、不可缓存，每次 build 前重生成），build 的 inputs/dependsOn 声明事实源、投递快照、模板、样例与生成器（AC#17 生命周期）；主包 `package.json` 的 `files` 加 `"skills"`、`keywords` 加 `agent-skills`（锁定 schema 无 `agents` 字段，不预设）。
 
 **验证**：`pnpm test-scripts` 435 项全绿（新增 11 项 fixture 测试）；真实生成 7284 字节 ≤ 8192；AC#17 变异验证——暖缓存后改语义事实、不手动生成、直接 `nx build` + `pnpm pack`，tgz 内 SKILL.md 与事实源同版、不带旧 Skill；AC#11 全链路用真实 tgz（`pnpm pack` 已把 `workspace:*` 改写成精确版本）重跑消费者验证；`audit:package-graph` 门禁与 scripts/rxdb lint 通过。
 
@@ -232,7 +232,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 - **A1 · TSDoc**：`RxDB.use`（区分普通插件 / 贡献仓储 / 带系统贡献三类，保持现有安装与销毁语义）、
   `RxDB.connect`（`init()` 时序）、`RxDBAdapterLocalBase.transaction` 两个重载（✅ 经 executor 取 repository 读写 / ❌ 回调里 `await entity.save()`），
   并在 `TransactionExecutor` 与 `EntityBase.save` 加交叉提示。不新增 `RxDB.transaction()`，不改运行时行为
-- **A2 · peer 统一**：`@aiao/rxdb` 一律进 `peerDependencies`；`@aiao/*` 之间所有 peer 写法统一为 `workspace:^`，
+- **A2 · peer 统一**：`@aiao/rx` 一律进 `peerDependencies`；`@aiao/*` 之间所有 peer 写法统一为 `workspace:^`，
   原有 `peerDependenciesMeta.optional` 语义保留；门禁加这条规则
 - **A2 · 发布链验证**：从各项目**解析后的** release packageRoot（如 `rxdb-angular` 是 `dist/packages/rxdb-angular`）真实 `pnpm pack`，
   在工作区外的临时消费者用 npm 与 pnpm 安装同批 tgz 验证（见 AC#8）
@@ -242,7 +242,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
   或 npm 上停在旧版本如 `rxdb-model` 系）一律不给安装命令，是不列还是显式标「未发布（仅 `main`）」在 B plan 二选一。
   站点从 `main` 构建（`.github/workflows/website.yml`），所以这条过滤必须在生成器里，不能指望站点内容自然对齐 npm。
   `llms-full.txt` 只承诺**站点公开文档全文**（手册 + API 页），不承诺「所有包全文」。未进 TypeDoc 入口的包在索引里显式标出覆盖方式
-- **C**：`@aiao/rxdb` 主包内 `skills/aiao-rxdb/SKILL.md`（frontmatter 按锁定 exporter 的 schema），正文由事实源与样例源生成、只覆盖投递范围；
+- **C**：`@aiao/rx` 主包内 `skills/aiao-rxdb/SKILL.md`（frontmatter 按锁定 exporter 的 schema），正文由事实源与样例源生成、只覆盖投递范围；
   `files` 白名单加 `"skills"`、`keywords` 加 `agent-skills`；`package.json` 的元数据字段按锁定 exporter 的 schema 声明（不预设 `agents`）
 
 ### Out of Scope
@@ -266,7 +266,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 | 1   | A1：fixtures                          | 分别构造：未登记的非 private 包、**无 `src/index.ts` 的非 private 资源包**未登记、登记了已删除的包、重复登记、情景引用未登记的包；另给一个只在工作树、不在 fixture tag 树里的包                                                                                                                                                                       | 门禁非零退出，各自指出包名与来源字段；资源包与 `rxdb-test` 类 tool 包进入门禁范围，`listPublicPackages()` 的返回不变；tag 外的包在门禁范围内、不在投递范围内                                                                                                                                                                                                            | ✅   |
 | 2   | A1：fixtures                          | 情景在同一槽位放两个 backend；把 shared-impl 或 capability 包放进槽位；制造 `@aiao/*` 依赖环                                                                                                                                                                                                                                                          | 门禁非零退出，指明情景名 / 槽位 / 环上的包                                                                                                                                                                                                                                                                                                                              | ✅   |
 | 3   | A1：fixtures                          | 正例：wa-sqlite（local）+ Supabase（remote）；SQLite（local）+ HTTP（remote）QueryCache；具体 SQLite adapter 依赖 sqlite-core；本地 adapter + encrypted；backend 间单向边（如 `miniprogram → wa-sqlite`、`electron ⇢ pglite` optional peer）；反例：QueryCache 情景只声明 sync + querycache、而 sync 的 fixture `inject` 含 history 时删掉 history 包 | 正例全部通过；QueryCache 情景算出的必需项含 local backend 与 history / sync / querycache 三个插件（history 经 `inject` 闭合得出），纯本地情景不含它们；code-editor 情景不含任何 RxDB adapter；反例非零退出并指出缺的插件；`docs-plugin-surface` 的 QueryCache 包名取自事实源                                                                                            | ✅   |
-| 4   | A2：fixtures                          | `@aiao/rxdb` 放在 `dependencies`；`@aiao/*` peer 写成 `*` / `workspace:*` / `>=x`；删掉原有 `peerDependenciesMeta.optional`                                                                                                                                                                                                                           | 门禁非零退出；统一为 `peerDependencies` + `workspace:^` 且 optional 保留后通过                                                                                                                                                                                                                                                                                          | ✅   |
+| 4   | A2：fixtures                          | `@aiao/rx` 放在 `dependencies`；`@aiao/*` peer 写成 `*` / `workspace:*` / `>=x`；删掉原有 `peerDependenciesMeta.optional`                                                                                                                                                                                                                             | 门禁非零退出；统一为 `peerDependencies` + `workspace:^` 且 optional 保留后通过                                                                                                                                                                                                                                                                                          | ✅   |
 | 5   | A1：真实仓库副本                      | 在临时副本里制造一处漏登，执行 CI 使用的**顶层入口** `pnpm audit:package-graph`                                                                                                                                                                                                                                                                       | 非零退出并显示为审计失败；未改动时同一入口在真实 `packages/` 上通过                                                                                                                                                                                                                                                                                                     | ✅   |
 | 6   | A1：fixtures                          | 生成器对同一 fixture 事实源 + 模板连续生成两次；手改生成物后跑 `--check`                                                                                                                                                                                                                                                                              | 两次输出字节一致、不含当前时间、带版本标识与事实摘要；篡改被 `--check` 检出并非零退出                                                                                                                                                                                                                                                                                   | ✅   |
 | 7   | A2 合并后                             | 对 `nx.json` 的 `release.projects`（`packages/*`，与门禁范围同集）解析出的全部项目跑 build                                                                                                                                                                                                                                                            | 全部通过，集合含 `rxdb-angular` / `rxdb-react` / `rxdb-vue`（它们不带 `js-lib` 标签，不能用 `tag:js-lib` 代替发布集合）；无运行时代码变更                                                                                                                                                                                                                               | ✅   |
@@ -307,7 +307,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
   `package.json` 同样叫 `@aiao/*` 且未标 `private`，只是不在门禁范围内。`packages/` 下没有 `package.json` 的目录不算包。
 
 **槽位规则**：互斥的作用域是「同一情景（同一实体同步配置）的同一 local / remote 槽位」，不是「同一项目只能装一个 adapter」——
-[`RxDB.adapter()`](../../../packages/rxdb/src/RxDB.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
+[`RxDB.adapter()`](../../../packages/rx/src/RxDB.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
 backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogram` 依赖 `rxdb-adapter-wa-sqlite`、`rxdb-adapter-electron` 对
 `rxdb-adapter-pglite` 是 optional peer），门禁只禁成环，不禁单向边。
 
@@ -316,11 +316,11 @@ backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogra
 因此采用成本最低的「每次 CI 独立审计步骤」，不做 affected target；发布前沿用同一步骤（release-plan 执行顺序第 0 步所在的 CI 段）。
 
 **生成生命周期**：[`nx.json`](../../../nx.json) 的 `namedInputs.default` 是 `{projectRoot}/**/*` 加空的 `sharedGlobals`。
-若事实源在 `requirements/`、生成器在 `scripts/`，它们天然不属于 website 或 `packages/rxdb` 的输入——
+若事实源在 `requirements/`、生成器在 `scripts/`，它们天然不属于 website 或 `packages/rx` 的输入——
 不显式声明，改了事实源后 build 会命中旧缓存、pack 会带出旧 Skill。生成器自身的确定性由 A1 的 AC#6 守，
 两个消费 target 的缓存正确性分别由 B 的 AC#16、C 的 AC#17 守——各自在产物存在的阶段验收。
 
-**依赖写法**（已定案，A2 执行）：`@aiao/rxdb` 一律进 `peerDependencies`，写 `workspace:^`；`@aiao/*` 之间其余 peer 边同样统一为 `workspace:^`。
+**依赖写法**（已定案，A2 执行）：`@aiao/rx` 一律进 `peerDependencies`，写 `workspace:^`；`@aiao/*` 之间其余 peer 边同样统一为 `workspace:^`。
 
 - 发布产物对核心包给出三种关系（`npm view <pkg>@latest` 逐包核对 0.0.26 产物）：`workspace:*` 不论在 `dependencies` 还是 peer 里都被改写成精确版本
   （20 个包精确依赖 `0.0.26`、3 个包精确 peer），`*` 原样发布（6 个包的 peer 没有任何版本约束，哪个版本的核心都算满足）；
@@ -372,9 +372,9 @@ backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogra
 | A1   | `scripts/audit/api-surface.mjs`                                         | 包扫描拆出「门禁范围」「投递范围」「API 基线范围」三个出口               |
 | A1   | `scripts/audit/docs-plugin-surface.mjs`                                 | `QUERYCACHE_*` 改读事实源，删掉硬编码                                    |
 | A1   | `package.json` / `.github/workflows/ci-template.yml`                    | `audit:package-graph` 根命令与 CI 独立审计步骤                           |
-| A1   | `website/project.json` / `packages/rxdb/project.json`（或 `nx.json`）   | 事实源、模板、样例、生成器进入消费 target 的输入或依赖                   |
+| A1   | `website/project.json` / `packages/rx/project.json`（或 `nx.json`）     | 事实源、模板、样例、生成器进入消费 target 的输入或依赖                   |
 | A1   | 样例源（位置在 plan 定，不进 `apps/`）                                  | 可运行初始化样例，载体片段与安装清单的唯一输入，CI 运行（AC#15）         |
-| A1   | `packages/rxdb/src/RxDB.ts` / `rxdb-adapter.ts` / `transaction/` 等     | `use` / `connect` / `RxDBAdapterLocalBase.transaction` 的 TSDoc          |
+| A1   | `packages/rx/src/RxDB.ts` / `rxdb-adapter.ts` / `transaction/` 等       | `use` / `connect` / `RxDBAdapterLocalBase.transaction` 的 TSDoc          |
 | A1   | `requirements/epics/epic-007-public-api-gates.md`                       | 愿景补一句 + 目标清单加本故事（AC#14）                                   |
 | A2   | `packages/*/package.json`                                               | `@aiao/*` peer 统一为 `workspace:^`，optional 保留                       |
 | A2   | `scripts/audit/tree-adapter-dependencies.spec.mjs`                      | optional peer 的断言并入 `package-graph` 门禁，类型导入的断言保留        |
@@ -384,8 +384,8 @@ backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogra
 | B    | `website/src/`                                                          | `llms.txt` 头部（由事实源生成）                                          |
 | B    | `website/scripts/generate-llms.mjs` / `website/src/plugins/llms-txt.js` | Docusaurus 构建后生成两个纯文本文件，复用 A1 事实源并校验 UTF-8 字节上限 |
 | B    | `website/public/_headers`                                               | `llms.txt` / `llms-full.txt` 的 `text/plain; charset=utf-8` 响应头       |
-| C    | `packages/rxdb/skills/aiao-rxdb/SKILL.md`                               | 主包单份 Skill，正文生成                                                 |
-| C    | `packages/rxdb/package.json`                                            | 按锁定 exporter 的元数据字段 + `files` 加 `"skills"`                     |
+| C    | `packages/rx/skills/aiao-rxdb/SKILL.md`                                 | 主包单份 Skill，正文生成                                                 |
+| C    | `packages/rx/package.json`                                              | 按锁定 exporter 的元数据字段 + `files` 加 `"skills"`                     |
 
 ## References
 

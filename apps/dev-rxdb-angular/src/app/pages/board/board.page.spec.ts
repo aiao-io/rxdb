@@ -11,8 +11,8 @@ const constructed = vi.hoisted(() => ({
   adapters: [] as unknown[],
   plugins: [] as unknown[]
 }));
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   RxDB: class {
     constructor(options: unknown) {
       constructed.options.push(options);

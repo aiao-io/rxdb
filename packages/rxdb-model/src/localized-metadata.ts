@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityPropertyMetadata, EntityRelationMetadata } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata, EntityRelationMetadata } from '@aiao/rx';
 import type { FormFieldConfig } from './entity-form/interfaces.js';
 import type { ModelI18n } from './i18n.js';
 

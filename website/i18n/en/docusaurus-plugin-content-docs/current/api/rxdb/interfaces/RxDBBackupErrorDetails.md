@@ -1,6 +1,6 @@
 # RxDBBackupErrorDetails
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L47)
+Defined in: [packages/rx/src/backup/backup-error.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L47)
 
 Structured details of a backup error.
 
@@ -12,7 +12,7 @@ Structured details of a backup error.
 readonly actual?: unknown;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L53)
+Defined in: [packages/rx/src/backup/backup-error.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L53)
 
 The actual value in the archive or at the scene.
 
@@ -24,7 +24,7 @@ The actual value in the archive or at the scene.
 readonly expected?: unknown;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L51)
+Defined in: [packages/rx/src/backup/backup-error.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L51)
 
 The value expected by the target.
 
@@ -36,6 +36,6 @@ The value expected by the target.
 readonly field?: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L49)
+Defined in: [packages/rx/src/backup/backup-error.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L49)
 
 The metadata field or format position that went wrong, e.g. `rxdb.systemSchemaVersion`, `sha256`.

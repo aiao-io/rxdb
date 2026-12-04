@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import type { EntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { FTS_BIGRAM_SQL_FUNCTION, get_table_name_by_metadata } from '@aiao/rxdb-adapter-sqlite-core';
 
 import { ftsMigrationName, type FtsInstallPlan } from '../core/fts5-installer.js';

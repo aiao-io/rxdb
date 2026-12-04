@@ -16,7 +16,7 @@ Register `rxdb.use(rxDBPluginTree)` before `init()` / `connect()`. Otherwise, en
 The most common and safest form:
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({
@@ -151,7 +151,7 @@ await b.save();
 The sibling domain of a tree is structurally a sorting domain grouped by `parentId`, with the root node in the NULL group. Declare `manualOrder: { groupBy: ['parentId'] }` on a tree entity together with a non-null `sortOrder` field, and you get manual ordering:
 
 ```ts
-import { ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rxdb';
+import { ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({

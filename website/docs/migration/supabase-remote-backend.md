@@ -28,7 +28,7 @@
 确认新远端就是要同步的那一个之后，显式改绑，再从头拉一遍：
 
 ```ts
-import { RxDBPartialSyncError } from '@aiao/rxdb';
+import { RxDBPartialSyncError } from '@aiao/rx';
 import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
 
 try {

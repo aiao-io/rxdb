@@ -72,7 +72,7 @@ INVEST 检查清单:
    }
    ```
 
-   [`SchemaManager`](../../../packages/rxdb/src/schema/SchemaManager.ts) 生成中间表时就为此改读 `relationMap`：「关系声明在父类上时，子类的 relations 是空的」。关系声明在父类上、或只用 `foreignKeys` 声明的外键，都不会成为依赖边，排序照样出错（读代码得出，未实测）。
+   [`SchemaManager`](../../../packages/rx/src/schema/SchemaManager.ts) 生成中间表时就为此改读 `relationMap`：「关系声明在父类上时，子类的 relations 是空的」。关系声明在父类上、或只用 `foreignKeys` 声明的外键，都不会成为依赖边，排序照样出错（读代码得出，未实测）。
 
 7. 系统表也被当成推送目标。库级配置为 `SyncType.Full` 时，`getRepositoriesToSync` 不排除系统实体；下面 US-038 的复现里，`push()` 的 `failures` 列出了 `RxDBBranch`、`RxDBChange`、`RxDBSync` 等系统表。
 

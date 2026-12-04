@@ -4,7 +4,7 @@ import {
   WorktreeTableSet,
   type EntityMetadata,
   type EntityPropertyMetadataOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import generate_entity_update_sql from '../../entity/update_sql.js';
 

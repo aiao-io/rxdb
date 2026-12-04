@@ -62,7 +62,7 @@ export default defineConfig(() => ({
       // 把它们替换成空的浏览器 stub —— 产物照样构建成功，直到运行时 `path.resolve` 变成
       // `undefined is not a function` 才炸。用前缀匹配兜住全部内建，别再逐个点名漏掉新引入的。
       external: [
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/rxdb-adapter-pglite',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/rxdb-adapter-sqlite-core/desktop-host',

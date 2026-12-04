@@ -5,7 +5,7 @@
  * `IDBBatchAtomicVFS` 把所有库放在同一个 IndexedDB 库里：判据是这个库的记录没了，**旁边那个库的记录还在**。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';

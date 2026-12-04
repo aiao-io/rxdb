@@ -7,7 +7,7 @@ Platform coverage follows the adapter: Douyin is experimental, Android unverifie
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-miniprogram
+pnpm add @aiao/rx @aiao/rxdb-adapter-miniprogram
 pnpm add -D @aiao/rxdb-taro
 ```
 

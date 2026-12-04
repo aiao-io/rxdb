@@ -39,7 +39,7 @@ Installing only history without sync sends that request into the void — which 
 new RxDBPluginHistory(rxdb): RxDBPluginHistory;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-plugin.d.ts:184
+Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
@@ -104,7 +104,7 @@ Plugin name, used for logs and host-side error attribution
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-plugin.d.ts:183
+Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 

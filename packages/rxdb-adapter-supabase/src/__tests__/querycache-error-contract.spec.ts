@@ -26,7 +26,7 @@ import {
   type QueryCacheRemoteAdapter,
   type RuleGroup,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
 import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

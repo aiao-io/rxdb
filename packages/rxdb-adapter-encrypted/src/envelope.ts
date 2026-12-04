@@ -12,7 +12,7 @@
  * - `tag` : base64url 编码的 16 字节认证标签
  */
 
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 
 import { fromBase64Url, toBase64Url } from './base64url.js';
 import { EncryptedDecryptError } from './errors.js';

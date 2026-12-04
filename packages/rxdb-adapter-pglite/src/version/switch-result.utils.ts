@@ -35,7 +35,7 @@ import {
   RxDBEntityId,
   SwitchVersionActions,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 import insert_sql from '../entity/insert_sql.js';
 import update_sql from '../entity/update_sql.js';

@@ -24,8 +24,8 @@
  * 这里的替身不是数据库，约束只能靠断言显式写出来。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { rxDBPluginWorkingTree } from '../../plugin.js';
 import type { WorkingTreeCaptureHost } from '../../working-tree/capture-runtime.js';

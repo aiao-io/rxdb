@@ -31,14 +31,14 @@ RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-http
+pnpm add @aiao/rx @aiao/rxdb-adapter-http
 # 行缓存用的本地适配器（按需二选一）
 pnpm add @aiao/rxdb-adapter-wa-sqlite
 # QueryCache 读写整条路径横跨三个插件包，缺一个 connect() 就抛
 pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
 ```
 
-> peerDependencies：`@aiao/rxdb`、`rxjs` ^7.8。无运行时依赖，请求走全局 `fetch`。
+> peerDependencies：`@aiao/rx`、`rxjs` ^7.8。无运行时依赖，请求走全局 `fetch`。
 
 ## 导出
 
@@ -81,7 +81,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 `inject: ['adapter:local']` 的插件（搜索、图查询等）因此绑到你注册的 SQLite，不会绑到本包。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

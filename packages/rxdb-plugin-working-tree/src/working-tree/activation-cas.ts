@@ -25,8 +25,8 @@
  * 不是 CAS，理由写在它自己的 TSDoc 里。两者名字相近而语义相反，别在调用点上互换。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import { activationStateIdOf } from './activation-state.js';
 import { readActiveBranchToken } from './capture-runtime.js';

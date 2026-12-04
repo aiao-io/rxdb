@@ -1,6 +1,6 @@
 # RelationKind
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L38)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L38)
 
 Entity relation type enumeration
 Defines the possible relation types between entities
@@ -13,7 +13,7 @@ Defines the possible relation types between entities
 MANY_TO_MANY: 'm:n';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L58)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L58)
 
 Many-to-many
 Multiple entities are associated with multiple instances of another entity, usually requiring a join table
@@ -26,7 +26,7 @@ Multiple entities are associated with multiple instances of another entity, usua
 MANY_TO_ONE: 'm:1';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L53)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L53)
 
 Many-to-one
 Multiple entities are associated with a single instance of another entity
@@ -39,7 +39,7 @@ Multiple entities are associated with a single instance of another entity
 ONE_TO_MANY: '1:m';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L48)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L48)
 
 One-to-many
 One entity is associated with multiple instances of another entity
@@ -52,7 +52,7 @@ One entity is associated with multiple instances of another entity
 ONE_TO_ONE: '1:1';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L43)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L43)
 
 One-to-one
 One entity is associated with only one instance of another entity

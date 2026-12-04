@@ -8,7 +8,7 @@
  * 这些都是「声明时不报错、建表或 join 时才炸」的类别，届时错误信息离病因已经很远；
  * 而且模型是发布产物，错了是下游三端一起错。
  */
-import { getEntityMetadata, type EntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityMetadata, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import * as demoModule from '../../entities/index.js';

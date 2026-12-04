@@ -1,4 +1,4 @@
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import type { MenuNode } from '@aiao/rxdb-admin';
 import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';

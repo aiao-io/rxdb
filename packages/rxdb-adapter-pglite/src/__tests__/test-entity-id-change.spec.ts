@@ -1,4 +1,4 @@
-import { RxDB, SyncType, getEntityStatus, uuid } from '@aiao/rxdb';
+import { RxDB, SyncType, getEntityStatus, uuid } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -92,9 +92,9 @@ component_management:
         - packages/code-editor-vue
 
     - component_id: rxdb
-      name: '@aiao/rxdb'
+      name: '@aiao/rx'
       paths:
-        - packages/rxdb
+        - packages/rx
 
     - component_id: rxdb-adapter-encrypted
       name: '@aiao/rxdb-adapter-encrypted'

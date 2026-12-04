@@ -23,9 +23,9 @@
  * 有人把 `const { adapter } = …` 改名成 `const { localAdapter } = …`，那处受信写就从第 1 类
  * 掉进「不认识」，门禁安静地少管一个地方——而这正是这条门禁存在的理由。所以**未登记即报出**。
  *
- * **与 `packages/rxdb/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 的分工**：
+ * **与 `packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 的分工**：
  * 那份跑在 chromium 里，够得着 `TRUSTED_CALLSITE_REGISTRY` 这个 TS 值，能断言它与
- * epic-006「受信调用点登记表」的表格逐格一致；但它只看得见 `packages/rxdb/src`，而且 vitest 的
+ * epic-006「受信调用点登记表」的表格逐格一致；但它只看得见 `packages/rx/src`，而且 vitest 的
  * `import.meta.glob` 本来就进不了 `dist/` 与别的包。这一份跑在 node 里，看得见整个
  * `packages/`（含 rxdb-devtools 那两处门面调用），但读不到 TS 导出，只能把登记表从源码里**词法解析**
  * 出来。两者互不覆盖，**不要合并**。

@@ -1,4 +1,4 @@
-import { RxDB, SortOrderError, type HistoryScopeAPI } from '@aiao/rxdb';
+import { RxDB, SortOrderError, type HistoryScopeAPI } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n } from '@aiao/rxdb-i18n-angular';
 import { SortableFileNode } from '@aiao/rxdb-test/entities';

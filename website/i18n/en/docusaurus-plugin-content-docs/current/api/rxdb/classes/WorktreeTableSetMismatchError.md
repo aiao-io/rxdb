@@ -1,6 +1,6 @@
 # WorktreeTableSetMismatchError
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L249)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L249)
 
 The entity to write was not created or read on the table set this instance currently mounts; the write is rejected (US-314 B2.4).
 
@@ -27,7 +27,7 @@ new WorktreeTableSetMismatchError(
 ): WorktreeTableSetMismatchError;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L253)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L253)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_table_set_mismatch" = 'worktree_table_set_mismatch';
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L251)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L251)
 
 Stable error code, always `'worktree_table_set_mismatch'`
 
@@ -79,7 +79,7 @@ Stable error code, always `'worktree_table_set_mismatch'`
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:255](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L255)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:255](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L255)
 
 The entity, `<namespace>.<name>`
 
@@ -91,7 +91,7 @@ The entity, `<namespace>.<name>`
 readonly entityTableSet: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L257)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L257)
 
 Which table set this entity's writes originally landed on: the shadow table set's suffix, `null` for the main table set
 
@@ -117,7 +117,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly mountedTableSet: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L259)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L259)
 
 Which table set its writes land on under the table set this instance currently mounts: the shadow table set's suffix, `null` for the main table set
 

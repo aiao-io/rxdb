@@ -1,11 +1,11 @@
-import type { RxDB } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import { sqliteWasmFactory } from '@aiao/rxdb-adapter-sqlite-wasm/testing';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '../entities/index.js';
 import { RELEASE_BOARD_ID, seedReleaseBoardDataset } from '../testing/index.js';
 

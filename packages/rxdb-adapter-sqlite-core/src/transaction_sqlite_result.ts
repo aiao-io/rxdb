@@ -6,7 +6,7 @@ import {
   getEntityMetadata,
   getEntityStatus,
   RxDBChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from './sqlite-core.interface.js';
 import {

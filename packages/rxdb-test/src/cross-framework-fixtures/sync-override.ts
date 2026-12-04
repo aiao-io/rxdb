@@ -34,7 +34,7 @@ import {
   type TransactionExecutor,
   type TransactionFun,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of, type Observable } from 'rxjs';
 
 /** 覆盖后唯一应当被连接的本地适配器名 */

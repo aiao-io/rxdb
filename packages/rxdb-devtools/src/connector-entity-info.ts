@@ -1,4 +1,4 @@
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import type { DevToolsEntityMetadata, DevToolsRxDB, GetEntityMetadataFn } from './connector-types.js';
 import type {
   DevToolsEntityField,

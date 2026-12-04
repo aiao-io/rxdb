@@ -11,8 +11,8 @@
  * 只在传给 `repo.find` 的边界把它收窄成 {@link RuleGroup}<Recipe>。
  */
 
-import type { Repository, RuleGroup } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { Repository, RuleGroup } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import { INVALID_QUERY_ERROR_CODE } from '@aiao/rxdb-adapter-pglite';
 import type { RecipeMetadataRow, RecipeWireRow } from '@modules/recipes-domain';
 import {

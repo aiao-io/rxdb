@@ -1,6 +1,6 @@
 # ConflictResolver
 
-Defined in: [packages/rxdb/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/conflict.ts#L72)
+Defined in: [packages/rx/src/sync-contract/conflict.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L72)
 
 Conflict resolver interface
 
@@ -31,7 +31,7 @@ class MyResolver implements ConflictResolver {
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/conflict.ts#L79)
+Defined in: [packages/rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L79)
 
 Resolves a single conflict
 
@@ -55,7 +55,7 @@ The conflict resolution result
 resolveAll ? conflicts : Promise<ConflictResolution[]>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/conflict.ts#L89)
+Defined in: [packages/rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/conflict.ts#L89)
 
 Resolves conflicts in bulk (optional optimization)
 

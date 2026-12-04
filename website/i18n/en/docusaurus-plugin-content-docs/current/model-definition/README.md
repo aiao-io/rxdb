@@ -1,9 +1,9 @@
 # Defining an entity
 
-Use `@Entity` from `@aiao/rxdb` to describe the records your application stores. Each entry in `properties` tells the adapter how to store a field. Declare the corresponding TypeScript fields on the class so queries and writes can use them.
+Use `@Entity` from `@aiao/rx` to describe the records your application stores. Each entry in `properties` tells the adapter how to store a field. Declare the corresponding TypeScript fields on the class so queries and writes can use them.
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',

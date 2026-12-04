@@ -1,4 +1,4 @@
-import type { EntityMetadata, OrderBy } from '@aiao/rxdb';
+import type { EntityMetadata, OrderBy } from '@aiao/rx';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import type { EntityTableRecord } from '../entity-table/interfaces.js';

@@ -1,4 +1,4 @@
-import { HistoryItem, HistoryScopeType } from '@aiao/rxdb';
+import { HistoryItem, HistoryScopeType } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { describeHistory, historyTimeOptions } from '@modules/demo-i18n/history';
 import { useVirtualizer } from '@tanstack/react-virtual';

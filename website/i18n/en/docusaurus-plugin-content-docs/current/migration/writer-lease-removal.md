@@ -1,6 +1,6 @@
 # Cross-realm writer lease removal
 
-The set of writer lease / upgrade guard APIs publicly exported by `@aiao/rxdb` 0.0.25 was deleted from core **with no replacement**. **This is a breaking change**: code that references these symbols directly fails at compile time.
+The set of writer lease / upgrade guard APIs publicly exported by `@aiao/rx` 0.0.25 was deleted from core **with no replacement**. **This is a breaking change**: code that references these symbols directly fails at compile time.
 
 Applications that only use `RxDB.connect()` normally and never imported these symbols directly are unaffected and can upgrade as-is — the lease was always started internally by core during connection; applications had no entry point to call.
 
@@ -20,7 +20,7 @@ The lease tried to block, at runtime, an old client that "connected earlier, hun
 | Errors    | `RxDBWriterLeaseError`                                                                                                                                                                             |
 
 ```diff
--import { RxDBWriterLeaseError } from '@aiao/rxdb';
+-import { RxDBWriterLeaseError } from '@aiao/rx';
 -
 -try {
 -  await rxdb.connect('pglite');

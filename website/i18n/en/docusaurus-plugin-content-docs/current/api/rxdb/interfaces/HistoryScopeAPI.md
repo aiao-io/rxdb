@@ -1,6 +1,6 @@
 # HistoryScopeAPI
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L231)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L231)
 
 History scope API
 All scopes return the same interface, eliminating special cases
@@ -13,7 +13,7 @@ All scopes return the same interface, eliminating special cases
 count$: Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L240)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L240)
 
 Total number of history records
 
@@ -25,7 +25,7 @@ Total number of history records
 histories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L234)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L234)
 
 Stream of history records
 
@@ -40,7 +40,7 @@ redoBarrier$: Observable<{
 } | null>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L260)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L260)
 
 Why the redo stack stops where it does; same measure as [HistoryScopeAPI.undoBarrier$](#undobarrier)
 
@@ -52,7 +52,7 @@ Why the redo stack stops where it does; same measure as [HistoryScopeAPI.undoBar
 redoCount$: Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L244)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L244)
 
 Number of redoable records
 
@@ -64,7 +64,7 @@ Number of redoable records
 redoHistories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L238)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L238)
 
 Stream of redoable history records
 
@@ -76,7 +76,7 @@ Stream of redoable history records
 type: HistoryScopeType;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L232)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L232)
 
 ---
 
@@ -89,7 +89,7 @@ undoBarrier$: Observable<{
 } | null>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L253)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L253)
 
 Why the undo stack stops where it does: set when one more step back would be a change already inherited by a child branch, otherwise `null`.
 
@@ -105,7 +105,7 @@ Changes on the current branch no later than a child branch's fork point have alr
 undoCount$: Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L242)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L242)
 
 Number of undoable records
 
@@ -117,7 +117,7 @@ Number of undoable records
 undoHistories$: Observable<HistoryItem[]>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L236)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L236)
 
 Stream of undoable history records
 
@@ -129,7 +129,7 @@ Stream of undoable history records
 redo(step?): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L265)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L265)
 
 Redo operation; does nothing when redoing up to the step blocked by [HistoryScopeAPI.redoBarrier$](#redobarrier)
 
@@ -151,7 +151,7 @@ Redo operation; does nothing when redoing up to the step blocked by [HistoryScop
 undo(step?): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L263)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L263)
 
 Undo operation; does nothing when undoing up to the step blocked by [HistoryScopeAPI.undoBarrier$](#undobarrier)
 

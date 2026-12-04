@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

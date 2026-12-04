@@ -7,7 +7,7 @@
  * 这里把参考 SQL 中 `menu_large` 的建表与建索引语句原样放进 PGlite（同为 PostgreSQL 17）执行，
  * 按实体声明的唯一索引验证重复写入被拒，并固定本用例覆盖的就是实体当前声明的那一条。
  */
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

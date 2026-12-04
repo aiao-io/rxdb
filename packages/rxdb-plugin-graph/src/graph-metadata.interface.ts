@@ -1,4 +1,4 @@
-import { KeyValuePropertyMetadata } from '@aiao/rxdb';
+import { KeyValuePropertyMetadata } from '@aiao/rx';
 
 type GraphType = 'undirected-graph' | 'directed-graph';
 

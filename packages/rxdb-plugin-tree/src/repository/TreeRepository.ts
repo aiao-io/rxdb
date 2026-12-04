@@ -1,4 +1,4 @@
-import { EntityType, getFingerprintByEntities, getFingerprintPrimitive, Repository, RxDB } from '@aiao/rxdb';
+import { EntityType, getFingerprintByEntities, getFingerprintPrimitive, Repository, RxDB } from '@aiao/rx';
 import { Observable, switchMap, tap } from 'rxjs';
 import { TREE_QUERY_TYPE_LIST, TREE_QUERY_TYPES } from '../constants.js';
 import { ITreeEntity } from '../entity/tree-entity.interface.js';

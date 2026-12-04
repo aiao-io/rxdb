@@ -1,4 +1,4 @@
-import { Entity, EntityBase, MAIN_BRANCH_ID, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, MAIN_BRANCH_ID, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { describe, expect, it } from 'vitest';
 import { create_tables_sql } from '../../index.js';

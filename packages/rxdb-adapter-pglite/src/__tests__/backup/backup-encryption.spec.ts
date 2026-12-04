@@ -5,7 +5,7 @@
  * 「解压后的全部载荷」：归档本身不压缩，数据目录文件（含 WAL）按原字节写入，所以直接在归档字节里
  * 搜索即可覆盖全部载荷。对照归档把同一哨兵写进非加密列，证明这种搜索确实能发现明文。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import { restorePGliteDatabase } from '../../backup/restore-pglite-database.js';
 import type { PGliteClientOptions } from '../../pglite.interface.js';

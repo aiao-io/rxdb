@@ -17,7 +17,7 @@ import {
   RxDBChange,
   SyncType,
   type TransactionFun
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PGliteRepository } from '../repository/PGliteRepository.js';

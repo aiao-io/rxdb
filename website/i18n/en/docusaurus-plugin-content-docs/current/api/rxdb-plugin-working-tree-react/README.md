@@ -5,7 +5,7 @@ The React integration layer of [`@aiao/rxdb-plugin-working-tree`](../rxdb-plugin
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-working-tree @aiao/rxdb-react @aiao/rxdb-plugin-working-tree-react react rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-working-tree @aiao/rxdb-react @aiao/rxdb-plugin-working-tree-react react rxjs
 ```
 
 ## Usage

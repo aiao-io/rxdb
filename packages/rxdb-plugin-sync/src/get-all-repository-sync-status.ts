@@ -4,7 +4,7 @@
  * 提供查询所有仓库同步状态的功能，支持按 syncType、启用状态和待处理变更进行过滤。
  */
 
-import { getEntityMetadata, isSystemEntity, repositoryKey, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, isSystemEntity, repositoryKey, type RxDB } from '@aiao/rx';
 import { repositorySyncStatusOf, type RepositorySyncStatus, type SyncTypeValue } from './get-repository-sync-status.js';
 import { countPendingByRepository } from './pending-counts.js';
 

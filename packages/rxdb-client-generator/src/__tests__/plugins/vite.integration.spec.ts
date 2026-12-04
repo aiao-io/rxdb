@@ -33,7 +33,7 @@ const waitFor = async (assertion: () => Promise<void>, timeout = 30_000): Promis
 };
 
 const entitySource = (propertyName?: string): string => `
-  import { Entity, PropertyType } from '@aiao/rxdb';
+  import { Entity, PropertyType } from '@aiao/rx';
 
   @Entity({
     name: 'Widget',
@@ -88,7 +88,7 @@ describe('rxdbClientGeneratorVitePlugin integration', () => {
       configFile: false,
       root: fixture.root,
       logLevel: 'silent',
-      resolve: { alias: { '@aiao/rxdb': rxdbEntry } },
+      resolve: { alias: { '@aiao/rx': rxdbEntry } },
       plugins: [
         rxdbClientGeneratorVitePlugin({
           entities: [fixture.entityFile],
@@ -109,7 +109,7 @@ describe('rxdbClientGeneratorVitePlugin integration', () => {
       configFile: false,
       root: fixture.root,
       logLevel: 'silent',
-      resolve: { alias: { '@aiao/rxdb': rxdbEntry } },
+      resolve: { alias: { '@aiao/rx': rxdbEntry } },
       plugins: [
         rxdbClientGeneratorVitePlugin({
           entities: [fixture.entityFile],

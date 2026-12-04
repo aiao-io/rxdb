@@ -1,6 +1,6 @@
 # RawWritePrimitives
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L73)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L73)
 
 The five write primitives before interception
 
@@ -18,7 +18,7 @@ All five functions here are **bound to the host they were installed on**. The on
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L91)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L91)
 
 Unintercepted `deleteByIds`
 
@@ -45,7 +45,7 @@ mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L78)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L78)
 
 Unintercepted local `mergeChanges` overload
 
@@ -69,7 +69,7 @@ Unintercepted local `mergeChanges` overload
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L85)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L85)
 
 Unintercepted `switchBranch`
 
@@ -91,7 +91,7 @@ Unintercepted `switchBranch`
 transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L75)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L75)
 
 Unintercepted [RxDBAdapterLocalBase.transaction](../classes/RxDBAdapterLocalBase.md#transaction)
 
@@ -114,7 +114,7 @@ Unintercepted [RxDBAdapterLocalBase.transaction](../classes/RxDBAdapterLocalBase
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L88)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L88)
 
 Unintercepted `upsertMany`
 

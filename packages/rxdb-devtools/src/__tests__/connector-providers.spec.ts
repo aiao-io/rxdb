@@ -9,7 +9,7 @@
  * 这里只测接线：领域出不出现、事件回调有没有接到、未装配的领域会不会返回替身。
  */
 
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { createConnectorProviders } from '../connector-providers.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../connector-types.js';

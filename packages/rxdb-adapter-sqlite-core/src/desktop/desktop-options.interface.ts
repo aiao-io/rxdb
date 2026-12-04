@@ -9,7 +9,7 @@
  * @module desktop-options.interface
  */
 
-import type { IRxDBAdapterOptions } from '@aiao/rxdb';
+import type { IRxDBAdapterOptions } from '@aiao/rx';
 import type { SqliteBaseOptions } from '../RxDBAdapterSqliteBase.js';
 import type { DesktopHostTransport } from './desktop-sqlite-client.js';
 

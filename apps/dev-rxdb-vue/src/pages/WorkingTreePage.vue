@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { RxDBBranch, type MergeStrategy } from '@aiao/rxdb';
+import { RxDBBranch, type MergeStrategy } from '@aiao/rx';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import type {
   CommitLogEntry,

@@ -78,7 +78,7 @@ INVEST 检查清单:
 
 ### 1. 判据按各后端的 DDL 规则各自实现，**不**抽公共层
 
-判据**不**抽到 `@aiao/rxdb` 公共层——「同一份」靠单一实现保证的前提不成立：
+判据**不**抽到 `@aiao/rx` 公共层——「同一份」靠单一实现保证的前提不成立：
 判据算的不是抽象契约，而是「**本后端的建表 DDL** 会把哪些列建成 NOT NULL 且拿不到默认值」，
 而两个后端的 DDL 在两处确有分歧（源码实证）：
 
@@ -98,7 +98,7 @@ US-022 的技术笔记已裁过同一条：「判据要按 PostgreSQL 的 DDL �
 ### 2. 错误类型：各包各自的类，`name` 相同
 
 `RxDBQueryCacheRowContractError` 在 sqlite-core 侧继承 `RxDBAdapterSqliteError`。要让两个后端抛**同一个类**，
-只能把它挪进 `@aiao/rxdb`——那会改掉已进 api-baseline 的导出的基类，现有
+只能把它挪进 `@aiao/rx`——那会改掉已进 api-baseline 的导出的基类，现有
 `catch (e instanceof RxDBAdapterSqliteError)` 会漏掉它，是破坏性变更。而 pglite 包不应依赖 sqlite-core。
 
 > **裁决**：两个包各有自己的类，`name` 同为 `'RxDBQueryCacheRowContractError'`，消息骨架同形。

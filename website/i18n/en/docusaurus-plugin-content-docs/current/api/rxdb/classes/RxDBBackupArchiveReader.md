@@ -1,6 +1,6 @@
 # RxDBBackupArchiveReader
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L307)
+Defined in: [packages/rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L307)
 
 Streaming archive reader.
 
@@ -22,7 +22,7 @@ write them into a discardable staging area and only commit after `end`. The read
 new RxDBBackupArchiveReader(source, signal?): RxDBBackupArchiveReader;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L320)
+Defined in: [packages/rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L320)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [packages/rxdb/src/backup/backup-archive.ts:320](https://github.com/
 next(): Promise<RxDBBackupArchiveItem>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L349)
+Defined in: [packages/rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L349)
 
 Reads the next item.
 
@@ -61,7 +61,7 @@ An entry header, a data chunk or the end
 readManifest(): Promise<RxDBBackupManifest>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L330)
+Defined in: [packages/rx/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L330)
 
 Reads and validates the magic number and the manifest structure (compatibility determination is the caller's responsibility).
 

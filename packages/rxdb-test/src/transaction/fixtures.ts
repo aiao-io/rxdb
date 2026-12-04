@@ -6,8 +6,8 @@
  * 避免套件依赖生成产物 `@aiao/rxdb-test/entities`——那批实体带关系与树结构，会把
  * 「建表 + 水位线」这条最小首装路径的失败面放大到无法归因。
  */
-import type { MigrationType } from '@aiao/rxdb';
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import type { MigrationType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /** 只有一个标量字段的最小实体，用于观察建表与首装。 */
 @Entity({

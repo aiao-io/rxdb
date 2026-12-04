@@ -2,8 +2,8 @@
  * @fileoverview Supabase 数据转换工具
  */
 
-import type { EntityMetadata, EntityPropertyMetadata, EntityType, KeyValuePropertyMetadata } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata, EntityType, KeyValuePropertyMetadata } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 
 /**
  * 将 Supabase 返回的值转换为 JS 类型

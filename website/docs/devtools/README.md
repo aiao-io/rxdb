@@ -15,7 +15,7 @@ npm install @aiao/rxdb-devtools
 公开入口是 `getDevToolsConnector()`——它返回**页面级 connector 单例**（`DevToolsConnector`）。拿到后调用 `init(rxdb, getEntityMetadata)` 注册要观测的 RxDB 实例：
 
 ```typescript
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 
 const rxdb = new RxDB({
@@ -35,7 +35,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 `init(rxdb, getEntityMetadata)` 会读取实体元数据、订阅 RxDB 事件并立刻发出一次握手；扩展面板返回 `HANDSHAKE_ACK` 后，connector 开始转发实时事件，并刷新握手前缓存在内存里的事件。要点：
 
 - 对同一个 RxDB 对象重复 `init()` 是幂等操作；当前协议只支持**一个** RxDB 实例，换一个不同实例会抛错。
-- `getEntityMetadata` 来自 `@aiao/rxdb`，是加密字段遮罩的唯一依据——不传它，connector 就不知道哪些字段是密文，`QUERY_ENTITY` 的结果与事件载荷也不会遮罩。
+- `getEntityMetadata` 来自 `@aiao/rx`，是加密字段遮罩的唯一依据——不传它，connector 就不知道哪些字段是密文，`QUERY_ENTITY` 的结果与事件载荷也不会遮罩。
 - `disconnect()` 只断开 connector 通信并清理监听，不会调用 `rxdb.disconnectAll()`；调用后可以再次 `init()`。
 - 没有 `window` 的环境（SSR）里 `init()` / `disconnect()` 是 no-op。
 - 调用方负责保证生产 bundle 不执行 `init()`。`getDevToolsConnector({ enabled: false })` 可以用于测试或显式关闭，但不能替代构建期的开发环境门禁；生产环境还可以把 `capabilities` 降到 `'readonly'` 或 `'none'`，收紧面板能下达的命令档位。

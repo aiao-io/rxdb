@@ -6,7 +6,7 @@
  * `default` 的生成语义与管线重写属于 US-018，这里一概不碰。
  */
 
-import { PropertyType, type EntityPropertyMetadataOptions } from '@aiao/rxdb';
+import { PropertyType, type EntityPropertyMetadataOptions } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import {

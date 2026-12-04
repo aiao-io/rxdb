@@ -45,7 +45,7 @@ export default defineConfig(() => ({
     rolldownOptions: {
       checks: { pluginTimings: false },
       external: [
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/rxdb-adapter-wa-sqlite',
         '@aiao/rxdb-adapter-wa-sqlite/client',

@@ -1,4 +1,4 @@
-import { PropertyType, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rxdb';
+import { PropertyType, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

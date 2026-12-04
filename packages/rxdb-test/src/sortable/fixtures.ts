@@ -8,7 +8,7 @@
  *
  * 不设 `log: false`：变更日志触发器是活查询增量合并的事件源，关掉后套件里的增量合并断言无从观测。
  */
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * `SortableItem` —— 整表一条序列的手动排序实体。

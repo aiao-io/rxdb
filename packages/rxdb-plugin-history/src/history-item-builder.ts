@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, HistoryItem, RxDBChange, UUID } from '@aiao/rxdb';
+import { getRxDBEntityIdentityKey, HistoryItem, RxDBChange, UUID } from '@aiao/rx';
 import { isNil } from '@aiao/utils';
 /**
  * 生成历史项的描述文本

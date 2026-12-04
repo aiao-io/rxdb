@@ -51,7 +51,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 1. **草稿缓存的系统表名单是模块加载时的快照。** [`RxDBPluginWorkspace.ts`](../../../packages/rxdb-plugin-workspace/src/RxDBPluginWorkspace.ts)
    的 `SYSTEM_ENTITY_IDENTITIES` 由 `[RxDBBranch, RxDBChange, RxDBMigration, RxDBSync]` 算出，插件经 `registerSystemEntities()`
-   追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rxdb/src/system/system-entities.ts)
+   追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)
    对 `SYSTEM_ENTITIES` 写明：「不要在模块加载期把它 `map` 成一份派生常量」。
 2. **不写变更日志的实体没有 CREATE / REMOVE 事件。** 实体构造器经 `EntityManager` 的代理派发 NEW（`instantiate()` 同样如此）；
    CREATE / UPDATE / REMOVE 只从 `rxdb_change` 行派生（sqlite-core 与 PGlite 各自的 `handle_rxdb_change.ts`），而 `log: false`
@@ -128,7 +128,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 - `packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts` — 第四类归类与混用守卫
 - `packages/rxdb-plugin-working-tree/src/working-tree/{write-entry-matrix,capture-hook}.ts` — 目标类别改名、建域时传 `log`
 - `packages/rxdb-plugin-working-tree/src/commit/commit-error-codes.ts` — `mixed_versioned_cache_transaction` 的文档口径限定为 QueryCache
-- `packages/rxdb/src/entity/entity-options.interface.ts` — `log` 选项的 TSDoc
+- `packages/rx/src/entity/entity-options.interface.ts` — `log` 选项的 TSDoc
 - `apps/dev-rxdb-angular-e2e/src/{storage,working-tree}.spec.ts` — AC 10
 
 ## References

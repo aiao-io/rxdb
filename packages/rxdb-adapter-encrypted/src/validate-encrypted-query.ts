@@ -1,4 +1,4 @@
-import type { EntityMetadata, OrderBy, RuleGroup } from '@aiao/rxdb';
+import type { EntityMetadata, OrderBy, RuleGroup } from '@aiao/rx';
 
 import {
   validateQueryAgainstEncryptedColumns,

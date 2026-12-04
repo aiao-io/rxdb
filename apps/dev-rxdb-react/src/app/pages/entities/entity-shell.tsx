@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useCount, useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo } from 'react';

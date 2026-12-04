@@ -13,7 +13,7 @@ import {
   type RemoteChange,
   type RuleGroup,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { RxDBBucketCleanupBlockedError } from '../bucket-cleanup-blocked-error.js';
 import { pullBucketedRepositoryIfSupported } from '../bucketed-pull.js';

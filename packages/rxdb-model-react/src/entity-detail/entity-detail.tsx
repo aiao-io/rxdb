@@ -14,7 +14,7 @@ import { useModelI18n } from '../i18n.js';
  *
  * @module entity-detail
  */
-import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
 import type {
   DetailTableTab,
   EntityFormData,

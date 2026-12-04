@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import type { DevToolsConnectorTransport } from './connector-transport.js';
 import type { DevToolsI18nPort } from './i18n-port.js';
 import type { DevToolsNativeFilesProviderPorts } from './native/native-files-provider.js';
@@ -12,12 +12,12 @@ import type { DevToolsProviderRegistry } from './v2/endpoint.js';
  * DevTools 实际使用的 RxDB 能力子集。
  *
  * @remarks
- * 从 `@aiao/rxdb` 的 `RxDB` 上 `Pick` 而不是本包再抄一份鸭子接口：
+ * 从 `@aiao/rx` 的 `RxDB` 上 `Pick` 而不是本包再抄一份鸭子接口：
  * 抄来的 `addEventListener(type: string, ...)` 和 callback-only 的 repository
  * 契约根本不等于真实泛型 API，于是三端 demo 全部被迫 `as any` 才能调 {@link DevToolsConnector.init}，
  * 而上游签名演进时本包不会有任何编译期信号。
  *
- * `@aiao/rxdb` 是 **peerDependency + type-only import**：类型在编译期擦除，
+ * `@aiao/rx` 是 **peerDependency + type-only import**：类型在编译期擦除，
  * 不进运行时产物，也不给 devtools 的消费者增加安装拓扑负担。
  */
 export type DevToolsRxDB = Pick<

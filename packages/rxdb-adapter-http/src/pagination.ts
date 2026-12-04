@@ -9,7 +9,7 @@
  * **抛错**，没有一条返回「已经拿到的那部分」。
  */
 
-import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rxdb';
+import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
 import { HttpHandlerContractError, HttpPaginationError } from './errors.js';
 import type { FetchMetadataContext, FetchMetadataHandler, HttpNumericConfig } from './http.interface.js';
 import { canonicalizeMetadata } from './metadata.js';

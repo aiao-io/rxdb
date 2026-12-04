@@ -15,7 +15,7 @@ import {
   type EntityRelationMetadata,
   type Rule,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { assign_exists_aliases, type ExistsAliases } from './relation_embeds.js';
 
 // ============================================

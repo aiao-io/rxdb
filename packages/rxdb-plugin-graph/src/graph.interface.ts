@@ -1,4 +1,4 @@
-import { IEntity, IEntityStaticType } from '@aiao/rxdb';
+import { IEntity, IEntityStaticType } from '@aiao/rx';
 
 /**
  * 图实体接口
@@ -15,6 +15,6 @@ export type IGraphEntity = IEntity;
  * **任何声明了形参的实体类**排除在外（`unknown` 不可赋给 `string` 之类的具体形参），
  * 于是这条约束只对无参构造的类成立 —— 三端把图 hooks 收紧到本类型后立刻暴露。
  * `never[]` 才是与核心 `EntityType` / `TreeEntityType` 一致的写法，
- * 语义见 `packages/rxdb/src/entity/entity.interface.ts` 对 `new (...args: never[])` 的说明。
+ * 语义见 `packages/rx/src/entity/entity.interface.ts` 对 `new (...args: never[])` 的说明。
  */
 export type GraphEntityType = IEntityStaticType & (new (...args: never[]) => IGraphEntity);

@@ -1,4 +1,4 @@
-# 数据国际化 / 本地化研究（@aiao/rxdb 场景）
+# 数据国际化 / 本地化研究（@aiao/rx 场景）
 
 本文保留翻译表粒度的方案比较与风险依据。当前范围、同步前置、数据合同和 AC
 统一由 [US-910](stories/future/US-910-data-i18n.md) 定义；locale 算法与偏好读接口由
@@ -22,14 +22,14 @@
 ### 2.1 Schema 与迁移
 
 实体使用 `@Entity` 元数据，已有缺失实体表补建与显式库级迁移机制。新增翻译实体与迁出既有文本列是两件事：
-后者需要搬迁、旧客户端兼容与回滚合同。证据入口是 [RxDB](../packages/rxdb/src/RxDB.ts) 的建表与迁移流程。
+后者需要搬迁、旧客户端兼容与回滚合同。证据入口是 [RxDB](../packages/rx/src/RxDB.ts) 的建表与迁移流程。
 
 ### 2.2 同步
 
-现有 Full、Filter、QueryCache、None 的边界见 [同步声明](../packages/rxdb/src/entity/sync-options.interface.ts)。
+现有 Full、Filter、QueryCache、None 的边界见 [同步声明](../packages/rx/src/entity/sync-options.interface.ts)。
 Filter 的远端过滤作用于 pull / 清理，不限制 push；按不同语言集合过滤同一实体时，不能假定已有独立水位或自动基线补拉。
 
-[`RxDBSync`](../packages/rxdb/src/system/sync.ts) 的 `enabled` 与每实体水位是内部状态，系统专用写权限不等于应用可直接控制。
+[`RxDBSync`](../packages/rx/src/system/sync.ts) 的 `enabled` 与每实体水位是内部状态，系统专用写权限不等于应用可直接控制。
 语言启停、retain、purge 与在途同步的公开入口需要 US-910 S1 证明；若缺入口，先明确最小引擎前置。
 
 ### 2.3 HTTP 与同步测试基础设施
@@ -176,7 +176,7 @@ fallback 列表不重复、缺失翻译不丢主行，以及排序分页稳定�
 ## 参考
 
 - [US-910](stories/future/US-910-data-i18n.md)、[US-911](stories/future/US-911-client-i18n.md)、[客户端国际化研究](client-i18n-research.md)
-- [RxDB](../packages/rxdb/src/RxDB.ts)、[SchemaManager](../packages/rxdb/src/schema/SchemaManager.ts)
+- [RxDB](../packages/rx/src/RxDB.ts)、[SchemaManager](../packages/rx/src/schema/SchemaManager.ts)
 - [pull-batch](../packages/rxdb-plugin-sync/src/pull-batch.ts)、[cleanup-expired](../packages/rxdb-plugin-sync/src/cleanup-expired.ts)
 - [搜索插件](../packages/rxdb-plugin-search/src/plugin.ts)
 - [RxDB schema](https://rxdb.info/rx-schema.html)

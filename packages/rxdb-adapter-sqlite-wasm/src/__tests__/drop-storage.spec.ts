@@ -5,7 +5,7 @@
  * 判据是浏览器里那个 IndexedDB 库真的没了：断开时客户端关掉 VFS，否则 `deleteDatabase` 会一直卡在 `blocked`。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it } from 'vitest';

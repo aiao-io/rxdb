@@ -4,7 +4,7 @@
 function isStaleEntityRemoveEvent<T>(rxdb, event): boolean;
 ```
 
-Defined in: [packages/rxdb/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/stale-event.utils.ts#L83)
+Defined in: [packages/rx/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/stale-event.utils.ts#L83)
 
 Judges whether a DELETE event is stale relative to the entity cache.
 

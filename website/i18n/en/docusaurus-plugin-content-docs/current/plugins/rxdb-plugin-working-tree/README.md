@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-working-tree
 
-`@aiao/rxdb-plugin-working-tree` adds **a local working tree and commit history** to `@aiao/rxdb`: "uncommitted changes" and "commit history" become first-class concepts in the database — user edits land in the working tree instead of directly mutating the main data; `status()` / `diff()` view the summary and per-unit changes; `commit()` turns them into one snapshot; `discard()` resets everything; `listCommits()` reads the current branch's commit history; `restore()` moves a historical version's content back into the working tree.
+`@aiao/rxdb-plugin-working-tree` adds **a local working tree and commit history** to `@aiao/rx`: "uncommitted changes" and "commit history" become first-class concepts in the database — user edits land in the working tree instead of directly mutating the main data; `status()` / `diff()` view the summary and per-unit changes; `commit()` turns them into one snapshot; `discard()` resets everything; `listCommits()` reads the current branch's commit history; `restore()` moves a historical version's content back into the working tree.
 
 A database without this package installed costs **zero** — the twelve system tables, write capture, and commit graph encoding all ship with the package; core keeps only the mount/unmount ports and two handoff gates.
 
@@ -117,7 +117,7 @@ Write capture only covers **the write paths that go through the adapter and the 
 - Another process opening the same SQLite file directly and writing;
 - Another PGlite instance pointed at the same data;
 - Hand-written SQL in DevTools;
-- Any external database handle that bypasses `@aiao/rxdb`.
+- Any external database handle that bypasses `@aiao/rx`.
 
 Such writes do not enter the working tree, do not enter history, are not visible to `status()`, and will make the relationship between the working tree and the main data **silently drift**.
 
@@ -135,7 +135,7 @@ npm install @aiao/rxdb-plugin-working-tree-react
 npm install @aiao/rxdb-plugin-working-tree-vue
 ```
 
-Peer dependencies: `@aiao/rxdb`, `rxjs`; the framework bindings additionally need the matching `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`.
+Peer dependencies: `@aiao/rx`, `rxjs`; the framework bindings additionally need the matching `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`.
 
 :::info `switchBranch()` also needs the history plugin
 
@@ -154,7 +154,7 @@ Without it, `db.versionManager` is `undefined` — core provides no fallback.
 ## Register the plugin
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -179,7 +179,7 @@ so the host must read its entities, initial rows, and migrations before creating
 and core throws on the spot instead of silently skipping.
 :::
 
-`db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rxdb'`: this entry only exists when the package is installed; without it, `db.workingTree` is a compile error rather than a runtime `undefined`. When the capability is not enabled it still exists, but every method rejects with `commit_capability_disabled`.
+`db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rx'`: this entry only exists when the package is installed; without it, `db.workingTree` is a compile error rather than a runtime `undefined`. When the capability is not enabled it still exists, but every method rejects with `commit_capability_disabled`.
 
 ## Enable the capability
 

@@ -1,6 +1,6 @@
 # EnumProperty
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L256)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L256)
 
 Property with a controlled set of values.
 
@@ -27,7 +27,7 @@ union instead of `string`.
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L95)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
 
 Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md)
 with `field` omitted, compiled into an entity-level CHECK named after the property; like entity-level `checks`,
@@ -51,7 +51,7 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L37)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
 
 The column name in the database.
 When omitted, it is the same as `name`.
@@ -68,7 +68,7 @@ When omitted, it is the same as `name`.
 default?: string | (() => string);
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L270)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L270)
 
 Default value.
 
@@ -80,7 +80,7 @@ Default value.
 displayName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L43)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
 
 Display name.
 
@@ -102,7 +102,7 @@ Display name.
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L84)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
 
 Whether this is an encrypted column (transparent field-level encryption).
 
@@ -128,7 +128,7 @@ false;
 enum: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L266)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L266)
 
 Enum option list.
 Defines all enum values allowed for this field.
@@ -147,7 +147,7 @@ Defines all enum values allowed for this field.
 format?: SingleSelectFormat;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L281)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L281)
 
 Field semantic annotation. An enum property can only declare single-select.
 
@@ -167,7 +167,7 @@ Field semantic annotation. An enum property can only declare single-select.
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L31)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
 
 Name.
 An English word not starting with a capital letter; may only contain English words and underscores.
@@ -184,7 +184,7 @@ An English word not starting with a capital letter; may only contain English wor
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L64)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
 
 Whether NULL is allowed.
 
@@ -206,7 +206,7 @@ false;
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L285)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L285)
 
 Display metadata of enum values; keys must be a subset of `enum`.
 
@@ -218,7 +218,7 @@ Display metadata of enum values; keys must be a subset of `enum`.
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L58)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
 
 Whether it is read-only.
 If true, this column is written only once at creation; its value is not updated when the row is updated.
@@ -242,7 +242,7 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L73)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
 
 Whether it is required.
 Used for frontend validation.
@@ -267,7 +267,7 @@ false;
 searchable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L276)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L276)
 
 Whether to include it in global search (indexed by the raw string).
 
@@ -289,7 +289,7 @@ false;
 sortable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L107)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L107)
 
 Whether it is sortable.
 
@@ -311,7 +311,7 @@ false;
 type: "enum" | enum;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L260)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L260)
 
 Property type.
 
@@ -323,7 +323,7 @@ Property type.
 unique?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L50)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
 
 Whether it is unique.
 If true, duplicate values are not allowed.

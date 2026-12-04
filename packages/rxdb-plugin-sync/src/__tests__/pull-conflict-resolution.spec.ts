@@ -13,7 +13,7 @@ import {
   RxDBSync,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pullBatch } from '../pull-batch.js';

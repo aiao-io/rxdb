@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { WorktreeTableSet } from '@aiao/rxdb';
-import type { RxDBBranch } from '@aiao/rxdb';
+import { WorktreeTableSet } from '@aiao/rx';
+import type { RxDBBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { ChevronDown, GitBranch, Pencil, Plus, Trash2 } from '@lucide/vue';
 import DialogShell from './DialogShell.vue';
@@ -364,8 +364,8 @@ defineExpose({ openNewDialog });
           data-testid="wt-worktree-delete-warning"
           role="alert"
         >
-          Delete <strong>{{ selectedRow?.name ?? selectedRow?.branchId }}</strong
-          >? Any uncommitted changes stay on its branch.
+          Delete <strong>{{ selectedRow?.name ?? selectedRow?.branchId }}</strong>? Any uncommitted changes stay on its
+          branch.
         </p>
       </template>
       <p

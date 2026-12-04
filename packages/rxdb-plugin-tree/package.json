@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "tree",
     "hierarchy",
     "query",
@@ -61,6 +61,6 @@
     "rxjs": "^7.8.2"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

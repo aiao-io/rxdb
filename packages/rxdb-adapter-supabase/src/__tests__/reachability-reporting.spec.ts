@@ -26,7 +26,7 @@ import {
   type EntityType,
   type RuleGroup,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

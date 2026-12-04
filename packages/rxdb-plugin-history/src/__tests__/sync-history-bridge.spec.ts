@@ -9,7 +9,7 @@
  * 于是「这次 pull 算不算完整同步」的用例住在这里：判据在这边，用例就该在这边。
  */
 
-import type { PullOptions, PullResult } from '@aiao/rxdb';
+import type { PullOptions, PullResult } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { HistoryManager } from '../HistoryManager.js';
 import { PushInFlightRegistry } from '../push-inflight.js';

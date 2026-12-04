@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "vue",
     "local-first",
     "working-tree",
@@ -43,14 +43,14 @@
     }
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-working-tree": "workspace:^",
     "@aiao/rxdb-vue": "workspace:^",
     "rxjs": "^7.8.2",
     "vue": "^3.5.43"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
     "@aiao/rxdb-vue": "workspace:*",
     "vue": "^3.5.44"

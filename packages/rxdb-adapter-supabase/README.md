@@ -37,12 +37,12 @@ RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+pnpm add @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
 # 本地适配器（二选一或按需）
 pnpm add @aiao/rxdb-adapter-wa-sqlite
 ```
 
-> peerDependencies：`@aiao/rxdb`、`@supabase/supabase-js` ^2.88、`rxjs` ^7.8。
+> peerDependencies：`@aiao/rx`、`@supabase/supabase-js` ^2.88、`rxjs` ^7.8。
 
 ## 导出
 
@@ -57,7 +57,7 @@ pnpm add @aiao/rxdb-adapter-wa-sqlite
 
 ### 错误类型的分工
 
-**连不上远端时抛的是 core 的 `NetworkOfflineError`，不是 `SupabaseDataError`**——后者只表示远端给出的拒绝（RLS、约束、语法等）。判离线请用 `@aiao/rxdb` 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获网络失败，否则断网时那条分支不会命中。
+**连不上远端时抛的是 core 的 `NetworkOfflineError`，不是 `SupabaseDataError`**——后者只表示远端给出的拒绝（RLS、约束、语法等）。判离线请用 `@aiao/rx` 的 `isNetworkError`，不要按 `SupabaseDataError` 捕获网络失败，否则断网时那条分支不会命中。
 
 导出里的 `SupabaseNetworkError` 已 `@deprecated`，从未被抛出过，也不可用于表示离线。
 
@@ -68,7 +68,7 @@ pnpm add @aiao/rxdb-adapter-wa-sqlite
 ### 1. 配置 RxDB（本地 wa-sqlite + 远程 supabase）
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

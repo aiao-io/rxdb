@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type RxDB } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 
 export const REMOTE_I18N_NAMESPACE = 'http-demo';

@@ -56,8 +56,8 @@ import type {
   LocalRxDBAdapter,
   RxDB,
   TransactionExecutor
-} from '@aiao/rxdb';
-import { branchMaterializationPageFingerprint, getEntityMetadata, RxDBBranch, RxDBChange, uuid } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { branchMaterializationPageFingerprint, getEntityMetadata, RxDBBranch, RxDBChange, uuid } from '@aiao/rx';
 import type { CommitChangeUnitContent } from '../../commit/change-unit.js';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rxdb';
+import { type RxDB } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { type WorkspaceCacheEntry } from '@aiao/rxdb-plugin-workspace';
 import { useCount, useFind, useRxDB } from '@aiao/rxdb-react';
@@ -24,7 +24,7 @@ const TODO_PAGE_SIZE = 20;
  */
 const TODO_DELETE_BATCH_SIZE = 200;
 
-// P1-5：插件自己已经 `declare module '@aiao/rxdb' { interface RxDB { workspace: RxDBPluginWorkspace } }`，
+// P1-5：插件自己已经 `declare module '@aiao/rx' { interface RxDB { workspace: RxDBPluginWorkspace } }`，
 // `useRxDB()` 上的 `.workspace` 本来就是有类型的。原先这里手写了一份 `WorkspaceApi` 结构类型
 // 再 `as WorkspaceRxDB` 断言上去 —— 断言会盖掉真类型，插件改签名时这份副本不会报错，
 // 只会在运行时对不上。类型直接从插件取。

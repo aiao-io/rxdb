@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, RxDBChange, RxDBError } from '@aiao/rxdb';
+import { getRxDBEntityIdentityKey, RxDBChange, RxDBError } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   compute_switch_branch_actions,

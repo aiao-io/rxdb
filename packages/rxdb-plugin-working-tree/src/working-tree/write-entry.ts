@@ -13,7 +13,7 @@
  * 摊到每次 `save()` 上会顶穿 SC-001 的 100 ms 预算。见规则 4。
  */
 
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import { CommitErrorCode } from '../commit/commit-error-codes.js';
 import type { WriteEntryOrigin } from './write-entry-matrix.js';
 

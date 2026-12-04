@@ -1,4 +1,4 @@
-import { type RxDB, type UUID } from '@aiao/rxdb';
+import { type RxDB, type UUID } from '@aiao/rx';
 
 import type { CardDropTarget } from './drop-resolution.js';
 import { Column } from './entities/column.entity.js';

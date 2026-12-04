@@ -1,6 +1,6 @@
 # RxDBCapabilityVersionKind
 
-Defined in: [packages/rxdb/src/system/migration.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L149)
+Defined in: [packages/rx/src/system/migration.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L149)
 
 Which "number" to report to the user on a version mismatch — **the plugin capability's own**.
 
@@ -18,7 +18,7 @@ It is needed because a number name alone has no ownership: with several plugins 
 readonly capability: string;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L151)
+Defined in: [packages/rx/src/system/migration.ts:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L151)
 
 The capability name, same value as the `IRxDBPlugin.name` of the plugin that contributes it
 
@@ -30,6 +30,6 @@ The capability name, same value as the `IRxDBPlugin.name` of the plugin that con
 readonly kind: string;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L154)
+Defined in: [packages/rx/src/system/migration.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L154)
 
 The number name within that capability, e.g. `'commit protocol'`; rendered verbatim into the error message

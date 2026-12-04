@@ -45,6 +45,6 @@
     "@aiao/rxdb-test": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

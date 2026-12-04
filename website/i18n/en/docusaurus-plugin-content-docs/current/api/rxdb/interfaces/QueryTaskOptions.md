@@ -4,7 +4,7 @@ sidebar_label: 'QueryTaskOptions⟨T, RT⟩'
 
 # QueryTaskOptions`<T, RT>`
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L38)
+Defined in: [packages/rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L38)
 
 Query task options interface.
 
@@ -23,7 +23,7 @@ Query task options interface.
 autoCache?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L76)
+Defined in: [packages/rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L76)
 
 Whether to automatically cache the query results as an entity array.
 
@@ -35,7 +35,7 @@ Whether to automatically cache the query results as an entity array.
 cacheKey: string;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L42)
+Defined in: [packages/rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L42)
 
 Cache key.
 
@@ -47,7 +47,7 @@ Cache key.
 depEntityTypeMap: Map<EntityType, number>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L66)
+Defined in: [packages/rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L66)
 
 Map of the depended-on entity types.
 
@@ -59,7 +59,7 @@ Map of the depended-on entity types.
 entityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L56)
+Defined in: [packages/rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L56)
 
 Entity type.
 
@@ -71,7 +71,7 @@ Entity type.
 getFingerprint: (result) => Fingerprint[];
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L104)
+Defined in: [packages/rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L104)
 
 Result fingerprint computation method.
 
@@ -93,7 +93,7 @@ Result fingerprint computation method.
 onClean: (cacheKey, task) => void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L90)
+Defined in: [packages/rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L90)
 
 Cleanup function.
 
@@ -122,7 +122,7 @@ take down the new task.
 onError?: (cacheKey, task) => void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L99)
+Defined in: [packages/rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L99)
 
 Called when one round of querying fails, **before** the error is delivered to the observers.
 
@@ -151,7 +151,7 @@ that re-executes the query, rather than reattaching to this old task that is dis
 options: QueryOptions<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L46)
+Defined in: [packages/rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L46)
 
 Query options.
 
@@ -163,7 +163,7 @@ Query options.
 relationEntityTypes?: Iterable<EntityType, any, any>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L71)
+Defined in: [packages/rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L71)
 
 Entity types the query additionally depends on.
 
@@ -175,7 +175,7 @@ Entity types the query additionally depends on.
 runner: () => Observable<RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L51)
+Defined in: [packages/rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L51)
 
 Query execution function.
 
@@ -191,7 +191,7 @@ Query execution function.
 rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L61)
+Defined in: [packages/rx/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L61)
 
 RxDB instance.
 
@@ -203,7 +203,7 @@ RxDB instance.
 serialize: data => InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L81)
+Defined in: [packages/rx/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L81)
 
 Serialization function.
 

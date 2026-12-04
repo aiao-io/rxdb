@@ -29,7 +29,7 @@ import {
   type RemoteChangeRejection,
   type RxDB,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { filterUndoableHistories } from '../history-filters.js';

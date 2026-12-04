@@ -4,18 +4,18 @@
 
 The RxDB tree structure plugin: an adjacency-list entity base class, decorator, `TreeRepository`, and **true incremental merge** for the four tree queries.
 
-This capability used to be built into `@aiao/rxdb`. The core carried 4 tree task types, tree branches in 3 merge switches and about 1100 lines of tree-specific merge logic — reachable from always-loaded switches, immune to tree-shaking, so applications that never use trees still paid for the size. After the extraction, trees only exist if the plugin is installed.
+This capability used to be built into `@aiao/rx`. The core carried 4 tree task types, tree branches in 3 merge switches and about 1100 lines of tree-specific merge logic — reachable from always-loaded switches, immune to tree-shaking, so applications that never use trees still paid for the size. After the extraction, trees only exist if the plugin is installed.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite @aiao/rxdb-plugin-tree
+pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite @aiao/rxdb-plugin-tree
 ```
 
 ## Usage
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
@@ -76,7 +76,7 @@ Tree queries differ from graph queries: graph queries always fall back to a SQL 
 2. the event contains a stale entity (`isStaleEntityEvent`) → refresh;
 3. `findAncestors` and `parentId` changed → refresh (the ancestor chain has been rewritten, incremental is out of the question).
 
-`find*` goes through recalculate, `count*` goes through refresh. Starting points do not pass through `where` (see "Query semantics" above), so they are handled separately when deciding a refresh: creating or deleting a starting point sends `count*` back to SQL; `findAncestors` falls back to SQL when the current node is newly created and its ancestor chain points to nodes outside both this batch of events and the old result; without `entityId` and with `where` or `level`, a node whose parent changed and crossed into or out of the root level also falls back to SQL; and in a `findDescendants` with `level`, a result node whose parent changed falls back to SQL — the depth of the subtree under it shifts along, an upward move brings previously truncated descendants into range and a downward move pushes result descendants out of range. The merge primitives used (`prepareIncrementalUpdate` / `applyExternalEntityUpdate` / `getEntityId`, etc.) are publicly exported by `@aiao/rxdb` and bound by compatibility commitments once in the baseline; `classifyUpdates` and `invalidateEntityFingerprint` are core-internal assembly details and not part of the public surface.
+`find*` goes through recalculate, `count*` goes through refresh. Starting points do not pass through `where` (see "Query semantics" above), so they are handled separately when deciding a refresh: creating or deleting a starting point sends `count*` back to SQL; `findAncestors` falls back to SQL when the current node is newly created and its ancestor chain points to nodes outside both this batch of events and the old result; without `entityId` and with `where` or `level`, a node whose parent changed and crossed into or out of the root level also falls back to SQL; and in a `findDescendants` with `level`, a result node whose parent changed falls back to SQL — the depth of the subtree under it shifts along, an upward move brings previously truncated descendants into range and a downward move pushes result descendants out of range. The merge primitives used (`prepareIncrementalUpdate` / `applyExternalEntityUpdate` / `getEntityId`, etc.) are publicly exported by `@aiao/rx` and bound by compatibility commitments once in the baseline; `classifyUpdates` and `invalidateEntityFingerprint` are core-internal assembly details and not part of the public surface.
 
 ## Connection epoch
 

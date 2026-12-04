@@ -6,7 +6,7 @@
  * 所以这里要的是「每次真写进新 commit 恰好一个标记，`commitId` 与 `listCommits()` 对得上」，替身给不出这个保证。
  */
 
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree, type CommitResult } from '@aiao/rxdb-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rxdb-plugin-working-tree/testing';
 import { randomUUID } from 'node:crypto';

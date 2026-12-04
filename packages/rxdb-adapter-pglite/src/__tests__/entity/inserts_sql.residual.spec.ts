@@ -4,7 +4,7 @@ import {
   PropertyType,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import generate_entity_insert_sql from '../../entity/insert_sql.js';
 import generate_entity_inserts_sql, { generate_entity_upserts_sql } from '../../entity/inserts_sql.js';

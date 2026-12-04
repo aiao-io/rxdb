@@ -15,7 +15,7 @@
 只有主检出位的应用（引入可写检出位之前的全部用法），补一个 `WorktreeTableSet.MAIN`，行为与之前完全一样：
 
 ```typescript
-import { getEntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
 
 // 之前
@@ -74,7 +74,7 @@ const table = get_table_name_by_metadata(metadata, adapter.tableSet);
 
 ## 新增
 
-- `@aiao/rxdb` 的 `WorktreeTableSet`：`WorktreeTableSet.MAIN` 是主检出位那一套；`WorktreeTableSet.of(suffix, entities)` 造可写检出位的一套。
+- `@aiao/rx` 的 `WorktreeTableSet`：`WorktreeTableSet.MAIN` 是主检出位那一套；`WorktreeTableSet.of(suffix, entities)` 造可写检出位的一套。
 - 两个适配器的 `adapter.tableSet`：本实例挂的表集。
 - sqlite-core 的 `get_storage_object_name`（条件唯一索引、区间排他触发器这类库级对象的名字）。图插件的边表是单独登记的实体，按它自己的元数据经 `get_table_name_by_metadata` 解析。
 - PGlite 的 `getSchemaName` 与 `getChangeTriggerFunctionName`。

@@ -7,7 +7,7 @@
   },
   "peerDependencies": {
     "@aiao/rxdb-adapter-pglite": "workspace:^",
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@aiao/rxdb-adapter-pglite": {

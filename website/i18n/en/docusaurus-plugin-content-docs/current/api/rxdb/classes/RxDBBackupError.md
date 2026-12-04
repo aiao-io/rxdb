@@ -1,6 +1,6 @@
 # RxDBBackupError
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L70)
+Defined in: [packages/rx/src/backup/backup-error.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L70)
 
 Backup / restore failed.
 
@@ -32,7 +32,7 @@ new RxDBBackupError(
 ): RxDBBackupError;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L74)
+Defined in: [packages/rx/src/backup/backup-error.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L74)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: RxDBBackupErrorCode;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L76)
+Defined in: [packages/rx/src/backup/backup-error.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L76)
 
 Stable error classification.
 
@@ -86,7 +86,7 @@ Stable error classification.
 readonly details: RxDBBackupErrorDetails;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L72)
+Defined in: [packages/rx/src/backup/backup-error.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L72)
 
 Structured details, possibly an empty object.
 

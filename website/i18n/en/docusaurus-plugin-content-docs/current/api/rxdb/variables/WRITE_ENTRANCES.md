@@ -16,7 +16,7 @@ const WRITE_ENTRANCES: readonly [
 ];
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/write-entrance.ts#L28)
+Defined in: [packages/rx/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/write-entrance.ts#L28)
 
 Identities of the registered write entrances.
 

@@ -1,4 +1,4 @@
-import type { HistoryScopeAPI } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
 import { DestroyRef, DOCUMENT, inject, Injectable, signal, type Signal } from '@angular/core';
 import { getErrorMessage } from './error-message';
 import { Toasts } from './toasts';

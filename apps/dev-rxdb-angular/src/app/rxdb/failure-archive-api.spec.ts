@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { installFailureArchiveApi } from './failure-archive-api';
 

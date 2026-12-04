@@ -15,7 +15,7 @@ import {
   RemoteMergeResult,
   RuleGroup,
   RXDB_ANONYMOUS_SUBJECT
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { SupabaseConfigError, SupabaseDataError } from './errors.js';
 import type { PostgrestErrorBody } from './postgrest-error.js';
 

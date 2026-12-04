@@ -1,13 +1,13 @@
 # @aiao/rxdb-plugin-replay
 
-`@aiao/rxdb` 的会话录制回放插件，**默认不录**，由应用显式开始。它用 rrweb 录下页面 DOM，事件写进一个**独立的录制库**，被录的应用库里不多一行数据。回放时间轴上会标出工作树的 commit，点一下标记，就能把工作树恢复到那次提交。
+`@aiao/rx` 的会话录制回放插件，**默认不录**，由应用显式开始。它用 rrweb 录下页面 DOM，事件写进一个**独立的录制库**，被录的应用库里不多一行数据。回放时间轴上会标出工作树的 commit，点一下标记，就能把工作树恢复到那次提交。
 
 rrweb 钉在精确版本 `2.2.2`。回放组件按需 `import('rrweb')`，所以不打开回放视图，rrweb 回放端就不会被加载。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay rxjs
 # 需要 commit 标记与恢复时再装（可选 peer）
 pnpm add @aiao/rxdb-plugin-working-tree
 ```
@@ -15,7 +15,7 @@ pnpm add @aiao/rxdb-plugin-working-tree
 ## 用法
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 

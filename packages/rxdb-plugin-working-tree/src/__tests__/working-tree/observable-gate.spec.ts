@@ -31,7 +31,7 @@
  *    后端对空批在哪一步短路并不一致，同一段调用代码会因后端而异地被拦或被放过。
  */
 
-import type { InterceptedBulkWrite } from '@aiao/rxdb';
+import type { InterceptedBulkWrite } from '@aiao/rx';
 import { Observable } from 'rxjs';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';

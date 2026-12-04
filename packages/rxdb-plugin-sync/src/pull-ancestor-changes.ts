@@ -1,4 +1,4 @@
-import { type RemoteChange, type RuleGroup, type RxDBAdapterRemoteBase } from '@aiao/rxdb';
+import { type RemoteChange, type RuleGroup, type RxDBAdapterRemoteBase } from '@aiao/rx';
 /**
  * 一个仓库跨祖先分支拉取变更所需的全部参数。
  */

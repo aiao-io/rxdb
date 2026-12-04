@@ -26,8 +26,8 @@
  *    启用时执行器一次都没被调用。适配器侧真正要的就是这两个行为，中间少接一环都在这里现形。
  */
 
-import type { EntityType, IRepository, RxDB, WorkingTreeCaptureHook } from '@aiao/rxdb';
-import { gateRawWrite, RxDBAdapterLocalBase, type TransactionFun } from '@aiao/rxdb';
+import type { EntityType, IRepository, RxDB, WorkingTreeCaptureHook } from '@aiao/rx';
+import { gateRawWrite, RxDBAdapterLocalBase, type TransactionFun } from '@aiao/rx';
 import type { Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { applyRawWriteJudgment } from '../../working-tree/raw-write-judgment.js';

@@ -1,6 +1,6 @@
 # RxDBSystemBootstrapContext
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L35)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L35)
 
 Context available at table-creation time
 
@@ -16,6 +16,6 @@ Only exposes facts that **actually exist** at the moment tables are created. Tod
 readonly branchIds: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L37)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L37)
 
 Branch ids written together at table creation; exactly one (`'main'`) on a fresh database

@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   AmbiguousActiveBranchError,
@@ -18,7 +18,7 @@ import {
   RxDBSystemMigrationLockError,
   WorktreeBranchHeldError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { AsyncQueueExecutor } from '@aiao/utils';
 import {
   type EncryptionContext,
@@ -129,7 +129,7 @@ const ensureAdditionalColumns = async (
  * 顺延记录见 `requirements/roadmap.md` 的「epic-006 评审顺延的架构项」。
  *
  * 在那之前，改动**必须两端同改**：这一步是 `activeKey` 唯一约束在既有库上的唯一来源
- * （口径见 `packages/rxdb/src/system/branch.ts` 的 `RxDBBranch` @remarks），一端漏改就意味着
+ * （口径见 `packages/rx/src/system/branch.ts` 的 `RxDBBranch` @remarks），一端漏改就意味着
  * 换个后端打开同一个库，「至多一条激活分支」不再成立。
  */
 const ensureBranchActiveKey = async (

@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDBChange, RxDBSync, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBChange, RxDBSync, WorktreeTableSet } from '@aiao/rx';
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-wa-sqlite';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 

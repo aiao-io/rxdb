@@ -3,7 +3,7 @@
  * 提供将类标记为图结构实体的装饰器，支持不同的图结构模型
  */
 
-import { Entity, EntityMetadataOptions } from '@aiao/rxdb';
+import { Entity, EntityMetadataOptions } from '@aiao/rx';
 
 /**
  * 图实体装饰器

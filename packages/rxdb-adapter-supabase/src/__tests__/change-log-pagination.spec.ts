@@ -10,7 +10,7 @@
  * 必须跑在真实 PostgREST 上：截断由服务端做，替身只能复述我们自己的假设。判据是「一行都不能少、也不能多」。
  * 日志经 service_role 直插在本轮专用的分支上，结束时按分支删掉，不碰演示数据与别的用例。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';

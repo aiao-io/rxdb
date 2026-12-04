@@ -29,8 +29,8 @@
  * 保留原 ref、不删记录、拒绝操作，是唯一诚实的处理。
  */
 
-import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { computeCommitContentFingerprint } from './change-unit.js';
 import { CommitBranchRef } from './commit-branch-ref.entity.js';

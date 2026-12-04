@@ -1,6 +1,6 @@
 # RemoteMergeResult
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L49)
+Defined in: [packages/rx/src/rxdb-adapter.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L49)
 
 The result returned after the remote merges a batch of local changes
 
@@ -19,7 +19,7 @@ is an empty array (no source change to correspond to).
 maxChangeId?: number;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L51)
+Defined in: [packages/rx/src/rxdb-adapter.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L51)
 
 The maximum remote change id of this round
 
@@ -31,6 +31,6 @@ The maximum remote change id of this round
 results: RemoteChangeResult[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L53)
+Defined in: [packages/rx/src/rxdb-adapter.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L53)
 
 The result for each source change; must cover exactly all the `changes` passed in at call time

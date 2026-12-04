@@ -8,7 +8,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-miniprogram
+pnpm add @aiao/rx @aiao/rxdb-adapter-miniprogram
 pnpm add -D @aiao/rxdb-taro
 ```
 

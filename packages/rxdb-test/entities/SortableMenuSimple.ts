@@ -1,4 +1,4 @@
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 
 /**

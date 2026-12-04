@@ -112,7 +112,7 @@ US-233 与 US-318 是今天就踩得到的缺陷（推完一刷新徽标冒出�
 
 ## 非目标
 
-- React / Vue 版的同一套演示：supabase 演示只有 Angular 一端；核心故事只动 `@aiao/rxdb`、历史与同步插件和 Supabase 适配器，三个框架绑定包都没有包装 `versionManager`，不新增框架 hook。
+- React / Vue 版的同一套演示：supabase 演示只有 Angular 一端；核心故事只动 `@aiao/rx`、历史与同步插件和 Supabase 适配器，三个框架绑定包都没有包装 `versionManager`，不新增框架 hook。
 - 按页推送、拉取：解锁条件见 US-230。
 - 自动同步（定时推拉、联网即推）。
 - git 式的暂存、提交、丢弃单条修改、合并、检出位。

@@ -76,7 +76,7 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
     ]) {
       expect(entry).toContain(exported);
     }
-    expect(workspace).toContain("declare module '@aiao/rxdb'");
+    expect(workspace).toContain("declare module '@aiao/rx'");
     expect(workspace).toContain('workspace: RxDBPluginWorkspace;');
   });
 

@@ -3,7 +3,7 @@
  *
  * 环上的仓库在同一个相位里一起推：互相引用的行放进同一次 `mergeChanges`，断环边上的外键先写空、同一请求里再补写。
  */
-import { type RemoteDeferredForeignKey, type RepositoryIdentifier, repositoryKey } from '@aiao/rxdb';
+import { type RemoteDeferredForeignKey, type RepositoryIdentifier, repositoryKey } from '@aiao/rx';
 import type { DependencyForeignKey } from './dependency-graph.js';
 
 /** 环内一个要推的条目 */

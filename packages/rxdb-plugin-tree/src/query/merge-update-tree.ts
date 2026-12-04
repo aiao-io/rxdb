@@ -7,7 +7,7 @@ import {
   RxDBEntityLocalUpdatedEventData,
   UpdateClassification,
   UpdateDataCache
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
 import { get_tree_parent_id, hasTreeParentChanged } from './query-tree.utils.js';
 import { resolveAncestorForCount, TreeHelper } from './tree-helper.js';

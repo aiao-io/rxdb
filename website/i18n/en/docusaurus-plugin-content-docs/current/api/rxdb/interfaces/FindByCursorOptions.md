@@ -4,7 +4,7 @@ sidebar_label: 'FindByCursorOptions⟨T, U, W⟩'
 
 # FindByCursorOptions`<T, U, W>`
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L116)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L116)
 
 FindByCursor query options.
 
@@ -24,7 +24,7 @@ FindByCursor query options.
 after?: InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L144)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L144)
 
 Fetches the entities after this entity.
 
@@ -36,7 +36,7 @@ Fetches the entities after this entity.
 before?: InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L139)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L139)
 
 Fetches the entities before this entity.
 
@@ -48,7 +48,7 @@ Fetches the entities before this entity.
 limit?: number;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L169)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L169)
 
 How many rows to fetch.
 
@@ -90,7 +90,7 @@ a different row, otherwise rows between the old and new boundaries are missed or
 orderBy: (OrderBy < W) > [];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L134)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L134)
 
 Ordering conditions.
 Cursor queries must include ordering by a unique value — for example: id as the last ordering parameter —
@@ -113,4 +113,4 @@ orderBy: [
 where: U;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L121)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L121)

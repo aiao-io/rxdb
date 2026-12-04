@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-storage
+npm install @aiao/rx @aiao/rxdb-plugin-storage
 ```
 
 ## Core concepts
@@ -24,7 +24,7 @@ The Storage plugin implements the `IRxDBPlugin` interface and registers through 
 ### Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxdbStorage } from '@aiao/rxdb-plugin-storage';
 
 const rxdb = new RxDB({

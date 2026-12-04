@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-search
 
-`@aiao/rxdb-plugin-search` provides a **unified global full-text search entry** for `@aiao/rxdb`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `rxDB.search(query)` / `collection.search(query)` API exposes a reactive result stream.
+`@aiao/rxdb-plugin-search` provides a **unified global full-text search entry** for `@aiao/rx`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `rxDB.search(query)` / `collection.search(query)` API exposes a reactive result stream.
 
 > The adapter allowlist is the registry in [backend-registry.ts](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-plugin-search/src/backend/backend-registry.ts): `sqlite-wasm` / `sqlite` / `sqliteai` use the SQLite FTS5 backend, `pglite` uses the `pg-tsvector` backend; `wa-sqlite` and `wa-sqlite-miniprogram` are registered as `unverified` (not cleared by real testing). Other adapters have no local SQL connection, and unallowed adapters fail fast with `SearchUnsupportedAdapterError` at plugin registration.
 
@@ -24,7 +24,7 @@ npm install @aiao/rxdb-plugin-search-react
 npm install @aiao/rxdb-plugin-search-vue
 ```
 
-Peer dependencies: `@aiao/rxdb-adapter-pglite`, `@aiao/rxdb-adapter-sqlite-wasm` (both optional); `@aiao/rxdb` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` are regular dependencies.
+Peer dependencies: `@aiao/rxdb-adapter-pglite`, `@aiao/rxdb-adapter-sqlite-wasm` (both optional); `@aiao/rx` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` are regular dependencies.
 
 ## Schema annotation
 
@@ -35,7 +35,7 @@ Only the following field interfaces support `searchable: true`:
 - `StringArrayProperty` (array elements are joined with `\n` before indexing)
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Article',
@@ -57,7 +57,7 @@ An entity needs at least one `searchable` field for an FTS5 table to be created;
 ## Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 
 const rxdb = new RxDB({
@@ -78,7 +78,7 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useSearch } from '@aiao/rxdb-plugin-search-angular';
 
 @Component({

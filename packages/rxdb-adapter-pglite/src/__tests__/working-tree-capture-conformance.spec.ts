@@ -29,7 +29,7 @@
  *    那条出站队列的 `RxDBMissingPluginError`——装了 sync 却照样报缺 sync，这是唯一的线索。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import {

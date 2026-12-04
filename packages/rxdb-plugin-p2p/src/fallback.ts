@@ -1,4 +1,4 @@
-import { createSha256 } from '@aiao/rxdb';
+import { createSha256 } from '@aiao/rx';
 import { describeChunks, verifyChunk, type P2PChunkDescriptor, type P2PFileManifest } from './chunking.js';
 import { isStoredChunkValid, persistChunk, readVerifiedChunk, type ReadStoredChunk } from './stored-chunks.js';
 import { P2PTransferError, transferP2PFile, type P2PChunkSource, type P2PTransferResult } from './transfer.js';

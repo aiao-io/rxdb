@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType, RxDB, RxDBEntityLocalEventData, UUID } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, RxDB, RxDBEntityLocalEventData, UUID } from '@aiao/rx';
 import {
   Entity,
   ENTITY_LOCAL_CREATE_EVENT,
@@ -9,7 +9,7 @@ import {
   PropertyType,
   registerSystemEntities,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { LifecycleScope } from '@aiao/utils';
 import { delMany, entries, setMany } from 'idb-keyval';
 import { BehaviorSubject } from 'rxjs';

@@ -1,6 +1,6 @@
 # RxDBExclusionViolationError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:383](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L383)
+Defined in: [packages/rx/src/RxDBError.ts:383](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L383)
 
 A write together with existing rows violated a range exclusion constraint declared by entity metadata (US-030 phase C).
 
@@ -45,7 +45,7 @@ new RxDBExclusionViolationError(
 ): RxDBExclusionViolationError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L384)
+Defined in: [packages/rx/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L384)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:384](https://github.com/aiao-io/rxdb
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L392)
+Defined in: [packages/rx/src/RxDBError.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L392)
 
 The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md))
 
@@ -88,7 +88,7 @@ The original violation error thrown by the adapter (the repository `cause` conve
 readonly constraint: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:388](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L388)
+Defined in: [packages/rx/src/RxDBError.ts:388](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L388)
 
 Constraint name (a deterministic name starting with `ex_`)
 
@@ -100,7 +100,7 @@ Constraint name (a deterministic name starting with `ex_`)
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L386)
+Defined in: [packages/rx/src/RxDBError.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L386)
 
 Name of the entity that violated the constraint (the `name` in metadata)
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly ranges: readonly ExclusionRangeConflict[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L390)
+Defined in: [packages/rx/src/RxDBError.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L390)
 
 The both sides' ranges dimension by dimension; empty when the backend does not report conflicting keys
 

@@ -10,7 +10,7 @@
  *    照抄 sqlite 的判据，这两种行会「过了校验」再被 PostgreSQL 拒掉 —— 正是本契约要消灭的
  *    东西。这两条只能在这里锁，进不了共享套件。
  */
-import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rxdb';
+import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rx';
 import { runQueryCacheRowContractSuite } from '@aiao/rxdb-test/query-cache-contract';
 import { describe, expect, it } from 'vitest';
 import { RxdbAdapterPGliteError } from '../../pglite.utils.js';

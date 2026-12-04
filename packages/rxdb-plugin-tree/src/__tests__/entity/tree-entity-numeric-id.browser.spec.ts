@@ -21,7 +21,7 @@ import {
   type IEntity,
   type RxDBEntityId,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';

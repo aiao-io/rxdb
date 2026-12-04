@@ -37,7 +37,7 @@ Framework-related public APIs must stay **symmetric across Angular / React / Vue
 2. A deprecated symbol stays for at least **one minor version** (one major-version cycle after 1.0) before removal.
 3. Removal happens in a breaking version and is recorded in the [migration guide](/migration/v1.md).
 
-Example (a real export from `@aiao/rxdb`):
+Example (a real export from `@aiao/rx`):
 
 ```typescript
 /**
@@ -69,7 +69,7 @@ an entry registered for a path that no longer exists in the package, or a regist
 
 :::
 
-Public types additionally have compile-time contract tests (e.g. `@aiao/rxdb`'s `public-type-compatibility` test and each package's `public-contract` consumers) that prevent accidental breakage from both the type and runtime dimensions.
+Public types additionally have compile-time contract tests (e.g. `@aiao/rx`'s `public-type-compatibility` test and each package's `public-contract` consumers) that prevent accidental breakage from both the type and runtime dimensions.
 
 ## How a version level is decided
 

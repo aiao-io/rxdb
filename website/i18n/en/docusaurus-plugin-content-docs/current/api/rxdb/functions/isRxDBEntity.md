@@ -4,7 +4,7 @@
 function isRxDBEntity<T>(target): target is InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L116)
+Defined in: [packages/rx/src/rxdb-utils.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L116)
 
 Checks whether something is an RxDB entity.
 

@@ -14,7 +14,7 @@ import {
   type SwitchBranchOptions,
   type TransactionExecutor,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createHistoryItem } from '../history-item-builder.js';

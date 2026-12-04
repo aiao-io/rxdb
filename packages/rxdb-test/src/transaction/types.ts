@@ -12,7 +12,7 @@
  *
  * 套件只声明运行断言所需的 executor 最小结构，避免绑定具体适配器的扩展方法。
  */
-import type { EntityType, MigrationType, RxDB } from '@aiao/rxdb';
+import type { EntityType, MigrationType, RxDB } from '@aiao/rx';
 
 /**
  * 一次事务的作用域句柄（设计文档 §4）。

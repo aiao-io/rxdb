@@ -1,4 +1,4 @@
-import { RxDB, type RxDBGrant } from '@aiao/rxdb';
+import { RxDB, type RxDBGrant } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { Component, signal } from '@angular/core';

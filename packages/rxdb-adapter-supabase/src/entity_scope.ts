@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type RxDB } from '@aiao/rx';
 import { SupabaseConfigError } from './errors.js';
 import { resolve_supabase_schema } from './schema.utils.js';
 

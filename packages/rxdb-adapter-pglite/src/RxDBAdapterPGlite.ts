@@ -17,7 +17,7 @@ import type {
   WorktreeSnapshotImport,
   WorktreeSnapshotPage,
   WorktreeTableSetSeed
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   assertMutationsTableSet,
   gateRawWrite,
@@ -34,7 +34,7 @@ import {
   toStorageConstraintViolationError,
   TransactionFun,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createKeyring,
   EncryptedConfigurationError,
@@ -276,7 +276,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
    * @remarks
    * 权威判定器只有一份，就是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`——本方法是
    * 核心那个可选槽位（{@link RxDBAdapterLocalBase.isEncryptedAtRest}）到它的一句转发，
-   * 不在这里另认一套形状。`@aiao/rxdb` 不能依赖加密包（依赖方向是反的），所以这一句
+   * 不在这里另认一套形状。`@aiao/rx` 不能依赖加密包（依赖方向是反的），所以这一句
    * 只能落在适配器侧。
    */
   override isEncryptedAtRest(value: unknown): boolean {
@@ -1284,7 +1284,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
  *
  * 将 PGlite 适配器注册到 RxDB 适配器类型系统中
  */
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterPGlite;
   }

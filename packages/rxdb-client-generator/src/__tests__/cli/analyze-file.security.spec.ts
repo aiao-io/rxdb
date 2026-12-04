@@ -35,7 +35,7 @@ describe('analyzeFile metadata safety', () => {
     const marker = '__RXDB_CLIENT_GENERATOR_EXECUTED_METADATA__';
     Reflect.deleteProperty(globalThis, marker);
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       @Entity((globalThis['${marker}'] = true, { name: 'Unsafe', properties: [] }))
       class Unsafe {}
@@ -59,7 +59,7 @@ describe('analyzeFile metadata safety', () => {
 
   it('fails with source location when metadata references a local value', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       const metadata = { name: 'LocalValue', properties: [] };
 
@@ -74,7 +74,7 @@ describe('analyzeFile metadata safety', () => {
 
   it('fails explicitly when metadata contains a dynamic expression', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       @Entity({ name: 'Dynamic', properties: createProperties() })
       class Dynamic {}
@@ -90,7 +90,7 @@ describe('analyzeFile metadata safety', () => {
 
   it('rejects a local object that shadows an approved enum instead of substituting the core value', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       const PropertyType = { integer: 'string' } as const;
 
@@ -104,7 +104,7 @@ describe('analyzeFile metadata safety', () => {
 
   it('rejects a same-named enum exported by another module', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       import { PropertyType } from './enums.js';
 
       @Entity({ name: 'Foreign', properties: [{ name: 'value', type: PropertyType.integer }] })
@@ -115,9 +115,9 @@ describe('analyzeFile metadata safety', () => {
     expect(() => analyze(filePath)).toThrow(/PropertyType must resolve to .*@aiao\/rxdb/);
   });
 
-  it('accepts approved enums imported from @aiao/rxdb under an alias', async () => {
+  it('accepts approved enums imported from @aiao/rx under an alias', async () => {
     const filePath = await createEntityFile(`
-      import { Entity, PropertyType as Kind } from '@aiao/rxdb';
+      import { Entity, PropertyType as Kind } from '@aiao/rx';
 
       @Entity({ name: 'Aliased', properties: [{ name: 'value', type: Kind.integer }] })
       class Aliased {}
@@ -130,7 +130,7 @@ describe('analyzeFile metadata safety', () => {
 
   it('statically evaluates literal metadata and approved enum members', async () => {
     const filePath = await createEntityFile(`
-      import { Entity, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+      import { Entity, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
       @Entity({
         name: 'SafeEntity',

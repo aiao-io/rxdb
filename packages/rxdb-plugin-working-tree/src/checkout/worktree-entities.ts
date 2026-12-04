@@ -2,8 +2,8 @@
  * @fileoverview 快照里有哪些实体：复制哪些表、克隆哪些类（US-313）。
  */
 
-import type { EntityType, RxDB } from '@aiao/rxdb';
-import { getEntityMetadata, getEntitySync, isSystemEntity, SyncType } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
+import { getEntityMetadata, getEntitySync, isSystemEntity, SyncType } from '@aiao/rx';
 import { WorktreeUnavailableError } from './worktree-errors.js';
 
 /**

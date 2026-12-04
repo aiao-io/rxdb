@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * AuditLog — US-027 演示：`create: 'system'`。

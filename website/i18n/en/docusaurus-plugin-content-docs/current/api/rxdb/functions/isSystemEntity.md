@@ -4,7 +4,7 @@
 function isSystemEntity(EntityClass): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/system-entities.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system-entities.ts#L143)
+Defined in: [packages/rx/src/system/system-entities.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system-entities.ts#L143)
 
 Determines whether an entity class is a system table injected by RxDB
 

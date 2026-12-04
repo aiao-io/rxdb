@@ -1,6 +1,6 @@
 # RxDBBackupScope
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L18)
+Defined in: [packages/rx/src/backup/backup.interface.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L18)
 
 Backup scope declaration (AC#14).
 
@@ -18,7 +18,7 @@ backup succeeded".
 readonly database: "included";
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L20)
+Defined in: [packages/rx/src/backup/backup.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L20)
 
 All persisted database state (user tables, system tables, change history, non-secret keyring metadata).
 
@@ -30,6 +30,6 @@ All persisted database state (user tables, system tables, change history, non-se
 readonly externalFiles: "excluded";
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L22)
+Defined in: [packages/rx/src/backup/backup.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L22)
 
 External file contents.

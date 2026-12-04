@@ -11,7 +11,7 @@
  * - `packages/rxdb-plugin-tree-react/src/__tests__/use-tree.spec.ts`
  * - `packages/rxdb-plugin-tree-vue/src/__tests__/use-tree.spec.ts`
  */
-import { ENTITY_STATIC_TYPES, type UUID } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, type UUID } from '@aiao/rx';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';

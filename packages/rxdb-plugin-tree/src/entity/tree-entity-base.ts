@@ -3,7 +3,7 @@
  * 提供基于邻接表模型的树形结构实体基类
  */
 
-import { Entity, EntityBase, RxDBEntityId, UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, RxDBEntityId, UUID } from '@aiao/rx';
 import { Observable } from 'rxjs';
 import { TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS } from '../constants.js';
 import type { FindTreeOptions } from '../repository/tree-repository.interface.js';

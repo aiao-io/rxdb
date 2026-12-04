@@ -1,4 +1,4 @@
-import type { HistoryItem, RxDBChange } from '@aiao/rxdb';
+import type { HistoryItem, RxDBChange } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { describeChange, describeHistoryItem, pageOfHistoryItem } from './history-describe';
 

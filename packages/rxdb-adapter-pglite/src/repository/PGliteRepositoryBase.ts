@@ -5,7 +5,7 @@ import {
   getEntityMetadata,
   getEntityStatus,
   RepositoryBase
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Results } from '@electric-sql/pglite';
 import { getEntityObjectFromResult } from '../pglite.utils.js';
 import generate_query_find_by_row_ids_sql from '../query/find_by_row_ids_sql.js';

@@ -41,8 +41,8 @@ import type {
   RxDBBranchSwitchTakeoverContext,
   RxDBSystemContribution,
   SwitchVersionActions
-} from '@aiao/rxdb';
-import { branchMaterializationPageFingerprint, RxDBBranch, RxDBError, WorktreeTableSet } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { branchMaterializationPageFingerprint, RxDBBranch, RxDBError, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { WORKING_TREE_CAPABILITY } from '../../capability-identity.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';

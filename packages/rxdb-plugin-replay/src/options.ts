@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import type { recordOptions } from 'rrweb';
 

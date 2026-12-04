@@ -1,6 +1,6 @@
 # RxDBSystemContribution
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L238)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L238)
 
 A plugin's contribution to the system layer
 
@@ -31,7 +31,7 @@ serve the "unclaimed capability guard": the host writes them as a capability wat
 readonly capability: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L245)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L245)
 
 The capability name, same value as [IRxDBPlugin.name](IRxDBPlugin.md#name)
 
@@ -47,7 +47,7 @@ Watermark rows are attributed by it, so it **must not contain `:`** — row name
 readonly entities: readonly EntityType[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L260)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L260)
 
 The contributed system entities; the order is the table-creation order
 
@@ -59,7 +59,7 @@ The contributed system entities; the order is the table-creation order
 readonly packageSpecifier: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L257)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L257)
 
 The package specifier, e.g. `@aiao/rxdb-plugin-working-tree`; reported to the user as-is when unclaimed
 
@@ -71,7 +71,7 @@ The package specifier, e.g. `@aiao/rxdb-plugin-working-tree`; reported to the us
 readonly version: number;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L254)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L254)
 
 The capability version, a positive integer
 
@@ -87,7 +87,7 @@ Written into the watermark row, but **core does not compare it**: only the plugi
 bootstrapExisting(context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L301)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:301](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L301)
 
 At the end of an existing database's bootstrap, wires this capability onto this connection
 
@@ -121,7 +121,7 @@ past it would open a window where "other plugins are already writing while this 
 createInitialRows(entityManager, context): readonly any[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L269)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L269)
 
 Initial rows written once, together with the tables, when a fresh database creates them
 
@@ -146,7 +146,7 @@ Rows written in the same batch as [RxDBSystemContribution.entities](#entities); 
 createMigrations(entityManager): MigrationType[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L280)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L280)
 
 Migrations to run on existing databases
 
@@ -170,7 +170,7 @@ The migration list; on fresh databases `createMigrationWatermarks()` writes them
 prepareBranchSwitch(context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L369)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L369)
 
 Inside the **switch transaction**, validates this capability's preconditions and lands the rows this capability should land in one switch
 
@@ -219,7 +219,7 @@ must reach the user together with the branch id, entry count and expected/actual
 removeBranchRows(context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:339](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L339)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:339](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L339)
 
 On every branch removal, cleans up, **inside the caller's transaction**, the rows this capability keeps under that branch's name
 
@@ -257,7 +257,7 @@ no branch, and deleting them along with a branch would make the whole database f
 settleBranchSwitchFailure(context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L424)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L424)
 
 After the switch transaction **rolls back**, lands the persistent diagnostics of this failure
 
@@ -299,7 +299,7 @@ already switched by then, and this is not a "switch that didn't make it".
 takeOverBranchSwitch(context): Promise<RxDBBranchSwitchTakeover>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L399)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L399)
 
 **Before** an ordinary switch begins, asks whether this switch should be taken over entirely by this capability
 
@@ -349,7 +349,7 @@ while this hook's return value **decides whether the main flow runs at all**.
 writeBranchRows(entityManager, context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L318)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L318)
 
 On every new branch, writes this capability's rows **inside the caller's transaction**
 

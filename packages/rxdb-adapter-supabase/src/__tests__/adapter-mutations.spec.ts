@@ -9,7 +9,7 @@
  * - 这些测试使用 repository 创建初始数据，确保数据库字段正确填充
  */
 
-import { RxDB, SyncType, type EntityType, type RxDBMutationsMap } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type RxDBMutationsMap } from '@aiao/rx';
 import { Category, ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

@@ -53,7 +53,7 @@
 
 Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rxdb-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
 
-## `@aiao/rxdb` × 适配器 / 插件
+## `@aiao/rx` × 适配器 / 插件
 
 工作区内所有 `@aiao/*` 包使用同一 `<aiao>` 版本号，互相之间按同一版本配套使用；部分新增包尚未发布到 npm。网站反映当前 main 的实现，包清单中的版本号不保证 npm 已包含这些新增功能，安装前应核对对应包的发布产物。
 

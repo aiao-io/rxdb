@@ -23,7 +23,7 @@ const packages = [
 ];
 
 const workspaceDependencies = [
-  ['@aiao/rxdb', 'packages/rxdb'],
+  ['@aiao/rx', 'packages/rx'],
   ['@aiao/rxdb-i18n', 'packages/rxdb-i18n'],
   ['@aiao/utils', 'packages/utils']
 ];

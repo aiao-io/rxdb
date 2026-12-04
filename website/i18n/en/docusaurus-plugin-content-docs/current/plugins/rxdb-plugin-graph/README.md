@@ -19,7 +19,7 @@ It fits these scenarios:
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-graph
+npm install @aiao/rx @aiao/rxdb-plugin-graph
 ```
 
 ## When to use it

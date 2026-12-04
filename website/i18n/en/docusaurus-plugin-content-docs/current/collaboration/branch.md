@@ -11,7 +11,7 @@ pnpm add @aiao/rxdb-plugin-history
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 
 const rxdb = new RxDB({
@@ -73,7 +73,7 @@ Deleting a branch also deletes all of its change history.
 The current branch is the branch held by the table set this instance is mounted on. Do not query by `activated = true`: it only says which branch the primary checkout rests on. When mounted on a [writable checkout](../plugins/rxdb-plugin-working-tree/README.md#writable-checkouts), the branch held by that table set has `activated` false.
 
 ```typescript
-import { getCurrentBranch, RxDBBranch } from '@aiao/rxdb';
+import { getCurrentBranch, RxDBBranch } from '@aiao/rx';
 
 // Read once (same value as `rxdb.versionManager.getCurrentBranch()`)
 const currentBranch = await getCurrentBranch(rxdb);

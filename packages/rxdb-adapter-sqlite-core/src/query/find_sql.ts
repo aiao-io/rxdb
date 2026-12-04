@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityType, FindOptions, isRuleGroup } from '@aiao/rxdb';
+import { EntityMetadata, EntityType, FindOptions, isRuleGroup } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';

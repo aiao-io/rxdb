@@ -5,7 +5,7 @@ import { localizeEntityMetadata } from '../localized-metadata.js';
  * 根据实体元数据与表单模式生成、排序与过滤表单字段
  * @module entity-form/form-fields
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { extractEntityFields, extractSystemFields } from '../entity-field.utils.js';
 import type { FormFieldConfig, FormMode } from './interfaces.js';
 

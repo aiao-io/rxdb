@@ -1,4 +1,4 @@
-import { EntityType } from '@aiao/rxdb';
+import { EntityType } from '@aiao/rx';
 import type { FindTreeOptions, ITreeRepository } from '@aiao/rxdb-plugin-tree';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import {

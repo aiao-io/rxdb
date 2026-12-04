@@ -20,7 +20,7 @@ describe('RxDBClientGenerator', () => {
     const files = generator.getSourceFiles();
     const indexJSFile = files.find(f => f.getFilePath() === 'index.js');
     expect(indexJSFile?.getText()).toMatchInlineSnapshot(`
-      "import { Entity, EntityBase, PropertyType, __decorateClass } from '@aiao/rxdb';
+      "import { Entity, EntityBase, PropertyType, __decorateClass } from '@aiao/rx';
       let TypeDemo = class extends EntityBase {};
       TypeDemo = __decorateClass(
       [
@@ -351,7 +351,7 @@ describe('RxDBClientGenerator', () => {
 
     const indexTsFile = files.find(f => f.getFilePath() === 'index.d.ts');
     expect(indexTsFile?.getText()).toMatchInlineSnapshot(`
-      "import type { BooleanRules, CountOptions, DateRules, ENTITY_STATIC_TYPES, EntityBase, EntityType, FindAllOptions, FindByCursorOptions, FindOneOptions, FindOneOrFailOptions, FindOptions, IEntity, KeyValueRules, NumberArrayRules, NumberRules, RelationBooleanRules, RelationDateRules, RelationNumberRules, RelationStringRules, RuleGroupBase, StringArrayRules, StringRules, UUID, UUIDRules } from '@aiao/rxdb';
+      "import type { BooleanRules, CountOptions, DateRules, ENTITY_STATIC_TYPES, EntityBase, EntityType, FindAllOptions, FindByCursorOptions, FindOneOptions, FindOneOrFailOptions, FindOptions, IEntity, KeyValueRules, NumberArrayRules, NumberRules, RelationBooleanRules, RelationDateRules, RelationNumberRules, RelationStringRules, RuleGroupBase, StringArrayRules, StringRules, UUID, UUIDRules } from '@aiao/rx';
       import type { Observable } from 'rxjs';
 
       /**
@@ -440,7 +440,7 @@ describe('RxDBClientGenerator', () => {
       /**
        * rxdb
        */
-      declare module "@aiao/rxdb" {
+      declare module "@aiao/rx" {
         /**
          * RxDB
          */

@@ -18,7 +18,7 @@
  * @module rxdb-plugin-workspace/workspace-entry
  */
 
-import { WorktreeTableSet, type UUID } from '@aiao/rxdb';
+import { WorktreeTableSet, type UUID } from '@aiao/rx';
 
 /** `namespace:entity:id` 三段式草稿主键。 */
 export type WorkspaceCacheId = `${string}:${string}:${UUID}`;

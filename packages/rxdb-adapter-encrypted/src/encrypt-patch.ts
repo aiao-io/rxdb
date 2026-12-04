@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityPropertyMetadata, RxDBEntityId } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata, RxDBEntityId } from '@aiao/rx';
 
 import type { Keyring } from './keyring.js';
 import { deserializeFromEnvelope, serializeForEnvelope } from './serialize.js';

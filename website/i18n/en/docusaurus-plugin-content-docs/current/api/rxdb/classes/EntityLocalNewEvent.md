@@ -1,6 +1,6 @@
 # EntityLocalNewEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L326)
+Defined in: [packages/rx/src/rxdb-events.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L326)
 
 Local entity initialization event
 
@@ -15,7 +15,7 @@ At this point the entity object has been created but not yet persisted to the da
 new EntityLocalNewEvent(entities): EntityLocalNewEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L328)
+Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L328)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:328](https://github.com/aiao-io/rx
 readonly entities: RxDBEntityLocalNewEventData<EntityType>[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L328)
+Defined in: [packages/rx/src/rxdb-events.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L328)
 
 ---
 
@@ -45,4 +45,4 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:328](https://github.com/aiao-io/rx
 type: 'ENTITY_LOCAL_NEW' = ENTITY_LOCAL_NEW_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L327)
+Defined in: [packages/rx/src/rxdb-events.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L327)

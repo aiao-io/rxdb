@@ -4,7 +4,7 @@ sidebar_label: 'RxDBPartialSyncError⟨T⟩'
 
 # RxDBPartialSyncError`<T>`
 
-Defined in: [packages/rxdb/src/RxDBError.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L37)
+Defined in: [packages/rx/src/RxDBError.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L37)
 
 Partial sync error — the sync failed partway, but **the part already applied will not be rolled back**.
 
@@ -53,7 +53,7 @@ try {
 new RxDBPartialSyncError<T>(result, cause): RxDBPartialSyncError<T>;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L38)
+Defined in: [packages/rx/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L38)
 
 #### Parameters
 
@@ -78,7 +78,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:38](https://github.com/aiao-io/rxdb/
 readonly cause: Error;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L42)
+Defined in: [packages/rx/src/RxDBError.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L42)
 
 The original error that interrupted the sync
 
@@ -122,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly result: T;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L40)
+Defined in: [packages/rx/src/RxDBError.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L40)
 
 The statistics of the part completed before the failure
 

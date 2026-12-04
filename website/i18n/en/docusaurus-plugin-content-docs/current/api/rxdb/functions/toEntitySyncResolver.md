@@ -4,7 +4,7 @@
 function toEntitySyncResolver(source): EntitySyncResolver;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L123)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L123)
 
 Normalizes the legacy `databaseSync` parameter into a resolver.
 

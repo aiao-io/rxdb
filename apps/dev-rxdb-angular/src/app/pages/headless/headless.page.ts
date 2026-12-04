@@ -1,4 +1,4 @@
-import { RxDB, type RuleGroup } from '@aiao/rxdb';
+import { RxDB, type RuleGroup } from '@aiao/rx';
 import { injectEntityDialog, injectEntityList } from '@aiao/rxdb-model-angular/headless';
 import {
   ChangeDetectionStrategy,

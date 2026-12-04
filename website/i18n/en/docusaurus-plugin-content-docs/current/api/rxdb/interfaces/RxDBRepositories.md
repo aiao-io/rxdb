@@ -1,6 +1,6 @@
 # RxDBRepositories
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1200)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1200)
 
 Type registry of registered facade repositories.
 
@@ -8,7 +8,7 @@ Type registry of registered facade repositories.
 
 The name table of the facade axis (`@Entity({ repository: 'X' })` → what `getRepository(E)` returns).
 The core only ships one entry, `Repository` (registered at runtime by the `EntityManager`'s constructor);
-plugin packages merge their own facades in via `declare module '@aiao/rxdb'`, first-class citizens alongside
+plugin packages merge their own facades in via `declare module '@aiao/rx'`, first-class citizens alongside
 the core's entry (`TreeRepository` comes from `@aiao/rxdb-plugin-tree`).
 
 Same template as [RxDBAdapters](RxDBAdapters.md), same taboo: **never add an index signature**.
@@ -23,7 +23,7 @@ wants in the first place is "which class".
 ## Example
 
 ```ts
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBRepositories {
     GraphRepository: typeof GraphRepository;
   }
@@ -38,4 +38,4 @@ declare module '@aiao/rxdb' {
 Repository: typeof Repository;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1201)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1201)

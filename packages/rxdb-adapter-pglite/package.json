@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "pglite",
     "postgresql",
     "local-first",
@@ -83,7 +83,7 @@
     "@aiao/rxdb-test": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-tree": "workspace:^"
   },
   "peerDependenciesMeta": {

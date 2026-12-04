@@ -1,4 +1,4 @@
-import { getEntityMetadata, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rx';
 import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge, MenuSimple } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';

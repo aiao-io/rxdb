@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "vue",
     "full-text-search",
     "fts5",
@@ -42,13 +42,13 @@
     }
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-search": "workspace:^",
     "rxjs": "^7.8.2",
     "vue": "^3.5.43"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-plugin-search": "workspace:*",
     "vue": "^3.5.44"
   },

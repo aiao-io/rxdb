@@ -1,4 +1,4 @@
-import type { FieldFormat } from '@aiao/rxdb';
+import type { FieldFormat } from '@aiao/rx';
 import type { EntityFieldConfig, EntityFieldType } from './entity-field.utils.js';
 import { modelText, type ModelI18n } from './i18n.js';
 

@@ -1,5 +1,5 @@
-import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { FieldMetadata } from '../../../query-builder/models/query-builder-state.js';
 import type { SchemaParserOptions } from '../../../query-builder/services/schema-parser.service.js';

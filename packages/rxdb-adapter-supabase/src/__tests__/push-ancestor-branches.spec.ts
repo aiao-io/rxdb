@@ -11,7 +11,7 @@
  *
  * 远端用独立的 supabase-js 连接读，理由同 update-push-semantics.spec.ts。
  */
-import { MAIN_BRANCH_ID, RxDB, SyncType } from '@aiao/rxdb';
+import { MAIN_BRANCH_ID, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

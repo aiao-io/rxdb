@@ -20,7 +20,7 @@ A full view requires loading the corresponding binding's `board-view.css` subpat
 Add the five entities to the same RxDB. Install the history and search plugins and register the local adapter before connecting. The first supported combination for the full `BoardShell` is **sqlite-wasm on the main thread with `vfs: 'idb'`**; the instance factory returns an unconnected database and the shell assigns the database name:
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rxdb-plugin-board';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

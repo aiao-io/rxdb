@@ -30,15 +30,15 @@ RxDB adapter that runs SQLite in the browser via wa-sqlite.
 ## Installation
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 # or
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 ```
 
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({

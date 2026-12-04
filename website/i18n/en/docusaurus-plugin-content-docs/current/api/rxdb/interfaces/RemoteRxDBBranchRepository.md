@@ -1,6 +1,6 @@
 # RemoteRxDBBranchRepository
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L23)
+Defined in: [packages/rx/src/system/types.remote.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L23)
 
 Remote repository interface for RxDBBranch
 
@@ -12,7 +12,7 @@ Remote repository interface for RxDBBranch
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L35)
+Defined in: [packages/rx/src/system/types.remote.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L35)
 
 count query
 
@@ -36,7 +36,7 @@ Returns the number of query results
 create(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L42)
+Defined in: [packages/rx/src/system/types.remote.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L42)
 
 Create an entity
 
@@ -60,7 +60,7 @@ Returns the created entity
 find(options): Promise<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L29)
+Defined in: [packages/rx/src/system/types.remote.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L29)
 
 find query
 
@@ -84,7 +84,7 @@ Returns the array of query results
 remove(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L60)
+Defined in: [packages/rx/src/system/types.remote.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L60)
 
 Delete an entity
 
@@ -108,7 +108,7 @@ Returns the deleted entity
 update(entity, patch): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L50)
+Defined in: [packages/rx/src/system/types.remote.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L50)
 
 Update an entity
 

@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch, type MergeStrategy } from '@aiao/rxdb';
+import { RxDB, RxDBBranch, type MergeStrategy } from '@aiao/rx';
 import { useFindAll } from '@aiao/rxdb-angular';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import type {

@@ -1,4 +1,4 @@
-import type { OrderBy } from '@aiao/rxdb';
+import type { OrderBy } from '@aiao/rx';
 import type { EntityListController, EntityListSnapshot } from '@aiao/rxdb-model/headless';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';

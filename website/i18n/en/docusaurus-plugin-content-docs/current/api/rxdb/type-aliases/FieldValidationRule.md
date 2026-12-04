@@ -19,7 +19,7 @@ type FieldValidationRule =
   | 'uuid';
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L304)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L304)
 
 The rule identifiers [validateFieldValue](../functions/validateFieldValue.md) may hit.
 

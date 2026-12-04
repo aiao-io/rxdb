@@ -2,7 +2,7 @@
  * Entity Detail 类型定义
  * @module entity-detail/interfaces
  */
-import type { RelationKind } from '@aiao/rxdb';
+import type { RelationKind } from '@aiao/rx';
 
 /**
  * 详情页标签类型

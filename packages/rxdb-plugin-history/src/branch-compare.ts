@@ -16,7 +16,7 @@ import {
   type RxDBBranch,
   type RxDBEntityId,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
 import { find_branch_path_to_root, forkPointOf } from './find-switch-branch-step.js';
 import {

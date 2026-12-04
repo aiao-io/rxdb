@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-working-tree
 
-`@aiao/rxdb-plugin-working-tree` 为 `@aiao/rxdb` 提供**本地工作树与提交历史**：把「未提交的改动」与「提交历史」作为一等概念加进数据库——用户的编辑先落进工作树而不是直接改主数据，`status()` / `diff()` 查看摘要与逐条改动，`commit()` 一次性提交成快照，`discard()` 整体退回，`listCommits()` 读取当前分支的提交历史，`restore()` 把历史版本的内容搬回工作树。
+`@aiao/rxdb-plugin-working-tree` 为 `@aiao/rx` 提供**本地工作树与提交历史**：把「未提交的改动」与「提交历史」作为一等概念加进数据库——用户的编辑先落进工作树而不是直接改主数据，`status()` / `diff()` 查看摘要与逐条改动，`commit()` 一次性提交成快照，`discard()` 整体退回，`listCommits()` 读取当前分支的提交历史，`restore()` 把历史版本的内容搬回工作树。
 
 未装本包的库**零成本**——十二张系统表、写捕获、提交图编解码全部随包走，核心侧只留下装卸口与两道转交门。
 
@@ -117,7 +117,7 @@
 - 另一个进程直接打开同一个 SQLite 文件写入；
 - 另起一个 PGlite 实例指向同一份数据；
 - DevTools 里手写 SQL；
-- 任何绕过 `@aiao/rxdb` 的外部数据库句柄。
+- 任何绕过 `@aiao/rx` 的外部数据库句柄。
 
 这类写入不进工作树、不进历史、不会被 `status()` 看见，而且会让工作树与主数据之间的关系**静默失真**。
 
@@ -135,7 +135,7 @@ npm install @aiao/rxdb-plugin-working-tree-react
 npm install @aiao/rxdb-plugin-working-tree-vue
 ```
 
-peer dependencies：`@aiao/rxdb`、`rxjs`；框架绑定另需对应的 `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`。
+peer dependencies：`@aiao/rx`、`rxjs`；框架绑定另需对应的 `@aiao/rxdb-angular` / `@aiao/rxdb-react` / `@aiao/rxdb-vue`。
 
 :::info `switchBranch()` 还要装历史插件
 下文「切分支的前置条件」用的 `db.versionManager` **不是本包挂的**，也不在 core 里——它由
@@ -154,7 +154,7 @@ npm install @aiao/rxdb-plugin-history
 ## 注册插件
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -179,7 +179,7 @@ db.use(rxDBPluginHistory);
 核心会当场抛错而不是静默跳过。
 :::
 
-`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rxdb'` 增广而来：装了本包才存在这个入口，没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，但每个方法以 `commit_capability_disabled` 拒绝。
+`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来：装了本包才存在这个入口，没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，但每个方法以 `commit_capability_disabled` 拒绝。
 
 ## 启用能力
 

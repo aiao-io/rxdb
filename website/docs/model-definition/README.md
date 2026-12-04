@@ -2,14 +2,14 @@
 
 模型定义决定实体长什么样、怎么关联、怎么被查询。三条建模入口按场景选:
 
-- `@Entity()` — 普通实体,来自 `@aiao/rxdb`
+- `@Entity()` — 普通实体,来自 `@aiao/rx`
 - `@TreeEntity()` — 树结构实体，来自 `@aiao/rxdb-plugin-tree`
 - `@GraphEntity()` — 图结构实体,来自 `@aiao/rxdb-plugin-graph`
 
 日常业务最常用的是普通实体:
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',

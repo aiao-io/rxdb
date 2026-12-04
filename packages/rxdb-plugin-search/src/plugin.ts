@@ -16,7 +16,7 @@ import {
   type Plugin,
   type TransactionExecutor,
   type WorktreeTableSetHooks
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { isObservable, skip, type Observable } from 'rxjs';
 
@@ -877,7 +877,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
  * 与 `rxDBPluginTrigger` 的做法一致：通过 factory 在插件实例化时绑定方法，
  * 并用 `declare module` 在类型层告知消费方。
  */
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /** 已安装的搜索插件实例；用其 `ready` 等待 FTS 初始化。 */
     readonly searchPlugin: RxDBPluginSearch;

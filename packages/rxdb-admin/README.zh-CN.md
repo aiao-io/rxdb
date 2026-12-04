@@ -3,10 +3,10 @@
 后台外壳的无头核心：**偏好中心**（声明式 schema）、主题、布局推导、页签、快捷键、命令面板、扩展偏好项、锁屏、水印、时区。与路由库和 UI 框架无关，三端壳 `@aiao/rxdb-admin-react` / `-vue` / `-angular` 只负责渲染。
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-admin
+npm install @aiao/rx @aiao/rxdb-admin
 ```
 
-外壳文案目录依赖 `@aiao/rxdb-i18n`（随本包安装），后者以 `@aiao/rxdb` 为 peer，所以需要一并安装 `@aiao/rxdb`。
+外壳文案目录依赖 `@aiao/rxdb-i18n`（随本包安装），后者以 `@aiao/rx` 为 peer，所以需要一并安装 `@aiao/rx`。
 
 ```ts
 import { createAdminShell, pickThemes } from '@aiao/rxdb-admin';

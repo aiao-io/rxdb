@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { CommonModule } from '@angular/common';
 import {
   afterRenderEffect,

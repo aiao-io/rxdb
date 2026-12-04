@@ -27,7 +27,7 @@ import {
   type RxDBAdapterLocalBase,
   type RxDBBranchSwitchPreconditions,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   compare_branches,
   preview_merge,

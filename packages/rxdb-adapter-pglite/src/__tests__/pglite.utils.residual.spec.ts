@@ -1,11 +1,4 @@
-import {
-  Entity,
-  EntityBase,
-  EntityMetadata,
-  EntityPropertyMetadata,
-  getEntityMetadata,
-  PropertyType
-} from '@aiao/rxdb';
+import { Entity, EntityBase, EntityMetadata, EntityPropertyMetadata, getEntityMetadata, PropertyType } from '@aiao/rx';
 import {
   createKeyring,
   EncryptedLockedError,

@@ -1,4 +1,4 @@
-import { type EntityPropertyMetadata, PropertyType } from '@aiao/rxdb';
+import { type EntityPropertyMetadata, PropertyType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type ListReorderState,

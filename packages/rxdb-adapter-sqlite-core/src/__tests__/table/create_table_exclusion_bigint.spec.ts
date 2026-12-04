@@ -29,7 +29,7 @@ import {
   type EntityMetadata,
   type EntityMetadataOptions,
   type ExclusionBounds
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../../sqlite-core.interface.js';

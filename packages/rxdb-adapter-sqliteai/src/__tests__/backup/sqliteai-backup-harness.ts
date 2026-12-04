@@ -1,7 +1,7 @@
 /**
  * sqliteai 接入备份共享套件：内存库直接在当前线程打开，持久化走专用 Worker 里的 OPFS。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import type { SqliteBackupHarness, SqliteBackupStorageKind } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { RxDBAdapterSqliteai } from '../../RxDBAdapterSqliteai.js';

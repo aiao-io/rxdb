@@ -20,7 +20,7 @@ import {
   SyncType,
   type OrderBy,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildRuleGroupPG, generate_find_sql } from '../../query/query_sql.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

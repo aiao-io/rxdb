@@ -78,7 +78,7 @@ export default defineConfig({
    * 这次重建纯属多余，且因为关掉了 daemon 而**无法与任何人协调**：它会和外层 nx、
    * 以及并行跑的 dev-rxdb-supabase-e2e 的同名嵌套进程同时写各个包的 dist。
    * vite 的 `emptyOutDir` 正在 rmSync 时另一进程往里写，就是
-   * `ENOTEMPTY: packages/rxdb/dist/entity`。Nx 把 `rxdb-test:build` / `rxdb:build`
+   * `ENOTEMPTY: packages/rx/dist/entity`。Nx 把 `rxdb-test:build` / `rxdb:build`
    * 标成 flaky（同 hash 既有 success 又有 failure）根因就在这里。
    *
    * `reuseExistingServer` 恒为 false，与 `dev-rxdb-react-e2e` / `dev-rxdb-vue-e2e` 对齐。

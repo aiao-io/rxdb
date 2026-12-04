@@ -6,7 +6,7 @@ import {
   type EntityMetadata,
   type EntityPropertyMetadataOptions,
   type EntityRelationMetadataOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createKeyring, type KeyringRow } from '@aiao/rxdb-adapter-encrypted';
 import { describe, expect, it } from 'vitest';
 import {

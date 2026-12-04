@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 ```
 
 ## Core concepts
@@ -25,7 +25,7 @@ The SQLite adapter supports several VFSs; consider both the support level and th
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
@@ -231,7 +231,7 @@ const adapter = new RxDBAdapterWaSqlite(db, {
 Use transactions for batch operations (the correct entry point is the adapter's `transaction()`, see [Transactions](/model-mutation/transaction.md)):
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
 
@@ -366,7 +366,7 @@ if (available) {
 The example below defaults to IDB. Only call `initDatabase({ experimentalOPFS: true })` after completing the experimental OPFS evaluation; when enabled, it checks the host capabilities and errors when unsupported.
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
 import { checkOPFSAvailable } from '@aiao/utils';
 

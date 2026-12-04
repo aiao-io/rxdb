@@ -1,6 +1,6 @@
 /* eslint-disable @angular-eslint/prefer-inject */
-import type { HistoryScopeAPI } from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 import { Directive, inject, Signal } from '@angular/core';
 import { TreeMenuEntityConstructor, TreeMenuInstance } from '../models/tree-node.interface';
 import { MenuDragDropService } from '../services/menu-drag-drop.service';

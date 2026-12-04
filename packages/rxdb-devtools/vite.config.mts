@@ -7,7 +7,7 @@ import dts from 'vite-plugin-dts';
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: './node_modules/.cache/vite',
-  // 生产代码只从 @aiao/rxdb 取 type-only 导入（编译期擦除），但契约测试需要在运行时
+  // 生产代码只从 @aiao/rx 取 type-only 导入（编译期擦除），但契约测试需要在运行时
   // 真的 new 一个 RxDB。开着 tsconfigPaths 才能让 vitest 解析到 workspace 源码。
   resolve: {
     tsconfigPaths: true

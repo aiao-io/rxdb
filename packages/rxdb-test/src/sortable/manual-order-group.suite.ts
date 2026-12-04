@@ -7,7 +7,7 @@
  *
  * 种子经本地主适配器的 `mutations` 直接写入，绕开门面追加；同步写入走适配器的 `mergeChanges`，正是拉取的写路径。
  */
-import { type RuleGroup, SortOrderError, type SwitchVersionActions } from '@aiao/rxdb';
+import { type RuleGroup, SortOrderError, type SwitchVersionActions } from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 

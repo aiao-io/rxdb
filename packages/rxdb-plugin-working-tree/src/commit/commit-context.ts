@@ -21,7 +21,7 @@
  * 门面本来就握着适配器（`WorkingTreeManager.#runInTransaction`），顺手建一次即可。
  */
 
-import type { EntityManager, RxDBAdapterLocalBase } from '@aiao/rxdb';
+import type { EntityManager, RxDBAdapterLocalBase } from '@aiao/rx';
 import type { CommitPatchCodecContext } from './commit-codec.js';
 
 /**

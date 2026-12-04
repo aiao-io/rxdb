@@ -1,4 +1,4 @@
-import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rxdb';
+import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { joinTenant } from './catalog/catalog-remote';

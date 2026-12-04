@@ -1,6 +1,6 @@
 # ICascadeOptions
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L163)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L163)
 
 Foreign key cascade options interface.
 Defines the foreign key constraint configuration for a relation.
@@ -26,7 +26,7 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L182)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L182)
 
 Cascade behavior on delete.
 Defines how the child table's foreign key is handled when the parent table record is deleted.
@@ -64,7 +64,7 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L205)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L205)
 
 Cascade behavior on update.
 Defines how the child table's foreign key is handled when the parent table's primary key is updated.

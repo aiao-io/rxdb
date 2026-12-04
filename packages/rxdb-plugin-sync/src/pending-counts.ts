@@ -22,7 +22,7 @@ import {
   type RxDBAdapterRemoteBase,
   RxDBChange,
   type RxDBSync
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { batchesOf, countLogOthers, ownRemoteIdsAfter, unlessBucketRevoked } from './check-repository-updates.js';
 import { resolveConfiguredFilter } from './pull-repository.js';

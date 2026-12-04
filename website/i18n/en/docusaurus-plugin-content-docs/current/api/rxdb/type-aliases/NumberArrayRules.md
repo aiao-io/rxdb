@@ -8,7 +8,7 @@ sidebar_label: 'NumberArrayRules⟨T, K, VT⟩'
 type NumberArrayRules<T, K, VT> = RuleIn<T, K, VT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query.interface.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query.interface.ts#L259)
+Defined in: [packages/rx/src/repository/query.interface.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L259)
 
 Number array
 

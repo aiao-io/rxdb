@@ -1,11 +1,11 @@
 # rxdb-adapter-sqliteai
 
-The [sqliteai](https://github.com/sqliteai) storage adapter for `@aiao/rxdb`, providing a SQLite backend based on the sqliteai runtime for the core engine.
+The [sqliteai](https://github.com/sqliteai) storage adapter for `@aiao/rx`, providing a SQLite backend based on the sqliteai runtime for the core engine.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqliteai rxjs
+pnpm add @aiao/rx @aiao/rxdb-adapter-sqliteai rxjs
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqliteai rxjs
 import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rxdb-adapter-sqliteai';
 ```
 
-- `RxDBAdapterSqliteai`: the adapter implementation plugged into `@aiao/rxdb`
+- `RxDBAdapterSqliteai`: the adapter implementation plugged into `@aiao/rx`
 - `createSqliteClient` / `SqliteaiClient`: the sqliteai client
 - `sqliteaiLoad`: runtime loading
 - Types: `SqliteaiOptions`

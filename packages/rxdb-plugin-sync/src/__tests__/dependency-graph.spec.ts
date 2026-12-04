@@ -2,7 +2,7 @@
  * @fileoverview 依赖图测试
  */
 
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   buildDependencyGraph,

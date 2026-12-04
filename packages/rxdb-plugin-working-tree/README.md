@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-working-tree
 
-RxDB 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rxdb`。
+RxDB 本地工作树与提交历史插件：把「未提交的改动」与「提交历史」作为一等概念加进 `@aiao/rx`。
 
 未装本包的库**零成本**——十一张系统表、写捕获、提交图编解码全部随包走，核心侧只留下装卸口与两道转交门。
 
@@ -42,7 +42,7 @@ RxDB 本地工作树与提交历史插件：把「未提交的改动」与「提
 ## 使用方式
 
 ```ts
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -84,7 +84,7 @@ db.use(rxDBPluginWorkingTree);
 db.use(rxDBPluginHistory);
 ```
 
-`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rxdb'` 增广而来：装了本包才存在这个入口，
+`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来：装了本包才存在这个入口，
 没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，
 但每个方法以 `commit_capability_disabled` 拒绝。
 

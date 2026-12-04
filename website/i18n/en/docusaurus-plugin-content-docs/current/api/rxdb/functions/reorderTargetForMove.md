@@ -4,7 +4,7 @@
 function reorderTargetForMove<Id>(ids, fromIndex, toIndex): ReorderBetween<Id> | null;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.utils.ts#L109)
+Defined in: [packages/rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L109)
 
 Converts "drag the row at `fromIndex` to `toIndex`" into the neighbor target of `Repository.reorder()`.
 

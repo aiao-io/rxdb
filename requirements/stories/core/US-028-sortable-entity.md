@@ -27,7 +27,7 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
   但生产代码不设 `_isAddRow`，`EntityList` 的草稿行不带标记，须由谓词直接读草稿列表；`EntityList` 按
   `deriveEntityCapabilities()` 给 `canEdit=false` 的已加载行（含系统表）挂 `_readonly`
   （[US-027](US-027-entity-permission-model.md) 阶段 C），草稿行不挂。
-- **排序模块在核心，树实体尚未迁移。** 排序模块在 `packages/rxdb/src/sortable/`；`ISortableTreeEntity`
+- **排序模块在核心，树实体尚未迁移。** 排序模块在 `packages/rx/src/sortable/`；`ISortableTreeEntity`
   （`@aiao/rxdb-plugin-tree` 的 `tree-entity.interface.ts`）的键类型取自核心 `SortOrderKey`，`sortOrder` 仍可空。
   三个 demo 应用的树菜单与文件管理页仍各自调 `@aiao/utils` 的 `generateKeyBetween` 算排序键
   （Angular `MenuDragDropService`、React / Vue `useDragDropService` 及各页 store，文件清单见 US-031），
@@ -83,7 +83,7 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
   `generateKeyBetween` 对反向入参的自动交换来「修复」脏序列。被移动行自身的旧键不是锚点——把空串或非法键的行拖进两个合法邻居之间是合法写入。
   `@aiao/utils` 导出 `isValidOrderKey`（含小数部分的完整校验；内部 `validateOrderKey` 私有），「非法格式 / 异字母表」都按它判定。
 - **历史数据**：给已有实体启用时，既有表的列不会改成 `NOT NULL`——连接既有库只经
-  [`RxDB.#ensureEntityTables`](../../../packages/rxdb/src/RxDB.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
+  [`RxDB.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
   迁移的 `up(executor)` 做不到。存量行必须在迁移里由开发者显式回填（按组、按既定顺序 `generateKeysBetween(null, null, n)`）；
   旧表的 DDL 仍可空，同步拉取带入的 NULL 不会被当场拒绝，只在下一次以它为锚点的写入时按「按锚点校验」报错。
   要 DDL 层面的非空只能用新表：阶段 E 的 `Task` 与 [US-031](US-031-tree-sortable-migration.md) 的可排序树实体都另建实体。
@@ -275,15 +275,15 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
 
 | AC  | 测试                                                                                                                                                                        |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `packages/rxdb/src/__tests__/sortable/manual-order-metadata.spec.ts`（声明校验）、`manual-order-repository.spec.ts`「AC#1 读归一化」、契约套件「活查询增量合并」            |
+| 1   | `packages/rx/src/__tests__/sortable/manual-order-metadata.spec.ts`（声明校验）、`manual-order-repository.spec.ts`「AC#1 读归一化」、契约套件「活查询增量合并」              |
 | 2   | `manual-order-repository.spec.ts`「AC#2 缺键创建追加」「AC#2 显式键先校验」、契约套件「创建追加」                                                                           |
 | 3   | `manual-order-repository.spec.ts`「AC#3 reorder()」（含 `PermissionDeniedError`）、契约套件「重排」                                                                         |
 | 4   | `packages/utils/src/__tests__/indexing/fractional-indexing.spec.ts`（性质测试、贴下界 169 / 贴上界 202 预算）、契约套件「异步屏障…并发追加」                                |
 | 10  | `manual-order-metadata.spec.ts`、`manual-order-repository.spec.ts` 的普通实体用例、`packages/rxdb-adapter-pglite/src/__tests__/query/manual-order-collate.spec.ts`（AC#10） |
 | 11  | 契约套件「码点序」「脏序列」（`packages/rxdb-test/src/sortable/manual-order.suite.ts`，两个 runner 各 12 条）                                                               |
-| 12  | `packages/rxdb/src/__tests__/sortable/manual-order-primary.spec.ts`                                                                                                         |
+| 12  | `packages/rx/src/__tests__/sortable/manual-order-primary.spec.ts`                                                                                                           |
 
-阶段 D 的证据（core 单测在 `packages/rxdb/src/__tests__/sortable/`；契约套件分组用例在
+阶段 D 的证据（core 单测在 `packages/rx/src/__tests__/sortable/`；契约套件分组用例在
 `packages/rxdb-test/src/sortable/manual-order-group.suite.ts`，SQLite 与 PGlite 两个 runner 各 23 条全过）：
 
 | AC  | 测试                                                                                                                                                                                                                                                                                                                                                       |
@@ -364,7 +364,7 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
   `tableOptions`、`patchDragIconForReadonlyRows` 与 `collectReorderedIds` 均已有单测，接线时不动其 API。
   `buildTableOptions()` 对 `rowSeriesNumber` 是整体覆盖，关 `dragOrder` 时 `title` / `width` 要一并带上。
 - **排序模块归属与依赖方向**：本故事定为 core——查询默认排序与 create 追加键都在引擎写路径上。
-  `@aiao/rxdb-plugin-tree` 依赖 `@aiao/rxdb`，core 反向 import 树插件会被 nx 项目图判成环，AC#9 的依赖方向因此有现成门禁。
+  `@aiao/rxdb-plugin-tree` 依赖 `@aiao/rx`，core 反向 import 树插件会被 nx 项目图判成环，AC#9 的依赖方向因此有现成门禁。
 - **Todo 接入不改共享 `Todo`**：`rxdb-test` 的 `Todo` 被大量项目引用（六个 dev 应用、`modules/angular-todo`、
   `examples/angular-todo`、benchmarks、pglite / sqlite-core / sqlite-wasm / supabase 适配器测试、三端 rxdb-model）；`dev-rxdb-supabase`
   以 `SyncType.Full` 同步它，`docker/sql/03-business-tables.sql` 的远端 `todos` 表没有 `sortOrder` 列。直接给它声明可排序会让
@@ -408,14 +408,14 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 
 | 阶段 | 文件                                                                                                                                                                                              | 说明                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| A    | `packages/rxdb/src/sortable/sortable.interface.ts`                                                                                                                                                | `SORT_ORDER_FIELD`、`SortOrderKey`、`ISortableEntity`、`ReorderBetween` / `ReorderToGroupEnd` / `ReorderTarget`（新） |
-| A    | `packages/rxdb/src/sortable/sortable-error.ts`                                                                                                                                                    | `SortOrderError` 与 `SortOrderErrorReason`（新）                                                                      |
-| A    | `packages/rxdb/src/sortable/sortable.utils.ts`                                                                                                                                                    | `isManualOrderEntity`、`normalizeManualOrderBy`、`assertSortOrderKey`；读尾键追加、锚点校验、单行重排（新）           |
-| A    | `packages/rxdb/src/sortable/sortable-mutations.ts`                                                                                                                                                | `mutations()` 整批的显式键预检与事务内缺键追加（新）                                                                  |
-| A    | `packages/rxdb/src/entity/entity-options.interface.ts`、`metadata-transition.ts`、`metadata-validate.ts`                                                                                          | `manualOrder` 声明与 TSDoc、元数据透传、`sortOrder` 字段校验                                                          |
-| A    | `packages/rxdb/src/repository/Repository.ts`                                                                                                                                                      | 查询默认排序归一化、门面缺键创建改走主适配器事务、`reorder()`、remote-only / QueryCache 主端拒绝                      |
-| A    | `packages/rxdb/src/entity/entity-manager.ts`                                                                                                                                                      | `save` / `saveMany` / `mutations()` 的显式键预检与缺键追加                                                            |
-| A    | `packages/rxdb/src/index.ts`、`scripts/audit/api-surface.mjs`                                                                                                                                     | 导出排序模块的公开符号；命名规则逐个豁免并写明理由                                                                    |
+| A    | `packages/rx/src/sortable/sortable.interface.ts`                                                                                                                                                  | `SORT_ORDER_FIELD`、`SortOrderKey`、`ISortableEntity`、`ReorderBetween` / `ReorderToGroupEnd` / `ReorderTarget`（新） |
+| A    | `packages/rx/src/sortable/sortable-error.ts`                                                                                                                                                      | `SortOrderError` 与 `SortOrderErrorReason`（新）                                                                      |
+| A    | `packages/rx/src/sortable/sortable.utils.ts`                                                                                                                                                      | `isManualOrderEntity`、`normalizeManualOrderBy`、`assertSortOrderKey`；读尾键追加、锚点校验、单行重排（新）           |
+| A    | `packages/rx/src/sortable/sortable-mutations.ts`                                                                                                                                                  | `mutations()` 整批的显式键预检与事务内缺键追加（新）                                                                  |
+| A    | `packages/rx/src/entity/entity-options.interface.ts`、`metadata-transition.ts`、`metadata-validate.ts`                                                                                            | `manualOrder` 声明与 TSDoc、元数据透传、`sortOrder` 字段校验                                                          |
+| A    | `packages/rx/src/repository/Repository.ts`                                                                                                                                                        | 查询默认排序归一化、门面缺键创建改走主适配器事务、`reorder()`、remote-only / QueryCache 主端拒绝                      |
+| A    | `packages/rx/src/entity/entity-manager.ts`                                                                                                                                                        | `save` / `saveMany` / `mutations()` 的显式键预检与缺键追加                                                            |
+| A    | `packages/rx/src/index.ts`、`scripts/audit/api-surface.mjs`                                                                                                                                       | 导出排序模块的公开符号；命名规则逐个豁免并写明理由                                                                    |
 | A    | `packages/rxdb-adapter-pglite/src/query/query_sql.ts`                                                                                                                                             | 手动排序实体的 `sortOrder` 在 ORDER BY 与区间比较上显式 `COLLATE "C"`；SQLite 的 TEXT 默认 BINARY，不改               |
 | A    | `packages/utils/src/indexing/fractional-indexing.ts`                                                                                                                                              | 导出 `isValidOrderKey`（含小数位）                                                                                    |
 | A    | `packages/rxdb-test/src/sortable/`（子路径 `@aiao/rxdb-test/sortable`）                                                                                                                           | 跨适配器契约套件、`SortableItem` 夹具、runner 接入类型                                                                |
@@ -425,9 +425,9 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 | B    | `packages/rxdb-model-angular/src/entity-list/entity-list.component.ts`、`packages/rxdb-model-react/src/entity-list/entity-list.tsx`、`packages/rxdb-model-vue/src/entity-list/EntityList.vue`     | `normal` 排序接线、拖拽持久化、挂起 / 失败状态，三端同交                                                              |
 | B    | `apps/dev-rxdb-angular-e2e/`、`apps/dev-rxdb-react-e2e/`、`apps/dev-rxdb-vue-e2e/`                                                                                                                | 拖拽排序 e2e（含钉住单组的分组列表）                                                                                  |
 | C    | `packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts`                                                                                                                                   | `ISortableTreeEntity` 改由排序模块的类型组合                                                                          |
-| D    | `packages/rxdb/src/sortable/sortable.interface.ts`、`sortable.utils.ts`、`sortable-mutations.ts`                                                                                                  | `ManualOrderOptions`、`manualOrderGroupFields`；按组读尾键 / 邻居（NULL 走 `IS NULL`）、跨组移动、改组检测与按组追加  |
-| D    | `packages/rxdb/src/entity/entity-options.interface.ts`、`metadata-validate.ts`                                                                                                                    | `manualOrder: { groupBy }` 声明与 TSDoc；分组字段校验；`sortOrder` 与分组字段拒绝 `encrypted`                         |
-| D    | `packages/rxdb/src/repository/Repository.ts`、`packages/rxdb/src/entity/entity-manager.ts`                                                                                                        | 默认排序带分组字段、按组创建追加、改分组字段的写入追加到新组末尾、remote-only / QueryCache 主端改组缺键拒绝           |
+| D    | `packages/rx/src/sortable/sortable.interface.ts`、`sortable.utils.ts`、`sortable-mutations.ts`                                                                                                    | `ManualOrderOptions`、`manualOrderGroupFields`；按组读尾键 / 邻居（NULL 走 `IS NULL`）、跨组移动、改组检测与按组追加  |
+| D    | `packages/rx/src/entity/entity-options.interface.ts`、`metadata-validate.ts`                                                                                                                      | `manualOrder: { groupBy }` 声明与 TSDoc；分组字段校验；`sortOrder` 与分组字段拒绝 `encrypted`                         |
+| D    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`                                                                                                            | 默认排序带分组字段、按组创建追加、改分组字段的写入追加到新组末尾、remote-only / QueryCache 主端改组缺键拒绝           |
 | D    | `packages/rxdb-adapter-pglite/src/query/query_sql.ts`                                                                                                                                             | string / enum 分组字段在 ORDER BY 与区间比较上显式 `COLLATE "C"`                                                      |
 | D    | `packages/rxdb-test/src/sortable/`（`fixtures.ts`、`manual-order-group.suite.ts`、`transaction-barrier.ts`）                                                                                      | 分组夹具 `SortableList` / `SortableListItem` / `SortableTodo`、分组契约用例、异步屏障                                 |
 | D    | `scripts/audit/api-surface.mjs`、`requirements/api-baseline/rxdb.json`、`packages/rxdb-test/public-contract/`                                                                                     | 新导出的命名豁免与 API / 公开契约基线                                                                                 |

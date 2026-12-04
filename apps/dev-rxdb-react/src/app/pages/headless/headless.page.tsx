@@ -1,4 +1,4 @@
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useEntityDialog, useEntityList } from '@aiao/rxdb-model-react/headless';
 import { useRxDB } from '@aiao/rxdb-react';

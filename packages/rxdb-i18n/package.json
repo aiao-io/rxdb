@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "i18n",
     "localization"
   ],
@@ -59,7 +59,7 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-electron": "workspace:*",
     "@aiao/rxdb-adapter-pglite": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
@@ -67,6 +67,6 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

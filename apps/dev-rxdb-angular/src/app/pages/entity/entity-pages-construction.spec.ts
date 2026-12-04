@@ -1,4 +1,4 @@
-import { Entity, EntityBase, RxDB } from '@aiao/rxdb';
+import { Entity, EntityBase, RxDB } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';

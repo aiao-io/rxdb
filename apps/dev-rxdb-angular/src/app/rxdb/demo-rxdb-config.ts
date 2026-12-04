@@ -1,4 +1,5 @@
-import { EntityType, RxDB, RxDBOptions, SyncType } from '@aiao/rxdb';
+import { EntityType, RxDB, RxDBOptions, SyncType } from '@aiao/rx';
+import { cloneEntityClasses } from '@aiao/rx/testing';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { i18nEntities } from '@aiao/rxdb-i18n';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
@@ -12,7 +13,6 @@ import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
 import { EncryptedUser } from '@aiao/rxdb-test/encrypted';
 import { ENTITIES } from '@aiao/rxdb-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rxdb-test/shop';
-import { cloneEntityClasses } from '@aiao/rxdb/testing';
 import { GRAPH_REPOSITORY_NAME, withSqliteWasmRepository } from './sqlite-wasm-repositories';
 
 // dev 应用与失败现场的第二连接、导入入口共用这一份配置：归档的结构指纹由实体列表算出，

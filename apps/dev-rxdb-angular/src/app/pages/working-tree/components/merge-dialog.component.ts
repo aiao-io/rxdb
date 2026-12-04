@@ -1,4 +1,4 @@
-import type { MergeStrategy } from '@aiao/rxdb';
+import type { MergeStrategy } from '@aiao/rx';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';

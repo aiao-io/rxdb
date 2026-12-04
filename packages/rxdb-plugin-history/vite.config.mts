@@ -48,7 +48,7 @@ export default defineConfig(() => ({
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
       // 不打进库里的外部依赖。
-      external: ['@aiao/rxdb', '@aiao/utils', 'rxjs'],
+      external: ['@aiao/rx', '@aiao/utils', 'rxjs'],
       input: {
         index: 'src/index.ts'
       },
@@ -67,10 +67,10 @@ export default defineConfig(() => ({
     }
   },
   optimizeDeps: {
-    // 排除包（@aiao/rxdb / @aiao/utils）的 CJS 深层依赖需显式预优化，
+    // 排除包（@aiao/rx / @aiao/utils）的 CJS 深层依赖需显式预优化，
     // 否则测试运行中途发现新依赖会触发 reload，打断测试文件的动态 import
     include: ['fastest-levenshtein', 'ms', 'uuid'],
-    exclude: ['@aiao/rxdb', '@aiao/utils', 'comlink', 'rxjs']
+    exclude: ['@aiao/rx', '@aiao/utils', 'comlink', 'rxjs']
   },
   test: {
     name: 'rxdb-plugin-history',

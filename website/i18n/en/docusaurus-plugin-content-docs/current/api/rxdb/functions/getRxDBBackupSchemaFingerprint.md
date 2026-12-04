@@ -4,7 +4,7 @@
 function getRxDBBackupSchemaFingerprint(rxdb): string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-target.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-target.ts#L31)
+Defined in: [packages/rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-target.ts#L31)
 
 The entity structure fingerprint.
 

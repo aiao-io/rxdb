@@ -14,7 +14,7 @@ import {
   RxDBMigration,
   RxDBSync,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { identityFingerprint, rxDBPluginSync, RxDBSyncIdentityBinding } from '@aiao/rxdb-plugin-sync';

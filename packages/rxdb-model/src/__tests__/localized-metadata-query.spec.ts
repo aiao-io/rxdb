@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { describe, expect, it } from 'vitest';
 import { localizeEntityMetadata } from '../localized-metadata.js';

@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityType, type FindOptions } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, type EntityType, type FindOptions } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rxdb-test/entities';
 import {
   Attribute,

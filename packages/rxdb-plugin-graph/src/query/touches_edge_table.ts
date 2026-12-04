@@ -1,4 +1,4 @@
-import { getEntityMetadata, isRuleGroup, type EntityType, type QueryTask } from '@aiao/rxdb';
+import { getEntityMetadata, isRuleGroup, type EntityType, type QueryTask } from '@aiao/rx';
 
 /** 边表实体名固定由节点实体名加此后缀构成（见 `SqliteGraphRepository.getEdgeTableName`）。 */
 const EDGE_ENTITY_SUFFIX = '_edges';

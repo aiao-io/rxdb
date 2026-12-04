@@ -9,7 +9,7 @@ import {
   SyncType,
   type EntityUpdateData,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';

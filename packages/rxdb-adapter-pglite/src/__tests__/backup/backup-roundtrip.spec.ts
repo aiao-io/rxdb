@@ -5,7 +5,7 @@
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
  * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
-import { isRxDBBackupError, RXDB_BACKUP_FORMAT, type RxDB } from '@aiao/rxdb';
+import { isRxDBBackupError, RXDB_BACKUP_FORMAT, type RxDB } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import { restorePGliteDatabase } from '../../backup/restore-pglite-database.js';
 import type { PGliteClientOptions } from '../../pglite.interface.js';

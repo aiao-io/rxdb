@@ -41,7 +41,7 @@ import type {
   RxDBBranchSwitchTakeoverContext,
   SwitchVersionActions,
   TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   declareTrustedWrite,
   RxDBBranch,
@@ -50,7 +50,7 @@ import {
   takeDeclaredWrite,
   TrustedWriteIntent,
   uuid
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { compute_switch_branch_actions } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { WorktreeUnavailableError } from '../checkout/worktree-errors.js';

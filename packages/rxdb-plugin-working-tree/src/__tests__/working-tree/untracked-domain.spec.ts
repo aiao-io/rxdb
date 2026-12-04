@@ -32,7 +32,7 @@
  *    拿来断言，于是「不得另建第二份」从一句规约变成一条类型约束：两边形状分叉时编译就红。
  */
 
-import { ENTITY_BOOKKEEPING_FIELDS, SyncType } from '@aiao/rxdb';
+import { ENTITY_BOOKKEEPING_FIELDS, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   buildVersionedDomain,

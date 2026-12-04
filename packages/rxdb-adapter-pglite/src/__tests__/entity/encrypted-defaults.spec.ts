@@ -1,7 +1,7 @@
 /**
  * 缺省加密列的默认值补全（纯函数）：补的范围与建表 DDL 原先会写的那类默认值同口径。
  */
-import { PropertyType, transitionMetadata, type EntityMetadataOptions } from '@aiao/rxdb';
+import { PropertyType, transitionMetadata, type EntityMetadataOptions } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { fillEncryptedDefaults, isCurrentTimestampDefault } from '../../entity/encrypted-defaults.js';
 

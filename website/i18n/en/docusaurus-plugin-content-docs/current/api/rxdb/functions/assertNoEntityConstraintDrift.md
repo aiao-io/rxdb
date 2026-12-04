@@ -4,7 +4,7 @@
 function assertNoEntityConstraintDrift(report): void;
 ```
 
-Defined in: [packages/rxdb/src/system/constraint-drift.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/constraint-drift.ts#L97)
+Defined in: [packages/rx/src/system/constraint-drift.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/constraint-drift.ts#L97)
 
 Asserts that an entity table has no constraint drift.
 

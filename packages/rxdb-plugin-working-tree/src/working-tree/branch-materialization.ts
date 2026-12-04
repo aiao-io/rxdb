@@ -49,7 +49,7 @@ import type {
   BranchMaterializationPagePayload,
   EntityManager,
   TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   branchMaterializationPageFingerprint,
   canonicalMaterializationJson,
@@ -58,7 +58,7 @@ import {
   RxDBError,
   sha256Hex,
   uuid
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createBranchCommitRows } from '../commit/branch-commit-rows.js';
 import { CommitBranchRef } from '../commit/commit-branch-ref.entity.js';
 import { CommitErrorCode } from '../commit/commit-error-codes.js';

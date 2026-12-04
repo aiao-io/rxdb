@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

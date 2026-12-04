@@ -55,7 +55,7 @@ INVEST 检查清单:
    直接给这张表加一列权限，任何人都能插一行带 `edit` 的成员关系，把自己升成管理员。
 
 4. **前端只判成员资格。** 立项时 [`CatalogLocalWrites.canEdit()`](../../../apps/dev-rxdb-supabase/src/app/catalog/catalog-local-writes.ts) 是 `this.$canWrite() && this.#remote.$myTenantIds().includes(item.tenantId)`，所在的租户直接读 `demo_tenant_members` 的 `tenant_id`；「历史」按钮也挂在 `canEdit` 上。
-5. **引擎分不出身份。** 实体的 [`EntityOperationPermission`](../../../packages/rxdb/src/entity/entity-options.interface.ts) 只有 `'both' | 'system'`（US-027），是静态元数据，[US-034](../core/US-034-bucketed-entity-local-writes.md) 的技术笔记写明了这一点。
+5. **引擎分不出身份。** 实体的 [`EntityOperationPermission`](../../../packages/rx/src/entity/entity-options.interface.ts) 只有 `'both' | 'system'`（US-027），是静态元数据，[US-034](../core/US-034-bucketed-entity-local-writes.md) 的技术笔记写明了这一点。
 6. **被拒的处理已经有了。** 推送路径上 UPDATE 改到零行而行还在时报 42501，`04-rxdb-utils-functions.sql` 里 `rxdb_batch_update` 的注释写明「行仍存在 → 42501（reason=denied）」；DELETE 少删时用 [`rxdb_existing_ids`](../../../docker/sql/04-rxdb-utils-functions.sql) 探针区分被拒与已不存在。回执经 [US-218](US-218-supabase-rls-push-integrity.md) 落到本机对齐与「被拒的推送」，README 里「退出星河零售后再推送」走的就是这条路径。
 7. **成员权限的取值有先例。** epic-015 说的「六项权限」定义在 admin-template 分支的协作模型里（`git show origin/admin-template:rxdb-admin-template/packages/collaboration/src/model.ts`）：
 

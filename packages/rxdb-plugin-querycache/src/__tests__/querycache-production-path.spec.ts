@@ -14,7 +14,7 @@
  *   在真实适配器里走的是 `transaction(..., false)`（不记事务日志）。所以断言口径是：
  *   QueryCache 只碰后两个 duck，前两条路一次都不亮。
  */
-import type { EntitySyncOverride, IRxDBAdapter, RuleGroup } from '@aiao/rxdb';
+import type { EntitySyncOverride, IRxDBAdapter, RuleGroup } from '@aiao/rx';
 import {
   Entity,
   ENTITY_STATIC_TYPES,
@@ -24,7 +24,7 @@ import {
   RxDB,
   SyncType,
   type EntityUpdateData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { delay, firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';

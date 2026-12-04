@@ -1,4 +1,4 @@
-import type { WorktreeTableSet } from '@aiao/rxdb';
+import type { WorktreeTableSet } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { Check, ChevronDown, GitBranch, MoreVertical, Plus, SquareStack } from 'lucide-react';
 import { useEffect, useRef } from 'react';

@@ -65,7 +65,7 @@ hand over at all.
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: packages/rxdb/dist/RxDBError.d.ts:192
+Defined in: packages/rx/dist/RxDBError.d.ts:192
 
 The names of the entities in this batch that go through QueryCache
 
@@ -107,7 +107,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = "mixed_versioned_cache_transaction";
 ```
 
-Defined in: packages/rxdb/dist/RxDBError.d.ts:196
+Defined in: packages/rx/dist/RxDBError.d.ts:196
 
 The stable error code specified by US-306 FR-046; see this class for why a literal is written instead of taking it from the code table
 
@@ -167,7 +167,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: packages/rxdb/dist/RxDBError.d.ts:194
+Defined in: packages/rx/dist/RxDBError.d.ts:194
 
 The names of the entities in this batch that go through versioned sync
 

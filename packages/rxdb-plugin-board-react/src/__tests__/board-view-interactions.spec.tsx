@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import {
   BOARD_LABEL_COLORS,
   DIALOG_FOCUSABLE_SELECTOR,

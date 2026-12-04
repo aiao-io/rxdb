@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { CdkVirtualScrollableElement } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';

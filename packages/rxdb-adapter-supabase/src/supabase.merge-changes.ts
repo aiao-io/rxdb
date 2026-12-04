@@ -5,7 +5,7 @@
  * 翻译为 `rxdb_mutations` RPC 所需的 `p_upserts` / `p_updates` / `p_deletes` / `p_changes` 载荷。
  */
 
-import { MAIN_BRANCH_ID, parseRxDBChangeKey, type IRxDBChange, type SwitchVersionActions } from '@aiao/rxdb';
+import { MAIN_BRANCH_ID, parseRxDBChangeKey, type IRxDBChange, type SwitchVersionActions } from '@aiao/rx';
 
 export interface MergeChangesUpsertPayload {
   table: string;

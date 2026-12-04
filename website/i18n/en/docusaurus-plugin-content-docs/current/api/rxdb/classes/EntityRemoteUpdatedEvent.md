@@ -1,6 +1,6 @@
 # EntityRemoteUpdatedEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L368)
+Defined in: [packages/rx/src/rxdb-events.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L368)
 
 Remote entity updated event
 
@@ -12,7 +12,7 @@ Remote entity updated event
 new EntityRemoteUpdatedEvent(entities): EntityRemoteUpdatedEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L370)
+Defined in: [packages/rx/src/rxdb-events.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L370)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:370](https://github.com/aiao-io/rx
 readonly entities: RxDBEntityRemoteUpdatedEventData<EntityType>[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L370)
+Defined in: [packages/rx/src/rxdb-events.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L370)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:370](https://github.com/aiao-io/rx
 type: 'ENTITY_REMOTE_UPDATE' = ENTITY_REMOTE_UPDATE_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L369)
+Defined in: [packages/rx/src/rxdb-events.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L369)

@@ -4,7 +4,7 @@ sidebar_label: 'RelationEntitiesObservable⟨T⟩'
 
 # RelationEntitiesObservable`<T>`
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L221)
+Defined in: [packages/rx/src/entity/entity.interface.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L221)
 
 Access interface for multiple relation objects
 Provides observation and manipulation of a set of related entities
@@ -27,7 +27,7 @@ Provides observation and manipulation of a set of related entities
 add: (...entities) => void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L232)
+Defined in: [packages/rx/src/entity/entity.interface.ts:232](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L232)
 
 Adds related entities
 
@@ -49,7 +49,7 @@ Adds related entities
 count$: Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L225)
+Defined in: [packages/rx/src/entity/entity.interface.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L225)
 
 Observable of the number of related entities
 
@@ -79,7 +79,7 @@ Internal implementation detail, do not use directly. Will be made internal in v8
 remove: (...entities) => void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L239)
+Defined in: [packages/rx/src/entity/entity.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L239)
 
 Removes related entities
 

@@ -9,7 +9,7 @@ import {
   SyncType,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   Attribute,
   AttributeValue,

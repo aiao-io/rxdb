@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB, RxDBBranch } from '@aiao/rxdb';
+import { type HistoryItem, RxDB, RxDBBranch } from '@aiao/rx';
 import { useFindAll, useSyncState } from '@aiao/rxdb-angular';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';

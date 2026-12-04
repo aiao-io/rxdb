@@ -1,6 +1,6 @@
 /* eslint-disable @angular-eslint/prefer-inject */
-import type { HistoryScopeAPI } from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 import { useAction } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { isPlatformBrowser } from '@angular/common';

@@ -4,7 +4,7 @@ sidebar_label: 'RelationEntityObservable⟨T⟩'
 
 # RelationEntityObservable`<T>`
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L202)
+Defined in: [packages/rx/src/entity/entity.interface.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L202)
 
 Access interface of a single relation object.
 Provides observation and manipulation of a single related entity.
@@ -47,7 +47,7 @@ Internal implementation detail, do not use directly. Will be made internal in v8
 remove: () => void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L214)
+Defined in: [packages/rx/src/entity/entity.interface.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L214)
 
 Removes the related entity.
 Equivalent to setting it to null.
@@ -64,7 +64,7 @@ Equivalent to setting it to null.
 set: (entity) => void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L208)
+Defined in: [packages/rx/src/entity/entity.interface.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L208)
 
 Sets the related entity.
 

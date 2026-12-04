@@ -7,7 +7,7 @@
  * formSubmitted / formCancelled 输出。数据库走 {@link createInMemoryRxdb} 的真实
  * entityManager → Repository → 内存适配器链路。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { EntityFormData, FormFieldConfig, FormValidationResult } from '@aiao/rxdb-model';

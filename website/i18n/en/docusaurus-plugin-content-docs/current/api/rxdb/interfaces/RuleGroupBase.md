@@ -4,7 +4,7 @@ sidebar_label: 'RuleGroupBase⟨T, K, RT⟩'
 
 # RuleGroupBase`<T, K, RT>`
 
-Defined in: [packages/rxdb/src/repository/query.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query.interface.ts#L123)
+Defined in: [packages/rx/src/repository/query.interface.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L123)
 
 Query rule group (base).
 Used for generated type files; more complex types can be composed from it.
@@ -25,7 +25,7 @@ Used for generated type files; more complex types can be composed from it.
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rxdb/src/repository/query.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query.interface.ts#L124)
+Defined in: [packages/rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L124)
 
 ---
 
@@ -35,4 +35,4 @@ Defined in: [packages/rxdb/src/repository/query.interface.ts:124](https://github
 rules: (RuleGroupBase<T, K, RT> | RT)[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query.interface.ts#L125)
+Defined in: [packages/rx/src/repository/query.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query.interface.ts#L125)

@@ -1,6 +1,6 @@
 # SyncBeginEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L485)
+Defined in: [packages/rx/src/rxdb-events.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L485)
 
 Sync begin event
 
@@ -14,7 +14,7 @@ Fired when a pull() or push() operation begins executing
 new SyncBeginEvent(direction): SyncBeginEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:488](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L488)
+Defined in: [packages/rx/src/rxdb-events.ts:488](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L488)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:488](https://github.com/aiao-io/rx
 readonly direction: SyncDirection;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:490](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L490)
+Defined in: [packages/rx/src/rxdb-events.ts:490](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L490)
 
 Sync direction
 
@@ -46,4 +46,4 @@ Sync direction
 readonly type: "SYNC_BEGIN" = SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:486](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L486)
+Defined in: [packages/rx/src/rxdb-events.ts:486](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L486)

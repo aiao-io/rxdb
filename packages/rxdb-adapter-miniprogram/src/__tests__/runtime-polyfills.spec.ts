@@ -1,4 +1,4 @@
-import { uuid } from '@aiao/rxdb';
+import { uuid } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MiniProgramFileSystemManager, MiniProgramWechatApi } from '../mini-program.interface.js';
 import {

@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 
 /**
  * Drag-drop type definitions for menu drag and drop operations

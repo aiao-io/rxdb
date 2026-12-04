@@ -1,4 +1,4 @@
-import type { RxDBEvent, RxDBEventMap } from '@aiao/rxdb';
+import type { RxDBEvent, RxDBEventMap } from '@aiao/rx';
 
 /**
  * 事件订阅清单：键穷尽 `RxDBEventMap`，值表示是否转发到 DevTools。

@@ -8,7 +8,7 @@ import {
   SyncType,
   UUID,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, config, filter, firstValueFrom, Observable, of, skip, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {

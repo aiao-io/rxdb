@@ -16,7 +16,7 @@ import {
   PropertyType,
   RxDBBranch,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   get_storage_object_name,

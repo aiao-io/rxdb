@@ -17,7 +17,7 @@ import {
   type RxDB,
   type RxDBGrant,
   type RxDBGrantSnapshot
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { EntitiesMessageKey } from '@modules/demo-i18n/entities';
 import { firstValueFrom } from 'rxjs';
 

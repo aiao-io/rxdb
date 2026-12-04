@@ -17,7 +17,7 @@ Entities that need offline writes, undo/redo, and conflict resolution should use
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-http
+npm install @aiao/rx @aiao/rxdb-adapter-http
 ```
 
 No runtime dependencies: requests are issued by the package's built-in transport using the global `fetch`.
@@ -36,7 +36,7 @@ Which database the local cache lands in, and with which engine, is entirely deci
 Plugins with `inject: ['adapter:local']` (search, graph queries, etc.) therefore bind to your SQLite, never to this package.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 

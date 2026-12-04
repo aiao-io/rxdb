@@ -5,7 +5,7 @@
  * OPFS 库在专用 Worker 里打开；判据是断开之后主线程在 OPFS 根目录里再也找不到那个库文件。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterSqliteai } from '../RxDBAdapterSqliteai.js';

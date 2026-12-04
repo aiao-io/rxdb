@@ -14,7 +14,7 @@ import {
   SyncType,
   type RxDBBackupEntryHeader,
   type RxDBBackupManifest
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
 import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';

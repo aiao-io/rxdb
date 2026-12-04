@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType, IEntity, IQueryContext, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, IEntity, IQueryContext, WorktreeTableSet } from '@aiao/rx';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import {
   EncryptionContext,

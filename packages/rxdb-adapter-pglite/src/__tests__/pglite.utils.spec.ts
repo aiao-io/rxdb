@@ -7,7 +7,7 @@ import {
   getEntityMetadata,
   PropertyType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createKeyring,
   serializeForEnvelope,

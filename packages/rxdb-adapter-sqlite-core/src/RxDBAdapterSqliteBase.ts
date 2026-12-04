@@ -13,7 +13,7 @@ import type {
   WorktreeSnapshotImport,
   WorktreeSnapshotPage,
   WorktreeTableSetSeed
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   AmbiguousActiveBranchError,
@@ -49,7 +49,7 @@ import {
   uuid,
   WorktreeBranchHeldError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createKeyring,
   EncryptedConfigurationError,
@@ -620,7 +620,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
    * @remarks
    * 权威判定器只有一份，就是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`——本方法是
    * 核心那个可选槽位（{@link RxDBAdapterLocalBase.isEncryptedAtRest}）到它的一句转发，
-   * 不在这里另认一套形状。`@aiao/rxdb` 不能依赖加密包（依赖方向是反的），所以这一句
+   * 不在这里另认一套形状。`@aiao/rx` 不能依赖加密包（依赖方向是反的），所以这一句
    * 只能落在适配器侧。
    */
   override isEncryptedAtRest(value: unknown): boolean {

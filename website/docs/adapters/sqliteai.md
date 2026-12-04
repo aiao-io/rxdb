@@ -5,13 +5,13 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqliteai
+npm install @aiao/rx @aiao/rxdb-adapter-sqliteai
 ```
 
 ## 基础使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
 
 const rxdb = new RxDB({
@@ -101,7 +101,7 @@ rxdb.adapter(
 ## 与加密适配器配合
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
 
 const rxdb = new RxDB({

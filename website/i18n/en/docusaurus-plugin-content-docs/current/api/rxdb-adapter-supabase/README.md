@@ -39,12 +39,12 @@ push, and cloud backup.
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+pnpm add @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
 # Local adapter (either one, or as needed)
 pnpm add @aiao/rxdb-adapter-wa-sqlite
 ```
 
-> peerDependencies: `@aiao/rxdb`, `@supabase/supabase-js` ^2.88, `rxjs` ^7.8.
+> peerDependencies: `@aiao/rx`, `@supabase/supabase-js` ^2.88, `rxjs` ^7.8.
 
 ## Exports
 
@@ -62,7 +62,7 @@ pnpm add @aiao/rxdb-adapter-wa-sqlite
 **When the remote cannot be reached, what is thrown is the core's
 `NetworkOfflineError`, not `SupabaseDataError`** — the latter only represents a
 refusal given by the remote (RLS, constraints, syntax, etc.). Judge offline
-with `@aiao/rxdb`'s `isNetworkError` and don't catch network failures as
+with `@aiao/rx`'s `isNetworkError` and don't catch network failures as
 `SupabaseDataError`, otherwise the branch won't match when the network is down.
 
 The exported `SupabaseNetworkError` is `@deprecated`; it was never thrown and
@@ -76,7 +76,7 @@ This is a breaking change relative to earlier versions; migration steps are in
 ### 1. Configure RxDB (local wa-sqlite + remote supabase)
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

@@ -1,4 +1,4 @@
-import { getEntityStatus, RxDB, type UUID } from '@aiao/rxdb';
+import { getEntityStatus, RxDB, type UUID } from '@aiao/rx';
 import { Task } from '@aiao/rxdb-test/entities';
 import type { FixedRowDrop } from '@aiao/utils';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
@@ -32,8 +32,8 @@ vi.mock('@aiao/rxdb-test/entities', async importOriginal => {
   return { ...actual, Task: entityMocks.MockTask };
 });
 
-vi.mock('@aiao/rxdb', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb')>();
+vi.mock('@aiao/rx', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx')>();
   return {
     ...actual,
     getEntityStatus: vi.fn(() => ({ fingerprint: 'todo-fp' }))

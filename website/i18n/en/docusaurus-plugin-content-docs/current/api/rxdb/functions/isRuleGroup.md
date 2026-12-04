@@ -4,7 +4,7 @@
 function isRuleGroup(value): value is RuntimeRuleGroup;
 ```
 
-Defined in: [packages/rxdb/src/query/query-matching.utils.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/query-matching.utils.ts#L52)
+Defined in: [packages/rx/src/query/query-matching.utils.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/query-matching.utils.ts#L52)
 
 Determines whether a value is a RuleGroup.
 

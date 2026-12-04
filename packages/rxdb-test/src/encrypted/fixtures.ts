@@ -11,7 +11,7 @@
  * 哨兵常量就是往返测试插入的**原始明文字节序列**；
  * `scanForPlaintext` 稍后会断言这些字符串从未出现在原始数据库文件 dump 中。
  */
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /** 插入 `creditCardInfo` 的明文探针。 */
 export const SENTINEL_CC = 'SENTINEL_CC_4242424242424242';

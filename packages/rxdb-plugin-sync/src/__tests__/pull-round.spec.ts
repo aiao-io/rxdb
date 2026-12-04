@@ -6,7 +6,7 @@
  * 这两处此前各写一份，改一处漏一处不会红——收成一个函数之后，本文件是它唯一的判据。
  */
 
-import type { RemoteChange } from '@aiao/rxdb';
+import type { RemoteChange } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { backfillOwnChangeRemoteIds, splitRemoteChangesByOrigin } from '../pull-round.js';
 

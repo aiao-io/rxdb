@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { focusModalTab } from '@aiao/rxdb-plugin-board';
 import { useCallback, useEffect, useRef } from 'react';
 

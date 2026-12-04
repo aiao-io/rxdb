@@ -5,7 +5,7 @@ import {
   RxDBEntityLocalCreatedEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';

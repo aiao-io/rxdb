@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * Account — US-027 演示：未配置 `permissions` 的父实体。

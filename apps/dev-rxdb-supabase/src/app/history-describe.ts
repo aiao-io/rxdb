@@ -1,4 +1,4 @@
-import type { HistoryItem, RxDBChange } from '@aiao/rxdb';
+import type { HistoryItem, RxDBChange } from '@aiao/rx';
 import { entityLabelOf } from './entity-labels';
 
 const OPERATION_LABELS: Readonly<Record<RxDBChange['type'], string>> = {

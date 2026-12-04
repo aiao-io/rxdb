@@ -5,7 +5,7 @@
  * PGlite 的行号就是主键值：按主键物理列 IN (...) 查，而不是 SQLite 的 __rowid
  */
 
-import { EntityMetadata, type WorktreeTableSet } from '@aiao/rxdb';
+import { EntityMetadata, type WorktreeTableSet } from '@aiao/rx';
 import { primaryKeyColumnSql } from '../primary-key-column.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 

@@ -14,8 +14,8 @@
  * 在本目录里出现第二份口径。
  */
 
-import type { EntityManager, EntityMetadata } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityManager, EntityMetadata } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import type { CommitWriteContext } from '../../../commit/commit-context.js';
 import { createMetadata } from './encrypted-entities.js';
 

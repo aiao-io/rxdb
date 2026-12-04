@@ -4,7 +4,7 @@
 function isAdapterShutdownError(err): boolean;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L247)
+Defined in: [packages/rx/src/rxdb-utils.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L247)
 
 Judges whether an error was caused by the adapter being closed / disconnected.
 

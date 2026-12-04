@@ -32,7 +32,7 @@
  *    分支的历史写进提交图，而用户看不到任何异常。FR-048 要求这里整体回滚，不猜。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   AmbiguousActiveBranchError,
@@ -42,7 +42,7 @@ import {
   RxDBBranch,
   RxDBChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

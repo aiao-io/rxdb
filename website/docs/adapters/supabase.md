@@ -14,7 +14,7 @@ push、pull、RPC 与 Realtime。实际绑定 Supabase remote 的实体包含这
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
 ```
 
 ## 核心概念
@@ -387,7 +387,7 @@ rxdb.use(rxDBPluginQueryCache);
 用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RXDB_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
 
 ```ts
-import { RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rxdb';
+import { RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
 import { scopedDatabaseName } from '@aiao/rxdb-plugin-sync';
 
 const supabaseUrl = 'https://your-project.supabase.co';
@@ -414,7 +414,7 @@ const rxdb = new RxDB({
 声明了 `identity` 时，会话先与声明的身份核对，对不上抛核心的 `RxDBIdentityMismatchError`，本地绑定不会被写错；没有声明时按第一次同步的会话绑定，之后对不上抛同步插件的 `IdentityMismatchError`。这份绑定同时记进库的身份绑定：应用之后改为声明 `identity` 打开同一个库，打开时按第一次同步的那个会话核对，声明成别的身份会被拒绝连接。`IdentityMismatchError` 是 `RxDBIdentityMismatchError` 的子类，按后者 catch 能接住两种情况：
 
 ```ts
-import { RxDBIdentityMismatchError } from '@aiao/rxdb';
+import { RxDBIdentityMismatchError } from '@aiao/rx';
 
 try {
   await rxdb.syncManager.sync();
@@ -432,7 +432,7 @@ try {
 ### 方式一：传入 URL + Key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
 
 const rxdb = new RxDB({

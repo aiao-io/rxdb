@@ -3,13 +3,13 @@
 Run browser-local SQLite with the `wa-sqlite` WebAssembly engine. `IDBBatchAtomicVFS` is the supported default for persistent, transactional IndexedDB storage.
 
 ```sh
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 ```
 
 Serve `dist/wa-sqlite-async.wasm` from the adapter’s installed `wa-sqlite` dependency at `/wa-sqlite/wa-sqlite-async.wasm`. The JavaScript loader and the WASM binary must match.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({

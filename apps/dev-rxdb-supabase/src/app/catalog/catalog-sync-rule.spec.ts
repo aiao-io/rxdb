@@ -1,4 +1,4 @@
-import { isEntityMatchWhere } from '@aiao/rxdb';
+import { isEntityMatchWhere } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CATALOG_CATEGORIES,

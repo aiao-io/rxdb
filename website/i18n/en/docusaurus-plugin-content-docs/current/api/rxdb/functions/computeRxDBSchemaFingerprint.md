@@ -4,7 +4,7 @@
 function computeRxDBSchemaFingerprint(entities): string;
 ```
 
-Defined in: [packages/rxdb/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/schema-fingerprint.ts#L42)
+Defined in: [packages/rx/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/schema-fingerprint.ts#L42)
 
 Computes the entity structure fingerprint.
 

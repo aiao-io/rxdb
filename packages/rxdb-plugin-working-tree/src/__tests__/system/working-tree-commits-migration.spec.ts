@@ -9,7 +9,7 @@
  * 只会多出一个谁都不信的第三方版本。
  *
  * 抽包时从这份里切走了一条断言：**系统 schema 水位常量的当前值**。它留在
- * `packages/rxdb/src/__tests__/system/migration.spec.ts`（用例「系统 schema 版本常量与水位行
+ * `packages/rx/src/__tests__/system/migration.spec.ts`（用例「系统 schema 版本常量与水位行
  * 停在当前值」）——常量在核心，而且本包的贡献是否落地已经不看那个号了（看的是
  * `__rxdb_capability__:workingTree:N` 认领行）。留一份跨包的值断言在这里，只会让核心 bump
  * 版本时红在插件包，而红的那一侧改不动它。
@@ -28,12 +28,12 @@
  *    `createTables()` 一次写入。于是「既有库升上来的库」与「新建出来的库」走的是两条**不同的
  *    代码路径**，只测其中一条，另一条缺行时没有任何东西会红：缺行的表与正常的空表在形态上
  *    完全一样。宿主侧那半条接缝（这批行有没有挤进同一次 `createTables()`）由
- *    `packages/rxdb/src/__tests__/RxDB.migration-watermark.spec.ts` 用一个**假贡献方**守，
+ *    `packages/rx/src/__tests__/RxDB.migration-watermark.spec.ts` 用一个**假贡献方**守，
  *    那边不认识本包的类；载荷长什么样只有这里知道。
  */
 
-import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rxdb';
-import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
+import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';

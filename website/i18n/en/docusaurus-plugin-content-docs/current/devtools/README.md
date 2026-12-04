@@ -15,7 +15,7 @@ npm install @aiao/rxdb-devtools
 The public entry is `getDevToolsConnector()` — it returns the **page-level connector singleton** (`DevToolsConnector`). Call `init(rxdb, getEntityMetadata)` on it to register the RxDB instance to observe:
 
 ```typescript
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 
 const rxdb = new RxDB({
@@ -35,7 +35,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 `init(rxdb, getEntityMetadata)` reads entity metadata, subscribes to RxDB events, and immediately sends one handshake; after the extension panel returns `HANDSHAKE_ACK`, the connector starts forwarding live events and flushes the events buffered in memory before the handshake. Notes:
 
 - Repeated `init()` on the same RxDB object is idempotent; the current protocol supports **one** RxDB instance — passing a different instance throws.
-- `getEntityMetadata` from `@aiao/rxdb` is the sole basis for masking encrypted fields — without it, the connector cannot tell which fields are ciphertext, and neither `QUERY_ENTITY` results nor event payloads get masked.
+- `getEntityMetadata` from `@aiao/rx` is the sole basis for masking encrypted fields — without it, the connector cannot tell which fields are ciphertext, and neither `QUERY_ENTITY` results nor event payloads get masked.
 - `disconnect()` only breaks the connector's communication and cleans up listeners; it does not call `rxdb.disconnectAll()`. You can `init()` again afterwards.
 - In environments without `window` (SSR), `init()` / `disconnect()` are no-ops.
 - The caller is responsible for keeping `init()` out of production bundles. `getDevToolsConnector({ enabled: false })` works for tests or explicit opt-out, but is not a substitute for the build-time development gate; in production you can also lower `capabilities` to `'readonly'` or `'none'` to tighten the command tiers the panel can issue.

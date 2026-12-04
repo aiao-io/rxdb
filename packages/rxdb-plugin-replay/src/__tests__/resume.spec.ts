@@ -7,7 +7,7 @@
  * `sessionStorage` 里一份暂存。写暂存的那一半另在同一纪元里断言。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

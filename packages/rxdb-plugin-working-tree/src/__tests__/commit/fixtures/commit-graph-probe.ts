@@ -19,8 +19,8 @@
  * 真实 SQL 行为由 `workingTreeCommitConformanceSuite`（T042/T043）在六个后端上验证。
  */
 
-import type { EntityManager, EntityType, IRepository, RuleGroup, TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, RxDBBranch, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityManager, EntityType, IRepository, RuleGroup, TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
 import { vi } from 'vitest';
 import { fakeTableRef } from '../../fixtures/fake-table-ref.js';
 

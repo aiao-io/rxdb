@@ -7,7 +7,7 @@
  * 插件各自生成物的断言归各自的包。
  */
 
-import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rxdb';
+import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rx';
 import type {
   GeneratorContext,
   IRepositoryGenerator,

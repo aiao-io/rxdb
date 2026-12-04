@@ -8,7 +8,7 @@ import {
   type EntityPropertyMetadataOptions,
   type EntityRelationMetadataOptions,
   type KeyValuePropertyMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createKeyring,
   isEnvelope,
@@ -792,7 +792,7 @@ describe('sqlite.utils', () => {
 
     // 关系不会带 readonly 键：类型层声明为 `readonly?: never`，`EntityManager.init()` 的
     // readonlyOnRelation 规则也会拒绝注册。这里手工构造出这种不可达的元数据，只为钉住
-    // UPDATE 侧不再为它单独过滤（与 CREATE 侧对称），契约本身锁在 @aiao/rxdb 的 entity.utils.spec。
+    // UPDATE 侧不再为它单独过滤（与 CREATE 侧对称），契约本身锁在 @aiao/rx 的 entity.utils.spec。
     it('关系上的 readonly 键不再被单独过滤', () => {
       const metadata = createMetadata(
         [],

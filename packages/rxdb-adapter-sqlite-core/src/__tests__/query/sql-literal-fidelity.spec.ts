@@ -7,7 +7,7 @@ import {
   transitionMetadata,
   WorktreeTableSet,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generate_entity_deletes_sql, get_sql_value } from '../../index.js';
 import { buildRuleGroup } from '../../query/query_sql.js';

@@ -4,7 +4,7 @@
  * @module RxDBAdapterTauri
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBAdapterSqliteBase, type SqliteBackupStorage, type SqliteClientLike } from '@aiao/rxdb-adapter-sqlite-core';
 import {
   DEFAULT_DATABASE_SUFFIX,
@@ -85,7 +85,7 @@ export class RxDBAdapterTauri extends RxDBAdapterSqliteBase {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterTauri;
   }

@@ -19,7 +19,7 @@ import {
   type SyncFailure,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBForeignKeyCycleError } from '../foreign-key-cycle-error.js';
 import { pullBatch } from '../pull-batch.js';
@@ -32,8 +32,8 @@ vi.mock('../pull-repository.js', () => ({ pullRepository: vi.fn() }));
 
 /** 同步关着的仓库键：同步记录在本地库里，替身按这个集合回答，原因与核心的 `pullIneligibility` 同口径 */
 const disabledRepositories = vi.hoisted(() => new Set<string>());
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   resolvePullIneligibility: vi.fn(async (_rxdb: unknown, namespace: string, entity: string, syncType: string) => {
     if (syncType === 'none' || syncType === 'local') return `syncType ${syncType} does not pull`;
     return disabledRepositories.has(`${namespace}:${entity}`) ?

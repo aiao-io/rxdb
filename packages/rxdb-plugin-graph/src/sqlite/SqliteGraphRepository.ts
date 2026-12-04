@@ -3,7 +3,7 @@
  * SQLite 图数据库仓库实现
  */
 
-import type { EntityBaseType, EntityMetadata, EntityType } from '@aiao/rxdb';
+import type { EntityBaseType, EntityMetadata, EntityType } from '@aiao/rx';
 import { SqliteRepository, type RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { createGraphQueryResult } from '../graph-query-result.js';
 import {

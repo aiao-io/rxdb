@@ -1,6 +1,6 @@
 # NetworkOfflineError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L246)
+Defined in: [packages/rx/src/RxDBError.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L246)
 
 Network offline error — thrown when `offlineFallback` is enabled but no local cache is available
 
@@ -16,7 +16,7 @@ Network offline error — thrown when `offlineFallback` is enabled but no local 
 new NetworkOfflineError(originalError): NetworkOfflineError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L249)
+Defined in: [packages/rx/src/RxDBError.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L249)
 
 #### Parameters
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly originalError: Error;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L247)
+Defined in: [packages/rx/src/RxDBError.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L247)
 
 ---
 

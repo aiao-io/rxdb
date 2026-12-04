@@ -6,7 +6,7 @@ status: Dismissed
 severity: 'P2'
 anchors:
   [
-    'packages/rxdb/src/rxdb-adapter.ts#callerIdentity',
+    'packages/rx/src/rxdb-adapter.ts#callerIdentity',
     'packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts#callerIdentity'
   ]
 affected_projects: ['rxdb']
@@ -37,7 +37,7 @@ accessToken 模式则每次都调用应用提供的 accessToken 回调，成本�
 
 快照 `b739b164a7dec9093c2e27c124563fd99a250400`：
 
-- `packages/rxdb/src/rxdb-adapter.ts:970-971`：契约文本「实现应当只读本地已有的会话状态，不要为它单独发网络请求」。
+- `packages/rx/src/rxdb-adapter.ts:970-971`：契约文本「实现应当只读本地已有的会话状态，不要为它单独发网络请求」。
 - `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:244`：注释自称「只读本地已有的会话状态，不发网络请求」；`:249-254`：每次 `await realtime.setAuth()`。
 - supabase-js `_getAccessToken` → `auth.getSession()`；auth-js `GoTrueClient.getSession` 在令牌临期或 `autoRefreshToken` 关闭时走网络刷新路径（node_modules 源码，诊断性引用）。
 - 触发：`autoRefreshToken: false` 或令牌临期 + 同步轮询 → 每次核对都触发令牌刷新请求。
@@ -71,8 +71,8 @@ accessToken 模式则每次都调用应用提供的 accessToken 回调，成本�
 - 状态：Open → Dismissed
 - 结论：所述的契约冲突与性能后果不成立：
   - supabase-js 2.119.2 的每个 PostgREST 请求都经 `fetchWithAuth` 调 `_getSessionToken()`（`node_modules/.pnpm/@supabase+supabase-js@2.119.2/node_modules/@supabase/supabase-js/dist/index.mjs:713`），它在 `accessToken` 模式下调应用的回调，否则调 `auth.getSession()`（同文件 `:885-896`）；`realtime.setAuth()` 无参时同样经 `accessToken` 回调（即 `_getAccessToken()`）取令牌（realtime-js `dist/main/RealtimeClient.js:482-500`）。`callerIdentity()` 走的就是每个请求本来就走的那条取令牌路径；
-  - 令牌临期时的刷新由 auth-js 单飞去重（`auth-js/dist/main/GoTrueClient.js:4260` 的 `refreshingDeferred`），刷新只是提前到身份核对这一步，紧接着的数据请求读到的是刷新后的会话，不多一次往返；`accessToken` 模式下每个请求本来就调一次回调，核对多一次回调，其成本应用本来就必须控制住。核心契约（`packages/rxdb/src/rxdb-adapter.ts:970-971`）要求的是「不要为它单独发网络请求」，实现没有单独发；
-  - 原修复方向「缓存到令牌过期」直接违背 `packages/rxdb/src/system/identity-binding.ts:11`「问的是此刻的调用者而不是缓存值：令牌可能在两次请求之间换了主人」，不采用；
+  - 令牌临期时的刷新由 auth-js 单飞去重（`auth-js/dist/main/GoTrueClient.js:4260` 的 `refreshingDeferred`），刷新只是提前到身份核对这一步，紧接着的数据请求读到的是刷新后的会话，不多一次往返；`accessToken` 模式下每个请求本来就调一次回调，核对多一次回调，其成本应用本来就必须控制住。核心契约（`packages/rx/src/rxdb-adapter.ts:970-971`）要求的是「不要为它单独发网络请求」，实现没有单独发；
+  - 原修复方向「缓存到令牌过期」直接违背 `packages/rx/src/system/identity-binding.ts:11`「问的是此刻的调用者而不是缓存值：令牌可能在两次请求之间换了主人」，不采用；
   - 唯一不准的是适配器注释「只读本地已有的会话状态，不发网络请求」（`packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:244`）：已改为「取令牌与每个 PostgREST 请求走同一条路径（`accessToken` 回调或 `auth.getSession()`），不为身份另发请求：令牌临期时的刷新由 auth-js 去重，本来就会发生在紧接着的那个请求上」，无行为变化。
 - 验证：静态阅读上述源码（node_modules 为诊断性引用）；注释改动后 `pnpm nx run-many -t lint typecheck --projects=rxdb,rxdb-plugin-sync,rxdb-adapter-supabase --skip-nx-cache --parallel=1` 通过。
 - 剩余事项：无。

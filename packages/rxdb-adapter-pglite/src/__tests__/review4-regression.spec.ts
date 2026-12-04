@@ -8,7 +8,7 @@ import {
   RxDBChange,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { Todo } from '@aiao/rxdb-test/entities';

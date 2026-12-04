@@ -11,7 +11,7 @@
  * runtime；这里要的恰好相反，混在一起会让两种 harness 在同一个 `afterEach` 上打架。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import type { DesktopHostTransport, DesktopPgliteResponse } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createElectronPgliteHost, type ElectronPgliteHost } from '../pglite-host.js';

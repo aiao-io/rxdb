@@ -45,8 +45,8 @@ import type {
   RemoteChangeResult,
   RemoteMergeResult,
   SwitchVersionActions
-} from '@aiao/rxdb';
-import { Entity, EntityBase, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

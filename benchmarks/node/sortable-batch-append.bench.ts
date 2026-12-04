@@ -28,7 +28,7 @@
  * @see `specs/008-us031-sortable-tree-entities/research.md` R3 / R5
  */
 
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { generateKeyBetween } from '@aiao/utils';
 

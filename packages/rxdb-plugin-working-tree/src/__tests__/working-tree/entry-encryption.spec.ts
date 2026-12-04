@@ -36,7 +36,7 @@
  * 对照——先证明哨兵确实落进了条目行，再证明它没出现在别处。
  */
 
-import type { EntityManager, EntityMetadata } from '@aiao/rxdb';
+import type { EntityManager, EntityMetadata } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   getEntityMetadata,
@@ -45,7 +45,7 @@ import {
   RXDB_CHANGE_VALUE_ENVELOPE_KEY,
   RxDBBranch,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { rxDBPluginWorkingTree } from '../../plugin.js';
 import { createWorkingTreeCapturePort, fingerprintOf } from '../../working-tree/capture-runtime.js';
@@ -108,7 +108,7 @@ const codecContext: WorkingTreePatchCodecContext = {
  *
  * @remarks
  * 跨后端的权威扫描器是 `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()`，但
- * `packages/rxdb` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：把每个值变成人能
+ * `packages/rx` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：把每个值变成人能
  * 读的文本再搜。`Uint8Array` 按 UTF-8 宽松解码——密文解出来是乱码，而**明文**解出来就是明文，
  * 这正是要抓的那一种。
  */

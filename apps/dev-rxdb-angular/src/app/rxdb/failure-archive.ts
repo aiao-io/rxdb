@@ -1,4 +1,4 @@
-import { EntityType, getEntityMetadata, isRxDBBackupError, RxDBBackupManifest, WorktreeTableSet } from '@aiao/rxdb';
+import { EntityType, getEntityMetadata, isRxDBBackupError, RxDBBackupManifest, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata } from '@aiao/rxdb-adapter-sqlite-core';
 
 // e2e 失败现场归档（US-909 阶段 B）的纯函数部分：页内测试 API 与导入页共用，契约见
@@ -155,7 +155,7 @@ export function fromBase64(base64: string): Uint8Array<ArrayBuffer> {
  *
  * @remarks
  * manifest 没有库名字段；`encryption.authDomain` 是源实例的 `config.dbName`（`<库名>@<后缀>`），取最后一个 `@`
- * 之前的部分。后缀不在这里比对（`RXDB_DB_NAME_SUFFIX` 不在 `@aiao/rxdb` 公开面上）：按这个库名构造的目标实例
+ * 之前的部分。后缀不在这里比对（`RXDB_DB_NAME_SUFFIX` 不在 `@aiao/rx` 公开面上）：按这个库名构造的目标实例
  * 后缀不符时，`restore()` 自己的兼容性校验报 `auth_domain_mismatch`。
  *
  * @param manifest - 归档 manifest

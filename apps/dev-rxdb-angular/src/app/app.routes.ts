@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { inject } from '@angular/core';
 import { CanActivateFn, Route, UrlMatcher, UrlSegment } from '@angular/router';
 import { connectLocalAdapter } from './rxdb/db-connection';

@@ -1,4 +1,4 @@
-import type { RxDB, RxDBBackupManifest, RxDBBackupOptions, RxDBBackupResult, RxDBBackupTrailer } from '@aiao/rxdb';
+import type { RxDB, RxDBBackupManifest, RxDBBackupOptions, RxDBBackupResult, RxDBBackupTrailer } from '@aiao/rx';
 import {
   classifyBackupIoError,
   getRxDBBackupAuthDomain,
@@ -10,7 +10,7 @@ import {
   RXDB_BACKUP_SCOPE,
   RxDBBackupArchiveWriter,
   RxDBBackupError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { AsyncQueueExecutor } from '@aiao/utils';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import {

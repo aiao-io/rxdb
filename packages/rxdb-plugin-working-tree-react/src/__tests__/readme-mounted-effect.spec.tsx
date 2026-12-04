@@ -6,7 +6,7 @@
  * loading → success 就会让 effect 再跑一遍，挂着不动也一直重查。这里把 README 那一行 effect 原样
  * 放进组件执行，用次数上限拦住失控的循环，断言稳定挂载只读一次、真的换挂才再读一次。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDB } from '@aiao/rx';
 import {
   createWorkingTreeHookStubs,
   createWorktreeHookStubs,

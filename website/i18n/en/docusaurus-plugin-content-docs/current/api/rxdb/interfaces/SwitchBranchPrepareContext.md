@@ -1,6 +1,6 @@
 # SwitchBranchPrepareContext
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L171)
+Defined in: [packages/rx/src/rxdb-adapter.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L171)
 
 The context [SwitchBranchOptions.prepare](SwitchBranchOptions.md#prepare) receives.
 
@@ -20,7 +20,7 @@ validation must look at is the currently active branch in the database, not an `
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L173)
+Defined in: [packages/rx/src/rxdb-adapter.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L173)
 
 The switch transaction's executor; reads and writes the callback does here are in the same transaction as
 this switch.
@@ -33,7 +33,7 @@ this switch.
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L175)
+Defined in: [packages/rx/src/rxdb-adapter.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L175)
 
 The resolved target branch id; when [SwitchBranchOptions.branchId](SwitchBranchOptions.md#branchid) is omitted,
 it is the branch currently activated in the database.

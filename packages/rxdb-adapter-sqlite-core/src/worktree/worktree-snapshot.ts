@@ -15,8 +15,8 @@ import type {
   WorktreeSnapshotCursor,
   WorktreeSnapshotPage,
   WorktreeSnapshotTable
-} from '@aiao/rxdb';
-import { getEntityMetadata } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { getEntityMetadata } from '@aiao/rx';
 import { chunkBySqliteBindLimit, quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
 
 /** 页里的行：列名与按列排的原值。 */

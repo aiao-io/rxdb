@@ -1,4 +1,4 @@
-import type { SyncState } from '@aiao/rxdb';
+import type { SyncState } from '@aiao/rx';
 import { useCallback, useSyncExternalStore } from 'react';
 import { useRxDB } from './rxdb-react.js';
 

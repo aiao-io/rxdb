@@ -1,6 +1,6 @@
 # NoActiveBranchError
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L192)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L192)
 
 At runtime there is no active branch row at all.
 
@@ -21,7 +21,7 @@ because it produces no error, only an interface that looks fine but whose conten
 new NoActiveBranchError(): NoActiveBranchError;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L196)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L196)
 
 #### Returns
 
@@ -53,7 +53,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "no_active_branch" = 'no_active_branch';
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L194)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L194)
 
 Stable error code, always `'no_active_branch'`; see [AmbiguousActiveBranchError.code](AmbiguousActiveBranchError.md#code) for the rationale of the literal
 

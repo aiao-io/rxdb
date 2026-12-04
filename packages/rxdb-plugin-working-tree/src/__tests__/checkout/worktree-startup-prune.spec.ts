@@ -9,7 +9,7 @@
  * `prune()` 本身的判据由一致性套件在真后端上验，这里只验「什么时候回收、什么时候连登记表都不读」。
  */
 
-import { RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rxdb';
+import { RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { holdWorktreeLock, worktreeLockName } from '../../checkout/worktree-locks.js';
 import { WorktreeManager } from '../../checkout/worktree-manager.js';

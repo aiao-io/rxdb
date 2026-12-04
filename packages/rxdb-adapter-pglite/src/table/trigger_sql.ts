@@ -8,7 +8,7 @@ import {
   RXDB_CHANGE_VALUE_ENVELOPE_KEY,
   RxDBChange,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import { requireIdProperty } from '../primary-key-column.js';
 import { getChangeTriggerFunctionName, getTableNameByMetadata } from '../table-name-resolver.js';

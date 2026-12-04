@@ -4,7 +4,7 @@ import {
   transitionMetadata as createEntityMetadata,
   type EntityMetadata,
   type EntityPropertyMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import {

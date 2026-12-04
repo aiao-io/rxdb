@@ -1,6 +1,6 @@
 # RemoteEntityRef
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L92)
+Defined in: [packages/rx/src/rxdb-adapter.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L92)
 
 The entity reference in a remote receipt.
 
@@ -17,7 +17,7 @@ the metadata), so it can go straight back to the local repository to locate that
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L96)
+Defined in: [packages/rx/src/rxdb-adapter.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L96)
 
 Entity name.
 
@@ -29,7 +29,7 @@ Entity name.
 entityId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L98)
+Defined in: [packages/rx/src/rxdb-adapter.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L98)
 
 Entity primary key.
 
@@ -41,6 +41,6 @@ Entity primary key.
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L94)
+Defined in: [packages/rx/src/rxdb-adapter.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L94)
 
 Entity namespace.

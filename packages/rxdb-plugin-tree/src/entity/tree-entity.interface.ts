@@ -3,7 +3,7 @@
  * 树形实体接口定义
  * 扩展基础实体接口,添加父子关系支持
  */
-import { IEntity, IEntityStaticType, RxDBEntityId, SortOrderKey } from '@aiao/rxdb';
+import { IEntity, IEntityStaticType, RxDBEntityId, SortOrderKey } from '@aiao/rx';
 
 export interface ITreeEntity extends IEntity {
   /**

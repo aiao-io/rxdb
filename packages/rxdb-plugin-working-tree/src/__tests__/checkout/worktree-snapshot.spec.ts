@@ -15,7 +15,7 @@ import type {
   TransactionExecutor,
   WorktreeSnapshotImport,
   WorktreeSnapshotPage
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   Entity,
@@ -26,7 +26,7 @@ import {
   RxDBMigration,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { compute_switch_branch_actions } from '@aiao/rxdb-plugin-history';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

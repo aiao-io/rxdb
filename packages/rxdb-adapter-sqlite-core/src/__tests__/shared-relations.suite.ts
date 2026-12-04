@@ -9,7 +9,7 @@ import {
   type RelationEntitiesObservable,
   type RelationEntityObservable,
   RelationKind
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rxdb-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

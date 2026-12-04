@@ -2,7 +2,7 @@
  * @fileoverview T050 红测试：raw 写路径的 4 步 bypass 判定（adapter-contract.md §2、FR-046）。
  *
  * @remarks
- * 判定只有一份，落在 `packages/rxdb`，由 6 个适配器各自的 `rawQuery` 调用。所以这里测的是
+ * 判定只有一份，落在 `packages/rx`，由 6 个适配器各自的 `rawQuery` 调用。所以这里测的是
  * **一份纯判定**（`judgeRawWrite`：给一条语句，回答落在第几步）与**一个挂载壳**
  * （`applyRawWriteJudgment`：证明拒绝发生在语句执行之前）。两个导出各有各的失败形态，合成一个就测不全。
  *
@@ -37,7 +37,7 @@
  *    判定顺手改它会让下一次判定基于被改过的域。
  */
 
-import { SyncType } from '@aiao/rxdb';
+import { SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import {

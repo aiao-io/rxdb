@@ -4,7 +4,7 @@
 function declareTrustedWrite(scope, declaration): void;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L98)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L98)
 
 Declares the intent of the write that immediately follows.
 

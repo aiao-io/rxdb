@@ -1,4 +1,4 @@
-import type { RxDBEntityId, UUID } from '@aiao/rxdb';
+import type { RxDBEntityId, UUID } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
 
 interface TreeScopeNode {

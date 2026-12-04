@@ -11,7 +11,7 @@
  * @module rxdb-plugin-workspace
  */
 
-import type { EntityUpdateData, RxDB, UUID } from '@aiao/rxdb';
+import type { EntityUpdateData, RxDB, UUID } from '@aiao/rx';
 import {
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_NEW_EVENT,
@@ -25,7 +25,7 @@ import {
   RxDBEntityLocalEventData,
   RxDBPluginBase,
   tryGetEntityStatus
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { LifecycleScope, ScopeDisposer } from '@aiao/utils';
 import { delMany, entries, setMany } from 'idb-keyval';
 import { debounceTime, skip, Subject, Subscription } from 'rxjs';
@@ -1160,7 +1160,7 @@ export const rxDBPluginWorkspace = ((db: RxDB, options?: RxDBPluginWorkspaceOpti
   return new RxDBPluginWorkspace(db, options);
 }) satisfies Plugin<RxDBPluginWorkspaceOptions>;
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /** 已安装的 workspace 插件实例。 */
     workspace: RxDBPluginWorkspace;

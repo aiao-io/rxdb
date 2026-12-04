@@ -41,7 +41,7 @@ tags: [p2p, hub, sync, querycache, pglite]
 
 ### In Scope（阶段 A）
 
-- **客户端**：一个实现 [`RxDBAdapterRemoteBase`](../../../packages/rxdb/src/rxdb-adapter.ts) 的 P2P 远端适配器，经会话上的远端协议调用枢纽。`fetchMetadata` / `findByIds` 遵守该基类注释里的两条契约：恰好发射一次后完成；网络错误可被 `isNetworkError` 识别。
+- **客户端**：一个实现 [`RxDBAdapterRemoteBase`](../../../packages/rx/src/rxdb-adapter.ts) 的 P2P 远端适配器，经会话上的远端协议调用枢纽。`fetchMetadata` / `findByIds` 遵守该基类注释里的两条契约：恰好发射一次后完成；网络错误可被 `isNetworkError` 识别。
 - **枢纽**：把参考后端（[US-216](../adapter/US-216-server-side-rxdb.md)，`apps/dev-rxdb-http-server`）按资源写死的七个协议端点，泛化成按实体元数据工作的服务，挂在 P2P 会话上。参考后端已经由 RxDB 的 Repository / EntityManager 落在 PGlite 上实现，见其 `server.ts` 的 `@remarks`。
 - **变更通知**：枢纽本地写入后，经 [US-710](US-710-p2p-live-signals.md) 的信号通道广播失效提示；客户端收到后调用 `invalidateRemoteEntity`。
 - **排序者唯一**：枢纽是唯一排序者（epic-012 规则 R1）。同一数据集不能同时以枢纽和云端为远端，第一版二选一。

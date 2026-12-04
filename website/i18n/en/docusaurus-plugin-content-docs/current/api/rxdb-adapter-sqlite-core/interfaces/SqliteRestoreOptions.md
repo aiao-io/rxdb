@@ -42,7 +42,7 @@ Used for progress display and crash-injection tests; a callback throwing is equi
 readonly signal?: AbortSignal;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:137
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
 
 Cancels before the successful commit boundary.
 

@@ -5,7 +5,7 @@
  * @module rxdb-plugin-sync
  */
 
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, type EntityType, type RxDBSystemContribution } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, type EntityType, type RxDBSystemContribution } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { createSyncBranchMaterializationSource } from './branch-materialization-source.js';
 import { pendingQueryCacheWriteIds } from './query-cache-outbox.js';
@@ -159,7 +159,7 @@ function coalesceRefresh(refresh: () => Promise<void>): () => void {
   };
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /**
      * 推拉同步子系统。

@@ -15,7 +15,7 @@ The physical name used to be derived from entity metadata alone, with no other i
 Applications that only use the main checkout (every usage before writable checkouts arrived) pass `WorktreeTableSet.MAIN`; behavior is exactly as before:
 
 ```typescript
-import { getEntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
 
 // Before
@@ -74,7 +74,7 @@ Query functions (`find_sql`, `count_sql`, relation and tree queries) already too
 
 ## Additions
 
-- `WorktreeTableSet` in `@aiao/rxdb`: `WorktreeTableSet.MAIN` is the main checkout's set; `WorktreeTableSet.of(suffix, entities)` builds a writable checkout's set.
+- `WorktreeTableSet` in `@aiao/rx`: `WorktreeTableSet.MAIN` is the main checkout's set; `WorktreeTableSet.of(suffix, entities)` builds a writable checkout's set.
 - `adapter.tableSet` on both adapters: the table set this instance is mounted on.
 - `get_storage_object_name` in sqlite-core (names for database-level objects like conditional unique indexes and interval-exclusion triggers). The graph plugin's edge table is a separately registered entity and resolves through `get_table_name_by_metadata` with its own metadata.
 - `getSchemaName` and `getChangeTriggerFunctionName` in PGlite.

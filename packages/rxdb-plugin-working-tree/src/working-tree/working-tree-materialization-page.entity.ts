@@ -4,7 +4,7 @@
  * 物化 staging 的分页 payload 子表。
  */
 
-import { Entity, OnDeleteAction, PropertyType, RelationKind, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, OnDeleteAction, PropertyType, RelationKind, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 import { WorkingTreeMaterializationStage } from './working-tree-materialization-stage.entity.js';
 
 /**

@@ -11,7 +11,7 @@
  * - `packages/rxdb-plugin-tree-angular/src/__tests__/use-tree.spec.ts`
  * - `packages/rxdb-plugin-tree-react/src/__tests__/use-tree.spec.ts`
  */
-import { ENTITY_STATIC_TYPES } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES } from '@aiao/rx';
 import { Observable, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, type EffectScope } from 'vue';

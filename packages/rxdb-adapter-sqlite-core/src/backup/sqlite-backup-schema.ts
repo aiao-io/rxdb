@@ -1,4 +1,4 @@
-import type { RxDB, RxDBBackupCompatibility, RxDBBackupErrorCode, RxDBSystemVersionState } from '@aiao/rxdb';
+import type { RxDB, RxDBBackupCompatibility, RxDBBackupErrorCode, RxDBSystemVersionState } from '@aiao/rx';
 import {
   getEntityMetadata,
   getRxDBBackupAuthDomain,
@@ -13,7 +13,7 @@ import {
   RxDBBackupError,
   RxDBMigration,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import type { SqliteClientLike } from '../sqlite-core.types.js';
 import { quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';

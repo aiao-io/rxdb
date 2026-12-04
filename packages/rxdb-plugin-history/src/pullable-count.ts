@@ -14,7 +14,7 @@
  * {@link VersionManager.sync} 两条路径共用同一份口径 —— 此前后者根本不结算。
  */
 
-import type { PullOptions, PullResult } from '@aiao/rxdb';
+import type { PullOptions, PullResult } from '@aiao/rx';
 
 /**
  * 结算一次 pull 所需的全部输入

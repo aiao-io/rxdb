@@ -1,4 +1,4 @@
-import { type RxDB, type RxDBEntityId, type UUID } from '@aiao/rxdb';
+import { type RxDB, type RxDBEntityId, type UUID } from '@aiao/rx';
 import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { computed, ref, toRaw, unref, type MaybeRef } from 'vue';

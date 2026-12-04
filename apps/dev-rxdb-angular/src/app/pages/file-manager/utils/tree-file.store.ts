@@ -1,5 +1,5 @@
-import type { HistoryScopeAPI } from '@aiao/rxdb';
-import { RxDB, type RxDBEntityId } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
+import { RxDB, type RxDBEntityId } from '@aiao/rx';
 import { resolveUiLocale } from '@aiao/rxdb-i18n';
 import { computed, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

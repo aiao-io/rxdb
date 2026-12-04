@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "full-text-search",
     "fts5",
     "sqlite",
@@ -67,7 +67,7 @@
   "peerDependencies": {
     "@aiao/rxdb-adapter-pglite": "workspace:^",
     "@aiao/rxdb-adapter-sqlite-wasm": "workspace:^",
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@aiao/rxdb-adapter-pglite": {

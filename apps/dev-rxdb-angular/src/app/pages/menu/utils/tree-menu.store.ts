@@ -1,5 +1,5 @@
-import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 import { computed, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { promoteChildrenAndRemove } from '../../../shared/promote-children';

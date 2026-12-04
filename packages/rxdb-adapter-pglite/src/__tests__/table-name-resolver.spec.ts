@@ -7,7 +7,7 @@
  * `CREATE OR REPLACE` 会把主表集那份（写死了 main 分支 id）静默盖掉。
  */
 
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDBBranch, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   getChangeTriggerFunctionName,

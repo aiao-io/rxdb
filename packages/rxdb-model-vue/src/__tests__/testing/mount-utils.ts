@@ -7,7 +7,7 @@
  * TestBed `{ provide: RxDB, useValue: rxdb }`。props 经 attrs 透传、事件在
  * `wrapper.findComponent(Child)` 上断言。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { provideRxDB } from '@aiao/rxdb-vue';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, h, provide, useAttrs, type Component, type InjectionKey } from 'vue';

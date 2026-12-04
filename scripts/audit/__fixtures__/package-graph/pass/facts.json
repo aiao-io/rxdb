@@ -1,7 +1,7 @@
 {
   "packages": [
     {
-      "name": "@aiao/rxdb",
+      "name": "@aiao/rx",
       "description": "rxdb fixture",
       "role": "core",
       "hosts": ["node"],
@@ -183,7 +183,7 @@
     {
       "id": "local",
       "description": "纯本地",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -193,7 +193,7 @@
     {
       "id": "supabase",
       "description": "双向同步",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-adapter-supabase"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-adapter-supabase"],
       "plugins": ["@aiao/rxdb-plugin-sync"],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite",
@@ -204,7 +204,7 @@
     {
       "id": "http-querycache",
       "description": "HTTP QueryCache",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-adapter-http"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-adapter-http"],
       "plugins": ["@aiao/rxdb-plugin-querycache", "@aiao/rxdb-plugin-sync"],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite",
@@ -215,7 +215,7 @@
     {
       "id": "graph",
       "description": "图插件",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite"],
       "plugins": ["@aiao/rxdb-plugin-graph"],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -225,7 +225,7 @@
     {
       "id": "tree",
       "description": "树插件",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite"],
       "plugins": ["@aiao/rxdb-plugin-tree"],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -243,7 +243,7 @@
     {
       "id": "binding-angular",
       "description": "angular",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-angular"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-angular"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -253,7 +253,7 @@
     {
       "id": "binding-react",
       "description": "react",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-react"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-react"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -263,7 +263,7 @@
     {
       "id": "binding-vue",
       "description": "vue",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-vue"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-pglite", "@aiao/rxdb-vue"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-pglite"
@@ -273,7 +273,7 @@
     {
       "id": "wa-sqlite-supabase",
       "description": "SQLite 与 Supabase",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-supabase"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-supabase"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite",
@@ -284,7 +284,7 @@
     {
       "id": "sqlite-http-querycache",
       "description": "SQLite 与 HTTP QueryCache",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-http"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-http"],
       "plugins": ["@aiao/rxdb-plugin-querycache", "@aiao/rxdb-plugin-sync"],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite",
@@ -295,7 +295,7 @@
     {
       "id": "local-encrypted",
       "description": "本地后端加密",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-encrypted"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-wa-sqlite", "@aiao/rxdb-adapter-encrypted"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-wa-sqlite"
@@ -305,7 +305,7 @@
     {
       "id": "miniprogram",
       "description": "小程序后端",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-miniprogram"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-miniprogram"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-miniprogram"
@@ -315,7 +315,7 @@
     {
       "id": "electron",
       "description": "Electron 后端",
-      "packages": ["@aiao/rxdb", "@aiao/rxdb-adapter-electron"],
+      "packages": ["@aiao/rx", "@aiao/rxdb-adapter-electron"],
       "plugins": [],
       "slots": {
         "local": "@aiao/rxdb-adapter-electron"

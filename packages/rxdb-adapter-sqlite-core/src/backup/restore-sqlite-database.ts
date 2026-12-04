@@ -1,4 +1,4 @@
-import type { RxDB, RxDBBackupManifest, RxDBBackupTrailer, RxDBRestoreResult } from '@aiao/rxdb';
+import type { RxDB, RxDBBackupManifest, RxDBBackupTrailer, RxDBRestoreResult } from '@aiao/rx';
 import {
   assertRxDBBackupCompatible,
   classifyBackupIoError,
@@ -9,7 +9,7 @@ import {
   tryAcquireRxDBBackupLock,
   type RxDBBackupEntryHeader,
   type RxDBBackupHeldLock
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { releaseComlinkProxy } from '../create_sqlite_client.js';
 import type { SqliteBlankDatabase, SqliteClientLike } from '../sqlite-core.types.js';

@@ -26,8 +26,8 @@
  *    时才做；提前解一遍既慢，又会把 FR-050 那句「检查期间不得解码后续 ChangeSet」变成空话。
  */
 
-import type { EntityMetadata, TransactionExecutor } from '@aiao/rxdb';
-import { RXDB_CHANGE_CODEC_VERSION, RxDBError } from '@aiao/rxdb';
+import type { EntityMetadata, TransactionExecutor } from '@aiao/rx';
+import { RXDB_CHANGE_CODEC_VERSION, RxDBError } from '@aiao/rx';
 import { CommitChangeSet } from '../commit/commit-change-set.entity.js';
 import { loadCommitsByIds, readCommitBranchRef } from '../commit/list-commits.js';
 import { readActiveBranchToken } from './capture-runtime.js';

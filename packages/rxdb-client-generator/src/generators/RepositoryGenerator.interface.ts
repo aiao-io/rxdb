@@ -3,7 +3,7 @@
  * 提供插件化的 Repository 方法生成机制，支持扩展新的数据结构类型
  */
 
-import type { EntityMetadata, EntityMetadataOptions } from '@aiao/rxdb';
+import type { EntityMetadata, EntityMetadataOptions } from '@aiao/rx';
 import type { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import type {
   AddedInterface,
@@ -130,7 +130,7 @@ export interface IRepositoryGenerator {
    */
   readonly name: string;
 
-  /** 实体运行时基类的来源模块；未设置时使用 @aiao/rxdb。 */
+  /** 实体运行时基类的来源模块；未设置时使用 @aiao/rx。 */
   readonly entityBaseModuleSpecifier?: string;
 
   /**

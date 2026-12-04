@@ -13,7 +13,7 @@ import {
   RxDB,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getEntityObjectFromResult, normalizeCreateEntity, transformEntityValueToSql } from '../pglite.utils.js';

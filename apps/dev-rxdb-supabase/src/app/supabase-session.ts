@@ -1,4 +1,4 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rxdb';
+import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** 会话相关函数用到的认证能力子集，便于测试替身。 */

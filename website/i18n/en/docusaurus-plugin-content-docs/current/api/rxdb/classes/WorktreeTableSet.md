@@ -1,6 +1,6 @@
 # WorktreeTableSet
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L85)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L85)
 
 A set of business tables.
 
@@ -21,7 +21,7 @@ Instances only come from these two sources; the constructor is private: there is
 readonly suffix: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L92)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L92)
 
 The physical name suffix; `null` for the main table set
 
@@ -33,7 +33,7 @@ The physical name suffix; `null` for the main table set
 readonly static MAIN: WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L89)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L89)
 
 The main checkout's set: the existing business tables
 
@@ -47,7 +47,7 @@ The main checkout's set: the existing business tables
 get heldBranchWhere(): WorktreeHeldBranchWhere;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L121)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L121)
 
 How to look up the branch this table set's checkout holds: `activated = true` for the main table set, `activeKey = the hold key` for a shadow table set
 
@@ -71,7 +71,7 @@ instead of each writing its own `activated = true`. The main table set is still 
 get holderKey(): string;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L109)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L109)
 
 The key written into `rxdb_branch.activeKey` when this table set's checkout holds a branch
 
@@ -97,7 +97,7 @@ so hold keys cannot be mistaken for branch names.
 get isMain(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L95)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L95)
 
 Whether it is the main checkout's set
 
@@ -113,7 +113,7 @@ Whether it is the main checkout's set
 accepts(metadata, eventSuffix): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L221)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L221)
 
 Whether an instance mounting this table set accepts an entity event: whether the table the event row lives in is the table this entity reads on this set.
 
@@ -144,7 +144,7 @@ while another tab still mounts the same main tables and reads the new branch's d
 eventTagOf(metadata): object;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L235)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L235)
 
 The table set tag an entity's event should carry on this set, spread into the event data: writes on a shadow table carry `tableSetSuffix`, writes on the main table set carry nothing.
 
@@ -178,7 +178,7 @@ Writes on the main table set do not carry a key with the value `undefined`: in d
 has(metadata): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L191)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L191)
 
 Whether this entity has its own copy in this table set.
 
@@ -202,7 +202,7 @@ Whether this entity has its own copy in this table set.
 ownerSuffixOf(metadata): string | undefined;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L205)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L205)
 
 Which table set an entity's writes land on in this set: with a copy they land on this set (returns the suffix), without one they land on the main table set (returns `undefined`).
 
@@ -231,7 +231,7 @@ are tagged by the table set that initiated the write, judging the same thing as 
 static isSuffix(value): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L168)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L168)
 
 Whether it matches the table set suffix shape (`wt_` plus 1–12 lowercase letters or digits).
 
@@ -259,7 +259,7 @@ Adapters use it to recognize suffixes when enumerating existing table sets in th
 static of(suffix, entities): WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L140)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L140)
 
 A writable checkout's table set.
 
@@ -288,7 +288,7 @@ The table set
 static schemaFingerprintOf(entities): string;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L181)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L181)
 
 The structure fingerprint of a table set (US-314 B2.6): the structure of the member entities, additionally considering constraints (`checks` / `exclusions`) and `log` beyond the backup manifest's structure fingerprint.
 
@@ -316,7 +316,7 @@ Recorded when a writable checkout is opened (combined with the plugin hooks' fin
 static suffixOfHolderKey(activeKey): string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L155)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L155)
 
 Reads the shadow table set's suffix back from a hold key.
 

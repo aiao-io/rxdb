@@ -1,7 +1,7 @@
 /**
  * wa-sqlite 接入备份共享套件：内存库走 `MemoryAsyncVFS`，持久化走 `IDBBatchAtomicVFS`。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import type { SqliteBackupHarness, SqliteBackupStorageKind } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { RxDBAdapterWaSqlite } from '../../RxDBAdapterSqlite.js';

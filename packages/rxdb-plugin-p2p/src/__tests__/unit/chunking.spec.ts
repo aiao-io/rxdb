@@ -1,4 +1,4 @@
-import { sha256Hex } from '@aiao/rxdb';
+import { sha256Hex } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createP2PFileManifest,

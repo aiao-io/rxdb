@@ -9,7 +9,7 @@ import {
   quoteSqlIdentifier,
   sqlStringLiteral,
   type RxDBEntityId
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   deserializeFromEnvelope,
   EncryptedDecryptError,
@@ -23,7 +23,7 @@ import type { PGliteServerExtensionRequirements } from './pglite-server-extensio
 
 // 更新路径的实体归一化走核心的唯一一份实现（sqlite-core 同样再导出这一份）：本地再写一遍
 // 就是第二份真相，而这一份决定的是「值落到哪个列」——两份分家的代价是把数据写到相邻的列上。
-export { normalizeCreateEntity, normalizeUpdateEntity } from '@aiao/rxdb';
+export { normalizeCreateEntity, normalizeUpdateEntity } from '@aiao/rx';
 
 /**
  * 一组实体要求适配器装载的 PGlite 服务端扩展（见 `pglite-server-extensions.ts`）：

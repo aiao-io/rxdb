@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 
 /**
  * @fileoverview 本地数据库的连接：应用启动时与受守卫的路由共用一份，失败登记下来给应用壳显示（US-221）。

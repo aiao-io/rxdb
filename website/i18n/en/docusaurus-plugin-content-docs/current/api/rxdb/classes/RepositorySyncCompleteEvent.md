@@ -1,6 +1,6 @@
 # RepositorySyncCompleteEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L588)
+Defined in: [packages/rx/src/rxdb-events.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L588)
 
 Repository sync complete event
 
@@ -19,7 +19,7 @@ new RepositorySyncCompleteEvent(
 ): RepositorySyncCompleteEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:591](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L591)
+Defined in: [packages/rx/src/rxdb-events.ts:591](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L591)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:591](https://github.com/aiao-io/rx
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:593](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L593)
+Defined in: [packages/rx/src/rxdb-events.ts:593](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L593)
 
 Sync direction
 
@@ -60,7 +60,7 @@ Sync direction
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:597](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L597)
+Defined in: [packages/rx/src/rxdb-events.ts:597](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L597)
 
 Entity name
 
@@ -72,7 +72,7 @@ Entity name
 readonly namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:595](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L595)
+Defined in: [packages/rx/src/rxdb-events.ts:595](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L595)
 
 Namespace
 
@@ -84,7 +84,7 @@ Namespace
 readonly result: object;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:599](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L599)
+Defined in: [packages/rx/src/rxdb-events.ts:599](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L599)
 
 Sync result statistics
 
@@ -132,4 +132,4 @@ pushed?: number;
 readonly type: "REPOSITORY_SYNC_COMPLETE" = REPOSITORY_SYNC_COMPLETE_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:589](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L589)
+Defined in: [packages/rx/src/rxdb-events.ts:589](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L589)

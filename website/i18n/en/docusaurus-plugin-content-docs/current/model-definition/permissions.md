@@ -6,7 +6,7 @@ Every entity can declare, for each of the three write operations - create, updat
 - `'system'`: system writes only - a user write through a public write entry point is rejected on the spot, naming the entity and the operation
 - `{ requires: '<permission>' }`: checked against the scope the row belongs to - the caller needs that member permission on that scope; see [Scoped member permissions](#scoped-member-permissions)
 
-The same declaration drives two things at once: fast failure at the write entry points (throwing `PermissionDeniedError`), and which create, edit, and delete entry points the entity management UI (the `EntityList` of Angular / React / Vue) shows or hides. Permission declarations live in the `@aiao/rxdb` core package, so there is nothing extra to install.
+The same declaration drives two things at once: fast failure at the write entry points (throwing `PermissionDeniedError`), and which create, edit, and delete entry points the entity management UI (the `EntityList` of Angular / React / Vue) shows or hides. Permission declarations live in the `@aiao/rx` core package, so there is nothing extra to install.
 
 :::warning This is fast failure, not a defensive boundary
 Permission checks are only placed at the public write entry points (the `Repository` facade and `EntityManager`). Writes at the adapter / executor layer are not checked - sync pulls, migrations, history replay, and working-tree materialization all go through that layer. So "no error" does not mean "blocked"; true immutability needs SQL triggers as a backstop, which is beyond what this model means.
@@ -24,7 +24,7 @@ Division of labor with field-level `readonly`: entity-level permissions are the 
 
 ## Declaring permissions
 
-The permission types come from `@aiao/rxdb`:
+The permission types come from `@aiao/rx`:
 
 ```ts
 type EntityOperation = 'create' | 'update' | 'delete';
@@ -44,7 +44,7 @@ interface EntityPermissionOptions {
 Declare them on the `permissions` key of the `@Entity` decorator:
 
 ```ts
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 
 @Entity({
   name: 'ExchangeRate',
@@ -85,7 +85,7 @@ The Junction entity generated for a many-to-many relation is created by `SchemaM
 
 The system tables are "15 tables, each explicitly declared": 5 core tables plus 10 contributed by the working-tree plugin, and each one writes `permissions: SYSTEM_ENTITY_PERMISSIONS` (all three operations `'system'`) on its own `@Entity`.
 
-The 5 core tables (`packages/rxdb/src/system/`, `packages/rxdb/src/grants/`):
+The 5 core tables (`packages/rx/src/system/`, `packages/rx/src/grants/`):
 
 | Entity           | Description                                                    |
 | ---------------- | -------------------------------------------------------------- |
@@ -180,7 +180,7 @@ The writes below belong to the adapter / executor layer (the system write channe
 Entry point visibility in the entity management UI is uniformly derived from metadata by `deriveEntityCapabilities()` in `@aiao/rxdb-model`:
 
 ```ts
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { deriveEntityCapabilities } from '@aiao/rxdb-model';
 
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
@@ -220,7 +220,7 @@ The Relations tab of the detail dialog embeds `EntityList` itself; the associate
 ### Declaring the scope and the required permission
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'CatalogItem',
@@ -275,7 +275,7 @@ interface PermissionRuleViolation extends PermissionViolation {
 ```
 
 ```ts
-import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rxdb';
+import { isPermissionRuleViolation, PermissionDeniedError } from '@aiao/rx';
 
 try {
   await item.save();

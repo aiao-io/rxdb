@@ -6,6 +6,6 @@
     "@aiao/rxdb-adapter-sqlite-core": "workspace:^"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

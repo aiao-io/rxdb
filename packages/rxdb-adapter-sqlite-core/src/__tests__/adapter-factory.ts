@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 
 /** 适配器工厂的清理目标：暴露 RxDB 实例供工厂释放资源。 */
 export interface AdapterCleanupTarget {

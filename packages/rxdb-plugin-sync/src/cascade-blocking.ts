@@ -5,7 +5,7 @@
  * 这一半读依赖图，跟着级联调度器走；那一半只做资格判定，核心的 QueryCache 出站队列也要用。
  */
 
-import { type RepositoryIdentifier, repositoryKey } from '@aiao/rxdb';
+import { type RepositoryIdentifier, repositoryKey } from '@aiao/rx';
 import type { DependencyGraph } from './dependency-graph.js';
 import type { DependencyEdge } from './topological-sort.js';
 /**

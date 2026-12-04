@@ -3,7 +3,7 @@
  * 图数据库仓库接口，提供图遍历和路径查询能力
  */
 
-import { EntityStaticType, EntityType, IRepository, RuleGroup } from '@aiao/rxdb';
+import { EntityStaticType, EntityType, IRepository, RuleGroup } from '@aiao/rx';
 
 /**
  * 边属性值类型
@@ -459,7 +459,7 @@ export interface IGraphRepository<
   removeEdge(from: InstanceType<T>, to: InstanceType<T>): Promise<void>;
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RepositoryQueryExtensions<T extends EntityType> {
     graphFindNeighbors: {
       type: 'findNeighbors';

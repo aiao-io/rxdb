@@ -4,7 +4,7 @@
 type AdapterFactory = (rxDB) => Promise<IRxDBAdapter> | IRxDBAdapter;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1138)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1138)
 
 Adapter factory: this is what `RxDB.adapter()` registers, not an already-built adapter instance
 

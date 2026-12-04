@@ -1,6 +1,6 @@
 # PullBatchRequest
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L34)
+Defined in: [packages/rx/src/rxdb-adapter.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L34)
 
 The watermark request for a **single entity** within one bulk pull
 
@@ -20,7 +20,7 @@ When `namespace` is omitted, the adapter resolves it from the current database's
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L36)
+Defined in: [packages/rx/src/rxdb-adapter.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L36)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:36](https://github.com/aiao-io/rx
 namespace?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L35)
+Defined in: [packages/rx/src/rxdb-adapter.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L35)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:35](https://github.com/aiao-io/rx
 sinceId: number;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L37)
+Defined in: [packages/rx/src/rxdb-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L37)

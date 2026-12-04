@@ -53,8 +53,8 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 
 ### 病灶三：「后端不能初始化 RxDB」这个前提并不存在
 
-核心包 [@aiao/rxdb](../../../packages/rxdb/package.json) 的依赖只有 `rxjs` / `uuid` / `type-fest` / `@aiao/utils`，
-零 DOM 依赖；查询面全部是 Observable——[`Repository.find()`](../../../packages/rxdb/src/repository/Repository.ts)
+核心包 [@aiao/rx](../../../packages/rx/package.json) 的依赖只有 `rxjs` / `uuid` / `type-fest` / `@aiao/utils`，
+零 DOM 依赖；查询面全部是 Observable——[`Repository.find()`](../../../packages/rx/src/repository/Repository.ts)
 返回 `Observable<InstanceType<T>[]>`，`findOne` / `findByCursor` / `count` / `get(id)` 同构。存储侧，
 `RxDBAdapterPGlite` 自己的 vitest 套件就在 Node 环境里初始化
 （[test-menu.spec.ts](../../../packages/rxdb-adapter-pglite/src/__tests__/test-menu.spec.ts)，`store: 'memory'`）；
@@ -64,7 +64,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 真正挡路的只有一处：**同步策略写在实体装饰器上**。前端 `Recipe` 类声明 `SyncType.QueryCache + http/wa-sqlite`，
 后端要的是纯本地 pglite；把同一个类直接拿到后端，`init()` 会因缺 remote 适配器被 US-021 的 fail-fast 拒绝。
 [US-026 实例级实体同步配置覆盖](../core/US-026-instance-sync-override.md)（`syncOverrides`，由
-[sync-type-utils.ts](../../../packages/rxdb/src/sync-contract/sync-type-utils.ts) 的 `getSyncConfig` 解析）让后端在自己的
+[sync-type-utils.ts](../../../packages/rx/src/sync-contract/sync-type-utils.ts) 的 `getSyncConfig` 解析）让后端在自己的
 `RxDB` 实例上覆盖该策略，前后端共用同一个类（D1）。
 
 ### 复验方式
@@ -156,7 +156,7 @@ reference-server，本故事不触碰，只作不改包的回归。前端只换�
 协议要求 `createdAt` / `updatedAt` 由服务端定型、不看入参（由 [recipes-repository.ts](../../../apps/dev-rxdb-http-server/src/recipes-repository.ts) 的引擎写路径盖章）。
 引擎侧时间戳的盖章机制（引擎在服务端写路径自动盖章，还是 server 层落库前覆写）**未核实**，
 属**推断**范围：`EntityBase` 把 `createdAt` / `updatedAt` 声明为 `readonly Date`
-（[entity-base.ts:109-117](../../../packages/rxdb/src/entity/entity-base.ts#L109-L117)），
+（[entity-base.ts:109-117](../../../packages/rx/src/entity/entity-base.ts#L109-L117)），
 而 wire 上是 ISO 字符串（`nowIso()`）。实现阶段以用例确认盖章点与序列化路径（US-018 的序列化管线），
 AC 只冻结线行为：回执的 `updatedAt` 来自服务端时钟、`create` 时 `createdAt === updatedAt`。
 
@@ -205,7 +205,7 @@ seed 路径改用适配器层写入（如 `mergeChanges` / 行契约路径），
 本故事不复活它们——复活的前提是状态化后端 + 鉴权耦合进通知路径，属于协议演进故事，不在本故事范围。
 
 广播接在 `ENTITY_LOCAL_*` 事件上有一个结构收益：core 的 `dispatchEvent` 把事务内的实体事件缓冲到
-`TRANSACTION_COMMIT` 才派发（[`dispatchEvent`](../../../packages/rxdb/src/RxDB.ts) 里的 `open.events.push(event)`），
+`TRANSACTION_COMMIT` 才派发（[`dispatchEvent`](../../../packages/rx/src/RxDB.ts) 里的 `open.events.push(event)`），
 「写入落库之后广播」这条协议语义由核心机制保证，不靠端点调用点再判一次。
 
 代价照旧且已承认：实体粒度广播会放大重拉流量（一次写入让每个活查询多跑一趟远端），
@@ -215,7 +215,7 @@ demo 的变更通知开关就是留给这类实验的。
 
 前端实例是**一人一库**（每个浏览器 profile 一个实例，`context` 就是该用户）；后端实例是**全租户共享**——
 身份随请求来，不能进实例级 `context`（其契约是「`userId` 用来填 `createdBy` / `updatedBy` 审计字段，`clientId` 用来在同步时认出本端发出的变更」，
-[`RxDBOptions.context`](../../../packages/rxdb/src/rxdb.interface.ts)）。据此画线：
+[`RxDBOptions.context`](../../../packages/rx/src/rxdb.interface.ts)）。据此画线：
 
 **实例级**（后端合法持有）：schema、存储、事件流、`clientId`。后端 `context` 填服务器身份（不是任何用户），
 引擎拿它盖审计字段。回声抑制用的 `x-client-id` 从**请求头**读，与实例 `clientId` 无关——这条与现行后端一致。
@@ -227,7 +227,7 @@ demo 的变更通知开关就是留给这类实验的。
    不过滤，权威过滤发生在每个客户端重拉时；行级推送反而会把行数据/存在性泄漏给未授权订阅者。
 2. **写授权**。create / update / delete 前校验请求身份对目标行的权限；有鉴权时 404 与 403 的区分要想清楚
    （避免存在性泄漏）。demo 保持假认证（Out of Scope），本条是给真实后端照抄的模式说明，不是 demo AC。
-3. **审计字段**。`createdBy` / `updatedBy` 是只读系统字段（[entity-base.ts:121-127](../../../packages/rxdb/src/entity/entity-base.ts#L121-L127)），
+3. **审计字段**。`createdBy` / `updatedBy` 是只读系统字段（[entity-base.ts:121-127](../../../packages/rx/src/entity/entity-base.ts#L121-L127)），
    共享实例下引擎会把它们全盖成服务器身份。demo 的 wire 不带这两个字段，接受；
    真实后端要「每请求审计身份」——core 是否有按操作/事务级的 context 覆盖**未核实**（属推断），
    若无则另立 core story。**实现阶段确认**。
@@ -242,9 +242,9 @@ demo 的变更通知开关就是留给这类实验的。
 
 **浏览器专属机制一律不生效**：跨 tab 协调（`RxDBTabsGateway`，BroadcastChannel + Web Locks）用
 `multiInstance: false` 显式关闭——该开关的既有先例就是「单 realm 且没有这些 Web API」的微信小程序逻辑层
-（[`RxDBOptions.multiInstance`](../../../packages/rxdb/src/rxdb.interface.ts)），Node 后端是同一情形；
+（[`RxDBOptions.multiInstance`](../../../packages/rx/src/rxdb.interface.ts)），Node 后端是同一情形；
 可达性检测有 `typeof` 守卫（`resolveGlobalNavigatorOnLine` 取不到 `navigator.onLine` 就返回 `undefined`，
-[reachability.ts:72-76](../../../packages/rxdb/src/network/reachability.ts#L72-L76)），Node 下自动失效不抛错；
+[reachability.ts:72-76](../../../packages/rx/src/network/reachability.ts#L72-L76)），Node 下自动失效不抛错；
 离线降级、QueryCache 出站队列、SSE 通道、DevTools 连接器则因后端 `SyncType.None + local` 根本不构造。
 
 ## 交付阶段
@@ -292,7 +292,7 @@ demo 的变更通知开关就是留给这类实验的。
 - **后端实例里有系统实体**（分支簿记等），对协议不可见：`HEAD recipes` 只答业务实体；`metadata` / `by-ids`
   只查 Recipe。库级 sync 用 `SyncType.None + local: pglite`（无 remote），后端实体不触发任何远端路径。
 - **订阅协调（D8）的实现落点**：SSE 广播订阅 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个事件即可——
-  事件载荷带实体名与 namespace（[rxdb-events.ts](../../../packages/rxdb/src/rxdb-events.ts) 的 `EntityLocalCreatedEvent` 等三个事件类），
+  事件载荷带实体名与 namespace（[rxdb-events.ts](../../../packages/rx/src/rxdb-events.ts) 的 `EntityLocalCreatedEvent` 等三个事件类），
   正是 `broadcastChange({ entity, clientId })` 需要的字段。覆盖范围与现行后端同判据：
   只有经本 RxDB 实例落库的行变更才产生事件，外部进程直写数据库文件不会被广播。
 - **D4 的时间戳机制确认点**：`EntityBase` 声明 `readonly createdAt/updatedAt: Date`，wire 上是 ISO 字符串。
@@ -303,10 +303,10 @@ demo 的变更通知开关就是留给这类实验的。
   替换点收口后旧实例 `destroy`（释放 pglite 句柄）。
 - **`GET meta/version` 不迁移**：后端版本串与存储无关，端点原样保留。
 - **serve 的构建顺序**：`dev-rxdb-http-server` 走 Node 26 类型剥离直跑（无 build target），吃 `node_modules`
-  里已构建的 `@aiao/rxdb` 与 `rxdb-adapter-pglite` 的 dist，`serve` 本身不触发构建；e2e 经
+  里已构建的 `@aiao/rx` 与 `rxdb-adapter-pglite` 的 dist，`serve` 本身不触发构建；e2e 经
   `dev-rxdb-http-server:build-deps` 先把依赖树建好。
 - **共享模块的 project 配置**：`modules/recipes-domain` 按 `modules/` 既有先例注册为 Nx TS lib，
-  依赖 `@aiao/rxdb`（类型 + 装饰器），不进 npm 发布范围。
+  依赖 `@aiao/rx`（类型 + 装饰器），不进 npm 发布范围。
 - **删除注入载荷测试的处置**：随 `rule-group-to-sql.ts` 退役。安全边界的表述从「这个文件做了参数化」
   迁移为「引擎生成的 SQL 全程参数化」——后者由引擎既有测试背书，不在本故事里重写等效测试（D6）。
 - **e2e 不新增、不改判词**：既有用例是零差异判据（D3）。阶段 B 的 B1 / B4 若需要新增用例，

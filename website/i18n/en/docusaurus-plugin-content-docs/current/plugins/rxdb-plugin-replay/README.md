@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-replay
 
-`@aiao/rxdb-plugin-replay` adds **session recording and replay** to `@aiao/rxdb`. It records page DOM changes with [rrweb](https://github.com/rrweb-io/rrweb) and writes events into a **separate recording database**. During replay, every working-tree commit is marked on the timeline; clicking a marker restores the working tree to that commit.
+`@aiao/rxdb-plugin-replay` adds **session recording and replay** to `@aiao/rx`. It records page DOM changes with [rrweb](https://github.com/rrweb-io/rrweb) and writes events into a **separate recording database**. During replay, every working-tree commit is marked on the timeline; clicking a marker restores the working tree to that commit.
 
 Its purpose is issue reproduction: when a user hits an error, bring back that recording together with the data state at the time.
 
@@ -33,7 +33,7 @@ npm install @aiao/rxdb-plugin-replay-vue
 The plugin has exactly one required option: the recording database factory `createRecordingDb`. It receives the recording entities and returns **another RxDB** (whether or not it has been `init()`ed). Do not return the application database being recorded.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 

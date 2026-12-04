@@ -4,7 +4,7 @@
 const SYNC_BEGIN_EVENT: 'SYNC_BEGIN';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L99)
+Defined in: [packages/rx/src/rxdb-events.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L99)
 
 A sync round started.
 

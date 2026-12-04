@@ -6,7 +6,7 @@ import {
   type RxDBBackupArchiveReader,
   type RxDBBackupArchiveWriter,
   type RxDBBackupTrailer
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** PGlite 在 Emscripten 虚拟文件系统里的数据目录（IdbFs 下是指向挂载点的符号链接）。 */
 export const PGLITE_DATA_DIR = '/pglite/data';

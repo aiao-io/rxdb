@@ -6,7 +6,7 @@
  * 组件只渲染 {@link BoardShellState} 并转发用户动作；状态转换走 {@link restoreStateMachine}。
  */
 
-import type { IRxDBAdapter, RxDB } from '@aiao/rxdb';
+import type { IRxDBAdapter, RxDB } from '@aiao/rx';
 import { BehaviorSubject, firstValueFrom, type Observable } from 'rxjs';
 import { boardT } from './i18n/board-i18n.js';
 

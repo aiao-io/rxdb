@@ -5,7 +5,7 @@
  * @module rxdb-plugin-tree
  */
 
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, SyncType } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, SyncType } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { EntityMetadataTreeFeatures } from './entity/tree-metadata.interface.js';
 import { TreeRepository } from './repository/TreeRepository.js';
@@ -65,7 +65,7 @@ export class RxDBPluginTree extends RxDBPluginBase implements IRxDBPlugin {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     tree: RxDBPluginTree;
   }

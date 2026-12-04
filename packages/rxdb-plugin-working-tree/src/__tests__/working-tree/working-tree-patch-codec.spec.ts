@@ -15,8 +15,8 @@
  * 中间那次编解码。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { decodeRxDBChangePatch, encodeRxDBChangePatch, PropertyType, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { decodeRxDBChangePatch, encodeRxDBChangePatch, PropertyType, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   decodeWorkingTreePatch,

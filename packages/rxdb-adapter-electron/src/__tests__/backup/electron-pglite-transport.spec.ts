@@ -20,7 +20,7 @@ import {
   RxDBBackupArchiveReader,
   type RxDB,
   type RxDBBackupTrailer
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   DESKTOP_PGLITE_PROTOCOL_VERSION,
   RxDBAdapterDesktopError,

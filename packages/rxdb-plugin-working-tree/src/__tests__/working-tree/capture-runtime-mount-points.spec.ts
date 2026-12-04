@@ -50,7 +50,7 @@ import type {
   TransactionFun,
   WorkingTreeCaptureMountTarget,
   WorkingTreeWriteHost
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   declareTrustedWrite,
@@ -67,7 +67,7 @@ import {
   SyncType,
   TrustedWriteIntent,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { EMPTY, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { rxDBPluginWorkingTree } from '../../plugin.js';

@@ -4,7 +4,7 @@
 function gateRawWrite<T>(sql, context, execute): Promise<T>;
 ```
 
-Defined in: [packages/rxdb/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/raw-write-gate.ts#L79)
+Defined in: [packages/rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L79)
 
 Adjudicates a raw write; the statement is executed only when it is allowed through
 

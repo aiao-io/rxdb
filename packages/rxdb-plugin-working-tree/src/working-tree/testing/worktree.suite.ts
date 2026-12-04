@@ -34,7 +34,7 @@ import type {
   LocalRxDBAdapter,
   RxDB,
   SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   ENTITY_BOOKKEEPING_FIELDS,
   ENTITY_LOCAL_NEW_EVENT,
@@ -46,7 +46,7 @@ import {
   WorktreeBranchHeldError,
   WorktreeTableSet,
   WorktreeTableSetMismatchError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';
 import { holdWorktreeLock, worktreeLockName } from '../../checkout/worktree-locks.js';
 import type { WorktreeView } from '../../checkout/worktree-manager.js';

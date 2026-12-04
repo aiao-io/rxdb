@@ -1,4 +1,4 @@
-import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rxdb';
+import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../sqlite-core.interface.js';

@@ -1,6 +1,6 @@
 # SyncStateHub
 
-Defined in: [packages/rxdb/src/sync-state.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L158)
+Defined in: [packages/rx/src/sync-state.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L158)
 
 Sync state aggregator
 
@@ -28,7 +28,7 @@ const sub = rxdb.syncState.state$.subscribe(state => {
 new SyncStateHub(sources): SyncStateHub;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L181)
+Defined in: [packages/rx/src/sync-state.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L181)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rxdb/src/sync-state.ts:181](https://github.com/aiao-io/rxd
 readonly state$: Observable<SyncState>;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L174)
+Defined in: [packages/rx/src/sync-state.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L174)
 
 The aggregated snapshot stream; subscribing yields the current value immediately
 
@@ -62,7 +62,7 @@ The aggregated snapshot stream; subscribing yields the current value immediately
 get snapshot(): SyncState;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L177)
+Defined in: [packages/rx/src/sync-state.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L177)
 
 The current snapshot, for synchronous read scenarios where subscribing is inconvenient
 
@@ -78,7 +78,7 @@ The current snapshot, for synchronous read scenarios where subscribing is inconv
 beginRound(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L305)
+Defined in: [packages/rx/src/sync-state.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L305)
 
 A push-back round begins
 
@@ -94,7 +94,7 @@ A push-back round begins
 bindPullableRefresh(refresh): () => void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L267)
+Defined in: [packages/rx/src/sync-state.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L267)
 
 Wires up the executor of "recompute the pending pull count" and returns an unbind function
 
@@ -126,7 +126,7 @@ with neither a caller to catch errors nor a place to retry. Error handling belon
 bindPushableCount(source$): () => void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L222)
+Defined in: [packages/rx/src/sync-state.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L222)
 
 Wires up the pending push count stream of the changelog path and returns an unbind function
 
@@ -161,7 +161,7 @@ The QueryCache outbox count goes through [reportOutboxCount](#reportoutboxcount)
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L344)
+Defined in: [packages/rx/src/sync-state.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L344)
 
 Disconnects the upstream subscriptions; [state$](#state) keeps the last snapshot
 
@@ -177,7 +177,7 @@ Disconnects the upstream subscriptions; [state$](#state) keeps the last snapshot
 endRound(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L310)
+Defined in: [packages/rx/src/sync-state.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L310)
 
 A push-back round ends, whether it succeeded or not
 
@@ -193,7 +193,7 @@ A push-back round ends, whether it succeeded or not
 reportConflict(report): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L325)
+Defined in: [packages/rx/src/sync-state.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L325)
 
 Reports one conflict determination
 
@@ -215,7 +215,7 @@ Reports one conflict determination
 reportError(error): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L315)
+Defined in: [packages/rx/src/sync-state.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L315)
 
 Reports one failure of this round
 
@@ -237,7 +237,7 @@ Reports one failure of this round
 reportOfflineWrite(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L299)
+Defined in: [packages/rx/src/sync-state.ts:299](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L299)
 
 Reports one offline write enqueued
 
@@ -258,7 +258,7 @@ The authoritative value is given by the recomputation when the push-back finishe
 reportOutboxCount(count): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L288)
+Defined in: [packages/rx/src/sync-state.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L288)
 
 Reports the current outbox pending push count of the QueryCache path (absolute value)
 
@@ -288,7 +288,7 @@ when the push-back finishes and entirely overwrites the previously accumulated n
 reportRejections(rejections): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L338)
+Defined in: [packages/rx/src/sync-state.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L338)
 
 Reports one push round's rejection list
 
@@ -315,7 +315,7 @@ An empty array means "nothing rejected this round", not "cleared": a rejection i
 reportSuccess(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L320)
+Defined in: [packages/rx/src/sync-state.ts:320](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L320)
 
 Reports a round with no failures throughout and clears the previous error
 
@@ -331,7 +331,7 @@ Reports a round with no failures throughout and clears the previous error
 requestPullableRefresh(): void;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L250)
+Defined in: [packages/rx/src/sync-state.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L250)
 
 Requests a recomputation of the pending pull count
 

@@ -6,7 +6,7 @@
  * 认领握着锁、挂在它上面时先挂回主检出位、回收不靠快照库。真后端上的语义由 `worktreeConformanceSuite` 验。
  */
 
-import type { EntityType, IRxDBChange, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rxdb';
+import type { EntityType, IRxDBChange, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rx';
 import {
   Entity,
   EntityBase,
@@ -19,7 +19,7 @@ import {
   uuid,
   WorktreeBranchHeldError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { compute_switch_branch_actions, get_branch_max_change } from '@aiao/rxdb-plugin-history';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';

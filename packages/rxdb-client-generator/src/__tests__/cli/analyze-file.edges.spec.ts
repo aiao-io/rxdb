@@ -57,7 +57,7 @@ describe('analyzeFile edge branches', () => {
 
   it('rejects multiple entity decorators on one class', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       import { TreeEntity } from '@aiao/rxdb-plugin-tree';
 
       @Entity({ name: 'A', properties: [] })
@@ -70,7 +70,7 @@ describe('analyzeFile edge branches', () => {
   it('rejects non-call entity decorator and wrong arg count', async () => {
     const bare = await createEntityFile(
       `
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity
       class Bare {}
     `,
@@ -80,7 +80,7 @@ describe('analyzeFile edge branches', () => {
 
     const multi = await createEntityFile(
       `
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity({ name: 'A', properties: [] }, { extra: true })
       class Multi {}
     `,
@@ -91,7 +91,7 @@ describe('analyzeFile edge branches', () => {
 
   it('evaluates unary plus/minus and parenthesized/as expressions', async () => {
     const filePath = await createEntityFile(`
-      import { Entity, PropertyType } from '@aiao/rxdb';
+      import { Entity, PropertyType } from '@aiao/rx';
 
       @Entity({
         name: 'Nums',
@@ -114,7 +114,7 @@ describe('analyzeFile edge branches', () => {
   it('rejects computed property names and non-object metadata', async () => {
     const computed = await createEntityFile(
       `
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       const key = 'name';
       @Entity({ [key]: 'X', properties: [] })
       class Bad {}
@@ -125,7 +125,7 @@ describe('analyzeFile edge branches', () => {
 
     const arr = await createEntityFile(
       `
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity([{ name: 'X' }])
       class BadArr {}
     `,
@@ -135,7 +135,7 @@ describe('analyzeFile edge branches', () => {
 
     const noName = await createEntityFile(
       `
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity({ properties: [] })
       class NoName {}
     `,
@@ -146,7 +146,7 @@ describe('analyzeFile edge branches', () => {
 
   it('collects parent metadata from decorated base class in same file', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       @Entity({ name: 'Base', properties: [{ name: 'id', type: 'uuid' }] })
       class Base {}
@@ -161,7 +161,7 @@ describe('analyzeFile edge branches', () => {
 
   it('does not treat a local class named EntityBase as the RxDB built-in base', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
 
       @Entity({ name: 'LocalBase', properties: [{ name: 'localId', type: 'string' }] })
       class EntityBase {}
@@ -185,7 +185,7 @@ describe('analyzeFile edge branches', () => {
       writeFile(
         basePath,
         `
-          import { Entity, EntityBase } from '@aiao/rxdb';
+          import { Entity, EntityBase } from '@aiao/rx';
           @Entity({ name: 'Base', properties: [{ name: 'baseField', type: 'string' }] })
           export class Base extends EntityBase {}
         `,
@@ -194,7 +194,7 @@ describe('analyzeFile edge branches', () => {
       writeFile(
         middlePath,
         `
-          import { Entity } from '@aiao/rxdb';
+          import { Entity } from '@aiao/rx';
           import { Base } from './base.js';
           @Entity({ name: 'Middle', properties: [{ name: 'middleField', type: 'string' }] })
           export class Middle extends Base {}
@@ -204,7 +204,7 @@ describe('analyzeFile edge branches', () => {
       writeFile(
         childPath,
         `
-          import { Entity } from '@aiao/rxdb';
+          import { Entity } from '@aiao/rx';
           import { Middle } from './middle.js';
           @Entity({ name: 'Child', properties: [{ name: 'childField', type: 'string' }] })
           export class Child extends Middle {}
@@ -228,12 +228,12 @@ describe('analyzeFile edge branches', () => {
     const reExportPath = path.join(tempDir, 'decorators.ts');
     const entityPath = path.join(tempDir, 'entities.ts');
 
-    await writeFile(reExportPath, `export { Entity as ReExportedEntity } from '@aiao/rxdb';`, 'utf8');
+    await writeFile(reExportPath, `export { Entity as ReExportedEntity } from '@aiao/rx';`, 'utf8');
     await writeFile(
       entityPath,
       `
-        import { Entity as Model } from '@aiao/rxdb';
-        import * as Rx from '@aiao/rxdb';
+        import { Entity as Model } from '@aiao/rx';
+        import * as Rx from '@aiao/rx';
         import { ReExportedEntity as ReExportedModel } from './decorators.js';
 
         @Model({ name: 'NamedAlias', properties: [] })
@@ -272,7 +272,7 @@ describe('analyzeFile edge branches', () => {
     const reExportPath = path.join(tempDir, 'decorators.ts');
     const entityPath = path.join(tempDir, 'entity.ts');
     await Promise.all([
-      writeFile(reExportPath, `export { Entity as ReExportedEntity } from '@aiao/rxdb';`, 'utf8'),
+      writeFile(reExportPath, `export { Entity as ReExportedEntity } from '@aiao/rx';`, 'utf8'),
       writeFile(
         entityPath,
         `
@@ -297,7 +297,7 @@ describe('analyzeFile edge branches', () => {
 
   it('fails closed when a decorated class extends an unresolved base class', async () => {
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity({ name: 'BrokenChild', properties: [] })
       class BrokenChild extends MissingBase {}
     `);
@@ -325,7 +325,7 @@ describe('analyzeFile edge branches', () => {
     const entityPath = path.join(tempDir, 'entity.ts');
     await mkdir(packageDir, { recursive: true });
     await Promise.all([
-      writeFile(packageJsonPath, JSON.stringify({ name: '@aiao/rxdb' }), 'utf8'),
+      writeFile(packageJsonPath, JSON.stringify({ name: '@aiao/rx' }), 'utf8'),
       writeFile(
         decoratorPath,
         `export const Entity = (_metadata: object) => (_target: abstract new (...args: never[]) => object) => undefined;`,
@@ -355,7 +355,7 @@ describe('analyzeFile edge branches', () => {
   it('clearGlobalProject allows reusing global project path', async () => {
     clearGlobalProject();
     const filePath = await createEntityFile(`
-      import { Entity } from '@aiao/rxdb';
+      import { Entity } from '@aiao/rx';
       @Entity({ name: 'Solo', properties: [] })
       class Solo {}
     `);

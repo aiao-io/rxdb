@@ -4,7 +4,7 @@
  * @remarks
  * 实体类是模块单例，只能绑定一个 RxDB 实例；换用户时整页重载，不在同一页里建第二个库。
  */
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import type { SupabaseAdapterOptions } from '@aiao/rxdb-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

@@ -13,7 +13,7 @@
  * 套件刻意保持实现无关：只触及面向开发者的 API（`adapter.encryption`、
  * repository statics）以及用于原始信封检视的 `adapter.query(...)`。
  */
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

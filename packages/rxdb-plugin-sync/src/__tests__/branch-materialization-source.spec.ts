@@ -24,7 +24,7 @@ import {
   type RuleGroup,
   type SyncOptions,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { SyncManager } from '../SyncManager.js';
 import { createSyncBranchMaterializationSource } from '../branch-materialization-source.js';

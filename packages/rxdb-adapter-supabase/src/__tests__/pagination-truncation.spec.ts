@@ -10,7 +10,7 @@
  * 后者会把某一种具体的分页实现锁成契约。
  */
 
-import { type RuleGroup, RxDB, SyncType, type UUID } from '@aiao/rxdb';
+import { type RuleGroup, RxDB, SyncType, type UUID } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

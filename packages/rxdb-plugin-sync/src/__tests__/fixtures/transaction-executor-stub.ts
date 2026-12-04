@@ -1,5 +1,5 @@
-import type { EntityType, TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, quoteSqlIdentifier, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityType, TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, quoteSqlIdentifier, WorktreeTableSet } from '@aiao/rx';
 import { vi } from 'vitest';
 
 /**

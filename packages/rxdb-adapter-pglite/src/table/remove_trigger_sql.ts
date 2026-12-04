@@ -1,5 +1,5 @@
-import type { EntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
-import { getEntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
+import { getEntityMetadata } from '@aiao/rx';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getChangeTriggerFunctionName, getTableNameByMetadata } from '../table-name-resolver.js';
 import { hasChangeTriggerInTableSet } from './trigger_sql.js';

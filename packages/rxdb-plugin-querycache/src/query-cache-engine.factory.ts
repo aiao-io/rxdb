@@ -14,7 +14,7 @@ import {
   type QueryCacheRemoteAdapter,
   type QueryCacheSession,
   type QueryCacheSessionContext
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createQueryCachePrimary, type QueryCachePrimaryLocalAdapter } from './query-cache-primary.js';
 import { QueryCacheSyncMemo } from './query-cache-sync-memo.js';
 

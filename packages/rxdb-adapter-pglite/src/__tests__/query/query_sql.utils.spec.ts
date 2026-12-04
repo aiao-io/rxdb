@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityPropertyMetadata, EntityRelationMetadata, PropertyType } from '@aiao/rxdb';
+import { EntityMetadata, EntityPropertyMetadata, EntityRelationMetadata, PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { MAIN_TABLE_ALIAS, RelationPair, format_table_alias, get_relation_key } from '../../query/join_sql.js';
 import { buildRuleGroupPG } from '../../query/query_sql.js';

@@ -5,7 +5,7 @@ import {
   type SwitchVersionActions,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../../sqlite-core.interface.js';

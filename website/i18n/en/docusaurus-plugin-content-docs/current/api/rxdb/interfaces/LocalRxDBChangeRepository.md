@@ -1,6 +1,6 @@
 # LocalRxDBChangeRepository
 
-Defined in: [packages/rxdb/src/system/types.local.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L68)
+Defined in: [packages/rx/src/system/types.local.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L68)
 
 Local repository interface for RxDBChange
 
@@ -17,7 +17,7 @@ Local repository interface for RxDBChange
 readonly name: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L268)
+Defined in: [packages/rx/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L268)
 
 The adapter name, same value as the key used when registering with `RxDB.adapter()`; both error messages and `getAdapter()` recognize adapters by it
 
@@ -33,7 +33,7 @@ The adapter name, same value as the key used when registering with `RxDB.adapter
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L378)
+Defined in: [packages/rx/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L378)
 
 #### Inherited from
 
@@ -47,7 +47,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:378](https://github.com/aiao-io/r
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<LocalRxDBChangeRepository, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L377)
+Defined in: [packages/rx/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L377)
 
 #### Inherited from
 
@@ -61,7 +61,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:377](https://github.com/aiao-io/r
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L380)
+Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L380)
 
 #### Inherited from
 
@@ -77,7 +77,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:380](https://github.com/aiao-io/r
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:480](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L480)
+Defined in: [packages/rx/src/rxdb-adapter.ts:480](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L480)
 
 The set of business tables mounted on this instance (US-314 in-database shadow tables)
 
@@ -103,7 +103,7 @@ Lives on the RxDB instance ([RxDB.worktreeTableSet](../classes/RxDB.md#worktreet
 get workingTreeCaptureHook(): WorkingTreeCaptureHook | undefined;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L442)
+Defined in: [packages/rx/src/rxdb-adapter.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L442)
 
 **`Internal`**
 
@@ -127,7 +127,7 @@ The capture runtime; always `undefined` on databases without the commit capabili
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:468](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L468)
+Defined in: [packages/rx/src/rxdb-adapter.ts:468](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L468)
 
 **`Internal`**
 
@@ -157,7 +157,7 @@ What is handed out is the **adjudication entry point itself**, not the things ad
 adoptWorktreeEncryption?(source): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:777](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L777)
+Defined in: [packages/rx/src/rxdb-adapter.ts:777](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L777)
 
 Adopts the primary database adapter's keyring (read-only checkout, US-313).
 
@@ -187,7 +187,7 @@ The envelope's AAD binds the database name; the snapshot database's ciphertext i
 bootstrapTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:676](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L676)
+Defined in: [packages/rx/src/rxdb-adapter.ts:676](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L676)
 
 **`Internal`**
 
@@ -230,7 +230,7 @@ Callers are limited to two kinds: the bootstrap chain of `RxDB.connect()` itself
 canDropStorage?(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:811](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L811)
+Defined in: [packages/rx/src/rxdb-adapter.ts:811](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L811)
 
 Whether, under the current configuration, [dropStorage](../classes/RxDBAdapterLocalBase.md#dropstorage) can delete this database (asked once before a read-only checkout creates the snapshot database, US-313).
 
@@ -256,7 +256,7 @@ Consults configuration only, never touches storage. Before creating the snapshot
 checkEntityConstraints ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:734](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L734)
+Defined in: [packages/rx/src/rxdb-adapter.ts:734](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L734)
 
 Read-only drift check: throws [RxDBConstraintDriftError](../classes/RxDBConstraintDriftError.md) when the storage constraints declared in the entity metadata disagree with the actual constraints in the database, listing missing and extra constraint names (US-030 AC#10).
 
@@ -288,7 +288,7 @@ Absence is a contract-permitted shape (same as `reconcileEntityIndexes`); but wh
 completeBootstrap(): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:712](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L712)
+Defined in: [packages/rx/src/rxdb-adapter.ts:712](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L712)
 
 **`Internal`**
 
@@ -314,7 +314,7 @@ Adapters with their own readiness gate (SQLite family / PGlite) let `query()` / 
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L279)
+Defined in: [packages/rx/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L279)
 
 Establishes the connection and brings the system tables up to the current watermark.
 
@@ -340,7 +340,7 @@ Table creation and system migration both happen here (see `isCurrentRxDBSystemVe
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L83)
+Defined in: [packages/rx/src/system/types.local.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L83)
 
 count query
 
@@ -364,7 +364,7 @@ Returns the number of query results
 create(entity): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L90)
+Defined in: [packages/rx/src/system/types.local.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L90)
 
 Create an entity
 
@@ -388,7 +388,7 @@ Returns the created entity
 abstract createTables(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:716](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L716)
+Defined in: [packages/rx/src/rxdb-adapter.ts:716](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L716)
 
 #### Parameters
 
@@ -413,7 +413,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:716](https://github.com/aiao-io/r
 createWorktreeTableSet ? (executor, tableSet, seed) : Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:825](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L825)
+Defined in: [packages/rx/src/rxdb-adapter.ts:825](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L825)
 
 Creates and seeds a set of tables for a writable checkout inside the caller's transaction (US-314 B1.5).
 
@@ -445,7 +445,7 @@ Rows of the primary table set are copied as-is (storage form, not decrypted), au
 abstract deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:928](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L928)
+Defined in: [packages/rx/src/rxdb-adapter.ts:928](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L928)
 
 Deletes in bulk by a list of IDs (QueryCache only)
 
@@ -482,7 +482,7 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L288)
+Defined in: [packages/rx/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L288)
 
 Disconnects and releases the underlying handle.
 
@@ -506,7 +506,7 @@ Unlike `RxDB.destroy()`, disconnecting is **reversible**: the same adapter insta
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:800](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L800)
+Defined in: [packages/rx/src/rxdb-adapter.ts:800](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L800)
 
 Permanently deletes this adapter's persistent storage for this database (read-only checkout reclaims the snapshot database, US-313).
 
@@ -534,7 +534,7 @@ The storage location is derived with the same rules as at connection time (`rxdb
 dropWorktreeTableSet ? (executor, tableSet) : Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:840](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L840)
+Defined in: [packages/rx/src/rxdb-adapter.ts:840](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L840)
 
 Drops a set of tables for a writable checkout inside the caller's transaction (US-314 B1.5).
 
@@ -565,7 +565,7 @@ Locates the table set by the database's catalog; half-built ones and ones whose 
 find(options): Promise<RxDBChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L74)
+Defined in: [packages/rx/src/system/types.local.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L74)
 
 find query
 
@@ -589,7 +589,7 @@ Returns the array of query results
 abstract getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:896](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L896)
+Defined in: [packages/rx/src/rxdb-adapter.ts:896](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L896)
 
 Gets metadata for a list of IDs (QueryCache only)
 
@@ -628,7 +628,7 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L382)
+Defined in: [packages/rx/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L382)
 
 Gets the repository instance of this entity **on this adapter**.
 
@@ -665,7 +665,7 @@ Returns the repository on the adapter axis (see [AdapterRepositoryConstructor](.
 abstract getRxDBChangeSequence(): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:857](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L857)
+Defined in: [packages/rx/src/rxdb-adapter.ts:857](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L857)
 
 #### Returns
 
@@ -683,7 +683,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:857](https://github.com/aiao-io/r
 importWorktreeSnapshot ? snapshot : Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:766](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L766)
+Defined in: [packages/rx/src/rxdb-adapter.ts:766](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L766)
 
 Writes rows read from the primary database and the increments into this adapter's database (read-only checkout creates the snapshot, US-313).
 
@@ -713,7 +713,7 @@ One transaction: first insert each table's rows as-is, then apply the increments
 isEncryptedAtRest ? value : boolean;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:535](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L535)
+Defined in: [packages/rx/src/rxdb-adapter.ts:535](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L535)
 
 Determines whether a persisted value is already in the "encrypted at-rest form" (FR-038).
 
@@ -733,7 +733,7 @@ Determines whether a persisted value is already in the "encrypted at-rest form" 
 
 **Absence is a contract-permitted shape**, same measure as [RxDBAdapterLocalBase.reconcileEntityIndexes](../classes/RxDBAdapterLocalBase.md#reconcileentityindexes): adapters without column encryption support do not implement it. Absence **does not mean letting it through** — when the caller (the commit write path) cannot get an adjudicator but genuinely has encrypted columns to adjudicate, it fails closed with an error rather than skipping the check.
 
-Declared here and left for adapters to implement because the authoritative adjudicator is `isEnvelope` from `@aiao/rxdb-adapter-encrypted`, which `@aiao/rxdb` **cannot** depend on: the latter peer-depends on the former, and the dependency direction is reversed. For an encrypted `PropertyType.string` column, plaintext and ciphertext are both strings — core guessing the shape on its own would be installing a guard that misreads.
+Declared here and left for adapters to implement because the authoritative adjudicator is `isEnvelope` from `@aiao/rxdb-adapter-encrypted`, which `@aiao/rx` **cannot** depend on: the latter peer-depends on the former, and the dependency direction is reversed. For an encrypted `PropertyType.string` column, plaintext and ciphertext are both strings — core guessing the shape on its own would be installing a guard that misreads.
 
 Same "optional capability slot" as [RxDBAdapterLocalBase.setWorkingTreeCaptureHook](../classes/RxDBAdapterLocalBase.md#setworkingtreecapturehook): core declares only the position and semantics, and does not decide for the six backends whether they have it.
 
@@ -749,7 +749,7 @@ Same "optional capability slot" as [RxDBAdapterLocalBase.setWorkingTreeCaptureHo
 abstract isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:586](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L586)
+Defined in: [packages/rx/src/rxdb-adapter.ts:586](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L586)
 
 Whether the table for this entity already exists in the database.
 
@@ -779,7 +779,7 @@ Asks about the **physical table**, not whether the entity is registered in the m
 listWorktreeTableSetSuffixes ? executor : Promise<readonly string[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:853](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L853)
+Defined in: [packages/rx/src/rxdb-adapter.ts:853](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L853)
 
 Lists the existing writable-checkout table sets by the database's catalog (US-314 B2.6).
 
@@ -815,7 +815,7 @@ abstract mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:873](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L873)
+Defined in: [packages/rx/src/rxdb-adapter.ts:873](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L873)
 
 Applies compacted changes to the local entity tables
 
@@ -851,7 +851,7 @@ Implementation strategy (SQLite):
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:582](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L582)
+Defined in: [packages/rx/src/rxdb-adapter.ts:582](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L582)
 
 Upgrades the tables owned by RxDB before applying migrations or running repositories.
 Adapters that do not need to persist system schema state keep the default no-op implementation.
@@ -872,7 +872,7 @@ Adapters that do not need to persist system schema state keep the default no-op 
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L324)
+Defined in: [packages/rx/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L324)
 
 Bulk-modifies entities (create/update/delete)
 
@@ -904,7 +904,7 @@ Bulk-modifies entities (create/update/delete)
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L574)
+Defined in: [packages/rx/src/rxdb-adapter.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L574)
 
 All names an entity table can be written as in the SQL this adapter emits.
 
@@ -942,7 +942,7 @@ Without schema qualification: a shape like `"public"."post"` is already reduced 
 rawQuery?(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L346)
+Defined in: [packages/rx/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L346)
 
 Executes a raw SQL query (scenarios that bypass the ORM, such as conditional UPDATEs)
 
@@ -975,7 +975,7 @@ Writes through here do not go through the entity Proxy, so they produce no entit
 readWorktreeSnapshotPage ? (executor, EntityType, after, limit) : Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:750](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L750)
+Defined in: [packages/rx/src/rxdb-adapter.ts:750](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L750)
 
 Reads one page of an entity table in storage form (read-only checkout creates the snapshot, US-313).
 
@@ -1010,7 +1010,7 @@ Pairs with [RxDBAdapterLocalBase.importWorktreeSnapshot](../classes/RxDBAdapterL
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:719](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L719)
+Defined in: [packages/rx/src/rxdb-adapter.ts:719](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L719)
 
 Idempotently reconciles entity indexes after user migrations and missing-table backfills.
 
@@ -1036,7 +1036,7 @@ Idempotently reconciles entity indexes after user migrations and missing-table b
 remove(entity): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L108)
+Defined in: [packages/rx/src/system/types.local.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L108)
 
 Delete an entity
 
@@ -1060,7 +1060,7 @@ Returns the deleted entity
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L319)
+Defined in: [packages/rx/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L319)
 
 Bulk-deletes entities.
 
@@ -1094,7 +1094,7 @@ The deleted entities
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L384)
+Defined in: [packages/rx/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L384)
 
 #### Type Parameters
 
@@ -1125,7 +1125,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:384](https://github.com/aiao-io/r
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:697](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L697)
+Defined in: [packages/rx/src/rxdb-adapter.ts:697](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L697)
 
 Opens a new transaction, **or** reuses the one the caller is already in.
 
@@ -1166,7 +1166,7 @@ The capture runtime must have an executor to write working tree rows, and only t
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L312)
+Defined in: [packages/rx/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L312)
 
 Bulk-writes entities (inserts when absent, updates when present).
 
@@ -1200,7 +1200,7 @@ The entities after persistence; fields backfilled by the database, such as prima
 sealWorktreeReadOnly?(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:789](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L789)
+Defined in: [packages/rx/src/rxdb-adapter.ts:789](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L789)
 
 Seals this adapter's database read-only (read-only checkout, US-313): subsequent write statements are refused at the engine level.
 
@@ -1226,7 +1226,7 @@ The seal is a state on the connection (per transaction for PGlite); session sett
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:931](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L931)
+Defined in: [packages/rx/src/rxdb-adapter.ts:931](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L931)
 
 Commits or rolls back the public repositories' entity state; must be called before handing the transaction queue back.
 
@@ -1253,7 +1253,7 @@ Commits or rolls back the public repositories' entity state; must be called befo
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:501](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L501)
+Defined in: [packages/rx/src/rxdb-adapter.ts:501](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L501)
 
 **`Internal`**
 
@@ -1289,7 +1289,7 @@ Idempotent: if already installed, it uninstalls first and then installs, never s
 abstract switchBranch(options): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:855](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L855)
+Defined in: [packages/rx/src/rxdb-adapter.ts:855](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L855)
 
 #### Parameters
 
@@ -1315,7 +1315,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:855](https://github.com/aiao-io/r
 abstract transaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:620](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L620)
+Defined in: [packages/rx/src/rxdb-adapter.ts:620](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L620)
 
 Reads and writes within one transaction through the executor.
 
@@ -1373,7 +1373,7 @@ await adapter.transaction(async () => {
 abstract transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:653](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L653)
+Defined in: [packages/rx/src/rxdb-adapter.ts:653](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L653)
 
 Reads and writes within one transaction through the executor.
 
@@ -1427,7 +1427,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:936](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L936)
+Defined in: [packages/rx/src/rxdb-adapter.ts:936](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L936)
 
 Puts the public repository's whole operation into a transaction; not called when the executor creates the repository.
 
@@ -1461,7 +1461,7 @@ Puts the public repository's whole operation into a transaction; not called when
 update(entity, patch): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L98)
+Defined in: [packages/rx/src/system/types.local.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L98)
 
 Update an entity
 
@@ -1486,7 +1486,7 @@ Returns the updated entity
 abstract upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:912](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L912)
+Defined in: [packages/rx/src/rxdb-adapter.ts:912](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L912)
 
 Bulk-upserts data (QueryCache only)
 
@@ -1529,7 +1529,7 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L296)
+Defined in: [packages/rx/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L296)
 
 The version number of the underlying database engine (e.g. `3.45.0` for SQLite), used for diagnostics and capability checks.
 
@@ -1553,7 +1553,7 @@ Unrelated to the system table watermark number (`RXDB_SYSTEM_SCHEMA_VERSION`), w
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:546](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L546)
+Defined in: [packages/rx/src/rxdb-adapter.ts:546](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L546)
 
 **`Internal`**
 

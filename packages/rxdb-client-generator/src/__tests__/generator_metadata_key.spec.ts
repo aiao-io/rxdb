@@ -5,7 +5,7 @@
  * (ns=`a_b`, name=`C`) 与 (ns=`a`, name=`b_C`) 得到同一个键，后写覆盖先写，
  * 关系解析随后会解析到**错误的实体**且不报错。
  */
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 

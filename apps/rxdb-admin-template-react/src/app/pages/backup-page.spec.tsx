@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';

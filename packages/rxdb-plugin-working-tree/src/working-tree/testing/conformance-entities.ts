@@ -18,8 +18,8 @@
  * @module @aiao/rxdb-plugin-working-tree/testing
  */
 
-import type { EntityType } from '@aiao/rxdb';
-import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 
 /**
  * 调用点必须在**库级** `sync` 上登记的远端适配器名。

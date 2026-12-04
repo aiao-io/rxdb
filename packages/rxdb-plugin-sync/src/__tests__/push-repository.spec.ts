@@ -30,7 +30,7 @@ import {
   type TransactionExecutorFun,
   type UUID,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { PushInFlightRegistry } from '@aiao/rxdb-plugin-history';
 import { type Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

@@ -11,7 +11,7 @@ import {
   SyncType,
   type TransactionExecutor,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { PushInFlightRegistry, type SyncHistoryBridge } from '@aiao/rxdb-plugin-history';
 import { of } from 'rxjs';
 import { expect, it, vi } from 'vitest';

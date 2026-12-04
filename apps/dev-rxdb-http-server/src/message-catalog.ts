@@ -1,4 +1,4 @@
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { catalogMessages, messageId, RemoteMessageEntry } from '@aiao/rxdb-i18n';
 import { HttpError } from './http-utils.ts';
 import { mapEngineError, normalizeWhere, readObject } from './recipes-repository.ts';

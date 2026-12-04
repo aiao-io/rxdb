@@ -4,7 +4,7 @@
 function queryNeedRefreshUpdate<T>(task, changes, refresh_rules, recalculate_rules, readFields?): object;
 ```
 
-Defined in: [packages/rxdb/src/query/need\_refresh\_update.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/need_refresh_update.ts#L130)
+Defined in: [packages/rx/src/query/need\_refresh\_update.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/need_refresh_update.ts#L130)
 
 Decides whether a batch of UPDATEs must go back to SQL or can take the JS incremental path.
 

@@ -10,7 +10,7 @@
  * 对应的两条用例在那个包的同名文件里。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import type { Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { VersionManager } from '../VersionManager.js';

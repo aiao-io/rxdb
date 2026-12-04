@@ -1,4 +1,4 @@
-import type { RxDBRestoreOptions } from '@aiao/rxdb';
+import type { RxDBRestoreOptions } from '@aiao/rx';
 
 /** 归档里记录的引擎名。 */
 export const SQLITE_BACKUP_ENGINE = 'sqlite';

@@ -6,7 +6,7 @@
  * `rxdb-adapter-sqlite-core` 的 `max(count(*)-1, 0)` 同契约）；`PGliteTreeRepository.parseCountResult`
  * 额外拒绝负数结果作为防线。覆盖：存在叶子、不存在锚点、已删除锚点、级联删除后旧活查询。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

@@ -8,7 +8,7 @@
  * 这条断言的红态是编译期的：`plugin.ts` 里的 `declare module` 一旦被删或改名，
  * `keyof RxDBRepositories` 就不再含 `'GraphRepository'`，本文件直接编译失败。
  */
-import type { EntityMetadataOptions, RxDBRepositories, RxDBRepositoryName } from '@aiao/rxdb';
+import type { EntityMetadataOptions, RxDBRepositories, RxDBRepositoryName } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { GraphRepository } from '../GraphRepository.js';
 import '../plugin.js';

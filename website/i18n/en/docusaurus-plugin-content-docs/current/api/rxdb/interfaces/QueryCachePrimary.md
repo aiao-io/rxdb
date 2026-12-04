@@ -4,7 +4,7 @@ sidebar_label: 'QueryCachePrimary⟨T⟩'
 
 # QueryCachePrimary`<T>`
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L38)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L38)
 
 The primary repository under the QueryCache strategy.
 
@@ -33,7 +33,7 @@ in-flight queries before returning (US-023 D13), and that is a concept only a re
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L35)
+Defined in: [packages/rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L35)
 
 Counts entities.
 
@@ -61,7 +61,7 @@ The number of rows matching the condition.
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L43)
+Defined in: [packages/rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L43)
 
 Creates an entity.
 
@@ -89,7 +89,7 @@ The entity after persistence; it is **not** the same reference as the argument (
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L27)
+Defined in: [packages/rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L27)
 
 Queries multiple entities.
 
@@ -122,7 +122,7 @@ operations by the caller reuse the same state object, avoiding "context lost rig
 invalidateInflight(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L46)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L46)
 
 Invalidates the sync queries that are in flight right now.
 
@@ -143,7 +143,7 @@ results back to the local projection: what they queried is the remote state from
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L60)
+Defined in: [packages/rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L60)
 
 Deletes an entity.
 
@@ -171,7 +171,7 @@ The entity after deletion (fields cleared, `local` set to `false`).
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L52)
+Defined in: [packages/rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L52)
 
 Updates an entity.
 

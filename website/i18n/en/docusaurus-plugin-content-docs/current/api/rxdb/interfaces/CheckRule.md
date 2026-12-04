@@ -1,6 +1,6 @@
 # CheckRule
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L83)
+Defined in: [packages/rx/src/entity/check-constraint.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L83)
 
 A CHECK single-row rule: a field compared with a literal, or a field-to-field (`ref`) comparison, or a null check.
 
@@ -16,7 +16,7 @@ A CHECK single-row rule: a field compared with a literal, or a field-to-field (`
 field: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L85)
+Defined in: [packages/rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L85)
 
 The field taking part in the comparison (property name; relation paths are not supported).
 
@@ -40,7 +40,7 @@ operator:
   | "notNull";
 ```
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L87)
+Defined in: [packages/rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L87)
 
 The operator, restricted to [CHECK\_OPERATORS](../variables/CHECK_OPERATORS.md).
 
@@ -52,7 +52,7 @@ The operator, restricted to [CHECK\_OPERATORS](../variables/CHECK_OPERATORS.md).
 ref?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L91)
+Defined in: [packages/rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L91)
 
 The target field of a field-to-field comparison (another column of the same entity).
 
@@ -64,6 +64,6 @@ The target field of a field-to-field comparison (another column of the same enti
 value?: unknown;
 ```
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L89)
+Defined in: [packages/rx/src/entity/check-constraint.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L89)
 
 The literal used in the comparison; `in` / `notIn` take an array, `between` / `notBetween` take a pair.

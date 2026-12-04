@@ -5,7 +5,7 @@
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-vue
+npm install @aiao/rx @aiao/rxdb-vue
 ```
 
 ## Provide the database

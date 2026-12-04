@@ -4,7 +4,7 @@ sidebar_label: 'IRepository⟨T⟩'
 
 # IRepository`<T>`
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L16)
+Defined in: [packages/rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L16)
 
 Data repository management interface
 
@@ -38,7 +38,7 @@ and `Repository` ([Repository](../classes/Repository.md)) layers "sync + transac
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L35)
+Defined in: [packages/rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L35)
 
 Counts entities
 
@@ -62,7 +62,7 @@ Number of rows satisfying the conditions
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L43)
+Defined in: [packages/rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L43)
 
 Create an entity
 
@@ -86,7 +86,7 @@ The entity after persistence; **not** the same reference as the argument (implem
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L27)
+Defined in: [packages/rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L27)
 
 Finds multiple entities
 
@@ -114,7 +114,7 @@ Returns entity instances (with the state machine), not bare data — callers' su
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L60)
+Defined in: [packages/rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L60)
 
 Delete an entity
 
@@ -138,7 +138,7 @@ The entity after deletion (fields cleared, `local` set to `false`)
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L52)
+Defined in: [packages/rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L52)
 
 Update an entity
 

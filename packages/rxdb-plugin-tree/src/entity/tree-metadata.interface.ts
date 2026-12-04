@@ -1,7 +1,7 @@
 /**
  * @fileoverview 树形实体的元数据特性
  *
- * 经 `plugin.ts` 的 `declare module '@aiao/rxdb'` 挂到 `EntityMetadataFeatures.tree` 上。
+ * 经 `plugin.ts` 的 `declare module '@aiao/rx'` 挂到 `EntityMetadataFeatures.tree` 上。
  */
 
 type TreeType = 'adjacency-list';

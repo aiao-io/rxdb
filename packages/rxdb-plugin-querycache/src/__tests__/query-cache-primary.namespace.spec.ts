@@ -1,4 +1,4 @@
-import { Entity, EntityBase, SyncStateHub } from '@aiao/rxdb';
+import { Entity, EntityBase, SyncStateHub } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createQueryCachePrimary } from '../query-cache-primary.js';

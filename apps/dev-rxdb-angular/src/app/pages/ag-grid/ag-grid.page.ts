@@ -1,4 +1,4 @@
-import { getEntityStatus, RxDB } from '@aiao/rxdb';
+import { getEntityStatus, RxDB } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';

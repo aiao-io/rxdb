@@ -1,6 +1,6 @@
 # ReorderToGroupEnd
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L91)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L91)
 
 Reorder target: append to the end of an ordering domain.
 
@@ -19,6 +19,6 @@ both the group fields and `sortOrder`.
 group: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L93)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L93)
 
 The target ordering domain's group-field values; `{}` for whole-table ordering.

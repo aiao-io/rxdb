@@ -26,7 +26,7 @@ import {
   SyncType,
   type UUID,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBForeignKeyCycleError } from '../foreign-key-cycle-error.js';

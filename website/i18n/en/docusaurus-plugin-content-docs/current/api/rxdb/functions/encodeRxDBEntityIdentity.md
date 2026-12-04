@@ -4,7 +4,7 @@
 function encodeRxDBEntityIdentity(id): Uint8Array;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L433)
+Defined in: [packages/rx/src/system/change-codec.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L433)
 
 Encodes an entity identity for AAD (Additional Authenticated Data) and identity keys.
 

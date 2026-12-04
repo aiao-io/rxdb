@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { find_switch_branch_step, SwitchBranchStep } from '../find-switch-branch-step.js';
 

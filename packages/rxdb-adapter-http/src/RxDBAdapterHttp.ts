@@ -25,7 +25,7 @@ import {
   type RemoteMergeResult,
   type RuleGroup,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { defer, from, map, of, type Observable } from 'rxjs';
 import { assertChangeFeedUrl, HttpChangeFeed, type ChangeFeedEntity } from './change-feed.js';
 import { findByIdsInChunks } from './chunking.js';
@@ -831,7 +831,7 @@ const assertRequiredHandlers = (handlers: { onFetchMetadata?: unknown; onFindByI
   }
 };
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterHttp;
   }

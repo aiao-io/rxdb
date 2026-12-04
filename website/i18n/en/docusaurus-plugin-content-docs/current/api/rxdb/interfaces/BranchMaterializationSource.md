@@ -1,6 +1,6 @@
 # BranchMaterializationSource
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L111)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
 
 Remote snapshot source: the only seam between the working tree materialization pipeline and business data.
 
@@ -23,7 +23,7 @@ already produced by the first.
 freezeIntent(targetBranchId): Promise<BranchMaterializationIntent>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L121)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
 
 Freezes the intent of this materialization.
 
@@ -51,7 +51,7 @@ Runs **outside any transaction**: it must ask the remote, and network I/O holdin
 pages(request): AsyncIterable<BranchMaterializationPagePayload>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L136)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
 
 Hands out this snapshot page by page.
 
@@ -83,7 +83,7 @@ would cancel out FR-044's page-by-page persistence. Each page is one request beh
 projectPage(context): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L160)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
 
 Projects one snapshot page into local write operations.
 
@@ -112,7 +112,7 @@ so the source never needs another ticket for a trusted entry just for the writes
 resolveIntentDrift(context): Promise<string | undefined>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L148)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
 
 Judges whether the local sync configuration has drifted since the freeze.
 
@@ -141,7 +141,7 @@ the barrier holds a write transaction. A drifted staging cannot be projected —
 settle(context): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L171)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
 
 Settles the source's own state inside the barrier (for example the sync watermark of the target branch).
 

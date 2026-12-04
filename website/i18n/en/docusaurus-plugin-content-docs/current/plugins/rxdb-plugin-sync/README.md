@@ -4,12 +4,12 @@
 
 Push-pull sync, conflict landing, and repository dependency ordering. Install it and `rxdb.syncManager` exists.
 
-Core `@aiao/rxdb` keeps the **primitives**: the `RxDBSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `RxDBConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
+Core `@aiao/rx` keeps the **primitives**: the `RxDBSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `RxDBConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+npm install @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ```
 
 `@aiao/rxdb-plugin-history` is not optional: this package declares `inject: ['plugin:history']`.
@@ -17,7 +17,7 @@ npm install @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 
@@ -99,7 +99,7 @@ All three frameworks read it through `useSyncState().lastRejections` (Angular `S
 `lastRejections` lives only in memory and is empty after a restart. To inspect rejected changes across restarts, query `RxDBChange` rows with a non-null `rejectedAt`:
 
 ```ts
-import { RxDBChange } from '@aiao/rxdb';
+import { RxDBChange } from '@aiao/rx';
 
 rxdb.entityManager
   .getRepository(RxDBChange)

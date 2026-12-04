@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useFindAll } from '@aiao/rxdb-angular';
 import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';

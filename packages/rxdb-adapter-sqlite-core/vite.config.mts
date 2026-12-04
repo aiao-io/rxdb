@@ -59,10 +59,10 @@ export default defineConfig(() => {
         // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
         checks: { pluginTimings: false },
         external: [
-          '@aiao/rxdb',
+          '@aiao/rx',
           // `src/testing.ts` 转出口 `cloneEntityClasses`。不列在这里，rolldown 会把核心那份
           // 实现**复制进** `dist/testing.js`——单一实现当场变回两份，`.d.ts` 却仍写着转出口。
-          '@aiao/rxdb/testing',
+          '@aiao/rx/testing',
           '@aiao/rxdb-adapter-encrypted',
           '@aiao/rxdb-adapter-sqlite-core',
           '@aiao/rxdb-plugin-tree',
@@ -91,7 +91,7 @@ export default defineConfig(() => {
         '@aiao/rxdb-test',
         '@aiao/rxdb-test/entities',
         '@aiao/rxdb-test/shop',
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/utils',
         'comlink',
         'rxjs',

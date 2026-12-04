@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { provideRxDB } from '@aiao/rxdb-angular';
 import { I18N, provideI18n } from '@aiao/rxdb-i18n-angular';
 import { DOCUMENT } from '@angular/common';

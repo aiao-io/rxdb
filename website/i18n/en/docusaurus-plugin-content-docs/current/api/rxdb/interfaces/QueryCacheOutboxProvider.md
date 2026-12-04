@@ -1,6 +1,6 @@
 # QueryCacheOutboxProvider
 
-Defined in: [packages/rxdb/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-outbox.interface.ts#L31)
+Defined in: [packages/rx/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-outbox.interface.ts#L31)
 
 Query outbox provider — registered by a plugin via `RxDB.queryCacheOutbox()` inside `install(scope)`.
 
@@ -18,7 +18,7 @@ plugin side, and the core does not need to know them.
 pendingWriteIds(namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-outbox.interface.ts#L39)
+Defined in: [packages/rx/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-outbox.interface.ts#L39)
 
 Gets the entity ids of a QueryCache repository that are currently **occupied by the outbox queue**.
 

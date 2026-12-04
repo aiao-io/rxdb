@@ -110,7 +110,7 @@
       "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
       "path": "../../packages/code-editor-react/tsconfig.lib.json"

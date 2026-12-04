@@ -1,6 +1,6 @@
 # LWWConflictResolver
 
-Defined in: [packages/rxdb/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/LWWConflictResolver.ts#L27)
+Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L27)
 
 Last-Write-Wins conflict resolver
 
@@ -51,7 +51,7 @@ new LWWConflictResolver(): LWWConflictResolver;
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/LWWConflictResolver.ts#L41)
+Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L41)
 
 Resolves a single conflict
 
@@ -86,7 +86,7 @@ Conflict resolution result
 resolveAll(conflicts): Promise<ConflictResolution[]>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/LWWConflictResolver.ts#L73)
+Defined in: [packages/rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/LWWConflictResolver.ts#L73)
 
 Resolves conflicts in a batch
 

@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-react react rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-react react rxjs
 ```
 
 ## 用法

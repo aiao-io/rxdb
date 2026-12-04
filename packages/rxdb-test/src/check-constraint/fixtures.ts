@@ -13,7 +13,7 @@
  * 断言的对象是**归一后的错误类**与落库行为，与具体后端无关——两后端跑同一份套件。
  */
 
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * AC#1：属性级 `check` 语法糖——`qty` 必须是 ≤ 100 的整数。

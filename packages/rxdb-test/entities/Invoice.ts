@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * Invoice — US-027 演示：`update: 'system'`。

@@ -7,7 +7,7 @@
  * 真后端上的整条路径由 `worktreeConformanceSuite` 验，未启用时的门禁由 `facade-capability-gate.spec.ts` 枚举。
  */
 
-import { InvalidBranchIdError, RxDBBranch, RxDBError } from '@aiao/rxdb';
+import { InvalidBranchIdError, RxDBBranch, RxDBError } from '@aiao/rx';
 import { assert_branch_id_free_on_remote, write_new_branch } from '@aiao/rxdb-plugin-history';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';

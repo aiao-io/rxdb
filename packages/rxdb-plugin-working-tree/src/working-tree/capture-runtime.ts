@@ -15,8 +15,8 @@
  * 「业务表改了、工作树没记」，冷重放当场缺项。
  */
 
-import type { EntityManager, TransactionExecutor } from '@aiao/rxdb';
-import { assertSingleActiveBranch, RxDBBranch, RxDBError, uuid } from '@aiao/rxdb';
+import type { EntityManager, TransactionExecutor } from '@aiao/rx';
+import { assertSingleActiveBranch, RxDBBranch, RxDBError, uuid } from '@aiao/rx';
 import { readWorkingTreeActivationState } from './activation-state.js';
 import { WorkingTreeEntry } from './working-tree-entry.entity.js';
 import { WorkingTreeState } from './working-tree-state.entity.js';
@@ -110,7 +110,7 @@ const canonicalize = (value: unknown): string => {
  * 的 SHA-256；US-308 交付的冲突检测也不读它，走的是 revision CAS 与 active branch token。
  * 将来若有消费者按身份**逐对**比较同一实体两侧的这一列，误判相等的概率每对约 2⁻³²，十万对
  * 合计约 2×10⁻⁵；「约 7.7 万条碰撞概率过半」的生日界只在拿指纹当跨实体的键时才成立。真要换成 SHA-256，不需要异步也不需要新依赖
- * （`@aiao/rxdb` 的 `sha256Hex` 是同步的，本插件已在用），代价是捕获热路径上每次写多算一遍
+ * （`@aiao/rx` 的 `sha256Hex` 是同步的，本插件已在用），代价是捕获热路径上每次写多算一遍
  * 纯 JS 摘要、列宽从 8 位变成 64 位。换不换由首个比较这一列的消费者定，登记在
  * `requirements/roadmap.md`「epic-006 评审顺延的架构项」。
  *

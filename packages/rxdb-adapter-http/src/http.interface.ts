@@ -12,7 +12,7 @@
  * 需要时另开故事——留一个可选 `transport` 参数会让上面那句 owner 出现两种答案。
  */
 
-import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rxdb';
+import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
 
 /**
  * handler 可以产出的 HTTP 方法。

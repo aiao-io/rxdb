@@ -4,12 +4,12 @@
 
 Read engine for `SyncType.QueryCache`: fetches the remote by `where`, compares `updatedAt` metadata, writes results into a local discardable cache, and deduplicates concurrent identical queries.
 
-The `SyncType.QueryCache` value itself, plus the adapter primitive contracts it requires (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` etc.), still live in `@aiao/rxdb`; this package provides the read path that consumes those primitives. Apps that don't use this strategy don't install this package, and core doesn't contain this code.
+The `SyncType.QueryCache` value itself, plus the adapter primitive contracts it requires (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` etc.), still live in `@aiao/rx`; this package provides the read path that consumes those primitives. Apps that don't use this strategy don't install this package, and core doesn't contain this code.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
 ```
 
 The QueryCache **write** path relies on the outbound queue provided by `@aiao/rxdb-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. If any of the three plugin packages is missing, `connect()` throws `RxDBMissingPluginError`.
@@ -17,7 +17,7 @@ The QueryCache **write** path relies on the outbound queue provided by `@aiao/rx
 ## Usage
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
@@ -72,7 +72,7 @@ To upgrade from versions where the read engine was bundled into core, see [Query
 
 ## Remarks
 
-Core keeps only the `SyncType.QueryCache` enum member and the five adapter primitive contracts (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` etc., still exported from `@aiao/rxdb`); the read path of "fetch remote by where, compare metadata, write back to local cache" lives in this package.
+Core keeps only the `SyncType.QueryCache` enum member and the five adapter primitive contracts (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` etc., still exported from `@aiao/rx`); the read path of "fetch remote by where, compare metadata, write back to local cache" lives in this package.
 
 ## Example
 

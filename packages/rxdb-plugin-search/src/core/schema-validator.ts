@@ -10,7 +10,7 @@
  * @packageDocumentation
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 
 const SEARCHABLE_TYPES = new Set(['string', 'enum', 'stringArray']);
 

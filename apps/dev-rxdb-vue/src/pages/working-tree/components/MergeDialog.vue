@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MergeStrategy } from '@aiao/rxdb';
+import type { MergeStrategy } from '@aiao/rx';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import { AlertCircle, ChevronRight, GitBranch, GitMerge } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';

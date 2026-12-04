@@ -1,6 +1,6 @@
 # SyncStateSources
 
-Defined in: [packages/rxdb/src/sync-state.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L111)
+Defined in: [packages/rx/src/sync-state.ts:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L111)
 
 The upstream data sources of [SyncStateHub](../classes/SyncStateHub.md)
 
@@ -18,6 +18,6 @@ The QueryCache outbox count is not here: it has no natural live stream (the wate
 online$: Observable<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L113)
+Defined in: [packages/rx/src/sync-state.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L113)
 
 Remote reachability, from `ReachabilityMonitor.online$`

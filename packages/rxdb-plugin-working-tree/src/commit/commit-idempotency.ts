@@ -20,8 +20,8 @@
  * 已失败的语句之后——Postgres/PGlite 的事务此时已 aborted，它只会换回一条 `25P02`。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDBError, sha256Hex } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDBError, sha256Hex } from '@aiao/rx';
 import { Commit } from './commit.entity.js';
 
 /**

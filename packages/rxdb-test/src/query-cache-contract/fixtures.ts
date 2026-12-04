@@ -9,7 +9,7 @@
  * 实体名一律 `QcContract` 前缀：`@Entity` 是全局注册，与其他测试包的 fixture 重名
  * 会互相顶掉。
  */
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * 覆盖「可空列 / 字面量 default / 函数型 default」三种豁免判定的主 fixture。

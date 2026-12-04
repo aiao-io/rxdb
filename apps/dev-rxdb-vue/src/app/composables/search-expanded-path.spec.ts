@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { SortableFileNode, SortableMenuLarge, SortableMenuSimple } from '@aiao/rxdb-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 

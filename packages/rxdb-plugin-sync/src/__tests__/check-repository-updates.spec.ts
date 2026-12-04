@@ -10,7 +10,7 @@ import {
   RxDBSync,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { checkRepositoryUpdates } from '../check-repository-updates.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';

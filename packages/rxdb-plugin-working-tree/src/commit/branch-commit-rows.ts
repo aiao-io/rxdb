@@ -16,8 +16,8 @@
  * 不能反过来给建分支复用；能共用的只有「一条分支长什么样」这一段，也正是这里。
  */
 
-import type { EntityManager, EntityType, TransactionExecutor } from '@aiao/rxdb';
-import { RxDBBranch, RxDBChange, RxDBError, uuid } from '@aiao/rxdb';
+import type { EntityManager, EntityType, TransactionExecutor } from '@aiao/rx';
+import { RxDBBranch, RxDBChange, RxDBError, uuid } from '@aiao/rx';
 // 「这条源分支停在哪一笔变更上」全局只能有一个答案，与 `switchBranch` 同口径——
 // `enable-migration.ts` 判可物化性时用的也是它。
 import { get_branch_max_change } from '@aiao/rxdb-plugin-history';

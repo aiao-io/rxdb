@@ -6,7 +6,7 @@
  *  2. 插件级：`SearchPluginOptions.excludedCollections` 硬排除 collection。
  *  3. 单次调用级：`SearchOptions.collections` allowlist 与插件级排除求交集。
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { extractFtsPlanFromMetadata } from '../core/fts5-installer.js';

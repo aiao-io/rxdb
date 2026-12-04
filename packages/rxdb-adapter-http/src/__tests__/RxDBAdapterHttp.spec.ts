@@ -11,7 +11,7 @@ import {
   type EntityType,
   type RuleGroup,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { firstValueFrom, lastValueFrom, toArray } from 'rxjs';

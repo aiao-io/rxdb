@@ -1,4 +1,4 @@
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import type { GeneratorContext } from '../generators/RepositoryGenerator.interface.js';

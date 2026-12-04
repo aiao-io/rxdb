@@ -1,6 +1,6 @@
 # QueryCacheLocalAdapter
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L49)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L49)
 
 QueryCache adapter interface (local).
 
@@ -12,7 +12,7 @@ QueryCache adapter interface (local).
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L55)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L55)
 
 Deletes data in bulk.
 
@@ -35,7 +35,7 @@ Deletes data in bulk.
 findAll ? <T>entityName : Observable<T[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L71)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L71)
 
 Gets all locally cached data.
 
@@ -69,7 +69,7 @@ and then filtering in JS".
 findByIds ? <T>(entityName, ids) : Observable<T[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L64)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L64)
 
 Gets complete data by ID.
 
@@ -105,7 +105,7 @@ and its "adapter didn't implement it, so nothing found" degradation would disgui
 getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L51)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L51)
 
 Gets the local metadata of the given IDs.
 
@@ -128,7 +128,7 @@ Gets the local metadata of the given IDs.
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L53)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L53)
 
 Bulk-inserts/updates data.
 

@@ -6,7 +6,7 @@
  * 两个函数的形参都是 {@link SyncRepositoryResult}，这是同步侧的类型。
  */
 
-import { type RxDBBranch, RxDBError, RxDBPartialSyncError, type WorktreeTableSet } from '@aiao/rxdb';
+import { type RxDBBranch, RxDBError, RxDBPartialSyncError, type WorktreeTableSet } from '@aiao/rx';
 import type { SyncRepositoryResult } from './sync-repository.js';
 
 /**

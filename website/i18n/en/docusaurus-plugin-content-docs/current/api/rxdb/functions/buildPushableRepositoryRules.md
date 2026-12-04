@@ -11,7 +11,7 @@ function buildPushableRepositoryRules(
 )[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/pushable-repository-rules.ts#L23)
+Defined in: [packages/rx/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/pushable-repository-rules.ts#L23)
 
 Builds an OR group from "the repositories that are push-eligible under the current configuration"; sync records only provide the watermark.
 

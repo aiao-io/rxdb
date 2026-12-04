@@ -4,7 +4,7 @@
 function getSyncConfig(metadata, globalSync?): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L30)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L30)
 
 Gets the effective sync configuration of an entity (with global configuration fallback support).
 

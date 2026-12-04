@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID, WorktreeTableSet } from '@aiao/rxdb';
+import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID, WorktreeTableSet } from '@aiao/rx';
 import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 import remove_all_triggers_sql from './table/remove_trigger_sql.js';
 import { generateBranchTriggerSql } from './version/switch_branch.js';
@@ -226,10 +226,10 @@ export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
  * 克隆 Entity Class 数组，避免多 RxDB 实例注册同一组实体类时互相干扰。
  *
  * @remarks
- * **是核心 `@aiao/rxdb/testing` 那一份的转出口，不是第二份实现。** 本包与
+ * **是核心 `@aiao/rx/testing` 那一份的转出口，不是第二份实现。** 本包与
  * `@aiao/rxdb-adapter-sqlite-core` 曾各写一遍逐字等价的副本，两份都靠
  * `symbol.description === 'ɵMetadata'` 找元数据槽位——而核心的槽位描述是
- * `'@aiao/rxdb/ɵMetadata'`，那个字面量从来没匹配上过，元数据隔离那一段一直是死代码。
+ * `'@aiao/rx/ɵMetadata'`，那个字面量从来没匹配上过，元数据隔离那一段一直是死代码。
  * 核心那一份按 `METADATA` 符号本身认，核心改名即编译错误。
  *
  * 转出口而不是让调用方改去 import 核心：这个名字是本包 `testing` 入口的对外契约，
@@ -237,4 +237,4 @@ export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
  *
  * @public
  */
-export { cloneEntityClasses } from '@aiao/rxdb/testing';
+export { cloneEntityClasses } from '@aiao/rx/testing';

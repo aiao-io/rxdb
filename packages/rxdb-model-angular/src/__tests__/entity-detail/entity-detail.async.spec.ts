@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, type EntityType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData } from '@aiao/rxdb-model';
 import { DialogRef } from '@angular/cdk/dialog';
 import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';

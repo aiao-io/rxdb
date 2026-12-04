@@ -21,7 +21,7 @@ import type {
   TransactionExecutor,
   WorktreeSnapshotCursor,
   WorktreeSnapshotPage
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   cloneEntityClasses,
   getEntityMetadata,
@@ -31,7 +31,7 @@ import {
   RxDBChange,
   RxDBMigration,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { compute_switch_branch_actions, get_branch_max_change } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { createCommitWriteContext } from '../commit/commit-context.js';

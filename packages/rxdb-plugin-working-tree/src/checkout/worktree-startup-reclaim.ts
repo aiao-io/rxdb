@@ -8,8 +8,8 @@
  * 且它的锁此刻没人持有）才在连上之后回收。孤儿通常只在标签页关掉或崩掉之后出现，那时这笔事务换来的是真的清理。
  */
 
-import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rxdb';
-import { RxDBBranch, WorktreeTableSet } from '@aiao/rxdb';
+import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rx';
+import { RxDBBranch, WorktreeTableSet } from '@aiao/rx';
 import { WorkingTreeActivationState } from '../working-tree/working-tree-activation-state.entity.js';
 import { worktreeLockName } from './worktree-locks.js';
 import { isCheckoutTableSetSuffix } from './worktree-writable.js';

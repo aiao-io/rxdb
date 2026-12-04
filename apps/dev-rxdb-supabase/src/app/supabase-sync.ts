@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { RemoteSyncState, type RemoteSyncStateWriter } from './remote-sync-state';

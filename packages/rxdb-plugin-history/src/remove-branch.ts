@@ -6,7 +6,7 @@ import {
   RxDBChange,
   RxDBError,
   WorktreeBranchHeldError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { VersionManager } from './VersionManager.js';
 
 /**

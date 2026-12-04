@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDBBranch, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterSqliteError } from '../../sqlite-core.utils.js';
 import {

@@ -1,6 +1,6 @@
 # LocalRxDBBranchRepository
 
-Defined in: [packages/rxdb/src/system/types.local.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L25)
+Defined in: [packages/rx/src/system/types.local.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L25)
 
 Local repository interface for RxDBBranch
 
@@ -12,7 +12,7 @@ Local repository interface for RxDBBranch
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L37)
+Defined in: [packages/rx/src/system/types.local.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L37)
 
 count query
 
@@ -36,7 +36,7 @@ Returns the number of query results
 create(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L44)
+Defined in: [packages/rx/src/system/types.local.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L44)
 
 Create an entity
 
@@ -60,7 +60,7 @@ Returns the created entity
 find(options): Promise<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L31)
+Defined in: [packages/rx/src/system/types.local.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L31)
 
 find query
 
@@ -84,7 +84,7 @@ Returns the array of query results
 remove(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L62)
+Defined in: [packages/rx/src/system/types.local.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L62)
 
 Delete an entity
 
@@ -108,7 +108,7 @@ Returns the deleted entity
 update(entity, patch): Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.local.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.local.ts#L52)
+Defined in: [packages/rx/src/system/types.local.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.local.ts#L52)
 
 Update an entity
 

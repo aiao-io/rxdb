@@ -2,11 +2,11 @@
  * @fileoverview 插件 unit 层用的本地适配器替身（假适配器）。
  *
  * @remarks
- * 这是 `@aiao/rxdb` 的 `__tests__/fixtures/test-db-setup.ts` 的**同源副本**，只留插件这一侧
+ * 这是 `@aiao/rx` 的 `__tests__/fixtures/test-db-setup.ts` 的**同源副本**，只留插件这一侧
  * 真正用到的四样东西：仓库桩、能力行、{@link MockLocalAdapter}、{@link createMockAdapter}。
  *
  * 为什么是副本而不是共享一份：`@aiao/rxdb-test` 是本仓库放跨包夹具的地方，但它
- * **依赖 `@aiao/rxdb`**，核心包再反过来依赖它就成环，于是核心的 20 条用例够不着那里；
+ * **依赖 `@aiao/rx`**，核心包再反过来依赖它就成环，于是核心的 20 条用例够不着那里；
  * 而核心包自己的 `__tests__/` 不在它的 `exports` 上，包外也够不着。两头都够不着的结果就是
  * 这一份副本——它是依赖图逼出来的，不是偷懒。
  *
@@ -17,7 +17,7 @@
  * 而那种变动在两边都是**编译错误**，不会静默漂移。
  */
 
-import type { EntityType, IRepository, RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rxdb';
+import type { EntityType, IRepository, RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rx';
 import {
   type IRxDBAdapter,
   RxDB,
@@ -26,7 +26,7 @@ import {
   type RxDBMutationsMap,
   type SwitchBranchOptions,
   type TransactionFun
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { type Observable, of } from 'rxjs';
 import { type Mock, vi } from 'vitest';
 import {

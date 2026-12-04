@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "react",
     "board",
     "kanban",
@@ -54,13 +54,13 @@
     ]
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-board": "workspace:^",
     "react": "^19.0.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-pglite": "workspace:*",
     "@aiao/rxdb-plugin-board": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",

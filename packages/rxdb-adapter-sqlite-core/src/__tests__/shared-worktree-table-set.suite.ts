@@ -16,7 +16,7 @@ import {
   getEntityMetadata,
   getEntityStatus,
   getRxDBChangeKey
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { filter, firstValueFrom, skip } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { handle_rxdb_change } from '../handle_rxdb_change.js';

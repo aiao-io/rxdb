@@ -7,7 +7,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
 npm install -D @aiao/rxdb-taro
 ```
 

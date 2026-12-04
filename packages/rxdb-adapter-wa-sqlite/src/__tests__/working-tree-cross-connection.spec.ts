@@ -10,7 +10,7 @@
  * 两端的库还都是「正常」的。
  *
  * **为什么这条用例必须用两个真实适配器实例、且共享同一个持久库。** 另外两处断言分别在
- * `@aiao/rxdb` 的 `__tests__/gateway/capability-propagation.spec.ts`（网关把消息发出去、
+ * `@aiao/rx` 的 `__tests__/gateway/capability-propagation.spec.ts`（网关把消息发出去、
  * 收进来、不回声）与 `@aiao/rxdb-plugin-working-tree` 的
  * `__tests__/system/capability-enabled-listener.spec.ts`（收到之后同步装钩子），两边都用替身。
  * 它们证得了通道的两端各自成立，证不了**接起来之后真的能捕获**：从「钩子对象挂上了」到
@@ -32,7 +32,7 @@
  * 「捕获偶尔丢单元」，不像「通知还在路上」。
  */
 
-import { RxDB, SyncType, uuid, type TransactionExecutor } from '@aiao/rxdb';
+import { RxDB, SyncType, uuid, type TransactionExecutor } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';

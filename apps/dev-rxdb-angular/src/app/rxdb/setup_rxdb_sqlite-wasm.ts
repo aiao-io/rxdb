@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import {
   getE2eDbName,

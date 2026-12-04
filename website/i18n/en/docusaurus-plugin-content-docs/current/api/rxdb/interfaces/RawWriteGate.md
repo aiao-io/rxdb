@@ -1,6 +1,6 @@
 # RawWriteGate()
 
-Defined in: [packages/rxdb/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/raw-write-gate.ts#L26)
+Defined in: [packages/rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L26)
 
 The judgment entry point for a single raw write; provided by the capture runtime
 
@@ -12,7 +12,7 @@ Declared as an interface with a generic call signature rather than a `type Gate 
 RawWriteGate<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [packages/rxdb/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/raw-write-gate.ts#L34)
+Defined in: [packages/rx/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L34)
 
 ## Type Parameters
 

@@ -7,7 +7,7 @@ import {
   SyncType,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PGliteClient } from '../../PGliteClient.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

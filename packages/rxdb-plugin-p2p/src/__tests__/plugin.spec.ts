@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityType, type IRxDBPlugin } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, type EntityType, type IRxDBPlugin } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { P2PFileManifestEntity } from '../p2p-file-manifest.entity.js';
 import { RxDBPluginP2PFiles, rxDBPluginP2PFiles } from '../plugin.js';

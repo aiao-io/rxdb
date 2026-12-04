@@ -49,7 +49,7 @@ export default defineConfig(() => ({
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
       external: [
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/utils',
         'comlink',
@@ -73,7 +73,7 @@ export default defineConfig(() => ({
       '@aiao/rxdb-test',
       '@aiao/rxdb-test/entities',
       '@aiao/rxdb-test/shop',
-      '@aiao/rxdb',
+      '@aiao/rx',
       '@aiao/rxdb-adapter-sqlite-core',
       '@aiao/utils',
       'comlink',

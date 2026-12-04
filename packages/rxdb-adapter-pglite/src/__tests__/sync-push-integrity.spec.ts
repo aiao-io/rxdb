@@ -14,7 +14,7 @@
  * 替身只在**远端**一侧：本地事务、触发器、外键与 `executor.mergeChanges` 全是真的——
  * 这几个问题都出在本地提交上，mock 掉本地就测不到。
  */
-import type { EntityType, IRxDBChange, RemoteChangeResult } from '@aiao/rxdb';
+import type { EntityType, IRxDBChange, RemoteChangeResult } from '@aiao/rx';
 import {
   Entity,
   EntityBase,
@@ -27,7 +27,7 @@ import {
   RxDB,
   RxDBChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { afterEach, describe, expect, it } from 'vitest';

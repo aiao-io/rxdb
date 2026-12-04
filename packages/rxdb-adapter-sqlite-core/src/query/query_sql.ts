@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityRelationManyToOneMetadata, OrderBy, PropertyType, RuleGroup } from '@aiao/rxdb';
+import { EntityMetadata, EntityRelationManyToOneMetadata, OrderBy, PropertyType, RuleGroup } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { get_primary_key_column, quote_sql_identifier, ROWID, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';

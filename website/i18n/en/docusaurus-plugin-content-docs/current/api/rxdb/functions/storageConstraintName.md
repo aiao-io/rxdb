@@ -4,7 +4,7 @@
 function storageConstraintName(prefix, metadata, name, definition, kind): string;
 ```
 
-Defined in: [packages/rxdb/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/constraint-name.ts#L50)
+Defined in: [packages/rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/constraint-name.ts#L50)
 
 Generates a deterministic constraint name: `<prefix><table name>_<author name>_<8-char hash of the normalized definition>`.
 

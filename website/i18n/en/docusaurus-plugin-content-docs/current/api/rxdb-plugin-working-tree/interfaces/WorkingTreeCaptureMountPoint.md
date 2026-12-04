@@ -1,6 +1,6 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:33
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:33
 
 A write primitive that must have working tree capture mounted.
 
@@ -20,7 +20,7 @@ A write primitive that must have working tree capture mounted.
 readonly host: string;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:18
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:18
 
 The name of the abstract base class declaring the method
 
@@ -36,7 +36,7 @@ The name of the abstract base class declaring the method
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:37
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:37
 
 Which write primitive this row mounts
 
@@ -52,7 +52,7 @@ Which write primitive this row mounts
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:35
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:35
 
 Which row of the contract §1 table this corresponds to
 
@@ -64,7 +64,7 @@ Which row of the contract §1 table this corresponds to
 readonly parameters: readonly string[];
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:22
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:22
 
 The formal parameter names, in declaration order; optional markers and types do not participate
 
@@ -80,6 +80,6 @@ The formal parameter names, in declaration order; optional markers and types do 
 readonly why: string;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:39
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:39
 
 Why it must be mounted — the registry itself must be readable as documentation

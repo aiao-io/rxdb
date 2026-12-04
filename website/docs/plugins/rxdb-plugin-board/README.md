@@ -20,7 +20,7 @@
 把五个实体加入同一 RxDB，在连接前安装历史、搜索插件并注册本地适配器。完整 `BoardShell` 的首轮支持组合是 **sqlite-wasm 主线程 `vfs: 'idb'`**；实例工厂返回未连接的数据库，库名由外壳分配：
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rxdb-plugin-board';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

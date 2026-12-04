@@ -11,7 +11,7 @@
  * - `packages/rxdb-react/src/__tests__/tri-framework-generics.spec.ts`
  * - `packages/rxdb-vue/src/__tests__/tri-framework-generics.spec.ts`
  */
-import { ENTITY_STATIC_TYPES } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { useCountNeighbors, useGraphNeighbors, useGraphPaths } from '../hooks';
 import type { GraphPath, GraphQueryResult, NeighborResult, RxDBResource } from '../index';

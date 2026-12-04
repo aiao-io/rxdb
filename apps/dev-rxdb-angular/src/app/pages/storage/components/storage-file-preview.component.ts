@@ -1,5 +1,5 @@
 import { CodeEditor } from '@aiao/code-editor-angular';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';

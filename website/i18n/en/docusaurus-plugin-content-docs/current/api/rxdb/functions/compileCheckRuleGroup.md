@@ -4,7 +4,7 @@
 function compileCheckRuleGroup(metadata, group, subject): string;
 ```
 
-Defined in: [packages/rxdb/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/check-constraint.ts#L418)
+Defined in: [packages/rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/check-constraint.ts#L418)
 
 Compiles a single-row rule group into a parenthesized SQL expression (literals only).
 

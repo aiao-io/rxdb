@@ -4,7 +4,7 @@
 function getFingerprintPrimitive<T>(value): Fingerprint[];
 ```
 
-Defined in: [packages/rxdb/src/repository/fingerprint.utils.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/fingerprint.utils.ts#L21)
+Defined in: [packages/rx/src/repository/fingerprint.utils.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/fingerprint.utils.ts#L21)
 
 Value-type fingerprint computation.
 Used by queries that return primitive values such as count.

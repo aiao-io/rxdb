@@ -28,7 +28,7 @@ import {
   RxDBBranch,
   SyncType,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';
 import { rxDBPluginWorkingTree } from '../../plugin.js';

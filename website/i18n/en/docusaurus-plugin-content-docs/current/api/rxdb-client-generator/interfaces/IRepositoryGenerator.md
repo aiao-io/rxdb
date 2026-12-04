@@ -83,7 +83,7 @@ readonly entityBaseModuleSpecifier?: string;
 
 Defined in: [generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
 
-Source module of the entity runtime base classes; @aiao/rxdb is used when unset.
+Source module of the entity runtime base classes; @aiao/rx is used when unset.
 
 ---
 

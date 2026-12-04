@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearDB } from '../clear-db';

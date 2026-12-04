@@ -1,5 +1,5 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
-import { encodeRxDBChangeEntityId, getEntityMetadata, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
+import { encodeRxDBChangeEntityId, getEntityMetadata, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';

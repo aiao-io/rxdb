@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "devtools",
     "debugging",
     "database",
@@ -63,7 +63,7 @@
     ]
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "vitest": "4.1.11"
   },
   "peerDependenciesMeta": {
@@ -72,7 +72,7 @@
     }
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-encrypted": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "vitest": "4.1.11"

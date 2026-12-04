@@ -79,7 +79,7 @@ if (this.#transaction_event_pending && isTransactionEvent(event) === false) {
 适配器 `transaction()` / `runInTransaction()` 的回调现在收到 `TransactionExecutor`，不再是裸 client：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const repo = executor.getRepository(Todo);

@@ -4,7 +4,7 @@ sidebar_label: 'IEntityStaticType⟨StaticTypes⟩'
 
 # IEntityStaticType`<StaticTypes>`
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L44)
+Defined in: [packages/rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L44)
 
 The static types of an entity
 
@@ -31,4 +31,4 @@ Actually attaching the "declared static types" to the class is done by the back-
 [ENTITY_STATIC_TYPES]?: StaticTypes;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.interface.ts#L45)
+Defined in: [packages/rx/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.interface.ts#L45)

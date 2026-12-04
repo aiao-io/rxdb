@@ -11,7 +11,7 @@ function buildOfflineWriteRepositoryRules(
 )[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/pushable-repository-rules.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/pushable-repository-rules.ts#L45)
+Defined in: [packages/rx/src/sync-contract/pushable-repository-rules.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/pushable-repository-rules.ts#L45)
 
 Builds the OR group for "repositories that are writable offline but have no changelog endpoint"; the shape is identical to [buildPushableRepositoryRules](buildPushableRepositoryRules.md).
 

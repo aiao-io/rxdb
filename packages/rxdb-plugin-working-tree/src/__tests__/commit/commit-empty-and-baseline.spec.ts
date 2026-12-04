@@ -23,8 +23,8 @@
  *    系统文案是固定的、由库给出，不由调用方传。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';

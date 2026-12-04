@@ -12,7 +12,7 @@
 
 ## Major（建议合入前修复）
 
-### 1. 多对多关系静默丢数据 — [relation-cache.ts:440](packages/rxdb/src/entity/relation-cache.ts#L440)（data-loss）
+### 1. 多对多关系静默丢数据 — [relation-cache.ts:440](packages/rx/src/entity/relation-cache.ts#L440)（data-loss）
 
 US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再重关联」：`owner.tags$.remove(tag)` 后、保存前 `tag.owners$.add(owner)`——`add()` 在 tag 侧缓存和 tag 侧待删集合里都找不到该中间表，进入 `#junction_for` 命中身份缓存里的活实例（`removed=false`）直接复用，但 **owner 侧的 `#remove_junction_set` 仍持有它**。下次保存时 `getNeedRemoveEntities` 把它删掉，而它没有修改、不会重新落库——关联行被删除且不重建，用户无任何报错。改动前这里总是 new 一个新实例（删旧插新，关联得以保留）。
 
@@ -61,7 +61,7 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 - [pull-cycle.ts:114](packages/rxdb-plugin-sync/src/pull-cycle.ts#L114)（nit）：`Math.max(...fetchedIds)` 在超大数组上有栈溢出风险，同包 `pull-batch.ts:418` 已专门规避过。
 - [scoped-sync.ts:225](packages/rxdb-plugin-sync/src/scoped-sync.ts#L225)：指纹规范化用 `localeCompare` 排序键，跨 locale/ICU 版本不稳定，指纹变了会触发整区快照重拉；应改为按码元比较。
 - [push-cycle.ts:96](packages/rxdb-plugin-sync/src/push-cycle.ts#L96)：只有复合外键构成的环不并组，互相引用的行可能拆进两批，这类环永远推不上去。
-- [entity-manager.ts:591](packages/rxdb/src/entity/entity-manager.ts#L591)：中间表解析为 QueryCache 时 `create() → mutations() → #mutations_query_cache → create()` 无限递归直到栈溢出（库级 QueryCache 配置下触发，报 RangeError 而非可读配置错误）。
+- [entity-manager.ts:591](packages/rx/src/entity/entity-manager.ts#L591)：中间表解析为 QueryCache 时 `create() → mutations() → #mutations_query_cache → create()` 无限递归直到栈溢出（库级 QueryCache 配置下触发，报 RangeError 而非可读配置错误）。
 
 ### supabase 适配器
 

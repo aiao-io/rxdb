@@ -4,7 +4,7 @@
 const ACTIVE_BRANCH_KEY: '*active*' = '*active*';
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L54)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L54)
 
 Sentinel value written into the `activeKey` column of the active branch.
 

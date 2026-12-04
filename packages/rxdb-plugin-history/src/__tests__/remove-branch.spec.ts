@@ -5,7 +5,7 @@ import {
   RxDBError,
   type RxDBSystemContribution,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { remove_branch } from '../remove-branch.js';
 import { VersionManager } from '../VersionManager.js';

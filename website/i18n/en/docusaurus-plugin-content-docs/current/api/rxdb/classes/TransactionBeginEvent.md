@@ -1,6 +1,6 @@
 # TransactionBeginEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L380)
+Defined in: [packages/rx/src/rxdb-events.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L380)
 
 Transaction begin event
 
@@ -12,7 +12,7 @@ Transaction begin event
 new TransactionBeginEvent(transactionId?): TransactionBeginEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L391)
+Defined in: [packages/rx/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L391)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ dispatchers not yet upgraded (and deployments with a single dispatcher) behave u
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L391)
+Defined in: [packages/rx/src/rxdb-events.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L391)
 
 The identity of this transaction
 
@@ -50,4 +50,4 @@ The identity of this transaction
 type: 'TRANSACTION_BEGIN' = TRANSACTION_BEGIN;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L381)
+Defined in: [packages/rx/src/rxdb-events.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L381)

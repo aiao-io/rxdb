@@ -38,7 +38,7 @@ describe('RCG-003 空结果必须 fail-closed', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity } from '@aiao/rxdb';
+        import { Entity } from '@aiao/rx';
         @Entity({ name: 'User', properties: [] })
         class User {}
       `,

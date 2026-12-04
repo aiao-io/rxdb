@@ -9,7 +9,7 @@
  * 随 US-025 阶段 E 从核心的 `metadata-transition.spec.ts` 搬来：断言的是基类**自己**
  * 声明了什么，而基类现在住在本包，核心已不认识 `TreeRepository` 与 `features.tree`。
  */
-import { Entity, getEntityMetadata } from '@aiao/rxdb';
+import { Entity, getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
 

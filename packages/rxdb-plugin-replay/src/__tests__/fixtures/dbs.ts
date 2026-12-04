@@ -6,7 +6,7 @@
  * 这样 node 测试走的就是插件真实的懒建库路径，而不是一个替身。
  */
 
-import { RxDB, SyncType, type EntityType } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 
 let counter = 0;

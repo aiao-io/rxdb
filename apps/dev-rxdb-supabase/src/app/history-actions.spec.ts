@@ -1,4 +1,4 @@
-import type { HistoryItem, HistoryScopeAPI } from '@aiao/rxdb';
+import type { HistoryItem, HistoryScopeAPI } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of } from 'rxjs';

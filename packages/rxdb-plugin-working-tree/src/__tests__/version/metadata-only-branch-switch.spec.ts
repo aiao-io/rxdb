@@ -47,7 +47,7 @@
  *    判成可续用。
  */
 
-import type { BranchMaterializationPagePayload, EntityManager, TransactionExecutor } from '@aiao/rxdb';
+import type { BranchMaterializationPagePayload, EntityManager, TransactionExecutor } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
   branchMaterializationPageFingerprint,
@@ -55,7 +55,7 @@ import {
   RxDBBranch,
   RxDBError,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

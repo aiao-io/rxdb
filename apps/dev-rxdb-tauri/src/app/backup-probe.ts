@@ -14,7 +14,7 @@
  * @module backup-probe
  */
 
-import type { RxDB, RxDBBackupResult, RxDBBackupScope, RxDBRestoreResult } from '@aiao/rxdb';
+import type { RxDB, RxDBBackupResult, RxDBBackupScope, RxDBRestoreResult } from '@aiao/rx';
 
 /**
  * 探针模式；字面量与 `selfcheck.rs` 的 `BackupProbeMode`（serde `camelCase`）逐字对应。

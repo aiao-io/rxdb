@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * Comment — 跨 collection 聚合搜索的第二种实体；`content` / `authorName`

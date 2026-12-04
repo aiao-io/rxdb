@@ -1,6 +1,6 @@
 # OnDeleteAction
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L70)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L70)
 
 Foreign key constraint action enumeration
 Defines the cascade behavior of SQLite foreign key constraints
@@ -20,7 +20,7 @@ https://www.sqlite.org/foreignkeys.html
 CASCADE: 'CASCADE';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L92)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L92)
 
 Cascade delete
 When a parent table row is deleted, automatically delete all child table rows referencing it
@@ -40,7 +40,7 @@ Deleting a user automatically deletes all of their orders
 NO_ACTION: 'NO ACTION';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L77)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L77)
 
 Take no action (default)
 When a parent table row is deleted, do nothing to child table rows
@@ -60,7 +60,7 @@ If references exist, the delete fails (foreign key constraint violation)
 RESTRICT: 'RESTRICT';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L84)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L84)
 
 Restrict the delete
 If child table references exist, prevent deleting the parent table row
@@ -74,7 +74,7 @@ Behavior is similar to NO_ACTION, but the check happens earlier
 SET_DEFAULT: 'SET DEFAULT';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L108)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L108)
 
 Set to default value
 When a parent table row is deleted, set the child table's foreign key fields to their default values
@@ -94,7 +94,7 @@ When a department is deleted, set employees' department_id to the default depart
 SET_NULL: 'SET NULL';
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L100)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L100)
 
 Set to NULL
 When a parent table row is deleted, set the child table's foreign key fields to NULL

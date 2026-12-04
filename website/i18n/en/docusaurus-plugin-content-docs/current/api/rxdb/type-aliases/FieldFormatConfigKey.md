@@ -16,7 +16,7 @@ type FieldFormatConfigKey =
   | 'unit';
 ```
 
-Defined in: [packages/rxdb/src/entity/metadata-validate.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/metadata-validate.ts#L121)
+Defined in: [packages/rx/src/entity/metadata-validate.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L121)
 
 The full set of `format` config keys (excluding `kind` itself).
 

@@ -30,7 +30,7 @@ INVEST 检查清单:
 ## 问题现状
 
 这不是「校验写漏了一条」。**写路径的同一类病灶早已被修过**，`RxDBMissingPrimaryAdapterError`
-的类注释就是那次修复的墓志铭（[primary-adapter.ts](../../../packages/rxdb/src/entity/primary-adapter.ts)）：
+的类注释就是那次修复的墓志铭（[primary-adapter.ts](../../../packages/rx/src/entity/primary-adapter.ts)）：
 
 > 这条错误替代的是「永远不 settle 的 Promise」：主端的适配器流永不发射时，
 > `firstValueFrom` 会静默挂起，调用方既没有结果也没有错误可查。
@@ -50,7 +50,7 @@ sync: {
 }
 ```
 
-而 `RxDB.init()` **从不读实体级的 `sync`**，只读库级的（[RxDB.ts](../../../packages/rxdb/src/RxDB.ts)）：
+而 `RxDB.init()` **从不读实体级的 `sync`**，只读库级的（[RxDB.ts](../../../packages/rx/src/RxDB.ts)）：
 
 ```ts
 const { local, remote } = this.#config.sync || {};
@@ -62,7 +62,7 @@ if (remote) this.#remote_adapter_sub.next(remote.adapter);
 而 `RxDB.remoteAdapter$` 的管道里有 `filter(Boolean)`——空串被吞掉，**这条流一次都不发射**。
 
 `Repository` 为 QueryCache 实体构造主仓储流时用的正是它
-（`Repository.#createQueryCachePrimary`，[Repository.ts](../../../packages/rxdb/src/repository/Repository.ts)）：
+（`Repository.#createQueryCachePrimary`，[Repository.ts](../../../packages/rx/src/repository/Repository.ts)）：
 
 ```ts
 return combineLatest([this.rxdb.localAdapter$, this.rxdb.remoteAdapter$]).pipe(
@@ -76,7 +76,7 @@ return combineLatest([this.rxdb.localAdapter$, this.rxdb.remoteAdapter$]).pipe(
 
 ### 为什么现有校验接不住
 
-[metadata-validate.ts](../../../packages/rxdb/src/entity/metadata-validate.ts) 里与 QueryCache
+[metadata-validate.ts](../../../packages/rx/src/entity/metadata-validate.ts) 里与 QueryCache
 有关的校验入口是 `validateSyncStrategy`。其中 `unsupportedRepositorySyncType` 只拦「仓储撑不住某种同步策略」
 （例如树仓储 + QueryCache，US-020 AC#8）：哪种仓储不支持哪种策略由仓储自己经
 `IRepositoryConfig.unsupportedSyncTypes` 声明，核心只把声明翻成违规。**适配器在不在**不在它的判据里，
@@ -149,7 +149,7 @@ return combineLatest([this.rxdb.localAdapter$, this.rxdb.remoteAdapter$]).pipe(
 | 5   | 对照：`SyncType.Full` / `Filter` / `None` 实体，以及合法的 remote-only、local-only 配置 | `connect()`                   | 一条都不被新规则判违规                                                                                       | ✅   |
 | 6   | 多个实体同时违规                                                                        | `connect()`                   | 违规按 `namespace/entity/field/rule` 稳定排序一次性列出（沿用 `compareViolations`），不是撞见第一条就抛      | ✅   |
 | 7   | [dev-rxdb-http](../../../apps/dev-rxdb-http/) 删掉库级 `sync.remote` 后                 | `pnpm nx serve dev-rxdb-http` | 错误确实抛出且可读（报错落在**控制台**、页面空白），**不再是无限加载态**——这是本故事的现场复验，不是单测替身 | ✅   |
-| 8   | 实现完成                                                                                | 跑核心包门禁                  | `@aiao/rxdb` 覆盖率不回退（≥ 90%）；`MetadataValidationRule` 的 baseline 记录保持一致                        | ✅   |
+| 8   | 实现完成                                                                                | 跑核心包门禁                  | `@aiao/rx` 覆盖率不回退（≥ 90%）；`MetadataValidationRule` 的 baseline 记录保持一致                          | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -172,17 +172,17 @@ AC#8 的后半句已按实测改写：`MetadataValidationRule` 是导出联合�
   **适配器实例**才能问「有没有 `upsertMany`」，配置期拿不到；本故事的判据是纯元数据，拿得到。
   两者的时机差异出自 US-020 D12 的同一条尺子，不是不一致。
 - `filter(Boolean)` 不能改成放行空串：US-212 之前的 `distinctUntilChanged` 顺序修复依赖它
-  （[RxDB.ts](../../../packages/rxdb/src/RxDB.ts) `localAdapter$` 的 `@remarks` 讲了断连复位成 `''` 的用法）。
+  （[RxDB.ts](../../../packages/rx/src/RxDB.ts) `localAdapter$` 的 `@remarks` 讲了断连复位成 `''` 的用法）。
   本故事**不动**这条流。
 
 ## 实现文件
 
-| 文件                                                                                                               | 说明                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [packages/rxdb/src/entity/metadata-validate.ts](../../../packages/rxdb/src/entity/metadata-validate.ts)            | `missingQueryCacheAdapterSides` + `validateSyncStrategy` 增判 + 新 `MetadataValidationRule` 成员 |
-| [metadata-validate.spec.ts](../../../packages/rxdb/src/__tests__/entity/metadata-validate.spec.ts)                 | AC#1～5 的规则级用例                                                                             |
-| [entity-manager.querycache.spec.ts](../../../packages/rxdb/src/__tests__/entity/entity-manager.querycache.spec.ts) | AC#1～6 走 `rxdb.init()` 的入口级用例                                                            |
-| [apps/dev-rxdb-http/src/app/setup_rxdb_http.ts](../../../apps/dev-rxdb-http/src/app/setup_rxdb_http.ts)            | 注释改口径：这条静默悬挂已修，漏配现在是配置期抛错                                               |
+| 文件                                                                                                             | 说明                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [packages/rx/src/entity/metadata-validate.ts](../../../packages/rx/src/entity/metadata-validate.ts)              | `missingQueryCacheAdapterSides` + `validateSyncStrategy` 增判 + 新 `MetadataValidationRule` 成员 |
+| [metadata-validate.spec.ts](../../../packages/rx/src/__tests__/entity/metadata-validate.spec.ts)                 | AC#1～5 的规则级用例                                                                             |
+| [entity-manager.querycache.spec.ts](../../../packages/rx/src/__tests__/entity/entity-manager.querycache.spec.ts) | AC#1～6 走 `rxdb.init()` 的入口级用例                                                            |
+| [apps/dev-rxdb-http/src/app/setup_rxdb_http.ts](../../../apps/dev-rxdb-http/src/app/setup_rxdb_http.ts)          | 注释改口径：这条静默悬挂已修，漏配现在是配置期抛错                                               |
 
 ## References
 

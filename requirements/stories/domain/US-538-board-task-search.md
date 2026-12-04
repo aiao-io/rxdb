@@ -98,7 +98,7 @@ tags: [domain, board, search]
 **失败的三种来源要分开。** 插件未安装时 `db.getPlugins('search')` 为空；adapter 不支持在安装期同步抛
 `SearchUnsupportedAdapterError`，可先用公开的 `lookupSearchBackendDescriptor` 预检——这两种禁用入口。
 插件安装失败（如已有库的可搜索字段集变化抛 `SearchSchemaMismatchError`）会让 `plugin.ready` reject，
-宿主 [`awaitPluginInstalls`](../../../packages/rxdb/src/rxdb.plugin-lifecycle.ts) 随即抛出，整个 `db.connect()` 失败——
+宿主 [`awaitPluginInstalls`](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 随即抛出，整个 `db.connect()` 失败——
 这属于应用的连接失败页，不在搜索框局部重试；可搜索字段随首版 schema 定稿（US-536）正是为了不在升级时触发它。
 查询执行失败经句柄 `error$` 给出 `SearchExecutionError`，可 `retry()`。
 

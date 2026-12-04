@@ -7,7 +7,7 @@
  * 任何「按 runtime 分叉」的实现都会在这里变红。
  */
 
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RXDB_EVENT_TYPES } from '../../connector-events.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../../connector-types.js';

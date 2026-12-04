@@ -6,7 +6,7 @@
  * @module @aiao/rxdb-test/testing/clear-entity-records
  */
 
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 /**

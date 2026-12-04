@@ -3,7 +3,7 @@
  *
  * 探针只用 Web Streams，不碰 DOM；happy-dom 自带的 `WritableStream` 缺 `getWriter()`，换成 Node 的实现。
  */
-import type { RxDBBackupResult, RxDBRestoreResult } from '@aiao/rxdb';
+import type { RxDBBackupResult, RxDBRestoreResult } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ARCHIVE_CHUNK_BYTES,

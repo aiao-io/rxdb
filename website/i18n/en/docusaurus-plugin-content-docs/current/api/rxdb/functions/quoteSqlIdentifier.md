@@ -4,7 +4,7 @@
 function quoteSqlIdentifier(identifier): string;
 ```
 
-Defined in: [packages/rxdb/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sql-literal.ts#L43)
+Defined in: [packages/rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sql-literal.ts#L43)
 
 Wraps an identifier (table name, column name) in double quotes.
 

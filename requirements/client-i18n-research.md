@@ -1,4 +1,4 @@
-# 客户端国际化 / 本地化研究（@aiao/rxdb 场景）
+# 客户端国际化 / 本地化研究（@aiao/rx 场景）
 
 本文保留消息引擎选型与状态存储的比较依据。当前范围、共享 locale 算法、前置与 AC
 统一由 [US-911](stories/future/US-911-client-i18n.md) 定义；数据翻译由 [US-910](stories/future/US-910-data-i18n.md) 消费其接口。
@@ -37,7 +37,7 @@ UI 默认语言与实体默认内容语言可以不同。共享算法不要求�
 ### 2.3 可复用的 rxdb 既有能力
 
 - 三端已有响应式查询与 [usePersistedState / PersistedStateRegistry](../packages/utils/src/@browser/persisted-state.ts)；本次已比较其通知与持久化边界。
-- [`RxDBTabsGateway`](../packages/rxdb/src/RxDB.ts) 只覆盖同源 BroadcastChannel 可达范围，不能推导跨进程或任意无日志实体都收到变化。
+- [`RxDBTabsGateway`](../packages/rx/src/RxDB.ts) 只覆盖同源 BroadcastChannel 可达范围，不能推导跨进程或任意无日志实体都收到变化。
 - QueryCache 分发由 US-212 / US-023 / US-216 承接，可供远端目录使用；不解决设备偏好的历史隔离。
 - DevTools 扩展点见 US-902，目录诊断面板另按 US-911 阶段 D 验收。
 

@@ -37,7 +37,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
 ```
 
 ### wasm 打包
@@ -83,7 +83,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramRuntime(wx);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -128,7 +128,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -181,7 +181,7 @@ i64 返回值的构造器取回）、Worker 里的 `crypto.getRandomValues`、�
   `"compileOptions": { "transpile": { "script": { "ignore": ["workers/**"] } } }`，否则 IDE 会给 Worker 换进跑不起来的 core-js。
 - 文本副本是给开发者工具模拟器的：它把代码包文件当 UTF-8 文本读，二进制被改写；wasm 运行时按锁定版本的指纹先读
   `.wasm`、对不上再读副本，都对不上就抛错。
-- 模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rxdb`、adapter 主入口、rxjs）
+- 模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rx`、adapter 主入口、rxjs）
   必须留在动态 `import()` 的 chunk 里，在引导之后才求值；打包器把它们并进页面静态 `require` 的公共 chunk 时就会出问题
   （Taro 的 `manualChunks` 正是如此，需要懒加载分包的插件处理）。
 - 开发者工具的「真机调试」用 Boatman（JS 写的 JS 解释器）跑逻辑层，它有两处偏差：标签语句（`label: {…}`）内部的
@@ -200,7 +200,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();

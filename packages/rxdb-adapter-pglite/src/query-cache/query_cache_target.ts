@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata, type RxDB } from '@aiao/rx';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 

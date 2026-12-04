@@ -1,6 +1,6 @@
 # QueryCache 读引擎拆包
 
-`SyncType.QueryCache` 的读引擎从 `@aiao/rxdb` 搬进 `@aiao/rxdb-plugin-querycache`，离线写的**出站队列**同期搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：用到该同步策略的应用必须装齐三个插件包并注册，否则 `connect()` 会直接抛错。
+`SyncType.QueryCache` 的读引擎从 `@aiao/rx` 搬进 `@aiao/rxdb-plugin-querycache`，离线写的**出站队列**同期搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：用到该同步策略的应用必须装齐三个插件包并注册，否则 `connect()` 会直接抛错。
 
 没有 `SyncType.QueryCache` 实体的应用不受影响，升级即可——core 因此少掉约 1,500 行只有少数应用用得上的读路径。
 
@@ -21,7 +21,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-quer
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
+ import { RxDB, SyncType } from '@aiao/rx';
 +import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 +import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 +import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
@@ -57,10 +57,10 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 
 ### 3. 直接实例化 `QueryCacheRepository` 的代码
 
-`QueryCacheRepository` 从 `@aiao/rxdb` 的公开面移除，改名为插件包的 `QueryCacheEngine`：
+`QueryCacheRepository` 从 `@aiao/rx` 的公开面移除，改名为插件包的 `QueryCacheEngine`：
 
 ```diff
--import { QueryCacheRepository } from '@aiao/rxdb';
+-import { QueryCacheRepository } from '@aiao/rx';
 +import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
 
 -const repo = new QueryCacheRepository('Product', remoteAdapter, localAdapter);
@@ -71,7 +71,7 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 
 ## 留在 core 的东西
 
-搬走的是**消费者**，不是契约。下列符号仍从 `@aiao/rxdb` 导出，适配器作者与出站写回路径继续用它们，import 路径不用改：
+搬走的是**消费者**，不是契约。下列符号仍从 `@aiao/rx` 导出，适配器作者与出站写回路径继续用它们，import 路径不用改：
 
 | 符号                                                       | 用途                   |
 | ---------------------------------------------------------- | ---------------------- |
@@ -88,7 +88,7 @@ Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQu
 core 新增了一个**策略轴运行期槽位**，用来接住读引擎：
 
 ```typescript
-import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rxdb';
+import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rx';
 
 rxdb.queryCacheEngine(factory, scope); // 带纪元作用域注册，断连时随之撤销
 rxdb.getQueryCacheEngine(); // 读槽位，未装插件时为 undefined

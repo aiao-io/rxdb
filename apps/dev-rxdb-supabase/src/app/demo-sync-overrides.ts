@@ -1,4 +1,4 @@
-import { SyncType, type EntitySyncOverride } from '@aiao/rxdb';
+import { SyncType, type EntitySyncOverride } from '@aiao/rx';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
 import { catalogSyncRule } from './catalog/catalog-sync-rule';
 import { ORDER_ENTITIES } from './orders/order-entities';

@@ -73,7 +73,7 @@
 - **rxdb:** 新增 `ENTITY_BOOKKEEPING_FIELDS`（`remoteId` / `createdAt` / `updatedAt`）；工作树插件的 `UNTRACKED_BOOKKEEPING_FIELDS` 改为引用它，对比与覆盖判定同样不把这些字段算作差异（US-312）
 - **rxdb-plugin-working-tree:** 只读检出位 `rxdb.workingTree.checkouts`：不切换分支、不动工作树，以只读方式打开另一条分支或当前分支上一个可达提交的完整数据。快照库与主库同一种后端、独立库名，用第二个只读实例浏览；`open()` / `attach()` / `list()` / `prune()`，会话归属与持久归属，排他 Web Lock；既有库连接期判定出孤儿时在连上之后回收；插件选项 `worktrees: { adapter, plugins? }`（US-313）
 - **rxdb-plugin-working-tree-angular / -react / -vue:** `useWorktrees()`，三端同名同 API；打开的视图把 `view.rxdb` 交给各端现成的 Provider（US-313）
-- **rxdb:** `cloneEntityClasses()` 从 `@aiao/rxdb/testing` 提为主入口公开 API；新增 `RxDBOptions.readOnly` 与 `RxDBReadOnlyError`；适配器新增可选的快照原语（`readWorktreeSnapshotPage` / `importWorktreeSnapshot` / `adoptWorktreeEncryption` / `sealWorktreeReadOnly`）与删库能力（`dropStorage()` / `canDropStorage()`）（US-313）
+- **rxdb:** `cloneEntityClasses()` 从 `@aiao/rx/testing` 提为主入口公开 API；新增 `RxDBOptions.readOnly` 与 `RxDBReadOnlyError`；适配器新增可选的快照原语（`readWorktreeSnapshotPage` / `importWorktreeSnapshot` / `adoptWorktreeEncryption` / `sealWorktreeReadOnly`）与删库能力（`dropStorage()` / `canDropStorage()`）（US-313）
 - **rxdb-adapter-pglite / -sqlite / -sqlite-wasm / -sqliteai / -wa-sqlite / -electron:** 实现快照原语与 `dropStorage()`；Electron 桌面线协议新增 `drop` 请求，老宿主在任何副作用之前就拒绝不认识的请求，协议版本不变（US-313）
 - **rxdb-model / -angular / -react / -vue:** `deriveEntityCapabilities` 认实例侧的 `readOnly`：只读实例上实体列表不出新建、编辑与删除（US-313）
 - **rxdb-plugin-working-tree:** 从提交建分支 `rxdb.workingTree.createBranchFromCommit(branchId, commitId)`：新分支的 HEAD 就是当前分支历史里的那个提交（与源分支共享之前的历史），工作树为空，切过去读到那次 `commit()` 刚完成时的数据；只建不切。`checkBranchFromCommit(commitId)` 先判建不建得了，被拒三种走返回值（`unreachable_target` / `fork_point_unknown` / `history_rewritten`）。分叉点在提交时同一事务记进新的系统表 `rxdb_commit_fork_point`，既有库连接时补建，补建之前的提交不能拿来建分支（US-314）
@@ -187,7 +187,7 @@
 - **rxdb-model:** JSON 值里自有的 `__proto__` 键在表单克隆、快照与提交中保留；宿主传入的 ±Infinity 与超出安全范围的整数被表单校验拒绝；布尔字段把数字 `1` 解码为 `true`；系统剪贴板粘贴拒收非有限数与超出安全范围的整数；单元格编辑器在原值为 `null` 时不再改用编辑上下文里的值；`parseYmdToLocalDate` 遇到不存在的日期返回 `null`。
 - **rxdb-model-vue:** headless 表单与详情撤下 `mode` 后恢复默认的 `edit`，与 Angular / React 一致。
 - **utils:** `numberStep` 按十进制计算，已对齐的小数不再多进一步（`numberStep(0.28, 0.01)` 得 `0.28`）；`canBeDate` 遇到 bigint、Symbol 或无法转换的对象返回 `false`，不再抛错（行为收窄：数组、带 `valueOf` 的普通对象、函数这类声明之外的值原来碰巧返回 `true`，现在一律 `false`）；`once` 与 `throttle` 在回调同步重入时不再多执行；`parseChineseNumber` 把显式写出的零当真（`零万`、`0亿` 得 0）；`urlJoin` 不再改写查询串与锚点里的内容：`.` / `..`、末尾的 `/`、值里的 `/&` `/#` 与字面的 `?` 一律原样保留（此前 `?next=/a/&b` 得 `?next=/a&b`、`?r=/s?q=1` 得 `?r=/s&q=1`、`#/route/` 丢掉末尾的 `/`），多段查询串只把各片段开头的 `?` 改以 `&` 接上。
-- **rxdb-client-generator:** 实体元数据里的枚举按绑定符号解析，同名局部对象或别的模块的同名枚举不再被静默换成核心值，`PropertyType` 等的别名导入可用；枚举或实体装饰器所在的 import 解析不到时（`@aiao/rxdb` 没装、或从该文件的 tsconfig 解析不到），报错点明解析失败的模块说明符与所在文件；保留的 getter 若引用 getter 之外的模块绑定，生成前报错并点名绑定（此前生成成功、读取时才抛 `ReferenceError`）；实体名与 `EntityBase`、`ENTITY_STATIC_TYPES` 或所继承的基类同名时生成前报撞名；split 模式下实体名含 `$` 或 Unicode 时补上对端 keyValue 接口的导入，空 schema 的 keyValue 统一声明为核心 `KeyValue` 并导入；实体 glob 改用 glob 自身的解析，支持 `@(…)` / `+(…)` / `!(…)`，不成对的 `[` 按字面文件名处理，Vite watch 根同一口径。
+- **rxdb-client-generator:** 实体元数据里的枚举按绑定符号解析，同名局部对象或别的模块的同名枚举不再被静默换成核心值，`PropertyType` 等的别名导入可用；枚举或实体装饰器所在的 import 解析不到时（`@aiao/rx` 没装、或从该文件的 tsconfig 解析不到），报错点明解析失败的模块说明符与所在文件；保留的 getter 若引用 getter 之外的模块绑定，生成前报错并点名绑定（此前生成成功、读取时才抛 `ReferenceError`）；实体名与 `EntityBase`、`ENTITY_STATIC_TYPES` 或所继承的基类同名时生成前报撞名；split 模式下实体名含 `$` 或 Unicode 时补上对端 keyValue 接口的导入，空 schema 的 keyValue 统一声明为核心 `KeyValue` 并导入；实体 glob 改用 glob 自身的解析，支持 `@(…)` / `+(…)` / `!(…)`，不成对的 `[` 按字面文件名处理，Vite watch 根同一口径。
 - **rxdb-admin:** `aqua` 归为深色主题；命令面板注销来源时中止它的请求，迟到结果与失败不会进入同名新来源，旧注销函数不再误删新来源；`destroy()` 关闭命令面板并取消搜索；mac 上快捷键冲突按 Command 计算；带路由的父菜单的子页面也能在命令面板里搜到。
 - **rxdb-admin-angular / -react / -vue:** 命令面板忽略输入法组合中的回车（含 Safari 确认候选时的 `keyCode 229`）；React、Vue 的模态对话框在同一轮关闭再重开时不再丢掉打开请求；Vue、Angular 在当前页面不在菜单里时，页面一级标题会随语言切换。
 - **rxdb-devtools-extension:** 同源导航的旧权限查询不再覆盖刚成功的授权，面板不会重新要求授权。
@@ -208,7 +208,7 @@
 - **rxdb:** 系统表结构从 3 升到 7（4～6 来自工作树与提交历史，7 来自 Supabase 推送回执）。用 0.0.28 打开过的库，0.0.26 及更早的客户端会拒绝打开（`UnsupportedRxDBSystemVersionError`），所有客户端须一起升级，没有降级路径。在本机开过工作树提交能力、又早于工作树拆包的开发库，删库重建，不要带着它升级。→ [v1](https://rxdb.aiao.io/docs/migration/v1)
 - **rxdb-adapter-supabase:** 推送本地修改改走普通 `UPDATE`（`rxdb_mutations` 新参数 `p_updates`），推送路径改为逐实体回执（`RemoteMergeResult` 改形状）；须先升级参考 SQL，再升级客户端。→ [supabase-update-push](https://rxdb.aiao.io/docs/migration/supabase-update-push)、[supabase-push-receipts](https://rxdb.aiao.io/docs/migration/supabase-push-receipts)
 - **rxdb:** 工作树与提交历史拆成 `@aiao/rxdb-plugin-working-tree`，树结构拆成 `@aiao/rxdb-plugin-tree`（三框架 hook 随 `-angular` / `-react` / `-vue` 子包）；不涉及数据迁移，要改依赖、import 与 `use()`。→ [working-tree-split](https://rxdb.aiao.io/docs/migration/working-tree-split)、[tree-split](https://rxdb.aiao.io/docs/migration/tree-split)
-- **rxdb / rxdb-plugin-querycache:** 接口成员与函数参数的九项变化（`SwitchBranchOptions.prepare` 必填、SQL 生成函数的 `branchId` 必填、`getEntityMutations` 入参改 camelCase、`@aiao/rxdb` 改放 `peerDependencies` 等），逐项见 [v1「0.0.28」](https://rxdb.aiao.io/docs/migration/v1)
+- **rxdb / rxdb-plugin-querycache:** 接口成员与函数参数的九项变化（`SwitchBranchOptions.prepare` 必填、SQL 生成函数的 `branchId` 必填、`getEntityMutations` 入参改 camelCase、`@aiao/rx` 改放 `peerDependencies` 等），逐项见 [v1「0.0.28」](https://rxdb.aiao.io/docs/migration/v1)
 - **aiao:** `@aiao/*` 包间 peer 依赖统一为 `workspace:^`（发布时改写为 `^0.0.28`），替换此前混用的 `*` / `workspace:*` / `^0.0.26` 写法（US-602 A2）
 
 ### 🩹 Fixes
@@ -223,7 +223,7 @@
 
 相对 0.0.25 共七组破坏性变更，均附迁移指南：
 
-- **rxdb / rxdb-adapter-sqlite-core:** 删除跨 realm writer lease。`@aiao/rxdb` 移除 16 个导出（`RxDBWriterLeaseError` 等常量、函数、类型），`@aiao/rxdb-adapter-sqlite-core/testing` 移除 `rowsAffectedConformanceSuite`，`RxDBAdapterLocalBase.startWriterLease()` 移除。PGlite 遗留的 `rxdb.rxdb_upgrade_guard` / `rxdb.rxdb_writer_lease` 表可保留。→ [writer-lease-removal](https://rxdb.aiao.io/docs/migration/writer-lease-removal) ([#10](https://github.com/aiao-io/rxdb/pull/10))
+- **rxdb / rxdb-adapter-sqlite-core:** 删除跨 realm writer lease。`@aiao/rx` 移除 16 个导出（`RxDBWriterLeaseError` 等常量、函数、类型），`@aiao/rxdb-adapter-sqlite-core/testing` 移除 `rowsAffectedConformanceSuite`，`RxDBAdapterLocalBase.startWriterLease()` 移除。PGlite 遗留的 `rxdb.rxdb_upgrade_guard` / `rxdb.rxdb_writer_lease` 表可保留。→ [writer-lease-removal](https://rxdb.aiao.io/docs/migration/writer-lease-removal) ([#10](https://github.com/aiao-io/rxdb/pull/10))
 - **rxdb:** 删除孤立类型 `RemoteSyncOptions`；冲突解决改用 `PullOptions.conflictResolver` / `PullRepositoryOptions.conflictResolver`。→ [remote-sync-options](https://rxdb.aiao.io/docs/migration/remote-sync-options) ([#52](https://github.com/aiao-io/rxdb/pull/52))
 - **rxdb:** 历史、同步、QueryCache 子系统外移到 `@aiao/rxdb-plugin-history` / `@aiao/rxdb-plugin-sync` / `@aiao/rxdb-plugin-querycache`，核心包 13 个导出随之迁出；`QueryCacheRepository` 更名为 `QueryCacheEngine`。→ [history-sync-plugins](https://rxdb.aiao.io/docs/migration/history-sync-plugins)、[querycache-plugin](https://rxdb.aiao.io/docs/migration/querycache-plugin) ([#61](https://github.com/aiao-io/rxdb/pull/61))
 - **rxdb-adapter-desktop:** 拆分为 `@aiao/rxdb-adapter-electron` 与 `@aiao/rxdb-adapter-tauri`，import 路径与适配器注册名随之变更，数据文件与线协议不变；旧包 `@aiao/rxdb-adapter-desktop` 停在 0.0.25，不标记 deprecated。→ [desktop-split](https://rxdb.aiao.io/docs/migration/desktop-split) ([#29](https://github.com/aiao-io/rxdb/pull/29))
@@ -265,7 +265,7 @@
 
 ### 🩹 Fixes
 
-- **rxdb:** 修正 0.0.25 已发布的 `@aiao/rxdb` 中 `RXDB_VERSION` 误报为 `"0.0.24"` 的问题；0.0.26 起与包版本一致
+- **rxdb:** 修正 0.0.25 已发布的 `@aiao/rx` 中 `RXDB_VERSION` 误报为 `"0.0.24"` 的问题；0.0.26 起与包版本一致
 - **rxdb-devtools:** US-908 传输取消时 `cancel()` 等待在途写入排空；Electron 应用在 `pagehide` 时调用 `dispose()` 释放桌面文件会话 ([#53](https://github.com/aiao-io/rxdb/pull/53))
 - **aiao:** 修复错误，添加用户故事 ([#17](https://github.com/aiao-io/rxdb/pull/17))
 - **aiao:** 修复 ci bug ([2bc4f6a2](https://github.com/aiao-io/rxdb/commit/2bc4f6a2))

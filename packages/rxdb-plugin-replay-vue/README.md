@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-vue vue rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-vue vue rxjs
 ```
 
 ## 用法

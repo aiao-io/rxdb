@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rxdb';
+import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rx';
 import { isGeneratedComputedProperty } from '../generators/entity-properties.js';
 import type { RepositoryGeneratorSymbols } from '../generators/RepositoryGenerator.interface.js';
 import type { RxDBClientGenerator } from './RxDBClientGenerator.js';
@@ -247,7 +247,7 @@ const addRxDBInterfaceSymbols = (table: GeneratedSymbolTable, metadataSet: Reado
     table.add({
       entity: first.name,
       kind: 'RxDB interface member',
-      scope: 'module:@aiao/rxdb:RxDB',
+      scope: 'module:@aiao/rx:RxDB',
       source,
       symbol
     });

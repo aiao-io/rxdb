@@ -4,7 +4,7 @@
 const SWITCH_BRANCH_COMMIT: 'SWITCH_BRANCH_COMMIT';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L71)
+Defined in: [packages/rx/src/rxdb-events.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L71)
 
 The branch switch was committed.
 

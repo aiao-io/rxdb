@@ -13,7 +13,7 @@ import {
   isManualOrderEntity,
   type ISortableEntity,
   type SortOrderKey
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';

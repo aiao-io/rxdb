@@ -3,7 +3,7 @@
  * 提供树形结构的查询功能（邻接表模型）
  */
 
-import { assertOptionalNonNegativeSafeInteger, type EntityType, type RuleGroup, type RxDBEntityId } from '@aiao/rxdb';
+import { assertOptionalNonNegativeSafeInteger, type EntityType, type RuleGroup, type RxDBEntityId } from '@aiao/rx';
 import type { FindTreeOptions, ITreeRepository } from '@aiao/rxdb-plugin-tree';
 import { chunk_values, select_all_pages, SUPABASE_PAGE_SIZE } from './pagination.js';
 import { assert_postgrest_ok } from './postgrest-error.js';

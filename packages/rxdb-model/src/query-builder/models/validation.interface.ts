@@ -1,4 +1,4 @@
-import type { OperatorName } from '@aiao/rxdb';
+import type { OperatorName } from '@aiao/rx';
 import { modelText } from '../../i18n.js';
 import type { PropertyType } from './query-builder-state.js';
 

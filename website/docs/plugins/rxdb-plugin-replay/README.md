@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-replay
 
-`@aiao/rxdb-plugin-replay` 给 `@aiao/rxdb` 加上**会话录制与回放**。它用 [rrweb](https://github.com/rrweb-io/rrweb) 录下页面 DOM 的变化，把事件写进一个**独立的录制库**；回放时，时间轴上会标出工作树的每次提交，点一下标记就能把工作树恢复到那次提交。
+`@aiao/rxdb-plugin-replay` 给 `@aiao/rx` 加上**会话录制与回放**。它用 [rrweb](https://github.com/rrweb-io/rrweb) 录下页面 DOM 的变化，把事件写进一个**独立的录制库**；回放时，时间轴上会标出工作树的每次提交，点一下标记就能把工作树恢复到那次提交。
 
 用途是复现问题：用户操作出错时，把那段录像连同当时的数据状态一起拿回来。
 
@@ -33,7 +33,7 @@ npm install @aiao/rxdb-plugin-replay-vue
 插件只有一个必填选项：录制库工厂 `createRecordingDb`。它收到录制实体，返回**另一个 RxDB**（是否已 `init()` 都可以）。不要返回被录的应用库。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 

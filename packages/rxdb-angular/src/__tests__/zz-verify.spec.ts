@@ -9,7 +9,7 @@
  * 这里逐条改成**会失败**的断言，固定的正是当时被打印出来、后来才修掉的行为：
  * 错误态不算空、非 Error 载荷归一化成 Error、同键复用同一 signal、跨注入器读盘。
  */
-import { ENTITY_STATIC_TYPES, EntityType, RxDB, type FindByCursorOptions, type UUID } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, EntityType, RxDB, type FindByCursorOptions, type UUID } from '@aiao/rx';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';

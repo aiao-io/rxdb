@@ -8,8 +8,8 @@
  * {@link WorktreeConformanceSecret} 覆盖加密列的信封直通。
  */
 
-import type { EntityType, RelationEntitiesObservable } from '@aiao/rxdb';
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import type { EntityType, RelationEntitiesObservable } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /** 各种列类型都有一列的业务表。 */
 @Entity({

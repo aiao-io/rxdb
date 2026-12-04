@@ -2,7 +2,7 @@
  * @fileoverview 工作树插件的选项：只读检出位的快照库建在哪（US-313）。
  */
 
-import type { AdapterFactory, Plugin } from '@aiao/rxdb';
+import type { AdapterFactory, Plugin } from '@aiao/rx';
 
 /**
  * 给快照实例造本地适配器：形状与 `rxdb.adapter()` 的工厂相同。

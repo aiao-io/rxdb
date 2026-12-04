@@ -8,8 +8,8 @@
  * 改过就只能拒绝，否则新分支会带着一份与那个提交对不上的数据。
  */
 
-import type { EntityManager, TransactionExecutor } from '@aiao/rxdb';
-import { RxDBBranch, RxDBChange, RxDBError } from '@aiao/rxdb';
+import type { EntityManager, TransactionExecutor } from '@aiao/rx';
+import { RxDBBranch, RxDBChange, RxDBError } from '@aiao/rx';
 import { find_branch_path_to_root, forkPointOf, get_branch_max_change } from '@aiao/rxdb-plugin-history';
 import { CommitForkPoint } from './commit-fork-point.entity.js';
 

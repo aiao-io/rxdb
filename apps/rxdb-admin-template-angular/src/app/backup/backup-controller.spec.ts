@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';

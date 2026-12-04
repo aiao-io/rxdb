@@ -1,4 +1,4 @@
-import { transitionMetadata, WorktreeTableSet, type EntityMetadata } from '@aiao/rxdb';
+import { transitionMetadata, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { find_by_row_ids_sql } from '../../query/find_by_row_ids_sql.js';
 import { generate_sql } from '../../query/query_sql.js';

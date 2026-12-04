@@ -7,7 +7,7 @@
  * 每个路径留一条永不关闭的连接兜住数据。代价是页面一关全都没了，所以强杀恢复用例在这里整组跳过，
  * 由四个真实 adapter 的持久化存储负责。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { Oo1ClientBase, type Oo1ClientLoadOptions } from '../../Oo1ClientBase.js';
 import { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';

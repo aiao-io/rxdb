@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';

@@ -1,6 +1,6 @@
 # UnsupportedRxDBSystemVersionError
 
-Defined in: [packages/rxdb/src/system/migration.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L173)
+Defined in: [packages/rx/src/system/migration.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L173)
 
 The version number stored in the database is higher than what this process supports
 
@@ -34,7 +34,7 @@ new UnsupportedRxDBSystemVersionError(
 ): UnsupportedRxDBSystemVersionError;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L176)
+Defined in: [packages/rx/src/system/migration.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L176)
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnsupportedRxDBSystemVersionError" = 'UnsupportedRxDBSystemVersionError';
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L174)
+Defined in: [packages/rx/src/system/migration.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L174)
 
 #### Overrides
 

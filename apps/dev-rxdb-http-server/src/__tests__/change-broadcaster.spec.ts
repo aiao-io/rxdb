@@ -1,4 +1,4 @@
-import { EntityLocalCreatedEvent, EntityLocalRemovedEvent, EntityLocalUpdatedEvent, RxDB, SyncType } from '@aiao/rxdb';
+import { EntityLocalCreatedEvent, EntityLocalRemovedEvent, EntityLocalUpdatedEvent, RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createChangeBroadcaster } from '../change-broadcaster.ts';
 import type { ChangeSubscribers } from '../change-subscribers.ts';

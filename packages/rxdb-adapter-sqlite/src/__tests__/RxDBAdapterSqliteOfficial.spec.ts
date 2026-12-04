@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSqlite } from '../RxDBAdapterSqliteOfficial.js';
 import type { SqliteOptions } from '../sqlite-official.interface.js';

@@ -2,12 +2,12 @@
 
 A TypeScript database core for local-first applications. Through decorator-driven entity definitions, it automatically generates type-safe Repository and reactive query APIs, letting you run SQLite directly in the browser and build offline-first, data-driven web applications in a way close to native apps.
 
-`@aiao/rxdb` is the engine core, decoupled from specific storage backends — connect wa-sqlite / PGlite / Supabase / sqliteai through adapters, and Angular / React / Vue through framework bindings.
+`@aiao/rx` is the engine core, decoupled from specific storage backends — connect wa-sqlite / PGlite / Supabase / sqliteai through adapters, and Angular / React / Vue through framework bindings.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb rxjs
+pnpm add @aiao/rx rxjs
 ```
 
 The core package does not provide a storage implementation directly; it must be used together with an adapter, for example in-browser SQLite:
@@ -29,7 +29,7 @@ pnpm add @aiao/rxdb-adapter-wa-sqlite
 ### Transaction and migration API quick reference
 
 ```typescript
-import { TransactionExecutor, MigrationType } from '@aiao/rxdb';
+import { TransactionExecutor, MigrationType } from '@aiao/rx';
 
 // 1. Transactions — holding the executor is what counts as "inside this transaction"; the repository only accepts entity instances, not plain objects
 await adapter.transaction(async executor => {
@@ -69,7 +69,7 @@ Fields **must** be declared in `properties`. TypeScript field types are erased a
 `title!: string` — an entity that only has class fields can be assigned normally, but nothing will be written to the database.
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',

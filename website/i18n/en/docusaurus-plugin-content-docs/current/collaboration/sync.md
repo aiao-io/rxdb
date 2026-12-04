@@ -3,7 +3,7 @@
 RxDB supports flexible synchronization between local and remote data. Configure the `sync` option to get anything from fully offline to real-time sync.
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -44,7 +44,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 `@aiao/rxdb-plugin-sync` declares `inject: ['plugin:history']` — the history plugin is a hard prerequisite for it to become active: finishing a round trip must invalidate undo boundaries and settle pending-pull counts, and those states live on the history side. Without the history plugin the sync plugin does not install, so the `rxdb.syncManager` slot does not exist.
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
@@ -122,7 +122,7 @@ The runtime applies two outcomes automatically:
 If a custom resolver returns `MERGE` or `DEFER`, the runtime throws and emits a pending-conflict event, avoiding silently dropping remote changes when there is no persisted conflict state.
 
 ```ts
-import { LWWConflictResolver, type Conflict, type ConflictResolution, type ConflictResolver } from '@aiao/rxdb';
+import { LWWConflictResolver, type Conflict, type ConflictResolution, type ConflictResolver } from '@aiao/rx';
 
 // Settings-like data follows the remote; everything else uses LWW
 class SettingsFollowRemote implements ConflictResolver {
@@ -151,7 +151,7 @@ The pull cursor is an auto-increment id into the remote change log, only valid w
 - No automatic rebind: pointing the remote address at another project raises the same error. Once you confirm the new remote is the one to sync with, call `rxdb.syncManager.rebindRemoteBackend()` — pull cursors not belonging to the new remote are cleared and the next pull fetches everything from scratch; the push watermark is untouched, so local changes already pushed to the old remote are not re-pushed.
 
 ```ts
-import { RxDBPartialSyncError } from '@aiao/rxdb';
+import { RxDBPartialSyncError } from '@aiao/rx';
 import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
 
 try {
@@ -171,7 +171,7 @@ For Supabase server setup and the upgrade steps for existing deployments, see [r
 ### Listening to sync events
 
 ```ts
-import { SYNC_COMPLETE_EVENT, SYNC_ERROR_EVENT } from '@aiao/rxdb';
+import { SYNC_COMPLETE_EVENT, SYNC_ERROR_EVENT } from '@aiao/rx';
 
 // Sync completed
 rxdb.addEventListener(SYNC_COMPLETE_EVENT, event => {
@@ -196,7 +196,7 @@ rxdb.addEventListener('CONFLICT_DETECTED', event => {
 ### Basic setup
 
 ```ts
-import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { subDays } from 'date-fns';
 
 @Entity({
@@ -296,7 +296,7 @@ sync: {
 ### Basic setup
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 
 const rxdb = new RxDB({
   dbName: 'catalog',
@@ -444,7 +444,7 @@ Filling in `new Date()` produces the **moment this machine pulled the row**, not
 The same entity class can follow different strategies in different `RxDB` instances. The typical case is a domain module shared between frontend and backend: the browser goes through HTTP per the decorator-declared QueryCache, while the Node backend is the authoritative database and needs the same class purely locally.
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Recipe } from '@modules/recipes-domain'; // Decorator declares QueryCache + http
 
 const server = new RxDB({

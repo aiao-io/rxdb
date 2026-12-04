@@ -34,7 +34,7 @@
 
 | 层             | 机制                                                                                                               | 位置                                                      |
 | :------------- | :----------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------- |
-| 编译期类型契约 | `public-type-compatibility` 类型测试                                                                               | `packages/rxdb/src/__tests__/contracts/`                  |
+| 编译期类型契约 | `public-type-compatibility` 类型测试                                                                               | `packages/rx/src/__tests__/contracts/`                    |
 | 发布产物契约   | `public-contract` 消费者 + `verify-public-contract.mjs`（检测 `.d.ts` 工作区路径泄漏、`.ts` 源码引用、导出名清单） | 各包 `public-contract/` + `scripts/`，接入 `build` target |
 | 导出表面基线   | `scripts/audit/api-surface.mjs` 对比 `requirements/api-baseline/<pkg>.json`                                        | CI `--check`                                              |
 

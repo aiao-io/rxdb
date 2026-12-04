@@ -33,8 +33,8 @@
  *    且代际还是旧的——第 3 条防的是主动退号，这一条防的是压根没删。
  */
 
-import type { EntityManager, TransactionExecutor } from '@aiao/rxdb';
-import { ACTIVE_BRANCH_KEY, RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import type { EntityManager, TransactionExecutor } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

@@ -1,4 +1,4 @@
-import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { describe, expect, it, vi } from 'vitest';

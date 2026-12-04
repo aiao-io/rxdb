@@ -14,7 +14,7 @@ import {
   type RxDBEvent,
   type SwitchVersionActions,
   type SwitchVersionChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 export type ActionType = 'INSERT' | 'UPDATE' | 'DELETE';
 
 export interface ConflictActionEntry {

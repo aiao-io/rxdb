@@ -13,7 +13,7 @@ import {
   RxDBBackupArchiveReader,
   RxDBBackupArchiveWriter,
   type RxDBBackupManifest
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   PGLITE_DATA_DIR,

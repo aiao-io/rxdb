@@ -13,7 +13,7 @@ class ProbeEntity {
   ) {}
 }
 
-/** 模拟 `packages/rxdb/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
+/** 模拟 `packages/rx/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
 const wrap = <T extends object>(entity: T): T =>
   new Proxy(entity, {
     set: (target, key, value) => Reflect.set(target, key, value)

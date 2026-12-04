@@ -20,9 +20,9 @@ The Angular framework integration library, providing RxDB support for Angular ap
 ## Installation
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rxdb-angular
 # or
-pnpm add @aiao/rxdb @aiao/rxdb-angular
+pnpm add @aiao/rx @aiao/rxdb-angular
 ```
 
 ## Usage

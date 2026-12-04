@@ -16,7 +16,7 @@ PGlite restore result.
 readonly bytes: number;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:94
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 
 Total number of bytes of file data.
 
@@ -44,7 +44,7 @@ The database restored to a memory target, to be claimed via [PGliteClientOptions
 readonly entries: number;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:92
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:92
 
 Number of entries (files + directories).
 
@@ -60,7 +60,7 @@ Number of entries (files + directories).
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:113
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:113
 
 #### Inherited from
 
@@ -74,7 +74,7 @@ Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:113
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:114
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
 
 #### Inherited from
 
@@ -88,7 +88,7 @@ Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:114
 readonly sha256: string;
 ```
 
-Defined in: packages/rxdb/dist/backup/backup.interface.d.ts:96
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
 
 SHA-256 of all archive bytes before the end marker.
 

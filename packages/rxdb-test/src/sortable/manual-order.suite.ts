@@ -8,7 +8,7 @@
  * 脏数据（空串 / 非法 / 重复 / 异字母表键、NULL 键）经本地主适配器的 `mutations` 直接写入，
  * 绕开门面校验——模拟同步拉取或旧数据落库；库里的真实键同样从适配器直接读回，不经实体缓存。
  */
-import { type RuleGroup, SortOrderError } from '@aiao/rxdb';
+import { type RuleGroup, SortOrderError } from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { SqliteRestoreStage } from './backup/sqlite-backup.interface.js';
 import type { DesktopHostTransport } from './desktop/desktop-sqlite-client.js';
 import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
@@ -420,13 +420,13 @@ export const backupMemoryTools: BackupMemoryTools =
  * 克隆一组实体类（继承原型并复制静态元数据），隔离跨套件的装饰器元数据变更。
  *
  * @remarks
- * **是核心 {@link https://github.com/aiao-io/rxdb | `@aiao/rxdb/testing`} 那一份的转出口，
+ * **是核心 {@link https://github.com/aiao-io/rxdb | `@aiao/rx/testing`} 那一份的转出口，
  * 不是第二份实现。** 本包与 `@aiao/rxdb-adapter-pglite` 曾各写一遍逐字等价的副本，两份都靠
  * `symbol.description === 'ɵMetadata'` 找元数据槽位——而核心的槽位描述是
- * `'@aiao/rxdb/ɵMetadata'`，那个字面量从来没匹配上过。核心那一份按 `METADATA` 符号本身认，
+ * `'@aiao/rx/ɵMetadata'`，那个字面量从来没匹配上过。核心那一份按 `METADATA` 符号本身认，
  * 核心改名即编译错误。
  */
-export { cloneEntityClasses } from '@aiao/rxdb/testing';
+export { cloneEntityClasses } from '@aiao/rx/testing';
 
 export const adapterConstructionSuite = getSharedSuite(
   './__tests__/shared-adapter-construction.suite.ts',

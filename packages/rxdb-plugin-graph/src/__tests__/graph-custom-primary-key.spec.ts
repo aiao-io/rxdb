@@ -1,4 +1,4 @@
-import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid } from '@aiao/rxdb';
+import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';

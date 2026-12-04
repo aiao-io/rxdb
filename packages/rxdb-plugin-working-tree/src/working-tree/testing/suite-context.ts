@@ -13,7 +13,7 @@
  * 前缀）。`*.suite.ts` 被命名门禁排除，本文件不是。
  */
 
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 
 /**
  * 套件调用上下文：一个适配器名 + 一个已就绪数据库的工厂。

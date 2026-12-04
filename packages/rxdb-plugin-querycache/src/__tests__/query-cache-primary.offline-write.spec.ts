@@ -11,7 +11,7 @@
  * 联网后没有任何东西可重放 —— 那是一次静默的数据丢失。
  */
 
-import type { ReachabilityMonitor } from '@aiao/rxdb';
+import type { ReachabilityMonitor } from '@aiao/rx';
 import {
   Entity,
   ENTITY_STATIC_TYPES,
@@ -19,7 +19,7 @@ import {
   PropertyType,
   SyncStateHub,
   type QueryCacheEntityMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryCachePrimary } from '../query-cache-primary.js';

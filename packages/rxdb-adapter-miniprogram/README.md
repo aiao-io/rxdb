@@ -42,7 +42,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramRuntime(wx);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -101,7 +101,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -134,7 +134,7 @@ async function createDatabase() {
 iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要到 `prepareMiniProgramHostRuntime` 才装。
 所以打进产物的代码**不能在模块顶层构造编码器**，要等第一次用到再建：iOS 真机实测，模块顶层的 `new TextEncoder()`
 让页面加载即报 `ReferenceError: Can't find variable: TextEncoder`，真机 `require` 吞掉错误后还会冒出次生的
-`... is not a function`。`@aiao/rxdb`、`rxdb-adapter-sqlite-core`、`rxdb-adapter-encrypted`、`rxdb-plugin-storage`、
+`... is not a function`。`@aiao/rx`、`rxdb-adapter-sqlite-core`、`rxdb-adapter-encrypted`、`rxdb-plugin-storage`、
 `rxdb-plugin-working-tree` 已经全部改成首次使用时创建，各包的 `module-load-without-encoding.spec.ts` 把住每个发布入口；
 业务代码打进同一份产物时守同一条规矩。
 
@@ -160,7 +160,7 @@ iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要�
 跑不起来的 core-js。文本副本是给开发者工具模拟器的：它把代码包文件当 UTF-8 文本读，二进制被改写；wasm 运行时
 按锁定版本的指纹先读 `.wasm`、对不上再读副本，都对不上就抛错。
 
-模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rxdb`、adapter 主入口、rxjs）
+模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rx`、adapter 主入口、rxjs）
 必须留在动态 `import()` 的 chunk 里，在引导之后才求值：es2018 产物里模块顶层的 `BigInt("…")` 一求值就抛错。
 打包器按引用数把它们拆进页面静态 `require` 的公共 chunk 时就会出这个问题，Taro 的 `manualChunks` 正是如此；
 Taro 示例用 [`config/lazy-chunk-vite-plugin.ts`](../../apps/dev-rxdb-miniprogram/config/lazy-chunk-vite-plugin.ts)（demo 自带，不随包发布）把只经动态 `import()` 可达的模块并进单独的懒加载 chunk。
@@ -173,7 +173,7 @@ reconciler 正好踩中（`beginWork` 在 `e:{…}` 里 `var o`，把工厂闭�
 
 Boatman 还有一处偏差：成员赋值 `o.x = v` 调完 setter 会再调一次 getter，拿 getter 的返回值当赋值表达式的值。
 实体类里的关系属性要写 `declare parent$: …`，不能写成 `parent$!: …` 字段：降级成 `this.parent$ = void 0` 后，构造时就会经过
-原型上的关系 accessor，Boatman 再去读 getter，这时实体状态还没挂上，报 `Target has no entity status`。`@aiao/rxdb`
+原型上的关系 accessor，Boatman 再去读 getter，这时实体状态还没挂上，报 `Target has no entity status`。`@aiao/rx`
 的系统实体已经按这个写法改好。
 
 ```typescript
@@ -187,7 +187,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();

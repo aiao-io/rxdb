@@ -1,4 +1,4 @@
-import { hasRxDBBackupWebLocks, RxDBBackupError, tryAcquireRxDBBackupLock, type RxDBBackupHeldLock } from '@aiao/rxdb';
+import { hasRxDBBackupWebLocks, RxDBBackupError, tryAcquireRxDBBackupLock, type RxDBBackupHeldLock } from '@aiao/rx';
 import { EventDispatcher, nextMicroTask } from '@aiao/utils';
 import { DescribeQueryResult, PGlite, protocol, QueryOptions, Results, Transaction } from '@electric-sql/pglite';
 import type { LiveQuery } from '@electric-sql/pglite/live';

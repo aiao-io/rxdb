@@ -1,4 +1,4 @@
-import { uuid } from '@aiao/rxdb';
+import { uuid } from '@aiao/rx';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DemoSession } from '../demo-session';

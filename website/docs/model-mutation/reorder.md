@@ -1,6 +1,6 @@
 # 手动排序（manualOrder 与 reorder）
 
-手动排序是实体级显式 opt-in 的能力：声明 `manualOrder` 后，引擎接管实体的 `sortOrder` 键——查询不带 `orderBy` 时默认按手动顺序返回，缺键创建自动追加到组末尾，`Repository.reorder()` 把一行移到目标位置。排序能力在核心包 `@aiao/rxdb`，与树插件无关，不装 `@aiao/rxdb-plugin-tree` 也能用。
+手动排序是实体级显式 opt-in 的能力：声明 `manualOrder` 后，引擎接管实体的 `sortOrder` 键——查询不带 `orderBy` 时默认按手动顺序返回，缺键创建自动追加到组末尾，`Repository.reorder()` 把一行移到目标位置。排序能力在核心包 `@aiao/rx`，与树插件无关，不装 `@aiao/rxdb-plugin-tree` 也能用。
 
 ## 声明
 
@@ -10,7 +10,7 @@
 - `manualOrder: { groupBy: [...] }`——按分组字段各自一条序列（排序域）
 
 ```ts
-import { EntityBase, Entity, ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rxdb';
+import { EntityBase, Entity, ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rx';
 
 // 整表一条序列：分类、菜单这类扁平列表
 @Entity({
@@ -120,7 +120,7 @@ await repository.reorder(todoId, { group: { completed: true } });
 | `staleTarget`        | 邻居已不存在、不再相邻或不在同一组——调用方看到的顺序过期                   | 重查后重试   |
 
 ```ts
-import { SortOrderError } from '@aiao/rxdb';
+import { SortOrderError } from '@aiao/rx';
 
 try {
   await repository.reorder(id, { prevId, nextId });
@@ -167,7 +167,7 @@ if (target) await repository.reorder(draggedId, target);
 
 ## 与树插件的关系
 
-排序能力在 `@aiao/rxdb` 核心：查询默认排序与创建追加都在引擎写路径上，扁平列表排序不需要装树插件；依赖方向是树插件 → 排序模块。
+排序能力在 `@aiao/rx` 核心：查询默认排序与创建追加都在引擎写路径上，扁平列表排序不需要装树插件；依赖方向是树插件 → 排序模块。
 
 - 树实体声明 `manualOrder: { groupBy: ['parentId'] }`（`sortOrder` 非空）后，同一父节点下的兄弟就是一个排序域，根节点是 NULL 组
 - `TreeRepository` 继承 `Repository`，天然获得 `reorder()`

@@ -1,7 +1,7 @@
 /**
  * @fileoverview 并发追加用例的事务屏障（US-028）。
  */
-import type { LocalRxDBAdapter } from '@aiao/rxdb';
+import type { LocalRxDBAdapter } from '@aiao/rx';
 
 /**
  * 让两次写入都已请求事务、谁也还没开始读锚点时才放行，读写交错固定为最坏情形。

@@ -1,4 +1,4 @@
-import { EntityType, getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { EntityType, getEntityMetadata, PropertyType } from '@aiao/rx';
 import type { I18n } from '@aiao/rxdb-i18n';
 import type { ColDef, ValueFormatterParams } from 'ag-grid-enterprise';
 

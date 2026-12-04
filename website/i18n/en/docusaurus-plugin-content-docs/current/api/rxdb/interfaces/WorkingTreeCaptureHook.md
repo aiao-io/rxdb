@@ -1,6 +1,6 @@
 # WorkingTreeCaptureHook
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L123)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L123)
 
 The hand-off interface through which the capture runtime takes over the four mount points
 
@@ -24,7 +24,7 @@ call, with the consequence of self-locking rather than an error.
 bindMountTarget(target, raw): void;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L136)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L136)
 
 Claims the installation host and its copy of the unintercepted primitives; called once immediately after [installWorkingTreeCapture](../functions/installWorkingTreeCapture.md)
 
@@ -58,7 +58,7 @@ gateExternalNotify<T>(
 ): T;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L205)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L205)
 
 Hand-off gate 2: one `notifyExternalUpdate()` (row 11 of the write entry semantics matrix)
 
@@ -103,7 +103,7 @@ the only possible shape in the type system; written as dispatch-then-check, the 
 gateRawWrite<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L185)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L185)
 
 Hand-off gate 1: one raw write statement (the 4-step adjudication of adapter-contract.md §2)
 
@@ -150,7 +150,7 @@ interceptBulkWrite(
 ): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L163)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L163)
 
 Mount point 4: the gate of `upsertMany` / `deleteByIds`
 
@@ -181,7 +181,7 @@ interceptMergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L147)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L147)
 
 Mount point 2: the local `mergeChanges` (the same-name remote overload is not in this list; it lives on `RxDBAdapterRemoteBase`)
 
@@ -211,7 +211,7 @@ interceptSwitchBranch(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L156)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L156)
 
 Mount point 3: branch materialization / redo invalidation / undo-redo application
 
@@ -240,7 +240,7 @@ interceptTransaction(
 ): Promise<unknown>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L139)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L139)
 
 Mount point 1: the atomic boundary where a whole transaction shares one `unitId`
 

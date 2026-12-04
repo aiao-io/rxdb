@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { clearEntityRecords } from '../../testing/clear-entity-records.js';

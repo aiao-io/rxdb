@@ -16,7 +16,7 @@ npm install @aiao/rxdb-plugin-tree
 最常见且最稳妥的写法如下：
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({
@@ -151,7 +151,7 @@ await b.save();
 树的兄弟域在结构上就是「以 `parentId` 为分组字段、根节点为 NULL 组」的排序域。给树实体声明 `manualOrder: { groupBy: ['parentId'] }` 并自带非空 `sortOrder` 字段，就获得手动排序能力：
 
 ```ts
-import { ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rxdb';
+import { ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({

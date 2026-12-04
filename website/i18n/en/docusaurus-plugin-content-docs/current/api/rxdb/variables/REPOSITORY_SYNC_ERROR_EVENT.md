@@ -4,7 +4,7 @@
 const REPOSITORY_SYNC_ERROR_EVENT: 'REPOSITORY_SYNC_ERROR';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L183)
+Defined in: [packages/rx/src/rxdb-events.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L183)
 
 Sync of a single repository failed.
 

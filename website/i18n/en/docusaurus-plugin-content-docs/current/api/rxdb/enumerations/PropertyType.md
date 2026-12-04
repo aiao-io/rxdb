@@ -1,6 +1,6 @@
 # PropertyType
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L114)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L114)
 
 Entity property type enumeration
 Defines the data types supported by entity properties
@@ -13,7 +13,7 @@ Defines the data types supported by entity properties
 bigint: 'bigint';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L147)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L147)
 
 Signed 64-bit integer
 
@@ -29,7 +29,7 @@ At runtime only `bigint` is accepted; see [BigIntProperty](../interfaces/BigIntP
 binary: 'binary';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L165)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L165)
 
 Byte sequence (`Uint8Array`)
 
@@ -45,7 +45,7 @@ The runtime value type is `Uint8Array`; see [BinaryProperty](../interfaces/Binar
 boolean: 'boolean';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L152)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L152)
 
 Boolean value
 
@@ -57,7 +57,7 @@ Boolean value
 date: 'date';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L157)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L157)
 
 Date and time
 
@@ -69,7 +69,7 @@ Date and time
 enum: "enum";
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L129)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L129)
 
 Enumeration
 
@@ -81,7 +81,7 @@ Enumeration
 integer: 'integer';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L139)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L139)
 
 Integer
 
@@ -93,7 +93,7 @@ Integer
 json: 'json';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L187)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L187)
 
 JSON object
 
@@ -105,7 +105,7 @@ JSON object
 keyValue: 'keyValue';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L182)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L182)
 
 Key-value pair object
 
@@ -117,7 +117,7 @@ Key-value pair object
 number: 'number';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L134)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L134)
 
 Number
 
@@ -129,7 +129,7 @@ Number
 numberArray: 'numberArray';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L176)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L176)
 
 Number array
 
@@ -141,7 +141,7 @@ Number array
 string: 'string';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L124)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L124)
 
 String
 
@@ -153,7 +153,7 @@ String
 stringArray: 'stringArray';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L171)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L171)
 
 String array
 
@@ -165,6 +165,6 @@ String array
 uuid: 'uuid';
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L119)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L119)
 
 UUID

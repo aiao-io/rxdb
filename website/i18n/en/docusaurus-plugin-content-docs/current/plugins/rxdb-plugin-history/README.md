@@ -4,20 +4,20 @@
 
 History, undo/redo, and branches. Install it and `rxdb.versionManager` exists.
 
-Core `@aiao/rxdb` keeps the **primitives**: three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
+Core `@aiao/rx` keeps the **primitives**: three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
 
 Push-pull sync scheduling is **not here** — it lives in [@aiao/rxdb-plugin-sync](../rxdb-plugin-sync/README.md): `rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, and the dependency is one-directional — this package does not know about the sync package.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-history
+npm install @aiao/rx @aiao/rxdb-plugin-history
 ```
 
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 
 const rxdb = new RxDB({
@@ -67,7 +67,7 @@ When the instance is mounted on a writable checkout (the working-tree plugin's `
 
 - **DevTools**: `DevToolsRxDB.versionManager` is an optional member; the connector honestly reports "branch capability unavailable" instead of pretending there are "no branches".
 - **Sync state hub**: `SyncStateHub` stays in core, but the pushable count is wired by this plugin through `bindPushableCount()`. Without the plugin, that reading is simply unmaintained — which is the truth. The pullable count belongs to `@aiao/rxdb-plugin-sync`: it picks up the `requestPullableRefresh()` calls that remote adapters emit.
-- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rxdb'`. Modules that only consume it without installing it (framework components, shared UI) should write `import type {} from '@aiao/rxdb-plugin-history';` — it pulls the type declarations into the compilation unit and is fully erased at emit time, so it creates no runtime dependency.
+- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rx'`. Modules that only consume it without installing it (framework components, shared UI) should write `import type {} from '@aiao/rxdb-plugin-history';` — it pulls the type declarations into the compilation unit and is fully erased at emit time, so it creates no runtime dependency.
 
 ## Connection epochs
 

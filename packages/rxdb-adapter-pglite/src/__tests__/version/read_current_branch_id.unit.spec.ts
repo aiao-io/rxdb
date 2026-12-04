@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rxdb';
+import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 

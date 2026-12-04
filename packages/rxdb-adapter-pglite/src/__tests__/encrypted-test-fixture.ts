@@ -7,7 +7,7 @@
  * 只能复制一份；复制出来的两份一旦漂移，「桌面与浏览器行为一致」这句话就失去机械保证。
  * 本文件因此只剩下 PGlite 浏览器档位**独有**的那部分：怎么造适配器。
  */
-import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import {
   queryCountOf,

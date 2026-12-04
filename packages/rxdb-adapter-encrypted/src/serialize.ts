@@ -1,4 +1,4 @@
-import type { EntityPropertyMetadata, KeyValuePropertyMetadata, PropertyType } from '@aiao/rxdb';
+import type { EntityPropertyMetadata, KeyValuePropertyMetadata, PropertyType } from '@aiao/rx';
 
 import { EncryptedDecryptError } from './errors.js';
 

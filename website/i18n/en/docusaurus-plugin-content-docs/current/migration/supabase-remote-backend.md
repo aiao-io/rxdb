@@ -21,7 +21,7 @@ The plugin never rebinds automatically. When the remote address is changed to a 
 After confirming the new remote really is the one to sync with, rebind explicitly and pull from scratch:
 
 ```ts
-import { RxDBPartialSyncError } from '@aiao/rxdb';
+import { RxDBPartialSyncError } from '@aiao/rx';
 import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
 
 try {

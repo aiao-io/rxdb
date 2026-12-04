@@ -1,4 +1,4 @@
-import { RxDB, SyncType, type IRxDBChange, type SwitchVersionActions } from '@aiao/rxdb';
+import { RxDB, SyncType, type IRxDBChange, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

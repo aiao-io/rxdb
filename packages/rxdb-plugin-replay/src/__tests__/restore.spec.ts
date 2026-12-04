@@ -6,7 +6,7 @@
  * 这里用假门面钉住「先 `status()` 再 `restore()`、凭据逐字段来自那次 `status()`」，真工作树的端到端在 e2e 里。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { WorkingTreeRestoreResult, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
 import { replayRestoreHint, restoreToCommit } from '../restore.js';

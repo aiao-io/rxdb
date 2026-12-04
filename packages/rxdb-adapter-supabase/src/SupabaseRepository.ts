@@ -2,8 +2,8 @@
  * @fileoverview Supabase Repository 实现
  */
 
-import type { EntityMetadata, EntityRelationMetadata, EntityType, IRepository, RuleGroup } from '@aiao/rxdb';
-import { EntityStaticType, getEntityMetadata, isRuleGroup, normalizeUpdateEntity, RepositoryBase } from '@aiao/rxdb';
+import type { EntityMetadata, EntityRelationMetadata, EntityType, IRepository, RuleGroup } from '@aiao/rx';
+import { EntityStaticType, getEntityMetadata, isRuleGroup, normalizeUpdateEntity, RepositoryBase } from '@aiao/rx';
 
 import { SupabaseDataError } from './errors.js';
 import { assert_postgrest_ok } from './postgrest-error.js';

@@ -4,7 +4,7 @@
 type RxDBBranchSwitchTakeover = 'switched' | 'not_applicable';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L181)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L181)
 
 One takeover declaration
 

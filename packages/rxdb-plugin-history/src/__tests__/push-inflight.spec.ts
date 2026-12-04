@@ -14,7 +14,7 @@
  * undo 把认领区间当成已推。
  */
 
-import { type HistoryItem, type RxDBChange } from '@aiao/rxdb';
+import { type HistoryItem, type RxDBChange } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildLastPushedMap, filterUndoableHistories } from '../history-filters.js';
 import { PushInFlightRegistry } from '../push-inflight.js';

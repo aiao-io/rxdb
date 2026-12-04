@@ -1,6 +1,6 @@
 # RxDBDependencyFailedError
 
-Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/cascade-contract.ts#L128)
+Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L128)
 
 A dependency repository sync failed, so this repository was not synced at all
 
@@ -41,7 +41,7 @@ new RxDBDependencyFailedError(
 ): RxDBDependencyFailedError;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/cascade-contract.ts#L129)
+Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L129)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:129](https://gi
 readonly cause: Error;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/cascade-contract.ts#L135)
+Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L135)
 
 The root cause of the dependency repository's failure
 
@@ -83,7 +83,7 @@ The root cause of the dependency repository's failure
 readonly dependency: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/cascade-contract.ts#L133)
+Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L133)
 
 The dependency repository that directly caused the blockage
 
@@ -123,7 +123,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/cascade-contract.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/cascade-contract.ts#L131)
+Defined in: [packages/rx/src/sync-contract/cascade-contract.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/cascade-contract.ts#L131)
 
 The repository that was not synced because of the dependency failure
 

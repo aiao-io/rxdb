@@ -21,7 +21,7 @@ import {
   RXDB_CHANGE_CODEC_VERSION,
   RxDBBranch,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { CommitChangeUnit } from '../../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../../commit/change-unit.js';
 import { CommitBranchRef } from '../../../commit/commit-branch-ref.entity.js';

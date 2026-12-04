@@ -5,7 +5,7 @@ import {
   SyncType,
   type RxDB,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { generateKeysBetween } from '@aiao/utils';
 import { firstValueFrom } from 'rxjs';
 

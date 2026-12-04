@@ -13,7 +13,7 @@
  * `*.browser.spec.ts` 入口 import 后调用 {@link searchBehaviorSuite} 执行。
  */
 
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';

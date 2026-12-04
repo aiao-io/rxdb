@@ -22,7 +22,7 @@ import {
   type EntityUpdateData,
   type RxDBMutationsMap,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { EncryptedConfigurationError } from '@aiao/rxdb-adapter-encrypted';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

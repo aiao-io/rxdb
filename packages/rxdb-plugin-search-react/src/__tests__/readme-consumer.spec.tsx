@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { describe, expect, it } from 'vitest';
 import { useSearch, type UseSearchReturn } from '../index.js';

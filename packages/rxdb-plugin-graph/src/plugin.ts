@@ -5,7 +5,7 @@
  * @module rxdb-plugin-graph
  */
 
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { GraphRepository } from './GraphRepository.js';
 import { graphEdgeEntityFactory } from './graph-edge-entity.factory.js';
@@ -34,7 +34,7 @@ export class RxDBPluginGraph extends RxDBPluginBase implements IRxDBPlugin {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     graph: RxDBPluginGraph;
   }

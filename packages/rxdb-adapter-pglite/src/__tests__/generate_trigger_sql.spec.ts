@@ -1,4 +1,4 @@
-import { getEntityMetadata, PropertyType, RelationKind, transitionMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, PropertyType, RelationKind, transitionMetadata, WorktreeTableSet } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';
 import { generate_trigger_sql } from '../table/trigger_sql.js';

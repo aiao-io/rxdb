@@ -1,4 +1,4 @@
-import type { HistoryItem, RxDBChange, UUID } from '@aiao/rxdb';
+import type { HistoryItem, RxDBChange, UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { createHistoryItem } from '../history-item-builder.js';
 import { RedoStack } from '../redo-stack.js';

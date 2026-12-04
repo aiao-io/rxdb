@@ -13,7 +13,7 @@
       "path": "../../packages/rxdb-plugin-p2p/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-devtools/tsconfig.lib.json"

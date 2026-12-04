@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "rrweb",
     "session-replay",
     "debugging",
@@ -67,7 +67,7 @@
     "@aiao/rxdb-plugin-working-tree": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-working-tree": "workspace:^"
   },
   "peerDependenciesMeta": {

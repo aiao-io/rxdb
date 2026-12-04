@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { MessageEntry, messageId, RemoteMessageEntry } from '@aiao/rxdb-i18n';
 import { I18N, useI18n } from '@aiao/rxdb-i18n-angular';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';

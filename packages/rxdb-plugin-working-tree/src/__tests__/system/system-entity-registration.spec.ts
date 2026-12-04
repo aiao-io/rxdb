@@ -35,7 +35,7 @@ import {
   SyncType,
   SYSTEM_ENTITY_PERMISSIONS,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { Worktree } from '../../checkout/worktree.entity.js';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';

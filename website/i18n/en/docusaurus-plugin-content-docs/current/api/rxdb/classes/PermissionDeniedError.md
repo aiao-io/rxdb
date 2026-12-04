@@ -1,6 +1,6 @@
 # PermissionDeniedError
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L109)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L109)
 
 A public write entrance rejected an operation that only the system may write
 
@@ -38,7 +38,7 @@ try {
 new PermissionDeniedError(violations): PermissionDeniedError;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L110)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L110)
 
 #### Parameters
 
@@ -118,7 +118,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly violations: readonly PermissionViolation[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L112)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L112)
 
 All violations of this call, sorted by create / update / delete; the same entity-operation appears only once
 

@@ -1,6 +1,6 @@
 /** P2P 文件清单与分块校验原语。 */
 
-import { createSha256, sha256Hex } from '@aiao/rxdb';
+import { createSha256, sha256Hex } from '@aiao/rx';
 import { MAX_P2P_FRAME_PAYLOAD } from './session/limits.js';
 
 /** 文件清单；清单一旦发布，`chunkSize` 与 `chunkHashes` 不得再改写。 */
@@ -68,7 +68,7 @@ function assertManifestShape(manifest: Pick<P2PFileManifest, 'size' | 'chunkSize
  *
  * @remarks
  * 有 WebCrypto 时走平台原生摘要；局域网里经 http 打开的页面不是安全上下文，没有 `crypto.subtle`，
- * 此时改用 `@aiao/rxdb` 的同步实现，两者结果逐位相同。
+ * 此时改用 `@aiao/rx` 的同步实现，两者结果逐位相同。
  */
 export async function digestSha256Hex(bytes: Uint8Array): Promise<string> {
   if (!subtle) return sha256Hex(bytes);

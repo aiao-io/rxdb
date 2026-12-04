@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import type { BoardLabel, TaskDraftSnapshot, TaskFieldPatch } from '@aiao/rxdb-plugin-board';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 

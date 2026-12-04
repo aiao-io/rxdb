@@ -5,7 +5,7 @@
  * 但在本文件内声明，以避免让 `@aiao/rxdb-test` 依赖某个特定 adapter 包
  * （PGlite adapter 并不是 sqlite-core adapter，但仍需满足同一契约）。
  */
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import type { Observable } from 'rxjs';
 
 /** 一次 SQL 往返的结果形状。列名与行值都按位置对齐。 */

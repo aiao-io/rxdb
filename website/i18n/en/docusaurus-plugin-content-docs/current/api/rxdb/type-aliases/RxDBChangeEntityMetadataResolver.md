@@ -4,7 +4,7 @@
 type RxDBChangeEntityMetadataResolver = (entity, namespace) => EntityMetadata | undefined;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L216)
+Defined in: [packages/rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L216)
 
 Callback that looks up the metadata of the **remote entity**.
 

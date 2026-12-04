@@ -1,4 +1,4 @@
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033）

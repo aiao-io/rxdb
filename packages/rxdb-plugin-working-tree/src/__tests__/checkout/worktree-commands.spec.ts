@@ -2,8 +2,8 @@
  * @fileoverview 三端共用的检出位命令（US-313 阶段 D）：相位、判空、改了登记表之后重读、后发请求胜出。
  */
 
-import type { RxDB } from '@aiao/rxdb';
-import { RxDBError, WorktreeTableSet } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
+import { RxDBError, WorktreeTableSet } from '@aiao/rx';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {

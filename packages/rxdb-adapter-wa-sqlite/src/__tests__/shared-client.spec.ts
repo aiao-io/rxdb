@@ -11,14 +11,7 @@
  * 每条用例换一个 worker 名字，各是各的 worker 与内存库。
  */
 
-import {
-  ENTITY_LOCAL_CREATE_EVENT,
-  RxDB,
-  SyncType,
-  getEntityMetadata,
-  uuid,
-  type TransactionExecutor
-} from '@aiao/rxdb';
+import { ENTITY_LOCAL_CREATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
 import { SQLiteChangeType } from '@aiao/rxdb-adapter-sqlite-core';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';
 import { releaseProxy, wrap } from 'comlink';

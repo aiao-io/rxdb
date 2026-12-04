@@ -4,7 +4,7 @@
  * @module local-database.service
  */
 
-import { RxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { RxDBBackupError, type RxDB } from '@aiao/rx';
 import { assertI18nRuntimeSmoke } from '@aiao/rxdb-i18n/testing';
 import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

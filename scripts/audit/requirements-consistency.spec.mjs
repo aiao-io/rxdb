@@ -402,7 +402,7 @@ test('evidenceSymbols 只取正文里的符号名，链接文字与 URL 里的�
   assert.deepEqual([...evidenceSymbols('this.schemaManager.init();')], ['schemaManager', 'init']);
   // 但链接文字**本身就是反引号符号名**时它是 CONVENTIONS 优先级 1 的正体，必须留下
   assert.deepEqual(
-    [...evidenceSymbols('与 [`runIsolated`](../../../packages/rxdb/src/a.ts#L39) 的首错口径一致')],
+    [...evidenceSymbols('与 [`runIsolated`](../../../packages/rx/src/a.ts#L39) 的首错口径一致')],
     ['runIsolated']
   );
 });

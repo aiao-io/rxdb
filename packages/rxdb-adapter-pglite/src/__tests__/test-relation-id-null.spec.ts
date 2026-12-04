@@ -2,7 +2,7 @@
  * 测试：当设置 entity.xxxId = null 时自动清理关系缓存
  * 真实 PGlite 场景测试
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

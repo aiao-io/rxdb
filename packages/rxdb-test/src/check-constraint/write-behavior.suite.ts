@@ -10,7 +10,7 @@
  * - 适配器直调 `saveMany` 与经 `EntityManager` 写入归一成同一个错误类。
  */
 
-import { RxDBCheckViolationError } from '@aiao/rxdb';
+import { RxDBCheckViolationError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { checkConstraintFixtures, CheckQtyItem, CheckRangeItem, CheckXorItem } from './fixtures.js';
 import type { CheckConstraintSuiteFactory } from './types.js';

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import {
   createWorkingTreeHookStubs,

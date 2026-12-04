@@ -5,7 +5,7 @@
  * @module rxdb-plugin-history
  */
 
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { VersionManager } from './VersionManager.js';
 
@@ -65,7 +65,7 @@ export class RxDBPluginHistory extends RxDBPluginBase implements IRxDBPlugin {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /**
      * 历史 / 撤销重做 / 分支子系统。

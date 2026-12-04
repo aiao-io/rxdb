@@ -1,6 +1,6 @@
 # ConflictDetectedEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:531](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L531)
+Defined in: [packages/rx/src/rxdb-events.ts:531](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L531)
 
 Conflict detected event
 
@@ -18,7 +18,7 @@ new ConflictDetectedEvent(
 ): ConflictDetectedEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L534)
+Defined in: [packages/rx/src/rxdb-events.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L534)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:534](https://github.com/aiao-io/rx
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L536)
+Defined in: [packages/rx/src/rxdb-events.ts:536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L536)
 
 The discovered conflict list
 
@@ -52,7 +52,7 @@ The discovered conflict list
 readonly deferred: number;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L540)
+Defined in: [packages/rx/src/rxdb-events.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L540)
 
 The number deferred
 
@@ -64,7 +64,7 @@ The number deferred
 readonly resolved: number;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:538](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L538)
+Defined in: [packages/rx/src/rxdb-events.ts:538](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L538)
 
 The number automatically resolved
 
@@ -76,4 +76,4 @@ The number automatically resolved
 readonly type: "CONFLICT_DETECTED" = CONFLICT_DETECTED_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L532)
+Defined in: [packages/rx/src/rxdb-events.ts:532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L532)

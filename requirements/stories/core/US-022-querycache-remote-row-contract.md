@@ -42,7 +42,7 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 ```
 
 **列清单由远端行自己的键决定**，实体的 `default` 在这条路径上不参与，于是
-[entity-base.ts](../../../packages/rxdb/src/entity/entity-base.ts) 上的这条声明形同虚设：
+[entity-base.ts](../../../packages/rx/src/entity/entity-base.ts) 上的这条声明形同虚设：
 
 ```ts
 { name: 'createdAt', displayName: '创建时间', type: PropertyType.date, readonly: true, default: () => entityDefaultNow() }

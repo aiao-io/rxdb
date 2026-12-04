@@ -9,7 +9,7 @@
  * 热路径必须答得出来：查不到激活分支时 `getCurrentBranch` 会掉进冷路径，开一次事务
  * 并在事务内 `update` / `create`，而各用例的适配器替身普遍没有这两个方法。
  */
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { vi } from 'vitest';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;

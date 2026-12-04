@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheFindOptions⟨T⟩'
 
 # QueryCacheFindOptions`<T>`
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L101)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L101)
 
 Query options
 
@@ -22,7 +22,7 @@ Query options
 localCacheFirst?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L126)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L126)
 
 Local-cache-first mode (Stale-While-Revalidate)
 
@@ -46,7 +46,7 @@ false;
 offlineFallback?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L136)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L136)
 
 Offline fallback mode
 
@@ -69,7 +69,7 @@ false;
 onRemoteError?: (error) => void;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L115)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L115)
 
 Reporting outlet for remote validation failures **swallowed** in SWR mode.
 
@@ -95,7 +95,7 @@ After the cache has emitted, remote errors are swallowed into `EMPTY` (the consu
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L105)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L105)
 
 Sync completion callback, used to obtain performance statistics
 
@@ -117,6 +117,6 @@ Sync completion callback, used to obtain performance statistics
 where: RuleGroup<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L103)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L103)
 
 Query conditions

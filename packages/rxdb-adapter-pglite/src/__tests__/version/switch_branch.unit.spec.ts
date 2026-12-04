@@ -30,7 +30,7 @@ vi.mock('../../transaction_pglite_result.js', async importOriginal => {
   };
 });
 
-import { RxDBBranch, WorktreeBranchHeldError, WorktreeTableSet, type SwitchBranchOptions } from '@aiao/rxdb';
+import { RxDBBranch, WorktreeBranchHeldError, WorktreeTableSet, type SwitchBranchOptions } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { User } from '@aiao/rxdb-test/shop';
 import { RxdbAdapterPGliteError } from '../../pglite.utils.js';

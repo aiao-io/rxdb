@@ -24,7 +24,7 @@ import {
   SyncType,
   type IRxDBAdapter,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

@@ -116,7 +116,7 @@
       "path": "../../modules/angular-todo/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-i18n-angular/tsconfig.lib.json"

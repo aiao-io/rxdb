@@ -13,8 +13,8 @@
  *
  * 合并器无论走本地增量还是回 SQL，订阅者最后看到的都必须等于此刻在这张表上重跑的结果。
  */
-import { EntityType, isEntityMatchWhere, QueryTask } from '@aiao/rxdb';
-import { collectEmissions, createHarnessQueryTask } from '@aiao/rxdb/testing';
+import { EntityType, isEntityMatchWhere, QueryTask } from '@aiao/rx';
+import { collectEmissions, createHarnessQueryTask } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import type { TreeQuery } from '../../query/tree-query.interface.js';
 

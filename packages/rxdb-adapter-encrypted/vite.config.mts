@@ -44,7 +44,7 @@ export default defineConfig(() => ({
     rolldownOptions: {
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
-      external: ['@aiao/rxdb', 'rxjs']
+      external: ['@aiao/rx', 'rxjs']
     }
   },
   test: {

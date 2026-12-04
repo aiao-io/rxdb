@@ -5,7 +5,7 @@ Vue 3.5 integration for Aiao RxDB. The package provides dependency injection, re
 ## Install
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-vue rxjs vue
+pnpm add @aiao/rx @aiao/rxdb-vue rxjs vue
 ```
 
 ## Provide a database

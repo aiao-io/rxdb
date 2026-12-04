@@ -180,7 +180,7 @@ baseUrl, handlers and optional numeric/auth configuration
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 
 #### Inherited from
 
@@ -194,7 +194,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterHttp, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 
 #### Inherited from
 
@@ -208,7 +208,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:347
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 
 #### Inherited from
 
@@ -304,7 +304,7 @@ The remote identity is only used to validate changelog cursors; v1 has no change
 branchExists ? branchId : Promise<boolean>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:944
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:944
 
 #### Parameters
 
@@ -615,7 +615,7 @@ Doesn't affect QueryCache bulk writes: once `EntityManager.mutations` classifies
 pullBranches?(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:945
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:945
 
 #### Returns
 
@@ -663,7 +663,7 @@ pullChangesBatch?(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:875
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:875
 
 Batch-fetches change records for multiple entities (single HTTP request)
 
@@ -700,7 +700,7 @@ pushBranches ? branches : (
 );
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:940
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:940
 
 #### Parameters
 
@@ -755,7 +755,7 @@ HttpUnsupportedOperationError always (same as [RxDBAdapterHttp.saveMany](#savema
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:352
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Type Parameters
 

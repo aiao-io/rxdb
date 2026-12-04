@@ -9,7 +9,7 @@ import {
   RxDBSync,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { getAllRepositorySyncStatus } from '../get-all-repository-sync-status.js';
 import type { PendingChangeProbe } from '../scoped-sync.js';

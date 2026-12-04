@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 
 /**
  * 恢复与正常连接之间的跨上下文互斥：Web Locks 管「此刻谁在用」，IndexedDB 标记管「上次恢复没做完」。

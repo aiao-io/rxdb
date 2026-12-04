@@ -1,4 +1,4 @@
-import { Entity, ENTITY_LOCAL_REMOVE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, ENTITY_LOCAL_REMOVE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';

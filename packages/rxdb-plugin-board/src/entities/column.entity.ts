@@ -6,7 +6,7 @@ import {
   type ISortableEntity,
   type SortOrderKey,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * `Column` —— 看板的列：以 `boardId` 为分组字段的排序域（板内拖列）。

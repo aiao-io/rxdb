@@ -32,8 +32,8 @@
  *    （§2.4 第二条）。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { getEntityColumnName, getEntityMetadata } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { getEntityColumnName, getEntityMetadata } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { Commit } from '../../commit/commit.entity.js';

@@ -126,7 +126,7 @@
     "wa-sqlite": "https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-pglite": "workspace:*",
     "@aiao/rxdb-i18n": "workspace:*",
     "@aiao/rxdb-i18n-angular": "workspace:*",

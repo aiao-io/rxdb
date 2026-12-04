@@ -20,7 +20,7 @@ import {
   type SwitchBranchPrepareContext,
   type TransactionExecutor,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
 import {
   buildLastPushedMap,

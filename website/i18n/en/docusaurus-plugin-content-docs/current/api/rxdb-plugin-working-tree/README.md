@@ -1,6 +1,6 @@
 # rxdb-plugin-working-tree
 
-RxDB local working tree and commit history plugin: introduces "uncommitted changes" and "commit history" as first-class concepts in `@aiao/rxdb`.
+RxDB local working tree and commit history plugin: introduces "uncommitted changes" and "commit history" as first-class concepts in `@aiao/rx`.
 
 Libraries without this package installed pay **zero cost** — all eleven system tables, write capture, and commit graph codecs ship with the package; the core only keeps the install/uninstall hook and two hand-off gates.
 
@@ -40,7 +40,7 @@ So a database with the commit capability enabled has one hard constraint: **busi
 ## Usage
 
 ```ts
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -83,7 +83,7 @@ db.use(rxDBPluginWorkingTree);
 db.use(rxDBPluginHistory);
 ```
 
-`db.workingTree` is a **non-optional** member, added via `declare module '@aiao/rxdb'`: this entry point exists only
+`db.workingTree` is a **non-optional** member, added via `declare module '@aiao/rx'`: this entry point exists only
 when the package is installed; without it, `db.workingTree` is a compile error rather than a runtime `undefined`.
 It is still present when the capability is not enabled, but every method rejects with `commit_capability_disabled`.
 

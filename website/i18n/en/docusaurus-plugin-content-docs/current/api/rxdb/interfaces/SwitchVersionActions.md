@@ -4,7 +4,7 @@ sidebar_label: 'SwitchVersionActions⟨T⟩'
 
 # SwitchVersionActions`<T>`
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L345)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L345)
 
 The operations needed to switch branch versions
 
@@ -22,7 +22,7 @@ The operations needed to switch branch versions
 deletes: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L350)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L350)
 
 The entity key set to delete
 key format: `${namespace}:${entityName}:${entityId}`
@@ -35,7 +35,7 @@ key format: `${namespace}:${entityName}:${entityId}`
 inserts: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L362)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L362)
 
 The entity key set to insert
 key format: `${namespace}:${entityName}:${entityId}`
@@ -48,7 +48,7 @@ key format: `${namespace}:${entityName}:${entityId}`
 updateRxDBChangeSequence?: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L368)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:368](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L368)
 
 Updates the RxDBChange sequence number
 local only, not synced to the remote
@@ -61,7 +61,7 @@ local only, not synced to the remote
 updates: Map<string, SwitchVersionChange<T>>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L356)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L356)
 
 The entity key set to update
 key format: `${namespace}:${entityName}:${entityId}`

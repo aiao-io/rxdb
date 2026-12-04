@@ -5,7 +5,7 @@
  * 每条失败同时断言两件事：错误码可判别，且目标回到「从未恢复过」——host 上没有在途恢复、目录为空、
  * 没有未完成标记。归档整份文件共用一份：源 host 备份完就连根目录一起删掉，失败用例只消费字节。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, type EntityType, type RxDB } from '@aiao/rxdb';
+import { Entity, EntityBase, isRxDBBackupError, PropertyType, type EntityType, type RxDB } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rxdb-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { chmodSync, existsSync } from 'node:fs';

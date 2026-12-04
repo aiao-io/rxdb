@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rxdb-angular
 ```
 
 ## 核心概念
@@ -17,7 +17,7 @@ npm install @aiao/rxdb @aiao/rxdb-angular
 ```typescript
 import { ApplicationConfig } from '@angular/core';
 import { provideRxDB } from '@aiao/rxdb-angular';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Todo } from './entities/Todo';
 
 export const appConfig: ApplicationConfig = {

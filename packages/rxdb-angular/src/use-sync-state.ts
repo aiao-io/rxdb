@@ -4,7 +4,7 @@
  * 把库的「网通不通、还有多少没推上去、这会儿在不在推、上一次错在哪、上一次谁判负、
  * 上一轮哪些变更被远端拒了」六件事接成 Angular signal，供 local-first 应用直接绑到模板上
  */
-import type { SyncConflict, SyncRejection } from '@aiao/rxdb';
+import type { SyncConflict, SyncRejection } from '@aiao/rx';
 import { computed, Signal } from '@angular/core';
 import { toLazySignal } from 'ngxtension/to-lazy-signal';
 import { useRxDB } from './rxdb.provider';

@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { vi } from 'vitest';
 import { runBootstrapAtomicitySuite } from '../../transaction/bootstrap.suite.js';
 import { runTransactionIsolationSuite } from '../../transaction/isolation.suite.js';

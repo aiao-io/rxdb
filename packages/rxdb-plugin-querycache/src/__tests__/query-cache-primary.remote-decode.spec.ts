@@ -15,7 +15,7 @@
  * `getEntityObjectFromResult` 会按元数据解码。只有写路径是直连的。
  */
 
-import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, SyncStateHub, SyncType } from '@aiao/rxdb';
+import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, SyncStateHub, SyncType } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createQueryCachePrimary } from '../query-cache-primary.js';

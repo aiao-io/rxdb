@@ -1,4 +1,4 @@
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { signal } from '@angular/core';
 
 /** 演示数据的商品分类（`supabase/catalog-demo.sql`）。 */

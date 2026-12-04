@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import type { RxDBAdapterWaSqliteMiniProgram } from '@aiao/rxdb-adapter-miniprogram';
 import { defineBenchmarkEntities, RxdbBenchmarkWorkload } from './benchmark/rxdb-workload';
 import { runBenchmarkSuites, type BenchmarkResult, type BenchmarkSuiteInfo } from './benchmark/scenarios';
@@ -7,7 +7,7 @@ import { logStep } from './debug-log';
 import { firstValue } from './first-value';
 import type { MiniProgramRuntimeReferences, RuntimeCapability } from './runtime-preflight';
 
-type RxdbModule = typeof import('@aiao/rxdb');
+type RxdbModule = typeof import('@aiao/rx');
 
 type CheckStatus = 'passed' | 'pending';
 
@@ -321,7 +321,7 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   await runtimePackage.prepareMiniProgramHostRuntime(runtime.host);
 
   logStep('加载 RxDB 与 adapter');
-  const [rxdb, adapterPackage] = await Promise.all([import('@aiao/rxdb'), import('@aiao/rxdb-adapter-miniprogram')]);
+  const [rxdb, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rxdb-adapter-miniprogram')]);
   // glue 与 wasm 都来自 `@subframe7536/sqlite-wasm`（编入 FTS5），adapter 负责定位 glue，
   // wasm 由 `@aiao/rxdb-taro` 放到产物根的 `wa-sqlite/`，三个平台的宿主都指向它（支付宝另有 base64 副本）。
   logStep('加载 wa-sqlite glue');

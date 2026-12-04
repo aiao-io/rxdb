@@ -1,6 +1,6 @@
 # UnsupportedRxDBEntityIdentityVersionError
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L116)
+Defined in: [packages/rx/src/system/change-codec.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L116)
 
 Thrown when the byte format version of `encodeRxDBEntityIdentity` does not match the current process.
 
@@ -23,7 +23,7 @@ so the errors of the three axes look alike in logs and are easy to compare.
 new UnsupportedRxDBEntityIdentityVersionError(actualVersion, supportedVersion): UnsupportedRxDBEntityIdentityVersionError;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L119)
+Defined in: [packages/rx/src/system/change-codec.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L119)
 
 #### Parameters
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnsupportedRxDBEntityIdentityVersionError" = 'UnsupportedRxDBEntityIdentityVersionError';
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L117)
+Defined in: [packages/rx/src/system/change-codec.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L117)
 
 #### Overrides
 

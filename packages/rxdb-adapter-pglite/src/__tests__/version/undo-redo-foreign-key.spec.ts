@@ -4,7 +4,7 @@
  * `generateOnConflictClause` 只遍历 `propertyMap`，而外键物理列只存在于 `relationMap`。
  * 冲突行的 `DO UPDATE SET` 里没有 FK 列 → 普通字段被恢复，关联身份仍停在当前值。
  */
-import { Entity, EntityBase, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

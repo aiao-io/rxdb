@@ -8,7 +8,7 @@ import {
   SyncType,
   type EntityType,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

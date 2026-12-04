@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { inject, isRef, onScopeDispose, provide, shallowRef, type InjectionKey, type Ref } from 'vue';
 
 /**

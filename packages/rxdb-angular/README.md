@@ -5,7 +5,7 @@ Angular integration for Aiao RxDB. The package connects RxDB repositories and ob
 ## Install
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-angular rxjs
+pnpm add @aiao/rx @aiao/rxdb-angular rxjs
 ```
 
 Angular 22 and RxJS 7.8 are the supported baseline. The database core and the adapter remain separate dependencies.

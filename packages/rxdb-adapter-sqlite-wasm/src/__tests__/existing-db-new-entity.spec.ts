@@ -9,10 +9,10 @@ import {
   uuid,
   type EntityType,
   type MigrationType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
+import { cloneEntityClasses } from '@aiao/rx/testing';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { cloneEntityClasses } from '@aiao/rxdb/testing';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';

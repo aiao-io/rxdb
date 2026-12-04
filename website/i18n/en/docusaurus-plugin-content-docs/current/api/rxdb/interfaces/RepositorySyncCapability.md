@@ -1,6 +1,6 @@
 # RepositorySyncCapability
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L95)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L95)
 
 The sync capabilities of a sync type
 
@@ -12,7 +12,7 @@ The sync capabilities of a sync type
 readonly offlineWrite: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L116)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L116)
 
 Whether writes can land locally first when the remote is unreachable and be replayed after the connection recovers
 
@@ -30,7 +30,7 @@ endpoints, but it has writable local row caches and a replayable outbox queue.
 readonly pull: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L97)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L97)
 
 Whether it can pull from the remote
 
@@ -42,7 +42,7 @@ Whether it can pull from the remote
 readonly push: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L106)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L106)
 
 Whether it can go through the changelog push pipeline (`remoteAdapter.mergeChanges`)
 

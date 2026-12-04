@@ -10,8 +10,8 @@
  * 每次都重复传实体名，迟早有一处传错，而错了的表现只是一条错误文案指向别的实体。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { getEntityColumnName, quoteSqlIdentifier, RxDBError } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { getEntityColumnName, quoteSqlIdentifier, RxDBError } from '@aiao/rx';
 
 /**
  * 造一个「取列名并加引号」的取数器。

@@ -13,7 +13,7 @@
  * - `packages/rxdb-plugin-tree-react/src/__tests__/tri-framework-generics.spec.ts`
  * - `packages/rxdb-plugin-tree-angular/src/__tests__/tri-framework-generics.spec.ts`
  */
-import { ENTITY_STATIC_TYPES } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { useCountAncestors, useCountDescendants, useFindAncestors, useFindDescendants } from '../index.js';

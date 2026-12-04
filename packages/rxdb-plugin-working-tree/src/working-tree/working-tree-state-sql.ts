@@ -16,8 +16,8 @@
  * 改名的那天继续拼出一条语法正确、打在不存在的列上的 SQL。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { getEntityMetadata, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { getEntityMetadata, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import { WorkingTreeState } from './working-tree-state.entity.js';
 

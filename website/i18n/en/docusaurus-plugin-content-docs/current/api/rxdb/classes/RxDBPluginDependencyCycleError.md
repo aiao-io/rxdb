@@ -1,6 +1,6 @@
 # RxDBPluginDependencyCycleError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L269)
+Defined in: [packages/rx/src/RxDBError.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L269)
 
 Plugin dependencies form a cycle — thrown during the **install planning phase** (US-015 AC#16).
 
@@ -26,7 +26,7 @@ is exactly what this error exists to save the caller.
 new RxDBPluginDependencyCycleError(cycle): RxDBPluginDependencyCycleError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L270)
+Defined in: [packages/rx/src/RxDBError.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L270)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly cycle: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L272)
+Defined in: [packages/rx/src/RxDBError.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L272)
 
 The plugin names on the cycle path, starting and ending with the same plugin (e.g. `['a', 'b', 'a']`)
 

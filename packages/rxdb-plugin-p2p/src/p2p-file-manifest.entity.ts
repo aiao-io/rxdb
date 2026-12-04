@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /** 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。 */
 @Entity({

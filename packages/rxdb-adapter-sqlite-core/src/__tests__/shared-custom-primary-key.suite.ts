@@ -14,7 +14,7 @@ import {
   type RxDB,
   type RxDBEntityId,
   type StringRules
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
@@ -40,7 +40,7 @@ const CUSTOM_ID = {
 /**
  * 内联测试实体拿不到 `@aiao/rxdb-client-generator` 的产物，`StringKey<T>` 只认类上真实声明的键，
  * 关系路径（`book.title`）与 EXISTS 字段会被类型挡在门外。这里按 rxdb 系统实体
- * （`packages/rxdb/src/system/types.ts`）的手写惯例，只补本套件用到的那几条规则。
+ * （`packages/rx/src/system/types.ts`）的手写惯例，只补本套件用到的那几条规则。
  */
 type CpkTagRuleGroup = RuleGroupBase<typeof CpkTag, 'label', StringRules<CpkTag, 'label'>>;
 

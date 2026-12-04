@@ -34,8 +34,8 @@
  * 解码同理，走 `commit/commit-codec.ts` 的 {@link decodeCommitChangeSetUnit}。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { uuid } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { uuid } from '@aiao/rx';
 import { CommitChangeSet } from '../commit/commit-change-set.entity.js';
 import { decodeCommitChangeSetUnit } from '../commit/commit-codec.js';
 import type { CommitWriteContext } from '../commit/commit-context.js';

@@ -1,4 +1,4 @@
-import { ACTIVE_BRANCH_KEY } from '@aiao/rxdb';
+import { ACTIVE_BRANCH_KEY } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { cleanup_db } from '../testing.js';

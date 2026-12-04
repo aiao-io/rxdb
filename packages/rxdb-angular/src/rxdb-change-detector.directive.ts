@@ -1,4 +1,4 @@
-import { EntityType, getEntityStatus } from '@aiao/rxdb';
+import { EntityType, getEntityStatus } from '@aiao/rx';
 import { ChangeDetectorRef, Directive, effect, ErrorHandler, inject, input } from '@angular/core';
 import { auditTime, debounceTime, Observable } from 'rxjs';
 

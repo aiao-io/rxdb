@@ -5,7 +5,7 @@
  * `PropertyType.stringArray` 生成的是原生 `text[]`（pglite.utils.ts）。
  * trigger 里的 `jsonb_array_elements_text(NEW.tags)` 在真实表上是 42883。
  */
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PGliteClient } from '../../PGliteClient.js';

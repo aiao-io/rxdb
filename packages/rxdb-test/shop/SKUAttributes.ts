@@ -1,4 +1,4 @@
-import { Entity, EntityBase, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, RelationKind } from '@aiao/rx';
 
 @Entity({
   name: 'SKUAttributes',

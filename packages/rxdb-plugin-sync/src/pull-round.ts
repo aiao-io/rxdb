@@ -16,7 +16,7 @@
  * 登记入口合并成一个——那是核心包的适配器契约变更，不是同步插件自己能定的事。
  */
 
-import { type IRepository, type RemoteChange, type RxDBChange } from '@aiao/rxdb';
+import { type IRepository, type RemoteChange, type RxDBChange } from '@aiao/rx';
 
 /** {@link splitRemoteChangesByOrigin} 的结果 */
 export interface RemoteChangeOrigins {

@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryBase⟨T⟩'
 
 # RepositoryBase`<T>`
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L20)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L20)
 
 Data repository
 
@@ -38,7 +38,7 @@ otherwise its complexity would grow linearly with every repository feature.
 new RepositoryBase<T>(rxdb, EntityType): RepositoryBase<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L42)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L42)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:42](https://github.c
 readonly EntityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L44)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 ---
 
@@ -69,7 +69,7 @@ Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:44](https://github.c
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L43)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 ---
 
@@ -79,7 +79,7 @@ Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:43](https://github.c
 protected static _STATIC_METHODS: string[] = [];
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L29)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L29)
 
 The list of "static method names" declared by subclasses, used to inject methods like `User.findOne(...)`
 onto the entity class (mounted during [EntityManager.init](../interfaces/EntityManager.md#init)).
@@ -99,7 +99,7 @@ along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not
 get static staticMethods(): string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L38)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L38)
 
 All static method names declared by the current class (including every layer of the inheritance chain)
 
@@ -120,7 +120,7 @@ reflection of ancestor names like `get` / `findOne` being accidentally overridde
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L58)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L58)
 
 Creates (or reuses) an entity reference
 
@@ -152,7 +152,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L68)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L68)
 
 Looks up an entity by ID in the current process's entity cache
 
@@ -177,7 +177,7 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L82)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L82)
 
 Determines whether the given ID exists in the current process's entity cache
 
@@ -206,7 +206,7 @@ Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot 
 updateEntity(entity, update): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L97)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L97)
 
 Overwrites the entity fields with `update`
 

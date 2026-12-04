@@ -1,6 +1,6 @@
 # StringProperty
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L217)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L217)
 
 Variable-length string property
 
@@ -23,7 +23,7 @@ use [JSONProperty](JSONProperty.md) for whole structured data — do not hand-se
 check?: PropertyCheckRule;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L95)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L95)
 
 Property-level CHECK constraint (syntactic sugar): a [PropertyCheckRule](../type-aliases/PropertyCheckRule.md) with `field` omitted,
 compiled into an entity-level CHECK with the property name as its `name`, and participating in inheritance overriding by `name` just like entity-level `checks`.
@@ -46,7 +46,7 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L37)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L37)
 
 Column name in the database
 Same as name when not provided
@@ -63,7 +63,7 @@ Same as name when not provided
 default?: string | (() => string);
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L223)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L223)
 
 ---
 
@@ -73,7 +73,7 @@ Defined in: [packages/rxdb/src/entity/property-types.interface.ts:223](https://g
 displayName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L43)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L43)
 
 Display name
 
@@ -95,7 +95,7 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L84)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L84)
 
 Whether this is an encrypted column (transparent field-level encryption)
 
@@ -129,7 +129,7 @@ format?:
   | ColorFormat;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L235)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L235)
 
 Field semantics annotation; only affects presentation and front-end control selection, not the runtime value type
 
@@ -149,7 +149,7 @@ Field semantics annotation; only affects presentation and front-end control sele
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L31)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L31)
 
 Name
 A lowercase-initial English word; may only contain English words and underscores
@@ -166,7 +166,7 @@ A lowercase-initial English word; may only contain English words and underscores
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L64)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L64)
 
 Whether NULL is allowed
 
@@ -188,7 +188,7 @@ false;
 primary?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L221)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L221)
 
 Whether it is the primary key
 
@@ -200,7 +200,7 @@ Whether it is the primary key
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L58)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L58)
 
 Whether it is read-only
 If true, this data is written only once at creation; when updating data, the value of this column is not updated
@@ -224,7 +224,7 @@ false;
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L73)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L73)
 
 Whether it is required
 Used for front-end validation
@@ -249,7 +249,7 @@ false;
 searchable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L230)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L230)
 
 Whether it is included in global search (FTS5 external content table)
 Only effective for `StringProperty` / `EnumProperty` / `StringArrayProperty`
@@ -272,7 +272,7 @@ false;
 sortable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L107)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L107)
 
 Whether it is sortable
 
@@ -294,7 +294,7 @@ false;
 type: 'string' | string;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L222)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L222)
 
 ---
 
@@ -304,7 +304,7 @@ Defined in: [packages/rxdb/src/entity/property-types.interface.ts:222](https://g
 unique?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/property-types.interface.ts#L50)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/property-types.interface.ts#L50)
 
 Whether it is unique
 If true, the value of this data must not repeat

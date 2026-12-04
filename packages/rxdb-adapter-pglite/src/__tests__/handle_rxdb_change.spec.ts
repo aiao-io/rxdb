@@ -12,7 +12,7 @@ import {
   RxDB,
   RxDBBranch,
   RxDBChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle_rxdb_change } from '../handle_rxdb_change.js';
 import { PGliteChangeEvent, PGliteChangeType } from '../pglite.interface.js';

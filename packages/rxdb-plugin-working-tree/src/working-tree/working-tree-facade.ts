@@ -14,8 +14,8 @@
  * 说的是**不调用它就什么都没发生**，不是调用了要假装成功。
  */
 
-import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rxdb';
-import { assertUsableBranchId, RxDBChange, RxDBError } from '@aiao/rxdb';
+import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
+import { assertUsableBranchId, RxDBChange, RxDBError } from '@aiao/rx';
 import { assert_branch_id_free_on_remote, write_new_branch } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom, fromEvent, Subject, takeUntil, type Observable } from 'rxjs';
 import { WORKING_TREE_CAPABILITY } from '../capability-identity.js';

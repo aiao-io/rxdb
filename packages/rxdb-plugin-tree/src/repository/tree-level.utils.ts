@@ -1,4 +1,4 @@
-import { assertOptionalNonNegativeSafeInteger } from '@aiao/rxdb';
+import { assertOptionalNonNegativeSafeInteger } from '@aiao/rx';
 
 /**
  * 校验树查询深度，未提供时保留不限深度的语义。

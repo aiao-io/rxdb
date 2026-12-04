@@ -4,7 +4,7 @@ sidebar_label: 'FindOptions⟨T, U, W⟩'
 
 # FindOptions`<T, U, W>`
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L47)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L47)
 
 Find query options.
 
@@ -24,7 +24,7 @@ Find query options.
 groupBy?: string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L58)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L58)
 
 Group field list (corresponds to SQL GROUP BY).
 Array elements are column-name strings; identifier escaping is the adapter's job.
@@ -37,7 +37,7 @@ Array elements are column-name strings; identifier escaping is the adapter's job
 limit?: number;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L69)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L69)
 
 How many rows to fetch.
 
@@ -55,7 +55,7 @@ How many rows to fetch.
 localCacheFirst?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L85)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L85)
 
 Local cache first (stale-while-revalidate).
 
@@ -73,7 +73,7 @@ This value is part of the query task's cache key; the two modes of the same `whe
 offlineFallback?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L97)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L97)
 
 Offline fallback.
 
@@ -94,7 +94,7 @@ silently returning an empty set. This value is part of the query task's cache ke
 offset?: number;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L75)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L75)
 
 Pagination offset.
 
@@ -112,7 +112,7 @@ Pagination offset.
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L110)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L110)
 
 Stats callback after a QueryCache incremental sync completes.
 
@@ -144,7 +144,7 @@ first fires.
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L53)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L53)
 
 ---
 
@@ -154,7 +154,7 @@ Defined in: [packages/rxdb/src/repository/query-options.interface.ts:53](https:/
 projection?: string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L63)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L63)
 
 Projection field list (corresponds to SQL column selection).
 Specifies the column names to return; when omitted all columns are returned (SELECT *).
@@ -167,4 +167,4 @@ Specifies the column names to return; when omitted all columns are returned (SEL
 where: U;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L52)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L52)

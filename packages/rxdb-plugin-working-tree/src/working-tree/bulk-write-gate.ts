@@ -14,7 +14,7 @@
  * 的话，六个适配器里少写一次、写晚一次都没有任何东西能发现。
  */
 
-import type { InterceptedBulkWrite } from '@aiao/rxdb';
+import type { InterceptedBulkWrite } from '@aiao/rx';
 import { classifyWriteEntrance, WorkingTreeWriteRejectedError, type WriteTargetClass } from './write-entry-matrix.js';
 
 /**

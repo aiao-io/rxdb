@@ -5,7 +5,7 @@
  * （真实 VTable 事件 → onCellChanged → enqueue → entityManager.mutations）、
  * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（QueryBuilder）、
  * 选择模式 onSelectionConfirmed 输出与行删除。数据源为 `@aiao/rxdb-test/entities`
- * 的 Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rxdb 核心。
+ * 的 Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rx 核心。
  *
  * React 测试经 DOM（按钮点击 / 键盘 / FakeListTable 事件）驱动，
  * 对应 Angular 侧直接调用组件方法的覆盖点。
@@ -20,7 +20,7 @@ import {
   SyncType,
   type EntityType,
   type HistoryScopeAPI
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isRowDragEnabled } from '@aiao/rxdb-model';
 import { RxDBProvider } from '@aiao/rxdb-react';
 import { Account, AuditLog, Contract, Invoice, Task, TenantNote, Todo } from '@aiao/rxdb-test/entities';

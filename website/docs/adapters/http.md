@@ -17,7 +17,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-http
+npm install @aiao/rx @aiao/rxdb-adapter-http
 ```
 
 无运行时依赖：请求由包内的 transport 用全局 `fetch` 发出。
@@ -36,7 +36,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 `inject: ['adapter:local']` 的插件（搜索、图查询等）因此绑到你的 SQLite，不会绑到本包。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 

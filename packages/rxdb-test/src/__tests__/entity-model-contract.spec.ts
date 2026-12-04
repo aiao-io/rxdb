@@ -9,7 +9,7 @@ import {
   getEntityPermission,
   PropertyType,
   validateEntityMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { Article } from '../../entities/Article.js';

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { PaletteItem, PaletteSource } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { filter, firstValueFrom } from 'rxjs';

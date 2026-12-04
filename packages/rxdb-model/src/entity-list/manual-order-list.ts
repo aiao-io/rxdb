@@ -12,7 +12,7 @@ import {
   isManualOrderEntity,
   manualOrderGroupFields,
   normalizeManualOrderBy
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RowMoveEvent } from '../entity-table/vtable/table-row-move.js';
 
 /** 列表排序判定需要的实体元数据 */

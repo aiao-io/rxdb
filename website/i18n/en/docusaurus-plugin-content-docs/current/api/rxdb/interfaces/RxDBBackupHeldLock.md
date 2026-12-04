@@ -1,6 +1,6 @@
 # RxDBBackupHeldLock
 
-Defined in: [packages/rxdb/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-lock.ts#L2)
+Defined in: [packages/rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L2)
 
 An acquired Web Lock.
 
@@ -12,7 +12,7 @@ An acquired Web Lock.
 release(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-lock.ts#L10)
+Defined in: [packages/rx/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L10)
 
 Releases the lock; idempotent.
 

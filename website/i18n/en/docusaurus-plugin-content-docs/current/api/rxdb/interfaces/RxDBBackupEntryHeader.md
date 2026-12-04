@@ -1,6 +1,6 @@
 # RxDBBackupEntryHeader
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L32)
+Defined in: [packages/rx/src/backup/backup-archive.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L32)
 
 The header of one entry in the archive.
 
@@ -12,7 +12,7 @@ The header of one entry in the archive.
 readonly kind: "file" | "directory";
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L35)
+Defined in: [packages/rx/src/backup/backup-archive.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L35)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [packages/rxdb/src/backup/backup-archive.ts:35](https://github.com/a
 readonly path: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L34)
+Defined in: [packages/rx/src/backup/backup-archive.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L34)
 
 A POSIX path relative to the engine data directory; does not start with `/` and contains no empty segments,
 `.` , `..`, backslashes, or NUL.
@@ -35,6 +35,6 @@ A POSIX path relative to the engine data directory; does not start with `/` and 
 readonly size: number;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L37)
+Defined in: [packages/rx/src/backup/backup-archive.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L37)
 
 File byte count; always 0 for directories.

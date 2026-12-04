@@ -8,7 +8,7 @@ import {
   RelationKind,
   RxDB,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { buildRuleGroupPG, generate_count_sql, generate_find_sql } from '../../query/query_sql.js';

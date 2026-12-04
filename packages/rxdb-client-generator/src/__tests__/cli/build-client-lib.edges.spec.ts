@@ -30,7 +30,7 @@ describe('buildClientLibrary edge guards', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity } from '@aiao/rxdb';
+        import { Entity } from '@aiao/rx';
         @Entity({ name: 'User', properties: [] })
         class User {}
       `,
@@ -93,7 +93,7 @@ describe('buildClientLibrary edge guards', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase } from '@aiao/rxdb';
+        import { Entity, EntityBase } from '@aiao/rx';
         @Entity({ name: '${entityName}', properties: [] })
         class ${entityName} extends EntityBase {}
       `,
@@ -131,7 +131,7 @@ describe('buildClientLibrary edge guards', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase } from '@aiao/rxdb';
+        import { Entity, EntityBase } from '@aiao/rx';
         @Entity({ name: 'Widget', properties: [] })
         class Widget extends EntityBase {}
         @Entity({ name: 'widget', properties: [] })

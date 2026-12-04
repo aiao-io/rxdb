@@ -1,6 +1,6 @@
 # SchemaManager
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L47)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L47)
 
 SchemaManager implementation.
 
@@ -12,7 +12,7 @@ SchemaManager implementation.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L72)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L72)
 
 ## Accessors
 
@@ -24,7 +24,7 @@ Defined in: [packages/rxdb/src/schema/SchemaManager.ts:72](https://github.com/ai
 get generatedEntities(): readonly EntityType[];
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L68)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L68)
 
 The entity classes generated during this instance's `init()`: the products of the repository `entityGenerator`
 and the many-to-many junction tables (US-313).
@@ -47,7 +47,7 @@ readonly [`EntityType`](../type-aliases/EntityType.md)[]
 findMappedRelation(meta, relation): FindMappedRelationResult<EntityRelationMetadata>;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L234)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L234)
 
 Finds the mapped relation of the current relation property.
 
@@ -72,7 +72,7 @@ getEntityMetadata(name, namespace):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L310)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L310)
 
 Gets entity metadata.
 
@@ -98,7 +98,7 @@ getEntityMetadataByTableName(tableName, namespace):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L338)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L338)
 
 Gets entity metadata by tableName.
 
@@ -122,7 +122,7 @@ Gets entity metadata by tableName.
 getEntityType<T>(name, namespace): T | undefined;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L318)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L318)
 
 Gets entity metadata.
 
@@ -151,7 +151,7 @@ Gets entity metadata.
 getEntityTypeByTableName<T>(tableName, namespace): T | undefined;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L328)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L328)
 
 Gets the entity type by tableName.
 
@@ -180,7 +180,7 @@ Gets the entity type by tableName.
 getFieldRelations(metadata, field): GetFieldRelationsResult;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L271)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L271)
 
 Finds the relation array through the field of a query condition.
 
@@ -203,7 +203,7 @@ Finds the relation array through the field of a query condition.
 init(): void;
 ```
 
-Defined in: [packages/rxdb/src/schema/SchemaManager.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/schema/SchemaManager.ts#L98)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/schema/SchemaManager.ts#L98)
 
 Registers all entity metadata and adds the missing system tables into `config.entities`.
 

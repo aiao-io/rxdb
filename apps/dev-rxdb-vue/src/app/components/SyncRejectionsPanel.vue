@@ -5,7 +5,7 @@
  * 只有「空态 / 有数据」两态：数据是同步快照，无加载态；提交失败不上报，无错误态。
  * 列表不被后续成功清空，下一轮有被拒时整体替换（`SyncState.lastRejections` 的语义）。
  */
-import type { SyncRejection } from '@aiao/rxdb';
+import type { SyncRejection } from '@aiao/rx';
 import { useSyncState } from '@aiao/rxdb-vue';
 
 // 与 Angular `sync-rejections-panel.ts`、React `SyncRejectionsPanel.tsx` 同一份文案

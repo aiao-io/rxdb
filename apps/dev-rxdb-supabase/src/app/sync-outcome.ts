@@ -1,4 +1,4 @@
-import type { PullResult, PushResult, SyncFailure } from '@aiao/rxdb';
+import type { PullResult, PushResult, SyncFailure } from '@aiao/rx';
 import { getErrorMessage } from './error-message';
 
 /**

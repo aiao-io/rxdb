@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';

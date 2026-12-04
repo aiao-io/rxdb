@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-storage
+npm install @aiao/rx @aiao/rxdb-plugin-storage
 ```
 
 ## 核心概念
@@ -24,7 +24,7 @@ Storage 插件实现 `IRxDBPlugin` 接口，通过 `rxdb.use()` 注册，安装�
 ### 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxdbStorage } from '@aiao/rxdb-plugin-storage';
 
 const rxdb = new RxDB({

@@ -29,8 +29,8 @@
  * 重复一遍就等于多一处会漂的真相。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { decodeRxDBChangePatch, encodeRxDBChangePatch, type RxDBChangeEntityMetadataResolver } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { decodeRxDBChangePatch, encodeRxDBChangePatch, type RxDBChangeEntityMetadataResolver } from '@aiao/rx';
 
 /**
  * 一行工作树条目 / 提交变更集上用来定位目标实体的两列。

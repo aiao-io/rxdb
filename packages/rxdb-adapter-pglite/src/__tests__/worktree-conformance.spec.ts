@@ -9,7 +9,7 @@
  * 其余用例只看快照里的数据，开在 IndexedDB 上只是多一份落盘与同步；真实存储的删除由 `drop-storage.spec.ts` 验。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import {

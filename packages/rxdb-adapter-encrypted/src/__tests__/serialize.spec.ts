@@ -1,4 +1,4 @@
-import { PropertyType, type EntityPropertyMetadata } from '@aiao/rxdb';
+import { PropertyType, type EntityPropertyMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { EncryptedDecryptError } from '../errors.js';
 import { deserializeFromEnvelope, serializeForEnvelope } from '../serialize.js';

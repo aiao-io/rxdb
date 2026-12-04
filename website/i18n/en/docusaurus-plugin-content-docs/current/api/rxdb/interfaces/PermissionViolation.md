@@ -1,6 +1,6 @@
 # PermissionViolation
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L77)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L77)
 
 One permission violation: which write operation of which entity was rejected by the public write entry points.
 
@@ -12,7 +12,7 @@ One permission violation: which write operation of which entity was rejected by 
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L81)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L81)
 
 Entity name (the `name` in the metadata).
 
@@ -24,7 +24,7 @@ Entity name (the `name` in the metadata).
 readonly namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L79)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L79)
 
 The namespace the entity lives in.
 
@@ -36,6 +36,6 @@ The namespace the entity lives in.
 readonly operation: EntityOperation;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-permissions.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-permissions.ts#L83)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-permissions.ts#L83)
 
 The rejected write operation.

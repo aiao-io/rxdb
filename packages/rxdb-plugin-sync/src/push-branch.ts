@@ -1,4 +1,4 @@
-import { MAIN_BRANCH_ID } from '@aiao/rxdb';
+import { MAIN_BRANCH_ID } from '@aiao/rx';
 import { toRemoteFromChangeId } from './branch-change-id.js';
 import { assertSyncOnMainCheckout } from './sync-manager.utils.js';
 import type { SyncManager } from './SyncManager.js';

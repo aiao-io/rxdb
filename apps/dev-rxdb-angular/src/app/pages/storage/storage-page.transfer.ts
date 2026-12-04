@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { type FileMessage, fileError, fileMessage } from '@modules/demo-i18n/files';
 import { getUploadDirectory } from './storage-page.helpers';
 import { downloadEntriesAsZip } from './storage-page.zip';

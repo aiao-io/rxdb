@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityType, IEntity, IMutationContext, type WorktreeTableSet } from '@aiao/rxdb';
+import { EntityMetadata, EntityType, IEntity, IMutationContext, type WorktreeTableSet } from '@aiao/rx';
 import { EncryptionContext, normalizeUpdateEntity, transformEntityValueToSql } from '../pglite.utils.js';
 import { primaryKeyColumnSql } from '../primary-key-column.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';

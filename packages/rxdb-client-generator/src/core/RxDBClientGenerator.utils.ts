@@ -11,7 +11,7 @@ import {
   type EntityMetadata,
   type EntityPropertyMetadata,
   type KeyValuePropertyMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isNil, kebabCase, omit } from '@aiao/utils';
 import type { OptionalKind, PropertyDeclarationStructure } from './ts-morph-browser.js';
 
@@ -19,7 +19,7 @@ import type { OptionalKind, PropertyDeclarationStructure } from './ts-morph-brow
  * 把一个命名导入登记到「模块 → 名字集合」表里。
  *
  * @remarks
- * 生成的代码不再只从 `@aiao/rxdb` 取类型：实体基类与它配套的接口随
+ * 生成的代码不再只从 `@aiao/rx` 取类型：实体基类与它配套的接口随
  * {@link IRepositoryGenerator.entityBaseModuleSpecifier} 走（树实体在
  * `@aiao/rxdb-plugin-tree`），所以收集导入时必须按模块分桶。
  *
@@ -37,27 +37,27 @@ export const addNamedImport = (imports: Map<string, Set<string>>, moduleSpecifie
  * 没有声明 {@link IRepositoryGenerator.entityBaseModuleSpecifier} 时，实体基类所在的模块。
  *
  * @remarks
- * 「核心实体的基类在 `@aiao/rxdb`」这件事此前写在四个地方（两处靠把名字塞进
- * `rxdbNamedImports` 隐式表达、两处写成 `?? '@aiao/rxdb'`）。包名要改时四处都得跟，
+ * 「核心实体的基类在 `@aiao/rx`」这件事此前写在四个地方（两处靠把名字塞进
+ * `rxdbNamedImports` 隐式表达、两处写成 `?? '@aiao/rx'`）。包名要改时四处都得跟，
  * 漏一处产出的就是指向不存在模块的 import。
  */
-export const DEFAULT_ENTITY_BASE_MODULE = '@aiao/rxdb';
+export const DEFAULT_ENTITY_BASE_MODULE = '@aiao/rx';
 
 /**
  * 按实体基类的归属模块登记一个命名导入。
  *
  * @remarks
- * 实体基类与它配套的接口同属一个模块：核心实体在 `@aiao/rxdb`，树实体在
+ * 实体基类与它配套的接口同属一个模块：核心实体在 `@aiao/rx`，树实体在
  * `@aiao/rxdb-plugin-tree`。由 Repository 生成器用
  * {@link IRepositoryGenerator.entityBaseModuleSpecifier} 声明，核心生成器不写死包名。
  *
- * 没声明时走 `rxdbNamedImports`（它最终被整桶写成一条 `@aiao/rxdb` import），
+ * 没声明时走 `rxdbNamedImports`（它最终被整桶写成一条 `@aiao/rx` import），
  * 而不是在这里拼出 {@link DEFAULT_ENTITY_BASE_MODULE} —— 两条路径产出的 import
  * 语句相同，但前者与其余 rxdb 导入合并成一条，后者会多出一条重复的 import。
  *
  * @param imports - 模块到命名导入集合的映射，原地修改
- * @param rxdbNamedImports - `@aiao/rxdb` 的命名导入集合，原地修改
- * @param entityBaseModuleSpecifier - 实体基类所在模块；未声明即落回 `@aiao/rxdb`
+ * @param rxdbNamedImports - `@aiao/rx` 的命名导入集合，原地修改
+ * @param entityBaseModuleSpecifier - 实体基类所在模块；未声明即落回 `@aiao/rx`
  * @param name - 命名导入
  */
 export const addEntityBaseNamedImport = (
@@ -178,7 +178,7 @@ export const getPropertyTypeConfig = (property: EntityPropertyMetadata, metadata
 export const getFlatMapInterfaceName = (property: EntityPropertyMetadata, metadata: EntityMetadata) =>
   `${metadata.name}${property.name.charAt(0).toUpperCase() + property.name.slice(1)}KeyValue`;
 
-/** 核心 `@aiao/rxdb` 的通用 keyValue 类型名；空 schema 的属性与规则都用它。 */
+/** 核心 `@aiao/rx` 的通用 keyValue 类型名；空 schema 的属性与规则都用它。 */
 export const KEY_VALUE_TYPE = 'KeyValue';
 
 export const getKeyValuePreciseType = (property: EntityPropertyMetadata, metadata: EntityMetadata): string => {
@@ -526,7 +526,7 @@ const renderMetadataValue = (
  * 其中五个还是惰性 getter，一次纯序列化会变成带计算的副作用；而函数值 `isForeignKey`
  * 会当场撞上函数禁令，把每个实体的生成都变成失败（G4.3）。
  *
- * @param metadata - 已由 `@aiao/rxdb` 的 `transitionMetadata()` 合并过的实体元数据
+ * @param metadata - 已由 `@aiao/rx` 的 `transitionMetadata()` 合并过的实体元数据
  * @returns 可直接作为装饰器实参的对象字面量源码
  * @throws {Error} 存在函数 `default`（`unsupportedDefaultFactory`）或不可还原的值（`unsupportedDefaultValue`）
  */

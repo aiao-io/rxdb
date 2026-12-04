@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

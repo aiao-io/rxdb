@@ -9,7 +9,7 @@
  * 「本批新建父行的组不读尾键」这条追加优化以外键约束为前提：库里不可能有行指向尚不存在的父行。
  * 第一条用例在两个后端上把这个前提钉住。
  */
-import { getEntityMutations, type RuleGroup } from '@aiao/rxdb';
+import { getEntityMutations, type RuleGroup } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 

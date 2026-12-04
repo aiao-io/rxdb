@@ -7,7 +7,7 @@
  * 合在一处的话，核心会为了一个布尔值反向依赖捕获语义。
  */
 
-import type { TrustedCallsite } from '@aiao/rxdb';
+import type { TrustedCallsite } from '@aiao/rx';
 import { classifyWriteEntrance } from './write-entry-matrix.js';
 
 /**

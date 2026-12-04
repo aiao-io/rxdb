@@ -1,4 +1,4 @@
-import type { PullResult, PushResult } from '@aiao/rxdb';
+import type { PullResult, PushResult } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { describePullOutcome, describePushOutcome } from './sync-outcome';
 

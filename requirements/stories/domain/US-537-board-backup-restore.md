@@ -92,9 +92,9 @@ US-217 已交付一致快照、连接前恢复到空目标、完整性检查与�
 可在主线程运行且支持多连接；多页并发写不丢更新、另一标签页打开时导出，由 epic 第 0 步实测确认。
 US-909 实测的 OPFS 专用 Worker / IDB SharedWorker 仍明确拒绝；不可用内存目标冒充「重开恢复」。
 
-**每个存储位置一个库名。** 看板实体不加密，[`getRxDBBackupAuthDomain`](../../../packages/rxdb/src/backup/backup-target.ts)
+**每个存储位置一个库名。** 看板实体不加密，[`getRxDBBackupAuthDomain`](../../../packages/rx/src/backup/backup-target.ts)
 对非加密库返回 `null`，归档不绑定库名，可以恢复到新的 `dbName`。活动位置就是当前使用的 `dbName`，由应用记在
-`localStorage`；新旧库名不同，[`RxDBTabsGateway`](../../../packages/rxdb/src/gateway/RxDBTabsGateway.ts)
+`localStorage`；新旧库名不同，[`RxDBTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts)
 的广播与选主按 `dbName` 区分，旧页面与新库不会共用网关。
 
 **切换用整页重载，不做页内热切换。** 页内换库三端做不到对称：Angular 的 `provideRxDB` 启动时解析一次，

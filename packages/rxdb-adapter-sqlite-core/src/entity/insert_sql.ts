@@ -5,7 +5,7 @@ import {
   type IEntity,
   type IMutationContext,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 import { GenerateSqlResult } from '../query/query_sql.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';

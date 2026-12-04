@@ -1,6 +1,6 @@
 # ManualOrderOptions
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L31)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L31)
 
 Declaration of grouped manual ordering.
 
@@ -27,6 +27,6 @@ class Todo extends EntityBase implements ISortableEntity {}
 readonly groupBy: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L33)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L33)
 
 Group fields; they participate in the default ordering in declaration order.

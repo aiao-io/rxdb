@@ -13,7 +13,7 @@ import {
   RxDBBranch,
   RxDBChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Keyring } from '@aiao/rxdb-adapter-encrypted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handle_rxdb_change } from '../handle_rxdb_change.js';

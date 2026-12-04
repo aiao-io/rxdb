@@ -17,7 +17,7 @@ import {
   SyncType,
   type EntityType,
   type RelationEntitiesObservable
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';

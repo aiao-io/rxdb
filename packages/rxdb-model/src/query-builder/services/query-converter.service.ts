@@ -3,7 +3,7 @@
  * 在 QueryBuilder 状态和 RxDB Query 之间进行双向转换
  */
 
-import type { Rule, RuleGroup } from '@aiao/rxdb';
+import type { Rule, RuleGroup } from '@aiao/rx';
 import type { QueryBuilderRule, QueryBuilderRuleGroup, QueryBuilderState } from '../models/query-builder-state.js';
 import { isRuleGroup } from '../models/query-builder-state.js';
 import { generateId } from '../utils/id.js';

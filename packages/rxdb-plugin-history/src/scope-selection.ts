@@ -20,7 +20,7 @@
  * `history()`（database 作用域）就能完整撤销这个事务。
  */
 
-import { HistoryItem, HistoryScope, RepositoryIdentifier, RxDBChange, RxDBError } from '@aiao/rxdb';
+import { HistoryItem, HistoryScope, RepositoryIdentifier, RxDBChange, RxDBError } from '@aiao/rx';
 /** 判定作用域归属只需要这三个字段 */
 type ScopedChange = Pick<RxDBChange, 'entity' | 'entityId' | 'namespace'>;
 

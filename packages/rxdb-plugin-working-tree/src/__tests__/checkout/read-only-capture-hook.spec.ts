@@ -5,8 +5,8 @@
  * 真后端上「拒了之后快照库不变」由 `worktreeConformanceSuite` 在六个后端上验；这里钉死每个入口的判定。
  */
 
-import type { WorkingTreeWriteHost } from '@aiao/rxdb';
-import { RxDBReadOnlyError } from '@aiao/rxdb';
+import type { WorkingTreeWriteHost } from '@aiao/rx';
+import { RxDBReadOnlyError } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createReadOnlyCaptureHook } from '../../checkout/read-only-capture-hook.js';

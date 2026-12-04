@@ -5,8 +5,8 @@ import type {
   FieldFormat,
   FieldOptions,
   RxDBGrantSnapshot
-} from '@aiao/rxdb';
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import { deriveRowCapabilities } from '../../entity-capabilities.js';
 import type { RelatedEntityItem } from '../../entity-form/interfaces.js';

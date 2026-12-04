@@ -1,4 +1,4 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { PropertyType, RxDB, SyncType } from '@aiao/rx';
 import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';

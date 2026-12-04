@@ -1,4 +1,4 @@
-import { RxDB, SWITCH_BRANCH_COMMIT } from '@aiao/rxdb';
+import { RxDB, SWITCH_BRANCH_COMMIT } from '@aiao/rx';
 import { JsonPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { dispatchEveryRxDBEvent } from '../../devtools-event-probe';

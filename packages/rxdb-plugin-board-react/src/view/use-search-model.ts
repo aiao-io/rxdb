@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import type { BoardSearchUnavailableReason, SearchHandle, SearchResult } from '@aiao/rxdb-plugin-board';
 import { useEffect, useRef, useState } from 'react';
 import { Subscription } from 'rxjs';

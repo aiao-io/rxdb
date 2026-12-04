@@ -1,4 +1,4 @@
-import { RxDB, SyncType, type RawQueryResult } from '@aiao/rxdb';
+import { RxDB, SyncType, type RawQueryResult } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom } from 'rxjs';

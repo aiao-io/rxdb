@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { normalizeDirectoryPath, type StorageFileMeta } from '@aiao/rxdb-plugin-storage';
 import { fileError, fileMessage } from '@modules/demo-i18n/files';
 import { zipSync, type Zippable } from 'fflate';

@@ -6,7 +6,7 @@
  * 只有容器形态不同 —— React 是渲染快照。桩取自核心包的 `createWorktreeHookStubs()`，只桩到
  * `RxDB.workingTree.checkouts` 与 `RxDB.worktreeTableSet$` 那一层。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDB } from '@aiao/rx';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rxdb-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rxdb-plugin-working-tree/testing';
 import { RxDBProvider } from '@aiao/rxdb-react';

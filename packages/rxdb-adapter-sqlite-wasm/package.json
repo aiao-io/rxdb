@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "sqlite",
     "wasm",
     "opfs",
@@ -72,7 +72,7 @@
   },
   "peerDependencies": {
     "comlink": "^4.4.2",
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   },
   "peerDependenciesMeta": {
     "comlink": {

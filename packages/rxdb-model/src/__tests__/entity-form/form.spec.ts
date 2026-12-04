@@ -1,4 +1,4 @@
-import { PropertyType, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rxdb';
+import { PropertyType, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
 import { createDefaultFormData, entityToFormData, formDataToEntityChanges } from '../../entity-form/form-data.js';
 import { buildFormFields, filterVisibleFields, sortFormFields } from '../../entity-form/form-fields.js';
 import { validateField, validateForm } from '../../entity-form/form-validation.js';

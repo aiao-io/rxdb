@@ -5,7 +5,7 @@
  * @module rxdb-plugin-storage
  */
 
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { StorageFileMeta } from './file-meta.entity.js';
 import { RxdbFileStorage, type RxDBStoragePluginOptions } from './storage.service.js';
@@ -85,7 +85,7 @@ export const rxDBPluginStorage: Plugin<RxDBStoragePluginOptions> = (db: RxDB, op
 /** {@link rxDBPluginStorage} 的兼容别名。 */
 export const rxdbStorage = rxDBPluginStorage;
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /**
      * 安装 storage 插件后、**连接期间**可用的 OPFS 文件服务。

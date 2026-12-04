@@ -1,4 +1,4 @@
-import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, SwitchVersionActions, SyncType } from '@aiao/rxdb';
+import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, SwitchVersionActions, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

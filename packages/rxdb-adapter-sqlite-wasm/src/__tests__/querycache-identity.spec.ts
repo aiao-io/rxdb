@@ -11,8 +11,8 @@
  * 实体配 `syncStaleTime: 0` 关掉 D13 的同步记忆 —— 每次 `find` 都完整跑一遍同步，
  * 本用例断言的正是那条完整链路，而记忆本身已在核心包按 AC#23 单测过。
  */
-import type { IRxDBAdapter, QueryCacheEntityMetadata, RemoteChange, RemoteMergeResult, RuleGroup } from '@aiao/rxdb';
-import { Entity, EntityBase, getEntityStatus, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rxdb';
+import type { IRxDBAdapter, QueryCacheEntityMetadata, RemoteChange, RemoteMergeResult, RuleGroup } from '@aiao/rx';
+import { Entity, EntityBase, getEntityStatus, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

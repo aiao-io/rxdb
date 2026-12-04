@@ -1,4 +1,4 @@
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

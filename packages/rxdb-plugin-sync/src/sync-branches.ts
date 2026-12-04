@@ -5,7 +5,7 @@ import {
   RxDBChange,
   RxDBError,
   type IRepository
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { toLocalFromChangeId } from './branch-change-id.js';
 import type { SyncManager } from './SyncManager.js';
 

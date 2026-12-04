@@ -1,4 +1,4 @@
-import { type IRepository, type SwitchVersionActions, WorktreeTableSet } from '@aiao/rxdb';
+import { type IRepository, type SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteResult } from '../../sqlite-core.interface.js';

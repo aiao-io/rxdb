@@ -4,7 +4,7 @@
 function assertClaimedCapabilities(migrationNames, claimedCapabilities): void;
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L127)
+Defined in: [packages/rx/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L127)
 
 Guard for unclaimed capabilities.
 

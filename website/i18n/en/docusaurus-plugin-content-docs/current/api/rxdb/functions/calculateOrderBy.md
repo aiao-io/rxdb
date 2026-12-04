@@ -4,7 +4,7 @@
 function calculateOrderBy<T>(result, orderBy): T[];
 ```
 
-Defined in: [packages/rxdb/src/query/query-matching.utils.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/query-matching.utils.ts#L504)
+Defined in: [packages/rx/src/query/query-matching.utils.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/query-matching.utils.ts#L504)
 
 Orders a batch of results by `orderBy`.
 

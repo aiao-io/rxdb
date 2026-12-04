@@ -1,4 +1,4 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rxdb';
+import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   DEMO_ACCOUNTS,

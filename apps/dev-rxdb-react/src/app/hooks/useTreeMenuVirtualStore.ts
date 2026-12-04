@@ -1,4 +1,4 @@
-import type { RxDB, RxDBEntityId } from '@aiao/rxdb';
+import type { RxDB, RxDBEntityId } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { useCallback, useMemo, useState } from 'react';
 import { firstValueFrom } from 'rxjs';

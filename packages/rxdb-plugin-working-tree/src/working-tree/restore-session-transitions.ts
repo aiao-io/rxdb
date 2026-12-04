@@ -30,8 +30,8 @@
  * 与兜底没有区别。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, sqlStringLiteral } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import { WorkingTreeRestoreSession } from './working-tree-restore-session.entity.js';
 

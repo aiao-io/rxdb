@@ -4,7 +4,7 @@
  * `->>` / `#>>` 的结果类型是 text，`'10' > '9'` 按字典序为 false ——
  * `meta.count = 10` 查 `> 9` 返回空集，且不报错。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, type RuleGroup } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, type RuleGroup } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildRuleGroupPG } from '../../query/query_sql.js';
 

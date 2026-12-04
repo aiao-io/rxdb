@@ -5,7 +5,7 @@ The Angular integration layer for [`@aiao/rxdb-plugin-replay`](../rxdb-plugin-re
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-angular @angular/core rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-angular @angular/core rxjs
 ```
 
 ## Usage

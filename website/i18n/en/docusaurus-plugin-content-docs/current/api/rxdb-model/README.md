@@ -4,9 +4,9 @@ Framework-agnostic core library for the RxDB entity model: it derives all pure l
 
 ## Positioning and boundaries
 
-- **Single input source**: `EntityMetadata` produced by the entity decorator system of `@aiao/rxdb`.
+- **Single input source**: `EntityMetadata` produced by the entity decorator system of `@aiao/rx`.
 - **Framework-agnostic**: this package has no Angular / React / Vue dependencies and can be consumed by any frontend stack; the three-framework UI component layer lives in `@aiao/rxdb-model-angular` (React / Vue versions to follow).
-- **Boundary with `@aiao/rxdb`**: the core package's `entity-field.utils` (Field Descriptor field semantic metadata) and `entity-value.utils` (`parseEntityFieldValue`/`formatEntityFieldValue`/`validateFieldValue`, etc.) serve the core internals and plugin contracts; the same-named modules in this package target the "entity management UI" scenario (form field extraction, field value parsing/formatting/validation, table column construction). The semantics differ — do not mix them.
+- **Boundary with `@aiao/rx`**: the core package's `entity-field.utils` (Field Descriptor field semantic metadata) and `entity-value.utils` (`parseEntityFieldValue`/`formatEntityFieldValue`/`validateFieldValue`, etc.) serve the core internals and plugin contracts; the same-named modules in this package target the "entity management UI" scenario (form field extraction, field value parsing/formatting/validation, table column construction). The semantics differ — do not mix them.
 - **Table engine**: `@visactor/vtable` and `@visactor/vtable-editors` are peer dependencies (`~1.26.x`), provided by the consumer.
 - **Headless entry**: `@aiao/rxdb-model/headless` only exports the state and actions for the form, query builder, list, detail, dialog, and QueryTable; it does not load VTable. The two VTable peers are optional in the package manifest. Install and use the root entry only when the default table display is needed.
 
@@ -214,7 +214,7 @@ Provides entity field handling, entity value handling, structural equality check
 | [ManualOrderListMetadata](type-aliases/ManualOrderListMetadata.md)         | Entity metadata needed to decide list ordering                                                                                                             |
 | [OperatorName](type-aliases/OperatorName.md)                               | All operators                                                                                                                                              |
 | [PropertyType](type-aliases/PropertyType.md)                               | Property type                                                                                                                                              |
-| [PropertyTypeString](type-aliases/PropertyTypeString.md)                   | String literal of entity property types — one-to-one with the `PropertyType` enum values of `@aiao/rxdb`, plus relation types and computed properties      |
+| [PropertyTypeString](type-aliases/PropertyTypeString.md)                   | String literal of entity property types — one-to-one with the `PropertyType` enum values of `@aiao/rx`, plus relation types and computed properties        |
 | [QueryBuilderEvent](type-aliases/QueryBuilderEvent.md)                     | Event for changes to query state, field metadata, or validation results.                                                                                   |
 | [QueryBuilderOperator](type-aliases/QueryBuilderOperator.md)               | Operator type (reuses the RxDB definition directly)                                                                                                        |
 | [QueryBuilderRule](type-aliases/QueryBuilderRule.md)                       | Query rule (reuses the RxDB Rule type + UI metadata)                                                                                                       |

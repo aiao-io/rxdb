@@ -8,7 +8,7 @@
  * 两条覆盖两种形态：`denied` 不带 `dependsOn`；`dependency` 带指向父实体的 `dependsOn`。
  */
 
-import type { SyncRejection } from '@aiao/rxdb';
+import type { SyncRejection } from '@aiao/rx';
 
 /** 共享被拒列表：一条 RLS 拒绝的修改，一条因父实体被拒而失败的新建 */
 export const SYNC_REJECTIONS_FIXTURE: readonly SyncRejection[] = Object.freeze([

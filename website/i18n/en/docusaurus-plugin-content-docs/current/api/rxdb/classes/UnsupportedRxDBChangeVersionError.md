@@ -1,6 +1,6 @@
 # UnsupportedRxDBChangeVersionError
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L96)
+Defined in: [packages/rx/src/system/change-codec.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L96)
 
 Thrown when the version number encountered during decoding does not match [RXDB\_CHANGE\_CODEC\_VERSION](../variables/RXDB_CHANGE_CODEC_VERSION.md) /
 [RXDB\_CHANGE\_SCHEMA\_VERSION](../variables/RXDB_CHANGE_SCHEMA_VERSION.md).
@@ -23,7 +23,7 @@ catching non-number input is safer than pretending the version is always a numbe
 new UnsupportedRxDBChangeVersionError(codecVersion, schemaVersion): UnsupportedRxDBChangeVersionError;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L99)
+Defined in: [packages/rx/src/system/change-codec.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L99)
 
 #### Parameters
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnsupportedRxDBChangeVersionError" = 'UnsupportedRxDBChangeVersionError';
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L97)
+Defined in: [packages/rx/src/system/change-codec.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L97)
 
 #### Overrides
 

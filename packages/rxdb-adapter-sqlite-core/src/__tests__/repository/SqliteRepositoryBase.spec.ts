@@ -1,4 +1,4 @@
-import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rxdb';
+import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { SqliteRepositoryBase } from '../../repository/SqliteRepositoryBase.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, type RxDBBranch, type RxDBChange } from '@aiao/rxdb';
+import { getRxDBEntityIdentityKey, type RxDBBranch, type RxDBChange } from '@aiao/rx';
 import type { SwitchBranchActionReaders } from '../../switch-branch-actions.js';
 
 /** 夹具里的实体都挂在这一个命名空间与实体名下。 */

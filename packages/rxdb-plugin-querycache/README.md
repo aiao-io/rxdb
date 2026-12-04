@@ -4,12 +4,12 @@
 
 `SyncType.QueryCache` 的读引擎：按 `where` 回源远端、比对 `updatedAt` 元数据、把结果写进本地可丢弃缓存，并在并发相同查询之间去重。
 
-`SyncType.QueryCache` 这个取值、以及适配器要实现的原语契约（`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` 等）仍在 `@aiao/rxdb`；本包提供的是消费这些原语的那条读路径。用不到该策略的应用不装本包，core 里也就不含这段代码。
+`SyncType.QueryCache` 这个取值、以及适配器要实现的原语契约（`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` 等）仍在 `@aiao/rx`；本包提供的是消费这些原语的那条读路径。用不到该策略的应用不装本包，core 里也就不含这段代码。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
 ```
 
 QueryCache 的**写**路径靠 `@aiao/rxdb-plugin-sync` 提供的出站队列，而 sync 插件 `inject: ['plugin:history']`。三个插件包缺任何一个，`connect()` 都会抛 `RxDBMissingPluginError`。
@@ -17,7 +17,7 @@ QueryCache 的**写**路径靠 `@aiao/rxdb-plugin-sync` 提供的出站队列，
 ## 使用
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

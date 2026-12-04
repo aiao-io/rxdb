@@ -1,4 +1,4 @@
-import { RxDB, RxDBIdentityMismatchError } from '@aiao/rxdb';
+import { RxDB, RxDBIdentityMismatchError } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

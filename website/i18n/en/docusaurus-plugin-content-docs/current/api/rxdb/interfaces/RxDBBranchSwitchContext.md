@@ -1,6 +1,6 @@
 # RxDBBranchSwitchContext
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L131)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L131)
 
 The context received by [RxDBSystemContribution.prepareBranchSwitch](RxDBSystemContribution.md#preparebranchswitch)
 
@@ -12,7 +12,7 @@ The context received by [RxDBSystemContribution.prepareBranchSwitch](RxDBSystemC
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L142)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L142)
 
 The current branch id; `null` when there is no active branch at all
 
@@ -24,7 +24,7 @@ The current branch id; `null` when there is no active branch at all
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L139)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L139)
 
 The executor of **the switch transaction itself**
 
@@ -43,7 +43,7 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L148)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L148)
 
 The preconditions proposed by the caller; `undefined` when none were proposed, which is the same thing as an empty object
 
@@ -55,6 +55,6 @@ The preconditions proposed by the caller; `undefined` when none were proposed, w
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L145)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L145)
 
 The id of the branch to switch to

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * Contract — US-027 演示：`delete: 'system'`。

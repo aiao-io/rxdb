@@ -4,7 +4,7 @@
  * @module pglite/electron-pglite-backup-error
  */
 
-import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rxdb';
+import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rx';
 import {
   DESKTOP_PGLITE_PROTOCOL_VERSION,
   RxDBAdapterDesktopError,

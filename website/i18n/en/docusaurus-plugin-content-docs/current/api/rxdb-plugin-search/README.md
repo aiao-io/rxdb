@@ -1,6 +1,6 @@
 # rxdb-plugin-search
 
-The global search plugin for `@aiao/rxdb`. Provides reactive full-text search
+The global search plugin for `@aiao/rx`. Provides reactive full-text search
 for collections whose fields are marked `searchable: true` — FTS5 on SQLite,
 `tsvector` / GIN on PGlite.
 
@@ -13,7 +13,7 @@ for collections whose fields are marked `searchable: true` — FTS5 on SQLite,
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
 ```
 
 ## Usage

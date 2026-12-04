@@ -1,4 +1,4 @@
-import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
 import { primaryKeyColumnSql } from '../primary-key-column.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 

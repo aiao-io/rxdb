@@ -5,7 +5,7 @@ import {
   RelationKind,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import generate_entity_insert_sql from '../../entity/insert_sql.js';
 

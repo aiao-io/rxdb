@@ -3,7 +3,7 @@
  *
  * 测试 RxDBAdapterSupabase 的 pullChanges 和 pushChanges 方法
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

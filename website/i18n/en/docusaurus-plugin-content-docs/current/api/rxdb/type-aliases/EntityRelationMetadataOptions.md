@@ -8,7 +8,7 @@ type EntityRelationMetadataOptions =
   | EntityRelationManyToManyMetadataOptions;
 ```
 
-Defined in: [packages/rxdb/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/relation-types.interface.ts#L457)
+Defined in: [packages/rx/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/relation-types.interface.ts#L457)
 
 Union type of entity relation metadata
 Contains all possible relation types (one-to-one, one-to-many, many-to-one, many-to-many)

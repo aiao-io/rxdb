@@ -52,7 +52,7 @@
  * 不可比，而不是悄悄给出另一批同形的 hex。
  */
 
-import { RxDBError, sha256Hex } from '@aiao/rxdb';
+import { RxDBError, sha256Hex } from '@aiao/rx';
 import type { CommitKind } from './commit.entity.js';
 
 /** 单元摘要的域分隔前缀；`v1` 是算法版本，换算法必须换它。 */

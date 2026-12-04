@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheSessionContext⟨T⟩'
 
 # QueryCacheSessionContext`<T>`
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L91)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L91)
 
 Everything needed to build a session, prepared and injected by the core.
 
@@ -22,7 +22,7 @@ Everything needed to build a session, prepared and injected by the core.
 entityName: string;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L95)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L95)
 
 The entity name in the metadata (`EntityType.name` is unreliable after bundling/minification).
 
@@ -34,7 +34,7 @@ The entity name in the metadata (`EntityType.name` is unreliable after bundling/
 EntityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L93)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L93)
 
 The entity class.
 
@@ -46,7 +46,7 @@ The entity class.
 localCacheFirst: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L97)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L97)
 
 `sync.local.localCacheFirst`, taken by the call site where the union type has been narrowed.
 
@@ -58,7 +58,7 @@ Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:97](ht
 pendingWriteIds: QueryCachePendingWriteIds;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L114)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L114)
 
 Which ids the query outbox currently occupies.
 
@@ -79,7 +79,7 @@ at the single line of `Repository`.
 reachability: ReachabilityMonitor;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L101)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L101)
 
 Remote reachability monitor.
 
@@ -91,7 +91,7 @@ Remote reachability monitor.
 syncStaleTime: number | undefined;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L99)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L99)
 
 `sync.local.syncStaleTime`; `undefined` means using the implementation side's default window.
 
@@ -103,6 +103,6 @@ Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:99](ht
 syncState: SyncStateHub;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L103)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L103)
 
 Sync state hub.

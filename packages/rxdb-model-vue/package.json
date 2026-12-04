@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "vue",
     "entity",
     "form",
@@ -52,7 +52,7 @@
     "./tailwind.css": "./tailwind.css"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-model": "workspace:^",
     "@aiao/rxdb-plugin-history": "workspace:^",
     "@aiao/rxdb-vue": "workspace:^",
@@ -67,7 +67,7 @@
     }
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-model": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-test": "workspace:*",

@@ -4,7 +4,7 @@
 function isCurrentRxDBSystemVersion(state): boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L335)
+Defined in: [packages/rx/src/system/migration.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L335)
 
 Determines whether the library has already stopped at the current watermark; both numbers must be equal.
 

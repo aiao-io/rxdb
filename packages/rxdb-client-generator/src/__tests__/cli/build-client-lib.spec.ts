@@ -31,7 +31,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity } from '@aiao/rxdb';
+        import { Entity } from '@aiao/rx';
 
         @Entity({ name: 'User', properties: [] })
         class User {}
@@ -66,7 +66,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+        import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
         @Entity({
           name: 'Document',
@@ -99,7 +99,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+        import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
         @Entity({
           name: 'Document',
@@ -129,7 +129,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+        import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
         const double = (value: number): number => value * 2;
 
@@ -164,7 +164,7 @@ describe('buildClientLibrary output lifecycle', () => {
       writeFile(
         baseFile,
         `
-          import { Entity, EntityBase } from '@aiao/rxdb';
+          import { Entity, EntityBase } from '@aiao/rx';
           @Entity({ name: 'Base', properties: [{ name: 'baseField', type: 'string' }] })
           export class Base extends EntityBase {}
         `,
@@ -173,7 +173,7 @@ describe('buildClientLibrary output lifecycle', () => {
       writeFile(
         middleFile,
         `
-          import { Entity } from '@aiao/rxdb';
+          import { Entity } from '@aiao/rx';
           import { Base } from './Base.js';
           @Entity({ name: 'Middle', properties: [{ name: 'middleField', type: 'string' }] })
           export class Middle extends Base {}
@@ -183,7 +183,7 @@ describe('buildClientLibrary output lifecycle', () => {
       writeFile(
         childFile,
         `
-          import { Entity } from '@aiao/rxdb';
+          import { Entity } from '@aiao/rx';
           import { Middle } from './Middle.js';
           @Entity({ name: 'Child', properties: [{ name: 'childField', type: 'string' }] })
           export class Child extends Middle {}
@@ -211,7 +211,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity } from '@aiao/rxdb';
+        import { Entity } from '@aiao/rx';
         @Entity({ name: 'Direct', properties: [] })
         class Direct {}
         @Entity({ name: 'Aliased', properties: [] })
@@ -224,7 +224,7 @@ describe('buildClientLibrary output lifecycle', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, Entity as Model } from '@aiao/rxdb';
+        import { Entity, Entity as Model } from '@aiao/rx';
         @Entity({ name: 'Direct', properties: [] })
         class Direct {}
         @Model({ name: 'Aliased', properties: [] })

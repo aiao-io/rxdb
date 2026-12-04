@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { catchError, combineLatest, map, of, startWith, switchMap, type Observable } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';

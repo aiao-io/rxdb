@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import type { Column } from '@aiao/rxdb-plugin-board';
 import { useState, type KeyboardEvent } from 'react';
 

@@ -17,7 +17,7 @@
  *    （见 benchmark-report.md）。把它钉在排除位上，比在 TSDoc 里写一句注意事项可靠。
  */
 
-import { RxDBMixedVersionedCacheTransactionError } from '@aiao/rxdb';
+import { RxDBMixedVersionedCacheTransactionError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { COMMIT_ERROR_CODES, CommitErrorCode, isCommitErrorCode } from '../../commit/commit-error-codes.js';
 

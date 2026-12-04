@@ -15,7 +15,7 @@ import {
   type RuleGroup,
   type RxDB,
   type RxDBMutationsMap
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { Todo, TypeDemo } from '@aiao/rxdb-test/entities';
 import { Order, OrderItem, User } from '@aiao/rxdb-test/shop';

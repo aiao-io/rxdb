@@ -41,7 +41,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 ### 归档
 
-归档是 `@aiao/rxdb` 核心定义的流式容器（`backup-archive`），两种 adapter 共用：
+归档是 `@aiao/rx` 核心定义的流式容器（`backup-archive`），两种 adapter 共用：
 
 - 8 字节魔数 `RXDBBAK\x01`，其后是 `类型(1 字节) + 长度(4 字节大端) + 载荷` 的帧序列：manifest → 每个条目一个条目头帧加若干数据帧 → 结束标记。
 - 数据帧不超过 `RXDB_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；读取方拒绝超限帧——这是两端内存上界的来源：编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
@@ -76,10 +76,10 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 `computeRxDBSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rxdb.systemSchemaVersion` 单独把关）。
 
-备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rxdb` 导出，供工具链或测试使用：
+备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rx` 导出，供工具链或测试使用：
 
 ```typescript
-import { computeRxDBSchemaFingerprint } from '@aiao/rxdb';
+import { computeRxDBSchemaFingerprint } from '@aiao/rx';
 
 const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 ```
@@ -104,7 +104,7 @@ const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 备份能力随 adapter 一起提供，无需额外安装：
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 ```
 
 ## 备份
@@ -122,7 +122,7 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 ### SQLite 适配器
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
@@ -214,7 +214,7 @@ await target.connect('wa-sqlite'); // 持久化目标：恢复完成后正常连
 PGlite 的恢复是**自由函数**（目标还没连接、没有 adapter 可调）。目标实例会被 `init()`（计算实体集合），但不会被连接；`options` 必须和之后 `new RxDBAdapterPGlite(rxdb, options)` 传入的是**同一份选项**：
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
 
 const options = { store: 'idb' };
@@ -255,7 +255,7 @@ await target.connect('pglite');
 页面在恢复中途关闭、或恢复失败后清理本身也失败时，目标留有未完成标记，之后的连接报 `restore_incomplete`。清理必须先于连接调用；没有标记时什么都不做，内存存储没有残留可言：
 
 ```typescript
-import { isRxDBBackupError } from '@aiao/rxdb';
+import { isRxDBBackupError } from '@aiao/rx';
 import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
 
 try {
@@ -326,7 +326,7 @@ await adapter.restore(archiveStream, {
 | `PGLITE_EXCLUDED_FILES`          | 不入档的运行态文件集合                                                                                                              |
 | `PGLITE_DATA_DIR`                | `'/pglite/data'`                                                                                                                    |
 
-来自 `@aiao/rxdb`（归档容器与错误分类，两端共用）：
+来自 `@aiao/rx`（归档容器与错误分类，两端共用）：
 
 | 导出                                                                          | 说明                                                                                    |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |

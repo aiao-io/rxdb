@@ -4,7 +4,7 @@ sidebar_label: 'QueryTask⟨T, RT⟩'
 
 # QueryTask`<T, RT>`
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L116)
+Defined in: [packages/rx/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L116)
 
 Query task implementation
 
@@ -30,7 +30,7 @@ Encapsulates the creation and lifecycle management of query tasks
 new QueryTask<T, RT>(opt): QueryTask<T, RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L260)
+Defined in: [packages/rx/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L260)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [packages/rxdb/src/repository/QueryTask.ts:260](https://github.com/a
 readonly autoCache: boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L186)
+Defined in: [packages/rx/src/repository/QueryTask.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L186)
 
 Whether to automatically cache query results as an entity or an entity array
 
@@ -62,7 +62,7 @@ Whether to automatically cache query results as an entity or an entity array
 readonly cacheKey: string;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L180)
+Defined in: [packages/rx/src/repository/QueryTask.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L180)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [packages/rxdb/src/repository/QueryTask.ts:180](https://github.com/a
 readonly destroy$: Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L198)
+Defined in: [packages/rx/src/repository/QueryTask.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L198)
 
 Query destroy stream
 Fired when the query task is destroyed
@@ -85,7 +85,7 @@ Fired when the query task is destroyed
 readonly entityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L181)
+Defined in: [packages/rx/src/repository/QueryTask.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L181)
 
 ---
 
@@ -95,7 +95,7 @@ Defined in: [packages/rxdb/src/repository/QueryTask.ts:181](https://github.com/a
 getFingerprint: (result) => Fingerprint[];
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L252)
+Defined in: [packages/rx/src/repository/QueryTask.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L252)
 
 Result fingerprint computation method
 
@@ -117,7 +117,7 @@ Result fingerprint computation method
 observerCount: number = 0;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L237)
+Defined in: [packages/rx/src/repository/QueryTask.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L237)
 
 Observer count
 Records how many subscribers are currently listening to this query result
@@ -130,7 +130,7 @@ Records how many subscribers are currently listening to this query result
 readonly observers: Set<Observer<RT>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L167)
+Defined in: [packages/rx/src/repository/QueryTask.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L167)
 
 Observer set
 Stores all observers subscribed to this query result
@@ -150,7 +150,7 @@ readonly options:
   | CountOptions<T, RuleGroup<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L231)
+Defined in: [packages/rx/src/repository/QueryTask.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L231)
 
 Query options
 
@@ -162,7 +162,7 @@ Query options
 readonly refresh$: Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L192)
+Defined in: [packages/rx/src/repository/QueryTask.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L192)
 
 Refresh trigger stream
 Emits the refresh count on each refresh, used to trigger the query to re-execute
@@ -175,7 +175,7 @@ Emits the refresh count on each refresh, used to trigger the query to re-execute
 refreshCount: number = 0;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L242)
+Defined in: [packages/rx/src/repository/QueryTask.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L242)
 
 Refresh count
 Records the total number of times the query has been refreshed and executed
@@ -188,7 +188,7 @@ Records the total number of times the query has been refreshed and executed
 readonly relationEntityTypes: Set<EntityType>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L204)
+Defined in: [packages/rx/src/repository/QueryTask.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L204)
 
 Related entity type set
 Stores all related entity types involved in the query
@@ -201,7 +201,7 @@ Stores all related entity types involved in the query
 result?: RT;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L247)
+Defined in: [packages/rx/src/repository/QueryTask.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L247)
 
 Query result
 The cached latest query result data
@@ -214,7 +214,7 @@ The cached latest query result data
 result$: Observable<RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L258)
+Defined in: [packages/rx/src/repository/QueryTask.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L258)
 
 Query result stream
 The reactive stream that sends query results via Observable
@@ -227,7 +227,7 @@ The reactive stream that sends query results via Observable
 readonly resultEntityIds: Set<EntityStaticType<T, "idType">>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L209)
+Defined in: [packages/rx/src/repository/QueryTask.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L209)
 
 The entity ID set of the query
 
@@ -239,7 +239,7 @@ The entity ID set of the query
 readonly resultEntitySet: Set<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L215)
+Defined in: [packages/rx/src/repository/QueryTask.ts:215](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L215)
 
 The entity set of the query
 Stores all entity instances contained in the query results
@@ -252,7 +252,7 @@ Stores all entity instances contained in the query results
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L182)
+Defined in: [packages/rx/src/repository/QueryTask.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L182)
 
 ---
 
@@ -262,7 +262,7 @@ Defined in: [packages/rxdb/src/repository/QueryTask.ts:182](https://github.com/a
 readonly serialize: (data) => InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L179)
+Defined in: [packages/rx/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L179)
 
 Restores the payload of a local entity event into an entity instance
 
@@ -298,7 +298,7 @@ readonly type:
   | "count";
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L226)
+Defined in: [packages/rx/src/repository/QueryTask.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L226)
 
 Query type
 
@@ -317,7 +317,7 @@ plugins extend the union via `RepositoryQueryExtensions` module augmentation, an
 clean(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L288)
+Defined in: [packages/rx/src/repository/QueryTask.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L288)
 
 Cleans up the task resources
 
@@ -340,7 +340,7 @@ those subscribers neither receive new data nor ever end, and operators that wait
 error(err): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L387)
+Defined in: [packages/rx/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L387)
 
 Sends an error to all observers
 
@@ -367,7 +367,7 @@ inside the error callback belong to the next generation and do not receive this 
 next(result, autoCache?): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L375)
+Defined in: [packages/rx/src/repository/QueryTask.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L375)
 
 Sends the result to all observers
 
@@ -390,7 +390,7 @@ Sends the result to all observers
 refresh(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L395)
+Defined in: [packages/rx/src/repository/QueryTask.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L395)
 
 Manually refreshes the query
 
@@ -406,7 +406,7 @@ Manually refreshes the query
 run(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryTask.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryTask.ts#L318)
+Defined in: [packages/rx/src/repository/QueryTask.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryTask.ts#L318)
 
 Runs the query task for the first time
 

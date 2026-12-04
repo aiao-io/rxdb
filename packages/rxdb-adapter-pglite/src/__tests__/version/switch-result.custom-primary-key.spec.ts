@@ -19,7 +19,7 @@ import {
   type SwitchVersionActions,
   type SwitchVersionChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { PGliteRepository } from '../../repository/PGliteRepository.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

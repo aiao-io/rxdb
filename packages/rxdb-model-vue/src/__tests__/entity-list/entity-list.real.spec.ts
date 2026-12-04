@@ -8,7 +8,7 @@ import {
   SyncType,
   type EntityType,
   type HistoryScopeAPI
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isRowDragEnabled, type EntityTableRecord } from '@aiao/rxdb-model';
 import { Account, AuditLog, Contract, Invoice, Task, TenantNote, Todo } from '@aiao/rxdb-test/entities';
 import { mount } from '@vue/test-utils';
@@ -110,7 +110,7 @@ type ListVM = InstanceType<typeof EntityList> & {
  * （真实 VTable 事件 → cellChanged → enqueue → entityManager.mutations）、
  * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（内置 QueryBuilder）、
  * 选择模式 selectionConfirmed 输出与行删除。数据源为 `@aiao/rxdb-test/entities` 的
- * Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rxdb 核心。
+ * Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rx 核心。
  */
 
 describe('EntityList（真实组件）', () => {

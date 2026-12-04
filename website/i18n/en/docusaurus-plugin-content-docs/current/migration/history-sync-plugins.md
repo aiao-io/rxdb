@@ -1,6 +1,6 @@
 # History and sync package split
 
-History / undo-redo / branches moved from `@aiao/rxdb` into `@aiao/rxdb-plugin-history`, and push/pull sync moved into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: core no longer auto-creates `versionManager`, and the sync methods moved to a new mount point.
+History / undo-redo / branches moved from `@aiao/rx` into `@aiao/rxdb-plugin-history`, and push/pull sync moved into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: core no longer auto-creates `versionManager`, and the sync methods moved to a new mount point.
 
 Applications that only use local storage and never touch history or sync are unaffected and can upgrade as-is.
 
@@ -22,7 +22,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
+ import { RxDB, SyncType } from '@aiao/rx';
 +import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 +import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 

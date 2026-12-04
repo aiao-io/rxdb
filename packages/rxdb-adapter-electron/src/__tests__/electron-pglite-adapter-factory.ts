@@ -14,7 +14,7 @@
  * @module __tests__/electron-pglite-adapter-factory
  */
 
-import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
 import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '@aiao/rxdb-adapter-pglite/testing';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

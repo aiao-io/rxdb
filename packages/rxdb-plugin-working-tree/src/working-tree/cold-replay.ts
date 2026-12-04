@@ -24,7 +24,7 @@
  * 同身份，就静默出错。
  */
 
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
 
 /** 一行业务数据的身份，与工作树单元的唯一索引除 `branchId` 外的部分一致。 */

@@ -33,9 +33,9 @@ RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/su
 ## 安装
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm
+npm install @aiao/rx @aiao/rxdb-adapter-sqlite-wasm
 # 或
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm
+pnpm add @aiao/rx @aiao/rxdb-adapter-sqlite-wasm
 ```
 
 走 Worker / SharedWorker（`opfs` 强制要求）时，Worker 文件需要你自己 `import { expose } from 'comlink'`，
@@ -50,7 +50,7 @@ pnpm add comlink
 ## 用法
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 
 const rxdb = new RxDB({

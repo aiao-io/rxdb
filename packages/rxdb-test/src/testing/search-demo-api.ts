@@ -10,7 +10,7 @@
  * @module @aiao/rxdb-test/testing/search-demo-api
  */
 
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import { filter, firstValueFrom, tap, throwError, timeout } from 'rxjs';
 import { clearEntityRecords } from './clear-entity-records.js';
 import { withSeedLock } from './seed-lock.js';
@@ -40,7 +40,7 @@ const isTerminalSearchState = (value: string): value is TerminalSearchState => T
  * `@aiao/rxdb-plugin-search` 安装后挂到 RxDB 实例上的最小结构。
  *
  * @remarks
- * RXT-003：这里刻意**不用** `declare module '@aiao/rxdb'`。module augmentation 是全局的，
+ * RXT-003：这里刻意**不用** `declare module '@aiao/rx'`。module augmentation 是全局的，
  * 只要有人 import `@aiao/rxdb-test` 就会生效 —— 即使没装 search 插件，消费者也会拿到
  * 虚假的 `db.search()` 类型（运行时并不存在），而且这份声明比真实 handle 少若干成员。
  * 权威声明属于 `packages/rxdb-plugin-search/src/plugin.ts`，本模块只做局部结构化断言。

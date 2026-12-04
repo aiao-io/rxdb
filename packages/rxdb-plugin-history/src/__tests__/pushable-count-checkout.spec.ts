@@ -1,4 +1,4 @@
-import { WorktreeTableSet } from '@aiao/rxdb';
+import { WorktreeTableSet } from '@aiao/rx';
 import { BehaviorSubject, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { updatePushableCount, type UndoRedoApplyHost } from '../undo-redo-apply.js';

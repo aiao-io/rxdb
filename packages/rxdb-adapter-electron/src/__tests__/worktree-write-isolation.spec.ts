@@ -1,4 +1,4 @@
-import { cloneEntityClasses, getEntityMetadata, RxDB, WorktreeTableSet } from '@aiao/rxdb';
+import { cloneEntityClasses, getEntityMetadata, RxDB, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata } from '@aiao/rxdb-adapter-sqlite-core';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';

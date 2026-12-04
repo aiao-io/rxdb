@@ -6,7 +6,7 @@
  * 与 rrweb 怎么采 DOM 无关。真 rrweb 在浏览器用例里。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

@@ -1,4 +1,4 @@
-import { EntityLocalCreatedEvent, getEntityMetadata, type RxDB } from '@aiao/rxdb';
+import { EntityLocalCreatedEvent, getEntityMetadata, type RxDB } from '@aiao/rx';
 import { IntlMessageFormat, type PrimitiveType } from 'intl-messageformat';
 import { BehaviorSubject, combineLatest, merge, Subject, type Subscription } from 'rxjs';
 import {

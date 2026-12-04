@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * CatalogItem — 按授权分区同步的商品目录（US-033 / US-036 夹具，表 `public.catalog_items`）。

@@ -1,4 +1,4 @@
-import { type RxDB, type RxDBMutationsMap } from '@aiao/rxdb';
+import { type RxDB, type RxDBMutationsMap } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';

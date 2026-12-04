@@ -117,8 +117,8 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 1. **快照库**：与主库同类后端、独立库名。大库不吃内存，关闭即删，持久归属刷新后还在。
 2. **API 落点**：工作树插件，`rxdb.workingTree.checkouts`。检出位登记是它的第 11 张系统表，三端绑定沿用
    `rxdb-plugin-working-tree-{angular,react,vue}`。
-3. **第二实例的实体类**：同一个实体类不能注册到两个实例（[`entity-manager.ts`](../../../packages/rxdb/src/entity/entity-manager.ts)：
-   `is registered with multiple RxDB instances`）。用 `cloneEntityClasses()`，已从 `@aiao/rxdb/testing` 提为主入口公开 API，
+3. **第二实例的实体类**：同一个实体类不能注册到两个实例（[`entity-manager.ts`](../../../packages/rx/src/entity/entity-manager.ts)：
+   `is registered with multiple RxDB instances`）。用 `cloneEntityClasses()`，已从 `@aiao/rx/testing` 提为主入口公开 API，
    不放宽注册限制。
 4. **首批后端**：PGlite 与 SQLite 系（pglite / sqlite / sqlite-wasm / wa-sqlite / sqliteai / electron），与捕获、提交两套 conformance 同口径。
 5. **范围修正**：只读视图不含全文搜索与 QueryCache 实体；AC4 判据为「密文是主库已有信封的逐字节拷贝、建快照不调用密钥环」；
@@ -224,12 +224,12 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
-- `packages/rxdb/src/RxDB.ts`、`rxdb.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
-- `packages/rxdb/src/schema/SchemaManager.ts` — 生成类清单
-- `packages/rxdb/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
-- `packages/rxdb/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删
-- `packages/rxdb/src/rxdb-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
+- `packages/rx/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
+- `packages/rx/src/RxDB.ts`、`rxdb.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
+- `packages/rx/src/schema/SchemaManager.ts` — 生成类清单
+- `packages/rx/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
+- `packages/rx/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删
+- `packages/rx/src/rxdb-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
 - `packages/rxdb-adapter-sqlite-core/src/worktree/`、`packages/rxdb-adapter-pglite/src/worktree/` 与两个适配器类 — 快照原语、
   引擎封印；两边的 `convertSwitchResultToSql` 与写入值转换加信封直通开关；`dropStorage` / `canDropStorage`（阶段 C）
 - `packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts` — SQLite 系共用的删 IndexedDB 库与删 OPFS 文件（占用时退避重试）
@@ -242,7 +242,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   （各后端 `src/__tests__/worktree-conformance.spec.ts`；快照库的适配器由各自测试工厂的 `create*WorktreeAdapter` 造）
 - `scripts/audit/working-tree-suite-callsites.mjs` — 调用点门禁从 6 × 2 扩到 6 × 3
 - `packages/rxdb-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
-- `packages/rxdb/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
+- `packages/rx/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
 - `packages/rxdb-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
 - 三端 demo 不提供只读入口（见设计决定 8），worktree 界面随 [US-314](US-314-writable-worktrees.md)
 - `website/docs/plugins/rxdb-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档

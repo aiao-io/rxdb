@@ -57,7 +57,7 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
 本地的删除动作要与远端外键一致，否则两端删出来的结果不同。一对一默认 `onDelete: CASCADE`，可空也一样。shop 的远端是 `user_idCardId_fkey ON DELETE SET NULL`（删身份证、留用户）和 `id_card_ownerId_fkey ON DELETE CASCADE`（删用户、连身份证一起删），所以 `User.idCard` 要显式写：
 
 ```ts
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
 @Entity({
   name: 'User',
@@ -80,7 +80,7 @@ export class User extends EntityBase {}
 
 ### 5. 升级客户端
 
-升级 `@aiao/rxdb`、`@aiao/rxdb-plugin-sync` 与 `@aiao/rxdb-adapter-supabase`。Supabase 适配器声明了 `supportsDeferredForeignKeys`，推送需要先写空、再补写的那一批时，才带上 `p_deferred_columns`。
+升级 `@aiao/rx`、`@aiao/rxdb-plugin-sync` 与 `@aiao/rxdb-adapter-supabase`。Supabase 适配器声明了 `supportsDeferredForeignKeys`，推送需要先写空、再补写的那一批时，才带上 `p_deferred_columns`。
 
 ## 验证
 

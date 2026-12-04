@@ -1,6 +1,6 @@
 # UrlFormat
 
-Defined in: [packages/rxdb/src/entity/cascade-options.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/cascade-options.interface.ts#L50)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L50)
 
 URL.
 
@@ -16,7 +16,7 @@ Each item in `schemes` must match `/^[A-Za-z][A-Za-z0-9+.-]*$/` (without the col
 kind: 'url';
 ```
 
-Defined in: [packages/rxdb/src/entity/cascade-options.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/cascade-options.interface.ts#L51)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L51)
 
 ---
 
@@ -26,4 +26,4 @@ Defined in: [packages/rxdb/src/entity/cascade-options.interface.ts:51](https://g
 schemes?: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/cascade-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/cascade-options.interface.ts#L52)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/cascade-options.interface.ts#L52)

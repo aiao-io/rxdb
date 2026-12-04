@@ -310,7 +310,7 @@ function diffEntries(previous, current) {
  * 运行里有效。
  */
 const NAMING = {
-  /** 适用范围「`packages/rxdb` 核心共享契约」= 这一个包 */
+  /** 适用范围「`packages/rx` 核心共享契约」= 这一个包 */
   corePackage: 'rxdb',
   /**
    * 核心新增导出允许的前缀
@@ -381,7 +381,7 @@ const NAMING = {
     'getFingerprintByEntities',
     'getFingerprintByEntity',
     'getFingerprintPrimitive',
-    // `@aiao/rxdb/testing` 的测试台符号。这个子路径依赖 vitest（可选 peer），不进生产主入口，
+    // `@aiao/rx/testing` 的测试台符号。这个子路径依赖 vitest（可选 peer），不进生产主入口，
     // 也就不在「核心共享契约」的射程内——而正向规则读的是整个 diff，照样会把它们捞上来。
     // 叫成 `Commit*` / `WorkingTree*` 等于宣称核心把「造一个合并测试任务」当成提交能力。
     'collectEmissions',
@@ -415,8 +415,8 @@ const NAMING = {
     'EntityMutationsOptions',
     // 本地 / 远端适配器的具名交集（`IRxDBAdapter & RxDBAdapterLocalBase` 与其远端对偶）。
     // 上不上公开面不是风格问题，是编译期的硬约束：这个交集会经**推断**出来的返回类型跨包传播，
-    // 而匿名交集在下游包做声明发射时没法经 `@aiao/rxdb` 命名——`@aiao/source` 条件把裸说明符
-    // 解析到 `src/index.ts`，发射器于是退回一条指向 `packages/rxdb/src/` 的相对路径，把核心包
+    // 而匿名交集在下游包做声明发射时没法经 `@aiao/rx` 命名——`@aiao/source` 条件把裸说明符
+    // 解析到 `src/index.ts`，发射器于是退回一条指向 `packages/rx/src/` 的相对路径，把核心包
     // 源码拽进下游的编译程序（ng-packagr 给每个入口点强制 `rootDir`，当场判 TS6059，一次 181 条）。
     // 具名别名让发射器有一个可经 barrel 命名的符号，逃逸不再发生。
     // 理由与 T126 那三项同族：适配器契约刻意不认识工作树，叫 `WorkingTree*` 会让 `IRxDBAdapter`
@@ -426,7 +426,7 @@ const NAMING = {
     // `EntityMetadata` 背后的那个接口。它**事实上早已在公开面上**——`EntityMetadata` 就是
     // `Readonly<EntityMetadataType>`，这里只是让它可被命名。必须可命名的理由与上面两个同源：
     // `Readonly<…>` 这层别名在进入联合或被泛型实例化时会丢掉，展开成对底层接口的引用，
-    // 届时底层接口若不能经本 barrel 命名，下游的声明发射同样退回 `packages/rxdb/src/` 的相对路径。
+    // 届时底层接口若不能经本 barrel 命名，下游的声明发射同样退回 `packages/rx/src/` 的相对路径。
     // 装的是实体元数据，与提交能力毫无关系，叫 `Commit*` / `WorkingTree*` 只会是个谎。
     'EntityMetadataType',
     // metadata-only 分支首次物化的来源契约（2026-09-26 评审 P1）。同步插件实现、
@@ -554,7 +554,7 @@ const NAMING = {
     // 算作差异或覆盖——历史插件依赖不到工作树插件，两处各存一份迟早分叉。它说的是实体行上哪些列不表达
     // 用户意图，叫 `Commit*` / `WorkingTree*` 等于宣称分支对比是提交能力的一部分。
     'ENTITY_BOOKKEEPING_FIELDS',
-    // US-313 从 `@aiao/rxdb/testing` 提到主入口：同一页面开第二个实例（只读检出位的快照库、失败现场的导入库）
+    // US-313 从 `@aiao/rx/testing` 提到主入口：同一页面开第二个实例（只读检出位的快照库、失败现场的导入库）
     // 都要它绕开「一个实体类只能注册到一个实例」。它是实体登记的通用工具，与提交能力无关。
     // `CloneEntityClassesOptions` 是它的入参形状，理由与 `EntityMutationsOptions` 同族：包外要给这个对象起名，
     // 不导出就只能写 `Parameters<typeof cloneEntityClasses>[1]` 或照抄一份结构。

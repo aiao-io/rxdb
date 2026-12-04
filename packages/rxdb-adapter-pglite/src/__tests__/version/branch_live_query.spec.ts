@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

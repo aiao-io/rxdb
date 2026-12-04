@@ -1,4 +1,4 @@
-import { PropertyType, transitionMetadata, type EntityMetadata } from '@aiao/rxdb';
+import { PropertyType, transitionMetadata, type EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { randomBytes } from '../crypto.js';
 import { envelopePlaintextPatches, unenvelopePlaintextPatches } from '../encrypt-patch.js';

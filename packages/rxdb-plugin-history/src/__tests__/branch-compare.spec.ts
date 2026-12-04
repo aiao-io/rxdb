@@ -6,7 +6,7 @@
  * 预览按覆盖的四类逐个场景断言，`merged` 与条目再和合并自己的压缩口径对照。
  */
 
-import { ENTITY_BOOKKEEPING_FIELDS, RxDBError } from '@aiao/rxdb';
+import { ENTITY_BOOKKEEPING_FIELDS, RxDBError } from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
 import { describe, expect, it } from 'vitest';
 import { compare_branches, preview_merge, type BranchDiffEntry } from '../branch-compare.js';

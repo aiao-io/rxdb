@@ -5,7 +5,7 @@ import {
   WorktreeTableSet,
   type RxDBAdapterRemoteBase,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   assertRemoteBackendIs,

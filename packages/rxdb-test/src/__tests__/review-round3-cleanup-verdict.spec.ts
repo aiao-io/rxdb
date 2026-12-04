@@ -1,4 +1,4 @@
-import { RxDB, RxDBMigration, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rxdb';
+import { RxDB, RxDBMigration, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { runBootstrapAtomicitySuite } from '../transaction/bootstrap.suite.js';

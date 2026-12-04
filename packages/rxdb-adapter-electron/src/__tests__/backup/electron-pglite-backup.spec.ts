@@ -6,7 +6,7 @@
  * adapter 把 host 的能力如实写进归档、把 host 的拒绝归一成备份契约的错误码，并且在拒绝时
  * 不碰调用方的输出流。
  */
-import { RXDB_BACKUP_FORMAT, RxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { RXDB_BACKUP_FORMAT, RxDBBackupError, type RxDB } from '@aiao/rx';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DesktopPGliteClient } from '../../pglite/desktop-pglite-client.js';

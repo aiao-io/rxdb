@@ -20,9 +20,9 @@ Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular 
 ## 安装
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rxdb-angular
 # 或
-pnpm add @aiao/rxdb @aiao/rxdb-angular
+pnpm add @aiao/rx @aiao/rxdb-angular
 ```
 
 ## 使用

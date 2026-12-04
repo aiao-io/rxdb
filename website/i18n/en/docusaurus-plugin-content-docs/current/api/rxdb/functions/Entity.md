@@ -4,7 +4,7 @@
 function Entity(metadataOptions): <T>(target) => T;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity.decorator.ts#L48)
+Defined in: [packages/rx/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity.decorator.ts#L48)
 
 Entity decorator.
 Marks a class as an RxDB entity and handles metadata, proxies, and lifecycle.

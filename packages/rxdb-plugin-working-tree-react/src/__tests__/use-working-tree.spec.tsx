@@ -24,7 +24,7 @@
  * 去调用一个什么都不校验的桩。留在本文件里的是三端**真正**不同的那一半 —— 容器形态与挂载
  * 方式。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   CommitValidationError,
   WorkingTreeDirtyError,

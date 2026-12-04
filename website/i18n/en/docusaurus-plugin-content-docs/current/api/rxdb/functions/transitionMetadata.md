@@ -4,7 +4,7 @@
 function transitionMetadata(metadataOptions, options?): EntityMetadata;
 ```
 
-Defined in: [packages/rxdb/src/entity/metadata-transition.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/metadata-transition.ts#L104)
+Defined in: [packages/rx/src/entity/metadata-transition.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-transition.ts#L104)
 
 Converts metadata options (metadataOptions) into entity metadata (metadata).
 

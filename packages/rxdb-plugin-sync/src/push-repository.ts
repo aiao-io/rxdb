@@ -38,7 +38,7 @@ import {
   type SyncRejection,
   type TransactionExecutor,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { PushInFlightSession } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { getAncestorBranchIds } from './branch-utils.js';

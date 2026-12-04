@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   removeOpfsFiles,
   RxDBAdapterSqliteBase,
@@ -115,7 +115,7 @@ export class RxDBAdapterWaSqlite extends RxDBAdapterSqliteBase {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterWaSqlite;
   }

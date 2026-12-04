@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 
 /**
  * US-217 SQLite 归档的入口校验。

@@ -8,7 +8,7 @@ import {
   RxDBChange,
   RxDBMigration,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

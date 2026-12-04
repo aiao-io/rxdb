@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { assertTreeLevel } from '../../index.js';
 

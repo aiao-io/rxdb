@@ -11,12 +11,12 @@
 
 ## 这不是核心包功能
 
-图实体相关 API 来自独立包 `@aiao/rxdb-plugin-graph`，不是 `@aiao/rxdb` 本体导出。
+图实体相关 API 来自独立包 `@aiao/rxdb-plugin-graph`，不是 `@aiao/rx` 本体导出。
 
 最少要有这几个导入：
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rxdb-plugin-graph';
 ```
 
@@ -25,7 +25,7 @@ import { GraphEntity, GraphEntityBase } from '@aiao/rxdb-plugin-graph';
 ## 定义图实体
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rxdb-plugin-graph';
 
 @GraphEntity({

@@ -1,4 +1,4 @@
-import { WorktreeBranchHeldError, type RxDBBranch, type WorktreeTableSet } from '@aiao/rxdb';
+import { WorktreeBranchHeldError, type RxDBBranch, type WorktreeTableSet } from '@aiao/rx';
 
 /**
  * @fileoverview 工作树页的检出位口径（US-314 C2）：当前分支、被别处持有（React / Vue 端 `utils/worktrees.ts` 同名同逻辑）。

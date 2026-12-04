@@ -1,6 +1,6 @@
 # MergeBranchResult
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L665)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L665)
 
 Branch merge result.
 
@@ -12,7 +12,7 @@ Branch merge result.
 merged: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:669](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L669)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:669](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L669)
 
 The number of merged changes (entity operations applied to the target branch).
 
@@ -24,7 +24,7 @@ The number of merged changes (entity operations applied to the target branch).
 sourceDeleted: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:679](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L679)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:679](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L679)
 
 Whether the source branch has been deleted.
 
@@ -36,7 +36,7 @@ Whether the source branch has been deleted.
 sourceDeleteError?: Error;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L689)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L689)
 
 The reason the source branch deletion failed (present only when `deleteSource: true` and the deletion failed).
 
@@ -55,6 +55,6 @@ retry, which under the normal strategy would be a double merge. The merge outcom
 strategy: MergeStrategy;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:674](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L674)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:674](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L674)
 
 The merge strategy used.

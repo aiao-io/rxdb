@@ -1,6 +1,6 @@
 # 工作树拆包：核心 → `@aiao/rxdb-plugin-working-tree`
 
-工作树与提交历史（epic-006）从 `@aiao/rxdb` 核心抽成了独立插件包，**下一个发布版本起**生效：十张系统表、写捕获、提交图编解码、`0004-working-tree-commits` 迁移全部随 `@aiao/rxdb-plugin-working-tree` 走，核心侧只留下装卸口与「未认领能力守卫」。
+工作树与提交历史（epic-006）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：十张系统表、写捕获、提交图编解码、`0004-working-tree-commits` 迁移全部随 `@aiao/rxdb-plugin-working-tree` 走，核心侧只留下装卸口与「未认领能力守卫」。
 
 **不涉及数据迁移。** 磁盘上的库文件、表结构、`rxdb_change` 链、已经写进 `rxdb_migration` 的迁移名——一样都没动。要改的只有依赖清单、一行 `use()`、以及（对用过工作树的库）一次 `enable()` 收敛。按[版本与 API 稳定性策略](/versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
@@ -27,7 +27,7 @@ pnpm add @aiao/rxdb-plugin-working-tree-vue
 这是唯一一处运行期可见的接入变化：
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -37,7 +37,7 @@ await db.connect('sqlite-wasm');
 
 本插件声明 `system`（`RxDBSystemContribution`），宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，核心会当场抛错而不是静默跳过。
 
-类型入口也随之变化：`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rxdb'` 增广而来——没装本包时 `db.workingTree` 是**编译错误**，而不是运行期的 `undefined`。装没装插件是构建期属性，能不能用才是数据库的属性。
+类型入口也随之变化：`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来——没装本包时 `db.workingTree` 是**编译错误**，而不是运行期的 `undefined`。装没装插件是构建期属性，能不能用才是数据库的属性。
 
 ## 3. 既有库：`enable()` 收敛一次
 
@@ -85,7 +85,7 @@ await db.workingTree.enable();
 
 ## 6. 捕获挂载点注册表改名并下沉到核心
 
-挂载点清单（契约 §1 那张表）此前在核心与本插件**各写一遍**，插件那份靠读核心源码逐字比对形参名：核心改名只会让测试红，类型与运行时都不响。现在唯一定义处在 `@aiao/rxdb`，本插件只是转出口——**导入路径不变，名字变了**：
+挂载点清单（契约 §1 那张表）此前在核心与本插件**各写一遍**，插件那份靠读核心源码逐字比对形参名：核心改名只会让测试红，类型与运行时都不响。现在唯一定义处在 `@aiao/rx`，本插件只是转出口——**导入路径不变，名字变了**：
 
 | 旧名                       | 新名                                  |
 | -------------------------- | ------------------------------------- |
@@ -99,7 +99,7 @@ await db.workingTree.enable();
 // 旧
 import { CAPTURE_MOUNT_POINTS, isCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
 
-// 新：路径照旧，改名字即可；从 `@aiao/rxdb` 直接取也等价（是同一个对象）
+// 新：路径照旧，改名字即可；从 `@aiao/rx` 直接取也等价（是同一个对象）
 import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
 ```
 
@@ -129,15 +129,15 @@ await db.versionManager.switchBranch('feature'); // 首次切换即物化
 
 随之变化的公开面：
 
-| 旧（`@aiao/rxdb-plugin-working-tree`）                                  | 新                                                                                                     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `db.workingTree.registerMaterializationSource(source)`                  | 删除；自定义来源改用 `db.branchMaterializationSource(source, scope?)`                                  |
-| `db.workingTree.materializationSource`                                  | 删除；读取用 `db.getBranchMaterializationSource()`                                                     |
-| `BranchMaterializationSource` / `BranchMaterializationIntent`           | 移到 `@aiao/rxdb`，成员改为 `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
-| `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | 移到 `@aiao/rxdb`                                                                                      |
-| `branchMaterializationPageFingerprint`                                  | 移到 `@aiao/rxdb`（算法不变）                                                                          |
-| `BranchMaterializationApplyContext`                                     | 删除；由 `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext` 取代         |
-| `takeOverBranchSwitchWithMaterialization`                               | 删除；插件已经在 `takeOverBranchSwitch` 里接好，经 `switchBranch()` 触发                               |
+| 旧（`@aiao/rxdb-plugin-working-tree`）                                  | 新                                                                                                   |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `db.workingTree.registerMaterializationSource(source)`                  | 删除；自定义来源改用 `db.branchMaterializationSource(source, scope?)`                                |
+| `db.workingTree.materializationSource`                                  | 删除；读取用 `db.getBranchMaterializationSource()`                                                   |
+| `BranchMaterializationSource` / `BranchMaterializationIntent`           | 移到 `@aiao/rx`，成员改为 `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
+| `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | 移到 `@aiao/rx`                                                                                      |
+| `branchMaterializationPageFingerprint`                                  | 移到 `@aiao/rx`（算法不变）                                                                          |
+| `BranchMaterializationApplyContext`                                     | 删除；由 `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext` 取代       |
+| `takeOverBranchSwitchWithMaterialization`                               | 删除；插件已经在 `takeOverBranchSwitch` 里接好，经 `switchBranch()` 触发                             |
 
 来源槽一条连接**至多一个**：装了同步插件的库槽位已经被它占住，再调 `db.branchMaterializationSource()` 会抛错。只有不装同步插件、自带远端的应用才需要自己实现并登记。`BranchNotMaterializedError` 与 `BranchNotMaterializedReason` 仍从本包导出，失败时来源分支保持 active、已拉的页留在 staging，下次切换接着续传。
 

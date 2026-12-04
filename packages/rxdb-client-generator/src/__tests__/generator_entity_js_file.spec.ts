@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { Project } from '../core/ts-morph-browser.js';
@@ -39,7 +39,7 @@ describe('generator_entity_js_file', () => {
     expect(indexJsFile).toBeDefined();
 
     const content = indexJsFile!.getText();
-    expect(content).toContain("import { Entity, PropertyType, __decorateClass } from '@aiao/rxdb'");
+    expect(content).toContain("import { Entity, PropertyType, __decorateClass } from '@aiao/rx'");
     expect(content).toContain('let SimpleEntity = class  {};');
     expect(content).toContain('Entity(');
     expect(content).toContain('const ENTITIES = [ SimpleEntity ];');

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { joinDirectoryAndFileName, type StorageFileMeta } from '@aiao/rxdb-plugin-storage';
 import { signal, type WritableSignal } from '@angular/core';
 import { fileError, type FileMessage } from '@modules/demo-i18n/files';

@@ -1,4 +1,4 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rxdb';
+import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 
 /** 任意符合 RxDB 基础实体契约的构造器。 */

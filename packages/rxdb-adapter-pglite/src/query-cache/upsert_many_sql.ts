@@ -1,4 +1,4 @@
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { fillEncryptedDefaults } from '../entity/encrypted-defaults.js';
 import {
   chunkByPgParamLimit,

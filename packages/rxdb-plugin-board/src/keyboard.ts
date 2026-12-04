@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type UUID } from '@aiao/rxdb';
+import { reorderTargetForDrop, type UUID } from '@aiao/rx';
 
 import { resolveMenuMove, type CardDropTarget, type MenuMoveColumnView } from './drop-resolution.js';
 

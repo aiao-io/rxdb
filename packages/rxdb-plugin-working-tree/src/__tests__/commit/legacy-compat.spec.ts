@@ -36,14 +36,14 @@
  *    刷新即清空，durable 的那份永不回收。给 commit 的表加上 `redoInvalidatedAt` 之类的列，
  *    就是让 durable 的那份也开始表达「这段过去作废了」，于是同一段历史有了两个互相矛盾的说法。
  *
- * **同一条边界的另一侧在核心**：`packages/rxdb/src/__tests__/version/plugin-host-shape.spec.ts`
+ * **同一条边界的另一侧在核心**：`packages/rx/src/__tests__/version/plugin-host-shape.spec.ts`
  * 钉「RedoStack 天生为空、且没有任何持久化入口」，以及「undo/redo/restoreEntity 的既有入口
  * 没有被挪走」。那些断言要的是 `RedoStack` / `HistoryManager` / `VersionManager` 的运行期
  * 构造器与 prototype，而核心对这三个类**只转类型不转值**，这个包在包外拿不到。
  * 抽包之后那一侧守的面反而更大：原来只在装了插件的语境下跑，现在对每个核心用户无条件跑。
  */
 
-import type { EntityManager, EntityPropertyMetadata, EntityType } from '@aiao/rxdb';
+import type { EntityManager, EntityPropertyMetadata, EntityType } from '@aiao/rx';
 import {
   getEntityMetadata,
   PropertyType,
@@ -52,7 +52,7 @@ import {
   RxDBBranch,
   RxDBChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
@@ -293,7 +293,7 @@ describe('commit 不写 RxDBChange（FR-018）', () => {
 
 describe('durable commit 历史与会话级 redo 栈正交（FR-019）', () => {
   // 这条语义的**另一半**——「redo 栈天生为空、且没有任何持久化入口」——在核心那边：
-  // `packages/rxdb/src/__tests__/version/plugin-host-shape.spec.ts`。`RedoStack` 与
+  // `packages/rx/src/__tests__/version/plugin-host-shape.spec.ts`。`RedoStack` 与
   // `HistoryManager` 核心只转类型不转值，这个包拿不到它们的构造器与 prototype。
   // 两半合起来才是 FR-019：会话级的那份不许落盘，durable 的那份不许带失效语义。
 

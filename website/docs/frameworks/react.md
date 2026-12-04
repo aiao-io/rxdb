@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-react
+npm install @aiao/rx @aiao/rxdb-react
 ```
 
 ## 核心概念
@@ -16,7 +16,7 @@ npm install @aiao/rxdb @aiao/rxdb-react
 
 ```tsx
 import { RxDBProvider } from '@aiao/rxdb-react';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 
 // 创建 RxDB 实例
 const rxdb = new RxDB({
@@ -77,7 +77,7 @@ const maybe = useRxDBOptional(); // 无 Provider 或未就绪时返回 undefined
 
 ```tsx
 import { makeRxDBProvider } from '@aiao/rxdb-react';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 
 // 创建类型安全的 Provider 和 Hook
 const { RxDBProvider, useRxDB } = makeRxDBProvider<RxDB>();
@@ -564,7 +564,7 @@ function LiveTodoList() {
 ```tsx
 import React, { useState } from 'react';
 import { RxDBProvider, useFind, useCount } from '@aiao/rxdb-react';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Todo } from './entities/Todo';
 
 // 初始化数据库

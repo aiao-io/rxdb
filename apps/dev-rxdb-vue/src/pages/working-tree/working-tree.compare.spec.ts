@@ -1,4 +1,4 @@
-import { WorktreeTableSet } from '@aiao/rxdb';
+import { WorktreeTableSet } from '@aiao/rx';
 import type {
   WorkingTreeDiff,
   WorkingTreeDiffEntry,

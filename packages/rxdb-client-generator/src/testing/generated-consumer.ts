@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { SourceFile } from '../core/ts-morph-browser.js';
 import { runTypeScriptCompiler } from './typescript-compiler.js';
 
-const RXDB_PACKAGE = '@aiao/rxdb';
+const RXDB_PACKAGE = '@aiao/rx';
 
 /**
  * 一个插件桩包的描述。

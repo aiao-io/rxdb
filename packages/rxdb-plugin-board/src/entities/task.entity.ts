@@ -6,7 +6,7 @@ import {
   type ISortableEntity,
   type SortOrderKey,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * `Task` —— 看板任务：以 `columnId` 为分组字段的排序域（列内手动排序）。

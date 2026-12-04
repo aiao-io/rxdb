@@ -5,7 +5,7 @@ This page lists the core dependencies and the browser setup for the supported SQ
 ## Core dependencies
 
 ```bash npm2yarn
-npm install @aiao/rxdb rxjs
+npm install @aiao/rx rxjs
 ```
 
 ## Choose an adapter

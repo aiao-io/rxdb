@@ -32,13 +32,13 @@
  * 5. **拒绝之后留下了痕迹。** 守卫排在任何持久写入之前；写完再撤在事务边界之外
  *    （或者进程崩在中间）留下的是半棵切过去的工作树，而用户以为自己的操作被拒绝了。
  * 6. **新选项复用适配器的 `SwitchBranchOptions`。** 后者是 `{ branchId?, actions }`
- *    （`packages/rxdb/src/rxdb-adapter.ts:60`），是**另一层**的入参：把它漏进公开 API
+ *    （`packages/rx/src/rxdb-adapter.ts:60`），是**另一层**的入参：把它漏进公开 API
  *    等于让用户看见适配器内部形状，还得自己造一份 `SwitchVersionActions` 才能调。
  *    SC-014 把这条列成命名门禁的一行，本文件是它的类型层对应物。
  */
 
-import type { SwitchBranchOptions } from '@aiao/rxdb';
-import { getEntityMetadata } from '@aiao/rxdb';
+import type { SwitchBranchOptions } from '@aiao/rx';
+import { getEntityMetadata } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   assertSwitchBranchPreconditions,

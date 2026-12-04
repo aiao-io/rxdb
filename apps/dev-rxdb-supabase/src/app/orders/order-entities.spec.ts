@@ -1,4 +1,4 @@
-import { getEntityMetadata, OnDeleteAction, RelationKind, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, OnDeleteAction, RelationKind, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { DemoCategory, DemoCustomer, DemoIdCard, DemoOrder, DemoOrderItem, ORDER_ENTITIES } from './order-entities';
 

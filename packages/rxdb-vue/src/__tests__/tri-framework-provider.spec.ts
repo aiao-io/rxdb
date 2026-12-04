@@ -19,7 +19,7 @@
  * - `packages/rxdb-angular/src/__tests__/tri-framework-provider.spec.ts`
  * - `packages/rxdb-react/src/__tests__/tri-framework-provider.spec.ts`
  */
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { provideRxDB, useRxDB, useRxDBOptional, type RxDBInput, type RxDBSource } from '../index';
 

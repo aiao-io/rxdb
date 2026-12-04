@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { PropertyType, RelationKind, RxDBGrantSnapshot } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { PropertyType, RelationKind, RxDBGrantSnapshot } from '@aiao/rx';
 import type { StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import {

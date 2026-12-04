@@ -4,7 +4,7 @@
 function branchMaterializationPageFingerprint(payload): string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L230)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L230)
 
 Computes the fingerprint of one page of snapshot payload — **this is the public definition of the page fingerprint** (FR-044).
 

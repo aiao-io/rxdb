@@ -10,7 +10,7 @@ import {
   RxDBEntityLocalEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { SqliteRepository } from './repository/SqliteRepository.js';
 import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
 import { SQLiteChangeType } from './sqlite-backend.interface.js';

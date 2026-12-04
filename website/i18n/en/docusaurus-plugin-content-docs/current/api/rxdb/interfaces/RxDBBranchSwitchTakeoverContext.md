@@ -1,6 +1,6 @@
 # RxDBBranchSwitchTakeoverContext
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L162)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L162)
 
 The context received by [RxDBSystemContribution.takeOverBranchSwitch](RxDBSystemContribution.md#takeoverbranchswitch)
 
@@ -21,7 +21,7 @@ materialization and active switch in one transaction; either both land, or neith
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L164)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L164)
 
 The current branch id; `null` when there is no active branch at all
 
@@ -35,7 +35,7 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L170)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L170)
 
 The preconditions proposed by the caller; `undefined` when none were proposed, which is the same thing as an empty object
 
@@ -47,6 +47,6 @@ The preconditions proposed by the caller; `undefined` when none were proposed, w
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L167)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L167)
 
 The id of the branch to switch to

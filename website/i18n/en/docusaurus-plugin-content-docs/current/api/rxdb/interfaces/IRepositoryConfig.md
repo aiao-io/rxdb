@@ -4,7 +4,7 @@ sidebar_label: 'IRepositoryConfig⟨RT⟩'
 
 # IRepositoryConfig`<RT>`
 
-Defined in: [packages/rxdb/src/rxdb.types.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.types.ts#L52)
+Defined in: [packages/rx/src/rxdb.types.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.types.ts#L52)
 
 IRepositoryConfig unified registration configuration
 
@@ -29,7 +29,7 @@ which sync strategies cannot hold up" is declared.
 class: RepositoryConstructor<RT>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.types.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.types.ts#L58)
+Defined in: [packages/rx/src/rxdb.types.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.types.ts#L58)
 
 ---
 
@@ -41,7 +41,7 @@ entityGenerator?: (metadata) =>
   | EntityType[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb.types.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.types.ts#L56)
+Defined in: [packages/rx/src/rxdb.types.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.types.ts#L56)
 
 Dynamically generates Entity classes from [EntityMetadata](../type-aliases/EntityMetadata.md) (join table and similar scenarios)
 
@@ -64,7 +64,7 @@ Dynamically generates Entity classes from [EntityMetadata](../type-aliases/Entit
 unsupportedSyncTypes?: Partial<Record<SyncType, string>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.types.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.types.ts#L80)
+Defined in: [packages/rx/src/rxdb.types.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.types.ts#L80)
 
 The sync strategies this repository cannot hold up; the key is the strategy and the value is the **reason it is unsupported**.
 

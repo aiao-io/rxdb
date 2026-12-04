@@ -141,7 +141,7 @@ export interface ConnectorProviderPorts {
 export interface ConnectorDatabasePorts {
   /** 取当前 RxDB 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。 */
   getRxDB: () => DevToolsRxDB | undefined;
-  /** 实体元数据读取函数（通常是 `@aiao/rxdb` 的 `getEntityMetadata`）。 */
+  /** 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。 */
   getEntityMetadata: GetEntityMetadataFn;
   /** 把一条已遮罩的 RxDB 事件推给对端；通常接 v2 端点的 `emitEvent`。 */
   emitEvent: (eventType: string, data: unknown) => void;

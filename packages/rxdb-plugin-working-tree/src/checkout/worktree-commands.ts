@@ -12,7 +12,7 @@
  * `mountMain()` / `release()` 不写登记表，不重读。
  */
 
-import { RxDBError, type RxDB, type WorktreeTableSet } from '@aiao/rxdb';
+import { RxDBError, type RxDB, type WorktreeTableSet } from '@aiao/rx';
 import {
   trackWorkingTreeCommand,
   trackWorkingTreeQuery,

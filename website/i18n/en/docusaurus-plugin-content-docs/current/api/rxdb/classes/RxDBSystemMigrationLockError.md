@@ -1,6 +1,6 @@
 # RxDBSystemMigrationLockError
 
-Defined in: [packages/rxdb/src/system/migration.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L200)
+Defined in: [packages/rx/src/system/migration.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L200)
 
 Could not acquire the exclusive lock required for system migration; the whole migration was not executed
 
@@ -26,7 +26,7 @@ Callers should report it to the user as "please close the other window that has 
 new RxDBSystemMigrationLockError(cause): RxDBSystemMigrationLockError;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L203)
+Defined in: [packages/rx/src/system/migration.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L203)
 
 #### Parameters
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "RxDBSystemMigrationLockError" = 'RxDBSystemMigrationLockError';
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L201)
+Defined in: [packages/rx/src/system/migration.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L201)
 
 #### Overrides
 

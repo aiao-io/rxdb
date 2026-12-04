@@ -38,7 +38,7 @@
  *
  * 一个 `PropertyType.string` 的加密列，明文与密文**都是字符串**——脱离具体加密方案，
  * 「这是不是已加密的形态」在形状上无法判定，自己猜一套规则等于给 FR-038 装一个会看走眼的
- * 门卫。权威判定器是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`，而 `@aiao/rxdb`
+ * 门卫。权威判定器是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`，而 `@aiao/rx`
  * **不能**依赖它：后者 peer-depend 前者，依赖方向是反的（既有先例见
  * `../entity/metadata-transition.ts`）。所以判定器从
  * {@link CommitPatchCodecContext.isEncryptedAtRest} 注入，适配器侧把 `isEnvelope` 传进来即可。
@@ -62,8 +62,8 @@
  * `getCommitDetail`、US-307 的恢复重放），不要拿去喂守卫。
  */
 
-import type { EntityMetadata } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import type { WorkingTreePatchCodecContext, WorkingTreePatchTarget } from '../working-tree/working-tree-patch-codec.js';
 import {
   UnknownWorkingTreePatchEntityError,

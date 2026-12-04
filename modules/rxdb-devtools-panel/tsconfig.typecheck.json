@@ -5,7 +5,7 @@
       "@aiao/rxdb-devtools": ["../../packages/rxdb-devtools/dist/index.d.ts"],
       "@aiao/rxdb-model": ["../../packages/rxdb-model/dist/index.d.ts"],
       "@aiao/rxdb-model-angular": ["../../dist/packages/rxdb-model-angular/types/aiao-rxdb-model-angular.d.ts"],
-      "@aiao/rxdb": ["../../packages/rxdb/dist/index.d.ts"],
+      "@aiao/rx": ["../../packages/rx/dist/index.d.ts"],
       "@aiao/rxdb-plugin-history": ["../../packages/rxdb-plugin-history/dist/index.d.ts"],
       "@aiao/utils": ["../../packages/utils/dist/index.d.ts"],
       "@modules/rxdb-devtools-panel": ["./src/index.ts"],

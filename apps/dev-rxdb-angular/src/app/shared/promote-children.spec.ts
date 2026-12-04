@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { promoteChildrenAndRemove } from './promote-children';
 
@@ -12,8 +12,8 @@ interface FakeStatus {
 
 const statuses = new WeakMap<object, FakeStatus>();
 
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   getEntityMutations: mocks.getEntityMutations,
   getEntityStatus: (entity: object) => statuses.get(entity)
 }));

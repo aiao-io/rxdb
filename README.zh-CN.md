@@ -3,7 +3,7 @@
 # RxDB
 
 [![PR CI](https://github.com/aiao-io/rxdb/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rxdb/actions/workflows/pr.yml)
-[![npm](https://img.shields.io/npm/v/@aiao/rxdb)](https://www.npmjs.com/package/@aiao/rxdb)
+[![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
 [![codecov](https://codecov.io/gh/aiao-io/rxdb/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rxdb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Docs](https://img.shields.io/badge/docs-rxdb.aiao.io-0ea5e9)](https://rxdb.aiao.io)
@@ -12,7 +12,7 @@
 
 [English](README.md)
 
-> **命名说明：** `@aiao/rxdb` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
+> **命名说明：** `@aiao/rx` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
 >
 > **致谢：** 感谢 Daniel Meyer 创建了 [RxDB](https://rxdb.info)（在 npm 上以 `rxdb` 发布）。这是一个很棒的项目，本项目的许多想法都受到了它的启发。本项目独立开发，与 RxDB 没有隶属关系，也不是它的 fork 或插件。
 
@@ -84,7 +84,7 @@ RxDB 把这些能力统一到一份模型声明里：同一份实体定义，同
 核心代码如下（Vite 的 WASM 资源导入写法）——同一份声明同时生成表、类型与 Repository：
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import waSqliteAsync from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 

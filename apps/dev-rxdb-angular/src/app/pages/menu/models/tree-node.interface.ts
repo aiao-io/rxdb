@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
 import type { Observable } from 'rxjs';
 

@@ -2,7 +2,7 @@
  * @fileoverview 关系嵌入的别名规划：select 构建与过滤编译共用同一份结果。
  */
 
-import { isRuleGroup } from '@aiao/rxdb';
+import { isRuleGroup } from '@aiao/rx';
 
 /** 规划只读到的规则形状（exists 的 `where` 是同形的子组） */
 interface PlannedRule {

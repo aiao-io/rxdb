@@ -4,7 +4,7 @@
  * 纯逻辑侧：`extractFtsPlanFromMetadata` 返回 `null`；`resolveSearchScope`
  * 不会包含该 collection（candidates 由 installer 已过滤）。
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { extractFtsPlanFromMetadata } from '../core/fts5-installer.js';

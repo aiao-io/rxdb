@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../index.js';
 import generate_table_create_sql from '../../table/create_table_sql.js';

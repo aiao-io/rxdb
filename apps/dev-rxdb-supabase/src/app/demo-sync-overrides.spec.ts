@@ -5,7 +5,7 @@ import {
   type EntityMetadata,
   type RuleGroup,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';
 import { demoSyncOverrides, VISITOR_LOCAL_ONLY_ENTITIES } from './demo-sync-overrides';

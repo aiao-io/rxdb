@@ -7,7 +7,7 @@
  * 不并进用户的 `extensions`：那份清单进备份兼容性判定（`pgliteBackupExtensions`），
  * 而这里的装载由实体元数据决定——恢复目标声明同样的实体就装同样的扩展，两边自然一致。
  *
- * 本文件刻意不依赖 `@aiao/rxdb`：OPFS 模式的 worker 入口也引用它，worker 包不该把核心拖进去。
+ * 本文件刻意不依赖 `@aiao/rx`：OPFS 模式的 worker 入口也引用它，worker 包不该把核心拖进去。
  */
 
 import type { Extensions } from '@electric-sql/pglite';

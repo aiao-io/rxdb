@@ -6,7 +6,7 @@ import dts from 'vite-plugin-dts';
 
 const legacyDecoratorRE = /(?:^|\n)\s*@[A-Za-z_$][\w$]*(?:\s*\(|\s*\n|\s*$)/;
 
-// @aiao/rxdb 源码（经 tsconfig paths 直接链接）含实验性装饰器，需经 esbuild 转换后
+// @aiao/rx 源码（经 tsconfig paths 直接链接）含实验性装饰器，需经 esbuild 转换后
 // 才能被 vitest 加载；vite 原生 oxc 转换不支持该语法。
 const legacyDecoratorTransform = () => ({
   name: 'legacy-decorator-transform',
@@ -67,7 +67,7 @@ export default defineConfig(() => ({
     rolldownOptions: {
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
-      external: [/^@aiao\/rxdb-i18n/, '@aiao/rxdb', 'rxjs', 'rxjs/operators', /^@visactor\//],
+      external: [/^@aiao\/rxdb-i18n/, '@aiao/rx', 'rxjs', 'rxjs/operators', /^@visactor\//],
       input: {
         index: 'src/index.ts',
         headless: 'src/headless.ts'

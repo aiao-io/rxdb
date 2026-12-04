@@ -4,7 +4,7 @@
  * @module pglite/RxDBAdapterElectronPGlite
  */
 
-import type { RxDB, RxDBBackupOptions, RxDBBackupResult } from '@aiao/rxdb';
+import type { RxDB, RxDBBackupOptions, RxDBBackupResult } from '@aiao/rx';
 import { RxDBAdapterPGlite, type IPGliteClient } from '@aiao/rxdb-adapter-pglite';
 import {
   assertDesktopPgliteResponse,
@@ -167,7 +167,7 @@ export class RxDBAdapterElectronPGlite extends RxDBAdapterPGlite {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterElectronPGlite;
   }

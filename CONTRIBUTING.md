@@ -135,7 +135,7 @@ pnpm publish-local
 Install a local package from the registry in another project.
 
 ```sh
-pnpm add @aiao/rxdb --registry http://localhost:4873
+pnpm add @aiao/rx --registry http://localhost:4873
 ```
 
 The registry is stopped with `Ctrl+C`. Restore any project-level registry configuration after testing.

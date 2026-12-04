@@ -14,7 +14,7 @@
  * 拿到的 scope 被如实用上，释放后槽位回空。两半的接缝由下面
  * `lifecycle` / `inject` 两条断言钉住 —— 宿主正是按它们决定给什么作用域、在什么时候给。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { LifecycleScope } from '@aiao/utils';
 import { describe, expect, it } from 'vitest';
 import { RxDBPluginQueryCache, rxDBPluginQueryCache } from '../plugin.js';

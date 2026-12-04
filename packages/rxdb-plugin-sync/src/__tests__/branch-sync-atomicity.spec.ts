@@ -16,7 +16,7 @@
  * - **事务回滚**：没有回滚，「部分提交」这个缺陷会退化成「反正行都还在」。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 import {
   type EntityType,
   type IRepository,
@@ -25,7 +25,7 @@ import {
   RxDBChange,
   RxDBError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { syncBranches } from '../sync-branches.js';

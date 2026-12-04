@@ -1,4 +1,4 @@
-import { isRxDBBackupError } from '@aiao/rxdb';
+import { isRxDBBackupError } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { useI18n } from '@aiao/rxdb-i18n-react';

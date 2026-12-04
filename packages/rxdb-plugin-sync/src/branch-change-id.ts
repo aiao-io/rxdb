@@ -10,7 +10,7 @@
  * 当本端 id 消费，分叉点变成一个碰巧存在的无关变更，切换与合并应用错误的变更区间。
  */
 
-import { type IRepository, RxDBChange, RxDBError } from '@aiao/rxdb';
+import { type IRepository, RxDBChange, RxDBError } from '@aiao/rx';
 /** 本模块只依赖 change 仓库的 `find`，用最小接口收窄，便于在事务 executor 上复用。 */
 type ChangeFinder = Pick<IRepository<typeof RxDBChange>, 'find'>;
 

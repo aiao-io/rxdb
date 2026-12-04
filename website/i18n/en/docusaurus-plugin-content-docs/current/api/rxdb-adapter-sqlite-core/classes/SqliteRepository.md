@@ -73,7 +73,7 @@ Defined in: [packages/rxdb-adapter-sqlite-core/src/repository/SqliteRepositoryBa
 readonly EntityType: T;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:20
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 
 #### Inherited from
 
@@ -101,7 +101,7 @@ Defined in: [packages/rxdb-adapter-sqlite-core/src/repository/SqliteRepositoryBa
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:19
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
@@ -115,7 +115,7 @@ Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:19
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:29
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:29
 
 List of "static method names" declared by subclasses, used to inject methods such as
 `User.findOne(...)` onto the entity class (attached during [EntityManager.init](../../rxdb/interfaces/EntityManager.md#init)).
@@ -139,7 +139,7 @@ along the `extends` chain, so a subclass's `_STATIC_METHODS` is not lost; runtim
 get static staticMethods(): string[];
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:37
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 
 All static method names declared by the current class (including each layer of the inheritance chain)
 
@@ -252,7 +252,7 @@ The entity after persistence; **not** the same reference as the input (implement
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:50
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 Creates (or reuses) an entity reference
 
@@ -392,7 +392,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:57
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 Looks up an entity by ID in the current process's entity cache
 
@@ -421,7 +421,7 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:68
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 Determines whether the given ID exists in the current process's entity cache
 
@@ -547,7 +547,7 @@ The entity after persistence
 updateEntity(entity, update): void;
 ```
 
-Defined in: packages/rxdb/dist/repository/RepositoryBase.d.ts:80
+Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 
 Overwrites entity fields with `update`
 

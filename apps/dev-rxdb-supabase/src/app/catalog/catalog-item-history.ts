@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
 import { CatalogItem } from '@aiao/rxdb-test/entities';
 import {

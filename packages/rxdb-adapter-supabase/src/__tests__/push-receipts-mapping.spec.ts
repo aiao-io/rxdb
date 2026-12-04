@@ -9,7 +9,7 @@
  * 全程 mock `client.rpc`，不连远端。
  */
 
-import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rxdb';
+import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseDataError } from '../errors.js';

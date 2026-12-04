@@ -1,4 +1,4 @@
-import { isUniqueConstraintViolation } from '@aiao/rxdb';
+import { isUniqueConstraintViolation } from '@aiao/rx';
 import { EncryptedConfigurationError, type KeyringRow, type KeyringStorageBinding } from '@aiao/rxdb-adapter-encrypted';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 

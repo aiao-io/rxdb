@@ -74,7 +74,7 @@ const createResolveConfig = () => ({
     },
     {
       find: /^@aiao\/rxdb$/,
-      replacement: path.join(workspaceRoot, 'packages/rxdb/src/index.ts')
+      replacement: path.join(workspaceRoot, 'packages/rx/src/index.ts')
     },
     {
       find: /^@aiao\/utils$/,

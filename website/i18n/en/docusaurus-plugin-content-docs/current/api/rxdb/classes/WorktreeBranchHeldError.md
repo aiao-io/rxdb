@@ -1,6 +1,6 @@
 # WorktreeBranchHeldError
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L218)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L218)
 
 The branch is already held by a writable checkout; the main checkout cannot hold it again.
 
@@ -29,7 +29,7 @@ It only rejects — no grabbing and no swapping: grabbing would leave that check
 new WorktreeBranchHeldError(branchId, holderKey): WorktreeBranchHeldError;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L222)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L222)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [packages/rxdb/src/system/active-branch-guard.ts:222](https://github
 readonly branchId: string;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L224)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L224)
 
 The id of the held branch
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_branch_held" = 'worktree_branch_held';
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L220)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L220)
 
 Stable error code, always `'worktree_branch_held'`; see [AmbiguousActiveBranchError.code](AmbiguousActiveBranchError.md#code) for the rationale of the literal
 
@@ -92,7 +92,7 @@ Stable error code, always `'worktree_branch_held'`; see [AmbiguousActiveBranchEr
 readonly holderKey: string;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L226)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L226)
 
 The hold key written by the checkout that holds it
 
@@ -243,7 +243,7 @@ static heldBy(
 ): WorktreeBranchHeldError | null;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L250)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L250)
 
 Judges whether `branchId` is in someone else's hands: returns `null` when nobody holds it or the holder is `ownKey` itself, otherwise returns the error to throw.
 
@@ -314,7 +314,7 @@ static throwIfHeld(
 ): void;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L267)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L267)
 
 The check before holding `branchId`: throws when it is in someone else's hands; see [WorktreeBranchHeldError.heldBy](#heldby) for the judgment.
 

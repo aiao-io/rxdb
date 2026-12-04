@@ -1,6 +1,6 @@
 # RestoreEntityOptions
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L403)
+Defined in: [packages/rx/src/rxdb-adapter.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L403)
 
 Options for restoring a deleted entity
 
@@ -18,6 +18,6 @@ The restoration itself produces a new change record (pushable to the remote) ins
 changeId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L405)
+Defined in: [packages/rx/src/rxdb-adapter.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L405)
 
 The id of a DELETE-type `rxdb_change` record; implementations parse it with `Number()`, so it can only be a decimal integer string

@@ -4,12 +4,12 @@
 
 推拉同步、冲突落地与仓库依赖序。装上它，`rxdb.syncManager` 才存在。
 
-核心 `@aiao/rxdb` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
+核心 `@aiao/rx` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+npm install @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ```
 
 `@aiao/rxdb-plugin-history` 不是可选的：本包声明 `inject: ['plugin:history']`。
@@ -17,7 +17,7 @@ npm install @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 
@@ -99,7 +99,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 `lastRejections` 只在内存里，重启即空。跨重启要查被拒的变更，直接查 `RxDBChange` 中 `rejectedAt` 不为空的行：
 
 ```ts
-import { RxDBChange } from '@aiao/rxdb';
+import { RxDBChange } from '@aiao/rx';
 
 rxdb.entityManager
   .getRepository(RxDBChange)

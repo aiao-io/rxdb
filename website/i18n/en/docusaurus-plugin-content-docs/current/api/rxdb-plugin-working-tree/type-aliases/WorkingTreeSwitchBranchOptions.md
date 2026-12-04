@@ -17,6 +17,6 @@ on tables this plugin contributes). The alias leaves **only one declaration** fo
 assertion in `switch-branch-options.spec.ts` that says "exactly these two fields, no more no less" also guards
 the core side.
 
-The adapter's `SwitchBranchOptions` (`packages/rxdb/src/rxdb-adapter.ts`) is **not reused**: that one is
+The adapter's `SwitchBranchOptions` (`packages/rx/src/rxdb-adapter.ts`) is **not reused**: that one is
 `{ branchId, actions }`, an argument of a different layer; leaking it into the public API would show users the
 adapter's internal shape and force them to assemble a `SwitchVersionActions` themselves just to call it.

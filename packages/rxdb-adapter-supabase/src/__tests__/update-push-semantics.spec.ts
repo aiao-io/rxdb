@@ -8,7 +8,7 @@
  * 客户端 B 用独立的 supabase-js 连接而不是第二个 RxDB 实例：实体 `save()` 绑定在全局 RxDB 上，
  * 同一页面并存两个已连接实例会互相干扰；B 读到的远端行与变更日志就是它拉取时会收到的内容。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

@@ -5,7 +5,7 @@
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rxdb-adapter-pglite @electric-sql/pglite
 ```
 
 ## Core concepts
@@ -33,7 +33,7 @@ PGlite supports several storage options:
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -154,7 +154,7 @@ const posts = await firstValueFrom(
 PGlite supports full ACID transactions (the correct entry point is the adapter's `transaction()`, see [Transactions](/model-mutation/transaction.md)):
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -254,7 +254,7 @@ console.log('Query plan:', result);
 Use transactions for batch operations:
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -406,7 +406,7 @@ await sqliteRxdb.disconnect('wa-sqlite');
 ## Complete example
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 

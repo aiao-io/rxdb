@@ -1,4 +1,4 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rxdb';
+import { RxDB, SyncType, type UUID } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { createSearchHandle, type SearchHandle, type SearchResult } from '@aiao/rxdb-plugin-search';
 import { filter, firstValueFrom, take } from 'rxjs';

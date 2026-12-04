@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 
 const createSqliteClientMock = vi.hoisted(() => vi.fn());

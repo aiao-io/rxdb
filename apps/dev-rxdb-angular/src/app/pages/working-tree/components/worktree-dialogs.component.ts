@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rxdb';
+import type { RxDBBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   getEntityMetadata,
   getRxDBBackupAuthDomain,
@@ -14,7 +14,7 @@ import {
   WorktreeTableSet,
   type RxDBBackupCompatibility,
   type RxDBSystemVersionState
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { PGlite, type Results } from '@electric-sql/pglite';
 import { ADAPTER_NAME, type PGliteClientOptions } from '../pglite.interface.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';

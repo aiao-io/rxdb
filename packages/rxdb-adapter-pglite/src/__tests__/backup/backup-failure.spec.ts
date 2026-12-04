@@ -3,7 +3,7 @@
  *
  * 每条失败都要同时断言两件事：错误码对，且目标回到「从未恢复过」（IndexedDB 为空、无标记）。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, type RxDB } from '@aiao/rxdb';
+import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, type RxDB } from '@aiao/rx';
 import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { PGliteRestoredDatabase } from '../../backup/pglite-restored-database.js';

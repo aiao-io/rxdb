@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 背景（改动之前）
 
-1. 作用域只有三种，见 [`HistoryScope`](../../../packages/rxdb/src/sync-contract/VersionManager.interface.ts)：
+1. 作用域只有三种，见 [`HistoryScope`](../../../packages/rx/src/sync-contract/VersionManager.interface.ts)：
 
    ```ts
    export type HistoryScope =
@@ -90,14 +90,14 @@ INVEST 检查清单:
 ## 技术笔记
 
 - 判定集中在 [`isChangeInScope`](../../../packages/rxdb-plugin-history/src/scope-selection.ts) 一处，加一支「仓库在集合里」；[`filterHistoriesByScope`](../../../packages/rxdb-plugin-history/src/history-filters.ts)、`selectScopedHistories` 与 [`getScopeKey`](../../../packages/rxdb-plugin-history/src/history-filters.ts) 跟着认新类型。缓存键把仓库按 `namespace:entity` 排序后拼接。
-- 关联表在不在作用域：由多对多元数据（`packages/rxdb/src/entity/many-to-many-entity.ts` 生成的关联实体）判断两端是否都在集合里。关联实体按 `namespace` + 生成名注册，变更行里记的就是这个名字：dev 栈上 `syncManager.getAllRepositorySyncStatus()` 列出 `public:DemoCategory_DemoOrderItem`，挂分类那一步的变更 `entity` 也是 `DemoCategory_DemoOrderItem`。
+- 关联表在不在作用域：由多对多元数据（`packages/rx/src/entity/many-to-many-entity.ts` 生成的关联实体）判断两端是否都在集合里。关联实体按 `namespace` + 生成名注册，变更行里记的就是这个名字：dev 栈上 `syncManager.getAllRepositorySyncStatus()` 列出 `public:DemoCategory_DemoOrderItem`，挂分类那一步的变更 `entity` 也是 `DemoCategory_DemoOrderItem`。
 - 删除客户时级联删掉的订单、订单项、关联行与证件各自是独立的历史项（[US-318](US-318-cascade-delete-one-transaction.md)）：多仓库作用域能列出它们，但一次撤不回整组，那是 US-318 的范围。
 - 是否算破坏性：给公开的联合类型加成员，API 基线只记符号名、不会报；但对 `HistoryScopeType` 做穷举 `switch` 的消费者会编译失败。PR 里按 [versioning-policy](../../versioning-policy.md) 写明判定。
 - `describeScope`（报错文案）加集合的写法，越界报错要列出集合外的仓库。
 
 ## 实现文件
 
-- `packages/rxdb/src/sync-contract/VersionManager.interface.ts` — `HistoryScope` / `HistoryScopeType` 新成员与 TSDoc
+- `packages/rx/src/sync-contract/VersionManager.interface.ts` — `HistoryScope` / `HistoryScopeType` 新成员与 TSDoc
 - `packages/rxdb-plugin-history/src/VersionManager.ts`、`HistoryManager.ts` — `history([...])` 重载
 - `packages/rxdb-plugin-history/src/scope-selection.ts`、`history-filters.ts` — 作用域判定、裁切与缓存键
 - `packages/rxdb-plugin-history/src/__tests__/` — 单测

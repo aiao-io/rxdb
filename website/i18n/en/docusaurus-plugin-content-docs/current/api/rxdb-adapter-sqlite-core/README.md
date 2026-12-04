@@ -1,6 +1,6 @@
 # rxdb-adapter-sqlite-core
 
-The shared kernel for `@aiao/rxdb` SQLite adapters. It abstracts "entity → SQL" mapping, table name resolution, rule group building, the base Repository, and change events into backend-agnostic base classes that each concrete SQLite adapter reuses.
+The shared kernel for `@aiao/rx` SQLite adapters. It abstracts "entity → SQL" mapping, table name resolution, rule group building, the base Repository, and change events into backend-agnostic base classes that each concrete SQLite adapter reuses.
 
 > This package is generally not installed directly; it is pulled in transitively as a dependency of adapters such as `@aiao/rxdb-adapter-sqlite`, `@aiao/rxdb-adapter-sqlite-wasm`, and `@aiao/rxdb-adapter-sqliteai`.
 
@@ -39,7 +39,7 @@ const fun: TransactionFun = async executor => {
 };
 ```
 
-> Zero-parameter callbacks remain compatible (TS allows fewer formal parameters). `SqliteTransactionExecutor` is not exported directly — it is an internal product of `RxDBAdapterSqliteBase`; external code interacts with it only through the `TransactionExecutor` interface from `@aiao/rxdb`.
+> Zero-parameter callbacks remain compatible (TS allows fewer formal parameters). `SqliteTransactionExecutor` is not exported directly — it is an internal product of `RxDBAdapterSqliteBase`; external code interacts with it only through the `TransactionExecutor` interface from `@aiao/rx`.
 
 ## Backup and restore
 

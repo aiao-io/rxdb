@@ -4,7 +4,7 @@
 function assertSortOrderKey(entity, key): asserts key is string;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.utils.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.utils.ts#L177)
+Defined in: [packages/rx/src/sortable/sortable.utils.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L177)
 
 Asserts that a user-written sort key is valid.
 

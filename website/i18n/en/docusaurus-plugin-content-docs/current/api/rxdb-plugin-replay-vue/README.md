@@ -5,7 +5,7 @@ The Vue integration layer for [`@aiao/rxdb-plugin-replay`](../rxdb-plugin-replay
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-vue vue rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay @aiao/rxdb-plugin-replay-vue vue rxjs
 ```
 
 ## Usage

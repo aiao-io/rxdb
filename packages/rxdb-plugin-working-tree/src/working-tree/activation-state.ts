@@ -21,8 +21,8 @@
  * 工作树表的读取，本身就是一处行为差异。需要这一行的命令各自在自己的写事务里读。
  */
 
-import type { EntityManager, TransactionExecutor, WorktreeTableSet } from '@aiao/rxdb';
-import { getEntityMetadata, RxDBError, sqlStringLiteral } from '@aiao/rxdb';
+import type { EntityManager, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
+import { getEntityMetadata, RxDBError, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,

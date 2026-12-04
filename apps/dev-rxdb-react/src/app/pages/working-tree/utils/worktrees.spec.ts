@@ -1,4 +1,4 @@
-import { WorktreeBranchHeldError, WorktreeTableSet, type RxDBBranch } from '@aiao/rxdb';
+import { WorktreeBranchHeldError, WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { currentBranchOf, heldElsewhere, WorktreeCreation } from './worktrees';
 

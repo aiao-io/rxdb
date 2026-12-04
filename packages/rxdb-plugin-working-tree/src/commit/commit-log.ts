@@ -21,7 +21,7 @@
  * 的字段，等于让调用方写出一个永远不会翻页的翻页循环。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 import type { Commit, CommitKind } from './commit.entity.js';
 import { listCommits, readCommitBranchRef } from './list-commits.js';
 

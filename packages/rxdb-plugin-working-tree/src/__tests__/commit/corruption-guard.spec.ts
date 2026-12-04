@@ -22,8 +22,8 @@
  *    而它对任何重放都没有影响。可达性是判定的全部依据。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';

@@ -155,7 +155,7 @@ op 从 j（含）至末工序——与第 5 步投料同一方向，工序 20 �
 
 **十进制值合同。** 34 位有效数字只约束计算不够：输入 `1.000000000000000000000000000000001` 经 JS `number` 或 PGlite 的
 `double precision` 回读即为 `1`，已经丢掉的位后面的计算库补不回来（RV-080 用实际 PGlite 走 text → double precision → text 与
-text → numeric → text 复核过，前者丢末位、后者保留）。现有 [`PropertyType`](../../../packages/rxdb/src/entity/property-types.interface.ts)
+text → numeric → text 复核过，前者丢末位、后者保留）。现有 [`PropertyType`](../../../packages/rx/src/entity/property-types.interface.ts)
 没有 decimal，PGlite 把 `number` 映射到 `double precision`，[`assertFiniteNumber`](../../../packages/rxdb-adapter-pglite/src/pglite.utils.ts)
 的说明本就要求任意精度改用字符串承载。所以：
 

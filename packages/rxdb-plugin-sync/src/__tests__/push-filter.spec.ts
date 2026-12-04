@@ -1,4 +1,4 @@
-import { RxDB, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { push } from '../push.js';
 import { SyncManager } from '../SyncManager.js';

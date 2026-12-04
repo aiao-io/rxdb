@@ -1,4 +1,4 @@
-import { type IRxDBAdapter, RxDB, SyncType } from '@aiao/rxdb';
+import { type IRxDBAdapter, RxDB, SyncType } from '@aiao/rx';
 import { REPLAY_ENTITIES, RxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createReplayRecordingDb, installReplay, replayRecordingDbName } from './replay-recording';

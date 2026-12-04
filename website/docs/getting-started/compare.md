@@ -1,9 +1,9 @@
 # 与 rxdb.info 的区别
 
-npm 上的 [`rxdb`](https://rxdb.info) 是一个成熟的 NoSQL 文档数据库，和本项目（`@aiao/rxdb` 及 `@aiao/*` 系列包）**没有任何关系**：
+npm 上的 [`rxdb`](https://rxdb.info) 是一个成熟的 NoSQL 文档数据库，和本项目（`@aiao/rx` 及 `@aiao/*` 系列包）**没有任何关系**：
 不是 fork、不是插件、不共享代码或协议。两个项目名字相近，但解决的问题和取舍不同。选型前先看这张表。
 
-| 维度         | `rxdb`（rxdb.info）                                   | `@aiao/rxdb`（本项目）                                                                                                                                                                                                                                      |
+| 维度         | `rxdb`（rxdb.info）                                   | `@aiao/rx`（本项目）                                                                                                                                                                                                                                        |
 | ------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 数据模型     | JSON 文档 + JSON Schema，集合（collection）           | TypeScript 装饰器实体（`@Entity` / `@TreeEntity` / `@GraphEntity`），关系与索引在声明里                                                                                                                                                                     |
 | 存储引擎     | 可插拔 storage（IndexedDB / Dexie / SQLite / 内存等） | 关系型引擎：浏览器内 SQLite（wa-sqlite / sqlite-wasm / sqliteai）或 PostgreSQL（PGlite），桌面走 Electron `node:sqlite` / Tauri `rusqlite`                                                                                                                  |
@@ -19,6 +19,6 @@ npm 上的 [`rxdb`](https://rxdb.info) 是一个成熟的 NoSQL 文档数据库�
 ## 什么时候该用哪个
 
 - 你的数据天然是文档、想要现成的多端 replication 与庞大的生态 → 用 `rxdb`。
-- 你要在浏览器 / 桌面里跑**关系型**模型（外键、中间表、事务、SQL 级索引），想用一份 TypeScript 声明同时驱动 schema、类型、查询和三框架 UI → 用 `@aiao/rxdb`。
+- 你要在浏览器 / 桌面里跑**关系型**模型（外键、中间表、事务、SQL 级索引），想用一份 TypeScript 声明同时驱动 schema、类型、查询和三框架 UI → 用 `@aiao/rx`。
 
 > 关于 rxdb.info 的描述取自其公开文档，可能随其版本变化；以对方官网为准。

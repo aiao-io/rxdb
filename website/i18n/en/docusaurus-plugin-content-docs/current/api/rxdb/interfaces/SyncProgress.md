@@ -1,6 +1,6 @@
 # SyncProgress
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L19)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L19)
 
 Sync progress signal
 
@@ -25,7 +25,7 @@ The two semantics are therefore split into independent boolean signals; callers 
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
 Whether remote changes rewrote local entity data
 
@@ -39,7 +39,7 @@ When true, the undo/redo history boundary has been invalidated and the undo hist
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
 Whether any write has been persisted (watermark advancement / `remoteId` backfill / change application — any one of them)
 

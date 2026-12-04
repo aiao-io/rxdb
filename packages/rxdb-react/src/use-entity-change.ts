@@ -1,4 +1,4 @@
-import { getEntityStatus, type EntityType } from '@aiao/rxdb';
+import { getEntityStatus, type EntityType } from '@aiao/rx';
 import { isActiveTimeWindow, withTimeWindows } from '@aiao/utils';
 import { useEffect, useState } from 'react';
 import { type Subscription } from 'rxjs';

@@ -1,6 +1,6 @@
 # EntityLocalCreatedEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L336)
+Defined in: [packages/rx/src/rxdb-events.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L336)
 
 Local entity created event
 
@@ -14,7 +14,7 @@ Fired when an entity is successfully persisted to the database.
 new EntityLocalCreatedEvent(entities): EntityLocalCreatedEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L338)
+Defined in: [packages/rx/src/rxdb-events.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L338)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:338](https://github.com/aiao-io/rx
 readonly entities: RxDBEntityLocalCreatedEventData<EntityType>[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L338)
+Defined in: [packages/rx/src/rxdb-events.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L338)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:338](https://github.com/aiao-io/rx
 type: 'ENTITY_LOCAL_CREATE' = ENTITY_LOCAL_CREATE_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:337](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L337)
+Defined in: [packages/rx/src/rxdb-events.ts:337](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L337)

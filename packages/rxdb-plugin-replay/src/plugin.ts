@@ -1,4 +1,4 @@
-import { RxDBPluginBase, type IRxDBPlugin, type Plugin, type RxDB } from '@aiao/rxdb';
+import { RxDBPluginBase, type IRxDBPlugin, type Plugin, type RxDB } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { BehaviorSubject, defer, type Observable } from 'rxjs';
 import { RxDBReplayError } from './errors.js';
@@ -117,7 +117,7 @@ export const rxDBPluginReplay: Plugin<RxDBReplayOptions> = (db, options) => {
   return plugin;
 };
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /**
      * 录制回放入口；由 `rxdb.use(rxDBPluginReplay, …)` 挂上。

@@ -9,7 +9,7 @@
  * 数据库走 {@link createInMemoryRxdb} 的真实 entityManager → Repository → 内存适配器链路，
  * 只把需要挂起或失败的查询与落库换成手动控制的结果。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData, FormFieldConfig } from '@aiao/rxdb-model';
 import { RxDBProvider, type RxDBSource } from '@aiao/rxdb-react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';

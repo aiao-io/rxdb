@@ -1,6 +1,6 @@
 # RxDBMixedVersionedCacheTransactionError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L202)
+Defined in: [packages/rx/src/RxDBError.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L202)
 
 A single bulk mutation mixes QueryCache entities with versioned (Full / Filter) entities.
 
@@ -40,7 +40,7 @@ New errors in the other packages still discriminate primarily by class name; do 
 new RxDBMixedVersionedCacheTransactionError(cacheEntities, versionedEntities): RxDBMixedVersionedCacheTransactionError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L206)
+Defined in: [packages/rx/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L206)
 
 #### Parameters
 
@@ -65,7 +65,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:206](https://github.com/aiao-io/rxdb
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L208)
+Defined in: [packages/rx/src/RxDBError.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L208)
 
 The names of entities going through QueryCache in this batch
 
@@ -91,7 +91,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = 'mixed_versioned_cache_transaction';
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L204)
+Defined in: [packages/rx/src/RxDBError.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L204)
 
 The stable error code specified by US-306 FR-046; see this class for why a literal is written instead of taking from the code table
 
@@ -147,7 +147,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L210)
+Defined in: [packages/rx/src/RxDBError.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L210)
 
 The names of entities going through versioned sync in this batch
 

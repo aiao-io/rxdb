@@ -1,4 +1,4 @@
-import type { HistoryItem } from '@aiao/rxdb';
+import type { HistoryItem } from '@aiao/rx';
 import type { I18n, MessageCatalog } from '@aiao/rxdb-i18n';
 
 export const historyZhMessages = {

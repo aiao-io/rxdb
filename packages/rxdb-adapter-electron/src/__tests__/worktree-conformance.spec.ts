@@ -8,7 +8,7 @@
  * 历史插件不在 `plugins` 里：工厂建库时已经先装上了，再传一次只换来一条「plugin already installed」。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { WORKTREE_CONFORMANCE_ENTITIES, worktreeConformanceSuite } from '@aiao/rxdb-plugin-working-tree/testing';

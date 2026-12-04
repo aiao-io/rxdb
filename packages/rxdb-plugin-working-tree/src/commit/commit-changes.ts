@@ -9,7 +9,7 @@
  * 悬挂 commit 的快照行读出来也是它写入时的真实内容，不是编造的。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 import type { WorkingTreePatchCodecContext } from '../working-tree/working-tree-patch-codec.js';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { getCommitDetail } from './list-commits.js';

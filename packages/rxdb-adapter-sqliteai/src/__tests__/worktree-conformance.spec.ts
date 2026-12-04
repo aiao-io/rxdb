@@ -10,7 +10,7 @@
  * 快照库的 Worker 在用例之间统一收掉；真实存储的删除由 `drop-storage.spec.ts` 验。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginWorkingTree, type WorktreeAdapterFactory } from '@aiao/rxdb-plugin-working-tree';
 import { WORKTREE_CONFORMANCE_ENTITIES, worktreeConformanceSuite } from '@aiao/rxdb-plugin-working-tree/testing';

@@ -5,7 +5,7 @@
  * @module rxdb-plugin-tree/generator
  */
 
-import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rxdb';
+import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rx';
 import {
   buildRules,
   generateEntityRules,

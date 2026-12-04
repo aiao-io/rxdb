@@ -1,6 +1,6 @@
 # SyncState
 
-Defined in: [packages/rxdb/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L79)
+Defined in: [packages/rx/src/sync-state.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L79)
 
 Sync state snapshot.
 
@@ -12,7 +12,7 @@ Sync state snapshot.
 lastConflict: SyncConflict | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L89)
+Defined in: [packages/rx/src/sync-state.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L89)
 
 The last conflict decision; it is not cleared by later successes — it is a historical fact.
 
@@ -24,7 +24,7 @@ The last conflict decision; it is not cleared by later successes — it is a his
 lastError: Error | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L87)
+Defined in: [packages/rx/src/sync-state.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L87)
 
 The last push failure; cleared after one successful round.
 
@@ -36,7 +36,7 @@ The last push failure; cleared after one successful round.
 lastRejections: readonly SyncRejection[];
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L97)
+Defined in: [packages/rx/src/sync-state.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L97)
 
 The rejection list produced by the most recent round of pushes that had rejections.
 
@@ -54,7 +54,7 @@ rejections it is replaced as a whole, not merged. For the complete list across r
 online: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L81)
+Defined in: [packages/rx/src/sync-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L81)
 
 Whether the remote is currently reachable.
 
@@ -66,7 +66,7 @@ Whether the remote is currently reachable.
 pendingCount: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L83)
+Defined in: [packages/rx/src/sync-state.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L83)
 
 The number of changes across both push paths that have still not been pushed to the remote.
 
@@ -78,6 +78,6 @@ The number of changes across both push paths that have still not been pushed to 
 syncing: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-state.ts#L85)
+Defined in: [packages/rx/src/sync-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-state.ts#L85)
 
 Whether a push round is in progress.

@@ -1,6 +1,6 @@
 # BranchMaterializationBarrierContext
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L75)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L75)
 
 The scene handed to the source side inside the barrier transaction.
 
@@ -16,7 +16,7 @@ The scene handed to the source side inside the barrier transaction.
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L89)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L89)
 
 The executor of the barrier transaction; **must be used for reads and writes**.
 
@@ -34,7 +34,7 @@ source branch.
 readonly intent: BranchMaterializationIntent;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L80)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L80)
 
 The intent frozen on the staging.
 
@@ -46,6 +46,6 @@ The intent frozen on the staging.
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L77)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L77)
 
 The id of the target branch being materialized.

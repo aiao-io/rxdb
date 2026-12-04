@@ -6,7 +6,7 @@
  * 不降级成空结果——「插件没装」与「还没有会话」是两件事，混成同一个空数组会让 UI 显示一个永远空的列表。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBReplayError } from '../errors.js';

@@ -19,7 +19,7 @@ import {
   RxDBSync,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pullBatch } from '../pull-batch.js';
 import { pullRepository } from '../pull-repository.js';
@@ -28,8 +28,8 @@ import type { SyncManager } from '../SyncManager.js';
 
 vi.mock('../pull-batch.js', () => ({ pullBatch: vi.fn() }));
 vi.mock('../pull-repository.js', () => ({ pullRepository: vi.fn() }));
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   // 同步记录还没建：视为开着，与核心的懒创建口径一致
   findCurrentSyncRecord: vi.fn(async () => undefined),
   resolvePullIneligibility: vi.fn(async () => undefined)

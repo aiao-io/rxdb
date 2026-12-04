@@ -9,7 +9,7 @@ import {
   SyncType,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { generate_entity_delete_sql } from '../entity/delete_sql.js';

@@ -1,4 +1,4 @@
-import { RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

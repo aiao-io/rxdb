@@ -4,7 +4,7 @@
  * 分支工作树游标：基线 HEAD、工作树 revision 与条目冗余计数。一分支一行。
  */
 
-import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 分支工作树游标

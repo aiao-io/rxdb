@@ -2,7 +2,7 @@
  * @fileoverview Tree 插件常量
  */
 
-import { EntityMetadataOptions, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import { EntityMetadataOptions, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * 树查询任务类型的**单一来源**。

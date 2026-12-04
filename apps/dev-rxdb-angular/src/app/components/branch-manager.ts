@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch } from '@aiao/rxdb';
+import { RxDB, RxDBBranch } from '@aiao/rx';
 import { useFindAll } from '@aiao/rxdb-angular';
 import { useWorktrees } from '@aiao/rxdb-plugin-working-tree-angular';
 import { OverlayModule } from '@angular/cdk/overlay';

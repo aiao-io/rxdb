@@ -25,6 +25,6 @@ type OperatorName =
   | (string & Record<never, never>);
 ```
 
-Defined in: packages/rxdb/dist/repository/query.interface.d.ts:92
+Defined in: packages/rx/dist/repository/query.interface.d.ts:92
 
 All operators

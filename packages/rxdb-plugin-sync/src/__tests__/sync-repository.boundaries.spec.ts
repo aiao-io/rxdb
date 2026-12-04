@@ -5,7 +5,7 @@ import {
   RepositorySyncErrorEvent,
   type RepositorySyncType,
   RxDBError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PullRepositoryResult } from '../pull-repository.js';
 import type { PushRepositoryResult } from '../push-repository.js';
@@ -49,8 +49,8 @@ vi.mock('../push-repository.js', async importOriginal => ({
 // `getSyncType` 随 `sync-contract/` 留在了核心（US-025 阶段 C），而 `sync-repository.ts`
 // 是从包根导入它的 —— 于是替身只能挂在包根上。铺开原模块再覆盖这一个符号，
 // 其余导出（事件类、`RxDBError`……）保持同一份引用，`instanceof` 断言不受影响。
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   getSyncType: mocks.getSyncType
 }));
 

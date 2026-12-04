@@ -1,6 +1,6 @@
 # Tree structure split: core → `@aiao/rxdb-plugin-tree`
 
-Tree structures (the adjacency list model) were extracted from `@aiao/rxdb` core into a standalone plugin package, **effective from the next published version**: the entity base class, the `@TreeEntity` decorator, `TreeRepository`, the four tree query task types, and roughly 1,100 lines of tree-specific incremental merge all ship with `@aiao/rxdb-plugin-tree`. The four tree hooks of the three frameworks moved at the same time into `@aiao/rxdb-plugin-tree-{angular,react,vue}`.
+Tree structures (the adjacency list model) were extracted from `@aiao/rx` core into a standalone plugin package, **effective from the next published version**: the entity base class, the `@TreeEntity` decorator, `TreeRepository`, the four tree query task types, and roughly 1,100 lines of tree-specific incremental merge all ship with `@aiao/rxdb-plugin-tree`. The four tree hooks of the three frameworks moved at the same time into `@aiao/rxdb-plugin-tree-{angular,react,vue}`.
 
 **No data migration is involved.** The table structures, the `parentId` column, and existing data are untouched — the repository name is still `'TreeRepository'`, and the adapter public APIs are byte-for-byte unchanged. What must change: the dependency lists, the import sources, and the `use()` registration; besides that, this change adjusts the default depth of tree queries and removes a merge configuration entry that never took effect — migration steps below. Under the [versioning and API stability policy](../versioning.md), breaking changes are allowed in minor versions during 0.x.
 
@@ -25,7 +25,7 @@ Applications that do not use trees do **not need** to install it, and see no beh
 ## 2. `use()` must come before `init()`
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
 const db = new RxDB(config);
@@ -44,7 +44,7 @@ This repository is registered by a plugin; make sure you called rxdb.use(...) fo
 
 ### Core package → plugin package
 
-`@aiao/rxdb` no longer exports the following symbols; take them from `@aiao/rxdb-plugin-tree`:
+`@aiao/rx` no longer exports the following symbols; take them from `@aiao/rxdb-plugin-tree`:
 
 | Symbol                                                                                          | Notes                             |
 | :---------------------------------------------------------------------------------------------- | :-------------------------------- |
@@ -56,13 +56,13 @@ This repository is registered by a plugin; make sure you called rxdb.use(...) fo
 | `FindDescendantsQuery` / `FindAncestorsQuery` / `CountDescendantsQuery` / `CountAncestorsQuery` | The four query task types         |
 
 ```diff
-- import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb';
+- import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx';
 + import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 ```
 
-**Manual ordering is not in the relocation list.** `manualOrder`, `Repository.reorder()`, and the ordering module stay in `@aiao/rxdb` core and do not move with the tree plugin; after a tree entity declares `manualOrder: { groupBy: ['parentId'] }`, `TreeRepository` inherits `reorder()` directly from `Repository`. See [Manual ordering (manualOrder and reorder)](../model-mutation/reorder.md).
+**Manual ordering is not in the relocation list.** `manualOrder`, `Repository.reorder()`, and the ordering module stay in `@aiao/rx` core and do not move with the tree plugin; after a tree entity declares `manualOrder: { groupBy: ['parentId'] }`, `TreeRepository` inherits `reorder()` directly from `Repository`. See [Manual ordering (manualOrder and reorder)](../model-mutation/reorder.md).
 
-`EntityMetadataFeatures.tree` is augmented by the plugin through `declare module '@aiao/rxdb'`: without the plugin installed, writing `features: { tree: ... }` is a **compile error**, not something silently ignored at runtime.
+`EntityMetadataFeatures.tree` is augmented by the plugin through `declare module '@aiao/rx'`: without the plugin installed, writing `features: { tree: ... }` is a **compile error**, not something silently ignored at runtime.
 
 ### Framework packages → framework plugin packages
 

@@ -5,7 +5,7 @@
  * 这个函数用于 NOTIFY 事件处理时根据 rowIds 批量查询实体
  */
 
-import { type EntityMetadata, PropertyType, transitionMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import { type EntityMetadata, PropertyType, transitionMetadata, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import find_by_row_ids_sql from '../query/find_by_row_ids_sql.js';
 

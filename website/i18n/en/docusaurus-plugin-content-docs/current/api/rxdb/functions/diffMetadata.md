@@ -4,7 +4,7 @@
 function diffMetadata(remoteMetadata, localMetadata): DiffResult;
 ```
 
-Defined in: [packages/rxdb/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/diff-metadata.ts#L66)
+Defined in: [packages/rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/diff-metadata.ts#L66)
 
 Compares remote metadata with local metadata to determine the sync action.
 

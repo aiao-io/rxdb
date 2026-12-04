@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type UUID } from '@aiao/rxdb';
+import { reorderTargetForDrop, type UUID } from '@aiao/rx';
 
 /**
  * @fileoverview 落点换算（US-535）

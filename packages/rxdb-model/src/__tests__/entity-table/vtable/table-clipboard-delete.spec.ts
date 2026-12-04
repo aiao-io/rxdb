@@ -1,5 +1,5 @@
-import type { EntityMetadata } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import type * as VTable from '@visactor/vtable';
 import { describe, expect, it, vi } from 'vitest';
 import { buildEditableColumns } from '../../../entity-table/columns/build-editable-columns.js';

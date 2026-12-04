@@ -10,7 +10,7 @@ import {
   type RxDBEntityLocalUpdatedEventData,
   type SwitchBranchOptions,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
@@ -187,7 +187,7 @@ describe('generateSwitchBranchSql', () => {
   });
 
   it('触发器生成失败时应抛出，不允许部分表静默失去历史', () => {
-    const METADATA = Symbol.for('@aiao/rxdb/ɵMetadata');
+    const METADATA = Symbol.for('@aiao/rx/ɵMetadata');
     const brokenEntity = {
       [METADATA]: { name: 'SbBroken', namespace: 'public', tableName: 'sb_broken', log: true }
     } as unknown as EntityType;

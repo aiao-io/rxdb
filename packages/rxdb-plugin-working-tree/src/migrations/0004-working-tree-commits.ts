@@ -18,7 +18,7 @@ import {
   type EntityType,
   type MigrationType,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createBranchCommitRows } from '../commit/branch-commit-rows.js';
 import {
   COMMIT_CAPABILITY_STATE_ID,

@@ -1,6 +1,6 @@
 # RxDBBranchRemovalContext
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L93)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L93)
 
 The context a contributor needs to clean up its own rows when a branch is removed.
 
@@ -26,7 +26,7 @@ would read a branch that no longer exists.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L98)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L98)
 
 The id of the branch that is about to be deleted and is still in the database at this moment.
 
@@ -38,6 +38,6 @@ The id of the branch that is about to be deleted and is still in the database at
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L95)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L95)
 
 The transaction executor that is deleting this branch.

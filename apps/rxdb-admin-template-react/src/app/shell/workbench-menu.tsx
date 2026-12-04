@@ -1,4 +1,4 @@
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import type { MenuNode } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { ArchiveRestore, Boxes, Search, Tags, Wrench } from 'lucide-react';

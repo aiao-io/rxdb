@@ -43,7 +43,7 @@ INVEST 检查清单:
 
 ## 根因
 
-- `RxDBBranch` 声明 `log: false`（`packages/rxdb/src/system/branch.ts`），没有变更日志触发器。
+- `RxDBBranch` 声明 `log: false`（`packages/rx/src/system/branch.ts`），没有变更日志触发器。
 - 写变更日志的实体，本地事件（`EntityLocalCreatedEvent` / `EntityLocalUpdatedEvent` / `EntityLocalRemovedEvent`）由变更日志行推导，
   删除带着 `inversePatch`。不写变更日志的表里，只有分支表与迁移表走另一条路：SQLite 系的 `update_hook`、PGlite 的 `NOTIFY`
   只盯变更日志、分支、迁移三张表，拿到被改的行号，`handle_rxdb_change.ts` 再按行号回查行、据此派事件

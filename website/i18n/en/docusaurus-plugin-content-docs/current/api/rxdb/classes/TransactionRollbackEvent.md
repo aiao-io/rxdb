@@ -1,6 +1,6 @@
 # TransactionRollbackEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L403)
+Defined in: [packages/rx/src/rxdb-events.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L403)
 
 Transaction rollback event
 
@@ -12,7 +12,7 @@ Transaction rollback event
 new TransactionRollbackEvent(transactionId?): TransactionRollbackEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L407)
+Defined in: [packages/rx/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L407)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:407](https://github.com/aiao-io/rx
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L407)
+Defined in: [packages/rx/src/rxdb-events.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L407)
 
 The identity of the transaction being rolled back, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md)
 
@@ -44,4 +44,4 @@ The identity of the transaction being rolled back, must match the corresponding 
 type: 'TRANSACTION_ROLLBACK' = TRANSACTION_ROLLBACK;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L404)
+Defined in: [packages/rx/src/rxdb-events.ts:404](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L404)

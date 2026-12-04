@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import BranchMenu from './BranchMenu.vue';

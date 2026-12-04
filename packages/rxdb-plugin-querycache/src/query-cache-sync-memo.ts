@@ -18,7 +18,7 @@
  * 记忆的**归属**是 `Repository`，不是 `QueryCachePrimaryRepository`：后者随适配器流的每次
  * 发射重建（订阅归零再订阅也会重建），把记忆放在它身上等于每次 `find` 都是新记忆。
  */
-import { deterministicStringify } from '@aiao/rxdb';
+import { deterministicStringify } from '@aiao/rx';
 
 /**
  * `syncStaleTime` 的缺省窗口（毫秒）。

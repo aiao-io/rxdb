@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { StorageFileMeta } from './file-meta.entity.js';
 import type { StorageFilesystemFactory } from './filesystem/storage-filesystem.js';
 

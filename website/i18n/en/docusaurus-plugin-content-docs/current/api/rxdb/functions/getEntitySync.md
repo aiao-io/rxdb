@@ -4,7 +4,7 @@
 function getEntitySync(EntityType, source): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L66)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L66)
 
 Gets the sync configuration in effect for an entity.
 

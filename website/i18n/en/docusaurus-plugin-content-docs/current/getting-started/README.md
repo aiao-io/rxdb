@@ -26,7 +26,7 @@ See [capabilities and examples](/getting-started/capabilities.md) for the comple
 ## Install the core packages
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 ```
 
 Add a framework binding when needed.
@@ -47,7 +47,7 @@ The full WASM and Vite setup is documented in [installation and initialization](
 ## Define an entity
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',
@@ -67,7 +67,7 @@ Queries, writes, and type inference use this model as their shared boundary.
 ## Initialize a database
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({

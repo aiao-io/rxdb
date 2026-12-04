@@ -2,7 +2,7 @@
  * US-217 阶段 B：备份矩阵只交付了主线程连接，Worker / SharedWorker 传输在备份、恢复、清理入口都直接拒绝，
  * 且不碰输出流与归档源。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterSqlite } from '../../RxDBAdapterSqlite.js';
 import type { SqliteOptions } from '../../sqlite.interface.js';

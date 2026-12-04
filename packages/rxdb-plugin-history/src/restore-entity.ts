@@ -12,7 +12,7 @@ import {
   RestoreEntityOptions,
   RxDBError,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { get_switch_version_actions } from './switch-branch-actions.js';
 import type { VersionManager } from './VersionManager.js';
 

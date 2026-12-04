@@ -4,7 +4,7 @@
 function orderExclusionUpdates<T>(metadata, items, changeOf): T[];
 ```
 
-Defined in: [packages/rxdb/src/system/exclusion-write-order.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/exclusion-write-order.ts#L114)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L114)
 
 Orders a set of updates for one entity: narrowing ones first, the rest keeping their original relative order (stable grouping, not a full sort).
 

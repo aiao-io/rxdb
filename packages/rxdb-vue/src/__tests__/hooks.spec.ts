@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES } from '@aiao/rx';
 import {
   createGraphQueryResult,
   type GraphPath,

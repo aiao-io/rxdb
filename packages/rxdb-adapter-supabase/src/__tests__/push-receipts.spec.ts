@@ -35,7 +35,7 @@ import {
   SyncType,
   type IRxDBChange,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

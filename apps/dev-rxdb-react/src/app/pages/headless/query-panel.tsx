@@ -1,4 +1,4 @@
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
 import { useQueryBuilder } from '@aiao/rxdb-model-react/headless';
 import {

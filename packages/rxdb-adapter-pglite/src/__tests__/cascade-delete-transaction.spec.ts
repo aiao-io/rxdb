@@ -17,7 +17,7 @@ import {
   SyncType,
   type UUID,
   getRxDBChangeEntityIdQueryValues
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

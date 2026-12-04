@@ -21,7 +21,7 @@
  * 因 revision 失败」，这边钉「并发不因身份分叉」。
  */
 
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { Commit } from '../../commit/commit.entity.js';

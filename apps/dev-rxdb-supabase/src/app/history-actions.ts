@@ -1,4 +1,4 @@
-import type { HistoryItem, HistoryScopeAPI } from '@aiao/rxdb';
+import type { HistoryItem, HistoryScopeAPI } from '@aiao/rx';
 import { computed, signal, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { ObservedValueOf } from 'rxjs';

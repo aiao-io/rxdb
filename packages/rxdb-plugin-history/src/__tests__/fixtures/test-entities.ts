@@ -8,7 +8,7 @@
  * 理由见该包 README 的「什么不搬进来」。
  */
 
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * 用户实体 - 简单实体，用于基础 CRUD 和版本控制测试

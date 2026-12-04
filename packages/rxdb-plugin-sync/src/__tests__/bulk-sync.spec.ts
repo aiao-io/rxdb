@@ -18,7 +18,7 @@ import {
   type SyncOptions,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { bulkSync, type BulkSyncOptions, getRepositoriesToSync } from '../bulk-sync.js';

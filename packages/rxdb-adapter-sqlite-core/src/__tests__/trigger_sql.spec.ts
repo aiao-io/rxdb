@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { generate_table_trigger_sql } from '../table/trigger_sql.js';

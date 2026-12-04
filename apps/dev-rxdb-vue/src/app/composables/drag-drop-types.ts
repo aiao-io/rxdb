@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 
 export type DropMode = 'before' | 'after' | 'into';
 

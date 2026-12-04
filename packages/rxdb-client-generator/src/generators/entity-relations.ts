@@ -2,7 +2,7 @@
  * @fileoverview 实体关系属性生成器
  * 负责为实体类生成关系属性的TypeScript代码
  */
-import { EntityMetadata, RelationKind } from '@aiao/rxdb';
+import { EntityMetadata, RelationKind } from '@aiao/rx';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import type { AddedInterface, OptionalKind, PropertyDeclarationStructure } from '../core/ts-morph-browser.js';
 import { getIdType } from './utils.js';

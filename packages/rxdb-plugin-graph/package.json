@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "graph",
     "graph-database",
     "query",
@@ -70,6 +70,6 @@
     "@aiao/rxdb-adapter-wa-sqlite": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

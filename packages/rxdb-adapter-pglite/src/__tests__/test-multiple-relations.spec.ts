@@ -2,7 +2,7 @@
  * 测试：验证多个同类型关系的缓存清理不会相互影响
  * 使用 User 和 IdCard 实体测试
  */
-import { getEntityStatus, RxDB, SyncType, type EntityRelationMetadata } from '@aiao/rxdb';
+import { getEntityStatus, RxDB, SyncType, type EntityRelationMetadata } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

@@ -4,7 +4,7 @@ sidebar_label: 'EntityWriteStep⟨T⟩'
 
 # EntityWriteStep`<T>`
 
-Defined in: [packages/rxdb/src/system/exclusion-write-order.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/exclusion-write-order.ts#L132)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L132)
 
 One step of a bulk write: a set of creates / updates / deletes for one entity type.
 
@@ -22,7 +22,7 @@ One step of a bulk write: a set of creates / updates / deletes for one entity ty
 readonly entities: InstanceType<T>[];
 ```
 
-Defined in: [packages/rxdb/src/system/exclusion-write-order.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/exclusion-write-order.ts#L138)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L138)
 
 The entities written in this step (original order preserved within the type)
 
@@ -34,7 +34,7 @@ The entities written in this step (original order preserved within the type)
 readonly EntityType: T;
 ```
 
-Defined in: [packages/rxdb/src/system/exclusion-write-order.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/exclusion-write-order.ts#L136)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L136)
 
 Entity type
 
@@ -46,6 +46,6 @@ Entity type
 readonly kind: "create" | "update" | "remove";
 ```
 
-Defined in: [packages/rxdb/src/system/exclusion-write-order.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/exclusion-write-order.ts#L134)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/exclusion-write-order.ts#L134)
 
 Write kind

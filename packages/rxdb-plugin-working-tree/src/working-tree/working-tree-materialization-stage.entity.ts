@@ -5,7 +5,7 @@
  * [working-tree-materialization-page.entity.ts](./working-tree-materialization-page.entity.ts)。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 物化 attempt 状态

@@ -6,7 +6,7 @@
  * 3. 写入口全关的原因：只读实例，或有规则形式的操作而快照还没取到；
  * 4. 待建的行：作用域取草稿上的作用域属性值，与写入口判 create（看新行）同口径，给新建表单选作用域用。
  */
-import { RxDBGrantSnapshot, type EntityMetadata } from '@aiao/rxdb';
+import { RxDBGrantSnapshot, type EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   deriveCreateCapability,

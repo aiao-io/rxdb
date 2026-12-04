@@ -189,7 +189,7 @@ demo 单端即可，先例是 US-214（`status: Done`，只有 Angular 前端）
 **确定性的归属：种子与固定输入，不是通用 ID 策略。** AC#1 的逐字节相同由 `scooter-dataset.ts` 兑现：
 `id` 由业务键派生，`createdAt` / `updatedAt` 取固定基准，日期是字面值，全部显式传入。
 引擎只给**未赋值**的属性套默认值，构造期传入的 `id` / `createdAt` 会覆盖默认的 `uuid()` 与当前时刻
-（[`fillInitValue`](../../../packages/rxdb/src/entity/entity.utils.ts) 的说明：`readonly` 是「创建后不可改」，不是「构造时不可传入」），
+（[`fillInitValue`](../../../packages/rx/src/entity/entity.utils.ts) 的说明：`readonly` 是「创建后不可改」，不是「构造时不可传入」），
 先例是 [`seedRxdbStore`](../../../apps/dev-rxdb-http-server/src/rxdb-store.ts) 经 `entityManager.instantiate` 传入 `id` / `createdAt` / `updatedAt`；
 所以 [US-507](US-507-bom-graph-skeleton.md) 的实体不必声明确定性 ID 策略。插件侧只有一个前提：[US-508](US-508-bom-view-resolution.md)
 `loadHistory` 写出的批次号可复现、不含随机成分——这条合同归属 US-508 的历史装载通道，本故事只消费它；种子的装载顺序固定（A→F 层依次追加）。

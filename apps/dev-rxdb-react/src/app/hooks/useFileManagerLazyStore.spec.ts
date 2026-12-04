@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rxdb-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { Storage } from 'happy-dom';

@@ -23,7 +23,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-workspace
+npm install @aiao/rx @aiao/rxdb-plugin-workspace
 ```
 
 ## 使用

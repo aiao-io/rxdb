@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { act, cleanup, configure, render, renderHook, waitFor } from '@testing-library/react';
 import { Activity, useLayoutEffect, type PropsWithChildren } from 'react';
 import { flushSync } from 'react-dom';

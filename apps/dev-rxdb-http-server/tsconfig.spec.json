@@ -14,7 +14,7 @@
       "path": "../../packages/rxdb-adapter-pglite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb/tsconfig.lib.json"
+      "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-adapter-electron/tsconfig.lib.json"

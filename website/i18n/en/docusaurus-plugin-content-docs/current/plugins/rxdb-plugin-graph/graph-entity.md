@@ -11,12 +11,12 @@ The current implementation has two layers:
 
 ## This is not core package functionality
 
-Graph entity APIs come from the separate package `@aiao/rxdb-plugin-graph`; they are not exported by `@aiao/rxdb` itself.
+Graph entity APIs come from the separate package `@aiao/rxdb-plugin-graph`; they are not exported by `@aiao/rx` itself.
 
 You need at least these imports:
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rxdb-plugin-graph';
 ```
 
@@ -25,7 +25,7 @@ To actually run graph queries, you also need to register the graph plugin with t
 ## Define a graph entity
 
 ```ts
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rxdb-plugin-graph';
 
 @GraphEntity({

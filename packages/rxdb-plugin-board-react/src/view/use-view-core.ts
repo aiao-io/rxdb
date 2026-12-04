@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import {
   localDateKey,
   msUntilNextLocalMidnight,

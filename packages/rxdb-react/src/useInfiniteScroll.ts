@@ -1,4 +1,4 @@
-import { EntityStaticType, EntityType, RxDB, RxDBEntityId } from '@aiao/rxdb';
+import { EntityStaticType, EntityType, RxDB, RxDBEntityId } from '@aiao/rx';
 import { cloneDeep } from '@aiao/utils';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { type Observable, Subscription } from 'rxjs';
@@ -16,7 +16,7 @@ const DEFAULT_LIMIT = 100;
  * 自动触底的消费者会无界重复请求。
  *
  * 核心已冻结契约：`limit: 0` 是**合法值**，语义是「返回空集」而不是「没传」
- * （`packages/rxdb/src/repository/Repository.ts:173,230` 用 `?? 100` 而非 `|| 100`，见 RXD-016/021）。
+ * （`packages/rx/src/repository/Repository.ts:173,230` 用 `?? 100` 而非 `|| 100`，见 RXD-016/021）。
  * 页容量为 0 时永远不可能装满，因此不存在下一页。
  */
 const hasFullPage = (received: number, limit: number | undefined): boolean => {
@@ -28,7 +28,7 @@ const hasFullPage = (received: number, limit: number | undefined): boolean => {
  * 读取实体主键，用于比较页边界是否移动。
  *
  * @remarks
- * `findByCursor` 强制 `orderBy` 以 `id` 结尾（`packages/rxdb/src/repository/Repository.ts:215`），
+ * `findByCursor` 强制 `orderBy` 以 `id` 结尾（`packages/rx/src/repository/Repository.ts:215`），
  * 因此 `id` 足以唯一标识一个游标位置。`InstanceType<T>` 上不结构化保证有 `id`，
  * 这里做局部收窄而不是把 `EntityType` 整条链加宽。Angular 与 Vue 侧同款。
  */

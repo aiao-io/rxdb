@@ -5,13 +5,13 @@
  * 病灶 1 的形态就是「判定函数是对的，生产入口没接上」，只测纯函数无法证伪（AC#10）。
  *
  * @remarks
- * 这几条与留在 `@aiao/rxdb` 的 `entity/entity-manager.querycache.spec.ts` 是同一批用例切开的
+ * 这几条与留在 `@aiao/rx` 的 `entity/entity-manager.querycache.spec.ts` 是同一批用例切开的
  * 两半（US-025 阶段 B）。切口在「断言看得见谁」：分桶、混批拒绝、树实体 fail-fast 只碰核心，
  * 留在核心；`remote.create` / `local.upsertMany` 的去向要一路走到 `QueryCacheEngine.create()`
  * 才发生，核心包不能 devDepend 插件包（Nx 项目图会出环），因此这一半搬到这里。
  */
-import type { IRxDBAdapter } from '@aiao/rxdb';
-import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType, UUID, uuid } from '@aiao/rxdb';
+import type { IRxDBAdapter } from '@aiao/rx';
+import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType, UUID, uuid } from '@aiao/rx';
 import { Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';

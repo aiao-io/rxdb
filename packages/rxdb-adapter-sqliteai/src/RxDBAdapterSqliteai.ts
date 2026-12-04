@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   get_persistent_db_file_name,
   removeOpfsFiles,
@@ -69,7 +69,7 @@ export class RxDBAdapterSqliteai extends RxDBAdapterSqliteBase {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterSqliteai;
   }

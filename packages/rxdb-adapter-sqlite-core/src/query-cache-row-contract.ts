@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rxdb';
+import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
 

@@ -6,7 +6,7 @@
  * - Push（子->父）: 确保子实体先同步，避免外键约束错误
  */
 
-import { repositoryKey, RxDBError } from '@aiao/rxdb';
+import { repositoryKey, RxDBError } from '@aiao/rx';
 import type { DependencyCycle, DependencyGraph, RepositoryIdentifier } from './dependency-graph.js';
 
 /**

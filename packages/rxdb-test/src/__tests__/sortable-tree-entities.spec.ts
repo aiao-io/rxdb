@@ -11,7 +11,7 @@ import {
   validateEntityMetadata,
   type EntityMetadata,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { FileLarge } from '../../entities/FileLarge.js';

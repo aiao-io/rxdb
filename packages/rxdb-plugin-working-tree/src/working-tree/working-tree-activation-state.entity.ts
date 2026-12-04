@@ -5,7 +5,7 @@
  * （US-314 B2.2，`activation-state.ts` 的 `activationStateIdOf`），随检出位的打开建、关闭删。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * `rxdb_working_tree_activation` 里主检出位那一行的主键常量。

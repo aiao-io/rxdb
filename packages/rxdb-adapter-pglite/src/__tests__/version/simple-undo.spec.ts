@@ -1,7 +1,7 @@
 /**
  * 简化的 undo 测试
  */
-import { RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

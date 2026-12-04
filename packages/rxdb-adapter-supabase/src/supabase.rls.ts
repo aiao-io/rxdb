@@ -4,7 +4,7 @@
  * 从 {@link RxDBAdapterSupabase} 抽出的无状态逻辑：自检选项归一化、检查表推导、错误格式化与失败处理。
  */
 
-import { getEntityMetadata, getSyncConfig, isSystemEntity, type EntitySyncResolver, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, getSyncConfig, isSystemEntity, type EntitySyncResolver, type EntityType } from '@aiao/rx';
 import { SupabaseDataError } from './errors.js';
 import { resolve_supabase_schema } from './schema.utils.js';
 import { DEFAULT_RLS_CHECK_RPC_NAME } from './supabase.helpers.js';

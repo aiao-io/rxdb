@@ -5,7 +5,7 @@
  * 那是插件往闭合联合里加支的唯一入口。不装本插件的应用，`QueryOptions` 上没有这四支，
  * `QueryTask.type` 也不会出现树类型 —— 这正是 US-025 阶段 E 要的「核心不内置树」。
  */
-import { EntityType } from '@aiao/rxdb';
+import { EntityType } from '@aiao/rx';
 import type { TreeQueryType } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
 
@@ -56,7 +56,7 @@ export interface CountAncestorsQuery<T extends EntityType> {
 export type TreeQuery<T extends EntityType> =
   FindDescendantsQuery<T> | FindAncestorsQuery<T> | CountDescendantsQuery<T> | CountAncestorsQuery<T>;
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RepositoryQueryExtensions<T extends EntityType> {
     treeFindDescendants: FindDescendantsQuery<T>;
     treeFindAncestors: FindAncestorsQuery<T>;

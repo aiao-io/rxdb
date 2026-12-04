@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-search
 
-`@aiao/rxdb` 的全局搜索插件。为标注 `searchable: true` 字段的 collection 提供响应式全文检索，SQLite 走 FTS5，PGlite 走 `tsvector` / GIN。
+`@aiao/rx` 的全局搜索插件。为标注 `searchable: true` 字段的 collection 提供响应式全文检索，SQLite 走 FTS5，PGlite 走 `tsvector` / GIN。
 
 > **适配器支持面**由 `backend-registry.ts` 登记表决定：`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite` 为 `supported`；
 > `wa-sqlite` 与小程序为 `unverified`（**实验性**，npm 预编译 wasm 未编入 FTS5），与未登记的适配器一样在
@@ -9,7 +9,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
 ```
 
 ## 用法

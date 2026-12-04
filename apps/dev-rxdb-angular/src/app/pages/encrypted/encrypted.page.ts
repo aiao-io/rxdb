@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { AdapterEncryptionFacade } from '@aiao/rxdb-adapter-sqlite-core';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { EncryptedUser } from '@aiao/rxdb-test/encrypted';

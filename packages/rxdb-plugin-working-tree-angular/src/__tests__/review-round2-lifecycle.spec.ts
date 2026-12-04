@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import { provideRxDB } from '@aiao/rxdb-angular';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rxdb-plugin-working-tree';
 import {

@@ -2,7 +2,7 @@
 
 `@aiao/rxdb-plugin-tree` provides tree structures on the adjacency list model for RxDB: the entity base class, the decorator, `TreeRepository`, and **true incremental merge** for the four tree queries.
 
-This capability used to be built into `@aiao/rxdb`. Core held 4 tree query task types, tree branches in 3 merge switches, and roughly 1100 lines of tree-specific merge logic — reachable from always-loaded switches, impossible for tree-shaking to drop, so applications that never used trees still paid for the bytes. After the extraction, installing the plugin is what gives you trees.
+This capability used to be built into `@aiao/rx`. Core held 4 tree query task types, tree branches in 3 merge switches, and roughly 1100 lines of tree-specific merge logic — reachable from always-loaded switches, impossible for tree-shaking to drop, so applications that never used trees still paid for the bytes. After the extraction, installing the plugin is what gives you trees.
 
 It fits these scenarios:
 
@@ -19,7 +19,7 @@ It fits these scenarios:
 
 ## Manual ordering lives in core
 
-Drag-and-drop manual ordering (`manualOrder` / `Repository.reorder()`) is in the core package `@aiao/rxdb`, not a capability of this plugin, and does not depend on this plugin: the ordering module sits on the engine's write path, and the dependency direction is tree plugin → ordering module. When a tree entity declares `manualOrder: { groupBy: ['parentId'] }` (with a non-null `sortOrder`), siblings under the same parent form one ordering domain; `TreeRepository` extends `Repository` and naturally inherits `reorder()`.
+Drag-and-drop manual ordering (`manualOrder` / `Repository.reorder()`) is in the core package `@aiao/rx`, not a capability of this plugin, and does not depend on this plugin: the ordering module sits on the engine's write path, and the dependency direction is tree plugin → ordering module. When a tree entity declares `manualOrder: { groupBy: ['parentId'] }` (with a non-null `sortOrder`), siblings under the same parent form one ordering domain; `TreeRepository` extends `Repository` and naturally inherits `reorder()`.
 
 The recommended way to drag across parents is to append to the end of the target node's children without reading them — correct even when the target is not expanded:
 
@@ -32,13 +32,13 @@ For the full story, see [Manual ordering (manualOrder and reorder)](/model-mutat
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-tree
+npm install @aiao/rx @aiao/rxdb-plugin-tree
 ```
 
 ## Usage
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
@@ -87,7 +87,7 @@ Tree queries differ from graph queries: graph queries always re-run SQL `refresh
 2. The event contains a stale entity (`isStaleEntityEvent`) → refresh;
 3. `findAncestors` with a changed `parentId` → refresh (the ancestor chain has been rewritten; incrementality is impossible).
 
-`find*` goes through recalculate, `count*` through refresh. Starting points do not pass `where` (see "Query semantics" above), so refresh decisions count them separately: creating or deleting a starting point sends `count*` back to SQL; for `findAncestors`, when the current node is newly created and its ancestor links to a node outside this batch of events and the old results, it goes back to SQL; without `entityId` but with `where` or `level`, a node changing parents across or out of the root level also goes back to SQL; in a `findDescendants` with `level`, a node in the results changing parents goes back to SQL too — its subtree depth shifts with it: moving up brings previously truncated descendants into range, moving down pushes descendants in the results out of range. The merge primitives in use (`prepareIncrementalUpdate` / `UpdateDataCache` / `applyExternalEntityUpdate` / `getEntityId` / `isStaleEntityEvent` / `isStaleEntityRemoveEvent`, and so on) are public exports of `@aiao/rxdb` and covered by the compatibility promise once in the baseline; `classifyUpdates` / `invalidateEntityFingerprint` are internal core assembly details, not on the public surface.
+`find*` goes through recalculate, `count*` through refresh. Starting points do not pass `where` (see "Query semantics" above), so refresh decisions count them separately: creating or deleting a starting point sends `count*` back to SQL; for `findAncestors`, when the current node is newly created and its ancestor links to a node outside this batch of events and the old results, it goes back to SQL; without `entityId` but with `where` or `level`, a node changing parents across or out of the root level also goes back to SQL; in a `findDescendants` with `level`, a node in the results changing parents goes back to SQL too — its subtree depth shifts with it: moving up brings previously truncated descendants into range, moving down pushes descendants in the results out of range. The merge primitives in use (`prepareIncrementalUpdate` / `UpdateDataCache` / `applyExternalEntityUpdate` / `getEntityId` / `isStaleEntityEvent` / `isStaleEntityRemoveEvent`, and so on) are public exports of `@aiao/rx` and covered by the compatibility promise once in the baseline; `classifyUpdates` / `invalidateEntityFingerprint` are internal core assembly details, not on the public surface.
 
 ## Connection epochs
 

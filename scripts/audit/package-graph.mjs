@@ -90,7 +90,7 @@ export function checkGenerated(root, rendered, update = false) {
   const outputs = [
     [join(root, 'requirements/generated', 'package-knowledge.json'), rendered.json],
     [join(root, 'requirements/generated', 'package-knowledge.md'), rendered.markdown],
-    [join(root, 'packages/rxdb/skills/aiao-rxdb', 'SKILL.md'), rendered.skill]
+    [join(root, 'packages/rx/skills/aiao-rxdb', 'SKILL.md'), rendered.skill]
   ];
   const errors = [];
   for (const [file, text] of outputs) {

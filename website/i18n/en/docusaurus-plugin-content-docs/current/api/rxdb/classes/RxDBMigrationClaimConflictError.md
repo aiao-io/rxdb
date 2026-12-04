@@ -1,6 +1,6 @@
 # RxDBMigrationClaimConflictError
 
-Defined in: [packages/rxdb/src/system/migration.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L240)
+Defined in: [packages/rx/src/system/migration.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L240)
 
 A migration with the same name has already had its execution right claimed by another RxDB instance
 
@@ -23,7 +23,7 @@ Receiving it means this migration transaction has fully rolled back; the caller 
 new RxDBMigrationClaimConflictError(migrationName, cause): RxDBMigrationClaimConflictError;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L243)
+Defined in: [packages/rx/src/system/migration.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L243)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rxdb/src/system/migration.ts:243](https://github.com/aiao-
 readonly cause: unknown;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L246)
+Defined in: [packages/rx/src/system/migration.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L246)
 
 #### Inherited from
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly migrationName: string;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L245)
+Defined in: [packages/rx/src/system/migration.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L245)
 
 The name of the migration whose claim was preempted
 
@@ -88,7 +88,7 @@ The name of the migration whose claim was preempted
 readonly name: "RxDBMigrationClaimConflictError" = 'RxDBMigrationClaimConflictError';
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L241)
+Defined in: [packages/rx/src/system/migration.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L241)
 
 #### Overrides
 

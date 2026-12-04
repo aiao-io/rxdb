@@ -30,15 +30,15 @@ RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。
 ## 安装
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 # 或
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 ```
 
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({

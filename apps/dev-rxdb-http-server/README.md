@@ -6,13 +6,13 @@
 
 ## 依赖
 
-后端由 RxDB 引擎驱动：协议端点的读写走 `@aiao/rxdb` 的 `Repository` / `EntityManager`，存储走
+后端由 RxDB 引擎驱动：协议端点的读写走 `@aiao/rx` 的 `Repository` / `EntityManager`，存储走
 `@aiao/rxdb-adapter-pglite`（PostgreSQL 方言、WASM，Node 下主线程直跑），Recipe 的 schema 与查询逻辑
 来自共享模块 `@modules/recipes-domain`。`package.json` 声明了这三个 **workspace 依赖**：
 
 | 依赖                        | 用途                                       |
 | --------------------------- | ------------------------------------------ |
-| `@aiao/rxdb`                | Repository / EntityManager / 实体事件      |
+| `@aiao/rx`                  | Repository / EntityManager / 实体事件      |
 | `@aiao/rxdb-adapter-pglite` | pglite 本地存储（Node `dataDir` 文件落盘） |
 | `@modules/recipes-domain`   | Recipe schema + 共享查询函数的单一来源     |
 

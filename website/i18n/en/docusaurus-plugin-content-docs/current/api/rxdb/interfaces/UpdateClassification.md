@@ -1,6 +1,6 @@
 # UpdateClassification
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L191)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L191)
 
 Update classification result
 
@@ -12,7 +12,7 @@ Update classification result
 matchBeforeIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L197)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L197)
 
 Entity IDs that matched the criteria before the update
 
@@ -24,7 +24,7 @@ Entity IDs that matched the criteria before the update
 matchNowIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L195)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L195)
 
 Entity IDs that match the criteria now
 
@@ -36,7 +36,7 @@ Entity IDs that match the criteria now
 newlyMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L199)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L199)
 
 Entities that changed from "not matching" to "matching"
 
@@ -48,7 +48,7 @@ Entities that changed from "not matching" to "matching"
 newlyUnmatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L201)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L201)
 
 Entities that changed from "matching" to "not matching"
 
@@ -60,7 +60,7 @@ Entities that changed from "matching" to "not matching"
 stillMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L203)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L203)
 
 Entities that matched both before and after the update
 
@@ -72,6 +72,6 @@ Entities that matched both before and after the update
 updatedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L193)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L193)
 
 Set of updated entity IDs

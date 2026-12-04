@@ -1,4 +1,4 @@
-import type { WorktreeTableSet } from '@aiao/rxdb';
+import type { WorktreeTableSet } from '@aiao/rx';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import remove_all_triggers_sql from '../table/remove_trigger_sql.js';
 import { executeSwitchStatements } from './execute_switch_statements.js';

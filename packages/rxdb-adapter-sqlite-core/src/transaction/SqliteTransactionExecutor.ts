@@ -8,8 +8,8 @@ import type {
   TransactionExecutor,
   TransactionExecutorState,
   WorktreeTableSet
-} from '@aiao/rxdb';
-import { getEntityMetadata, getEntityMutations } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import { rxdb_adapter_mutations } from '../rxdb_adapter_mutations.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';

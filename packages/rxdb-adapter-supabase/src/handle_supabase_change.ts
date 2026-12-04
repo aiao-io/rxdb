@@ -9,7 +9,7 @@
  * 累计可拉取条数（按分支过滤，不读载荷），`QueryManager` 不监听远端事件，去掉载荷不影响同步结果。
  */
 
-import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rxdb';
+import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rx';
 import { isConfiguredEntityScope } from './entity_scope.js';
 import type { RxDBAdapterSupabase } from './RxDBAdapterSupabase.js';
 

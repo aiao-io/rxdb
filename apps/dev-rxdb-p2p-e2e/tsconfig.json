@@ -27,7 +27,7 @@
       "path": "../../packages/rxdb-plugin-p2p"
     },
     {
-      "path": "../../packages/rxdb"
+      "path": "../../packages/rx"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # QueryCacheRemoteAdapter
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L33)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L33)
 
 QueryCache adapter interface (remote).
 
@@ -12,7 +12,7 @@ QueryCache adapter interface (remote).
 create ? <T>(entityName, data) : Observable<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L39)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L39)
 
 Creates an entity (optional — needed by write operations).
 
@@ -41,7 +41,7 @@ Creates an entity (optional — needed by write operations).
 delete?(entityName, ids): Observable<void>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L43)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L43)
 
 Deletes entities (optional — needed by write operations).
 
@@ -64,7 +64,7 @@ Deletes entities (optional — needed by write operations).
 fetchMetadata<TEntity>(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L35)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L35)
 
 Gets the metadata of entities satisfying the query conditions.
 
@@ -93,7 +93,7 @@ Gets the metadata of entities satisfying the query conditions.
 findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L37)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L37)
 
 Gets complete data by ID in bulk.
 
@@ -122,7 +122,7 @@ Gets complete data by ID in bulk.
 update ? <T>(entityName, id, data) : Observable<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L41)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L41)
 
 Updates an entity (optional — needed by write operations).
 

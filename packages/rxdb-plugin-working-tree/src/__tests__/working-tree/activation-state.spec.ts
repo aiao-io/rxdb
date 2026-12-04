@@ -26,8 +26,8 @@
  *    最后一组用例把加法钉在库里（`SET seq = seq + 1`），理由与 `advanceActivationRevision` 同源。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { createWorkingTreeCommitsInitialRows } from '../../migrations/0004-working-tree-commits.js';
 import { rxDBPluginWorkingTree } from '../../plugin.js';

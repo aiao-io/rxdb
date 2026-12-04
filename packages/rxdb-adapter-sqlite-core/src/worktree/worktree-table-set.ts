@@ -16,8 +16,8 @@
  * 持有分支上的删除；先 DROP 了被引用的表，再删引用它的表时级联撞上已经不在的表，整笔报 `no such table`。
  */
 
-import type { EntityMetadata, WorktreeTableSetSeed } from '@aiao/rxdb';
-import { getEntityMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSetSeed } from '@aiao/rx';
+import { getEntityMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { build_set_sequence_statements, quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
 import {

@@ -1,6 +1,6 @@
 # RxDBQueryCacheCapabilityError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L71)
+Defined in: [packages/rx/src/RxDBError.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L71)
 
 A required QueryCache capability is missing — the adapter does not provide the duck needed by the QueryCache sync flow.
 
@@ -40,7 +40,7 @@ new RxDBQueryCacheCapabilityError(
 ): RxDBQueryCacheCapabilityError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L72)
+Defined in: [packages/rx/src/RxDBError.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L72)
 
 #### Parameters
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L74)
+Defined in: [packages/rx/src/RxDBError.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L74)
 
 Entity name (the `name` in metadata)
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly missing: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L78)
+Defined in: [packages/rx/src/RxDBError.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L78)
 
 The missing duck names, in declaration order
 
@@ -132,7 +132,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly side: "local" | "remote";
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L76)
+Defined in: [packages/rx/src/RxDBError.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L76)
 
 Which side's adapter lacks the capability
 

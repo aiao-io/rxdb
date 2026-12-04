@@ -1,4 +1,4 @@
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rxdb';
+import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
 import { P2PFileManifestEntity } from './p2p-file-manifest.entity.js';
 
 /** P2P 文件插件没有选项：它只登记清单实体，不建立任何网络连接。 */

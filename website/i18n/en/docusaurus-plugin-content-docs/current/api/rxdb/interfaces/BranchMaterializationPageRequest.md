@@ -1,6 +1,6 @@
 # BranchMaterializationPageRequest
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L48)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L48)
 
 What to tell the source side when requesting a page.
 
@@ -12,7 +12,7 @@ What to tell the source side when requesting a page.
 readonly fromPageIndex: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L62)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L62)
 
 Which page to start from; non-zero when resuming
 
@@ -29,7 +29,7 @@ and the 900 pages left by an attempt that crashed at page 900 would be rewritten
 readonly intent: BranchMaterializationIntent;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L53)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L53)
 
 The intent frozen for this attempt; when resuming an old staging, it is byte-for-byte identical to the one frozen on that row
 
@@ -41,7 +41,7 @@ The intent frozen for this attempt; when resuming an old staging, it is byte-for
 readonly previousPage: BranchMaterializationPage | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L71)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L71)
 
 The last page in the staging; `null` when pulling from the start
 
@@ -58,6 +58,6 @@ as-is on resumption, so the source side does not have to keep a second copy of t
 readonly targetBranchId: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L50)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L50)
 
 The id of the target branch to materialize

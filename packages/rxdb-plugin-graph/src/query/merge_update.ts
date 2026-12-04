@@ -4,7 +4,7 @@ import {
   QueryTask,
   RefreshMatchRules,
   RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { GRAPH_QUERY_TYPES } from '../constants.js';
 import { touchesEdgeTable, touchesNodeTable, usesPlainObjectWhere } from './touches_edge_table.js';
 

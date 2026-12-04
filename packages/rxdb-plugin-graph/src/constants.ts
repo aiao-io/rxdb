@@ -3,7 +3,7 @@
  * 图插件常量定义
  */
 
-import type { EntityMetadataOptions } from '@aiao/rxdb';
+import type { EntityMetadataOptions } from '@aiao/rx';
 
 /**
  * 图实体基类的元数据选项

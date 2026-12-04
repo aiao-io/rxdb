@@ -13,7 +13,7 @@ function benchmarkAssetPath(...segments: string[]): string {
 const gitDemoAssets = ['lg2_opfs_auto.js', 'lg2_opfs_jspi.js', 'lg2_opfs_jspi.wasm'];
 
 const workspacePackages = [
-  '@aiao/rxdb',
+  '@aiao/rx',
   '@aiao/rxdb-adapter-pglite',
   '@aiao/rxdb-adapter-sqlite',
   '@aiao/rxdb-adapter-sqlite-core',

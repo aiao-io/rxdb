@@ -1,6 +1,6 @@
 # InvalidBranchIdError
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L82)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L82)
 
 Thrown when a branch id is unusable.
 
@@ -21,7 +21,7 @@ A dedicated error type rather than a bare [RxDBError](RxDBError.md): callers nee
 new InvalidBranchIdError(branchId, reason): InvalidBranchIdError;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L83)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L83)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [packages/rxdb/src/system/active-branch-guard.ts:83](https://github.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L85)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L85)
 
 The rejected branch id, carried as-is
 

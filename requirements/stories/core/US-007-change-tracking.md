@@ -37,10 +37,10 @@ tags: [core, sync, change-tracking]
 
 ## 实现文件
 
-- `packages/rxdb/src/system/change.ts` — 变更记录
-- `packages/rxdb/src/sync-contract/compact-changes.ts` — Push 变更压缩
+- `packages/rx/src/system/change.ts` — 变更记录
+- `packages/rx/src/sync-contract/compact-changes.ts` — Push 变更压缩
 - `packages/rxdb-plugin-sync/src/cleanup-expired.ts` — 过期清理
-- `packages/rxdb/src/rxdb-events.ts` — 事件类 + `RxDBEventMap`
+- `packages/rx/src/rxdb-events.ts` — 事件类 + `RxDBEventMap`
 
 ## 参考
 

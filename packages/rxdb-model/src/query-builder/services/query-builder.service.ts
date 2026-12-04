@@ -4,7 +4,7 @@ import { modelText, type ModelI18n } from '../../i18n.js';
  * 提供 RxJS 响应式状态管理，支持规则增删改和双向转换
  */
 
-import type { OperatorName, RuleGroup } from '@aiao/rxdb';
+import type { OperatorName, RuleGroup } from '@aiao/rx';
 import { BehaviorSubject, Observable, combineLatest, distinctUntilChanged, map } from 'rxjs';
 import type { QueryBuilderConfig } from '../models/config.interface.js';
 import type {

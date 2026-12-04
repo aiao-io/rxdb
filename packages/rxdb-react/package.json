@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "react",
     "rxjs",
     "hooks",
@@ -44,7 +44,7 @@
     "react-dom": "^19.3.1"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-graph": "workspace:^",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

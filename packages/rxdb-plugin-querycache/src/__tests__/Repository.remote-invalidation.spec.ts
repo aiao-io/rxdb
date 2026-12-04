@@ -16,7 +16,7 @@ import type {
   QueryCacheRemoteAdapter,
   RuleGroup,
   RxDBEvent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createEntitySyncResolver,
   ENTITY_STATIC_TYPES,
@@ -27,7 +27,7 @@ import {
   RxDB,
   SyncStateHub,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, delay, Observable, of, Subscription, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';

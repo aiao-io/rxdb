@@ -18,7 +18,7 @@ import {
   type ExclusionRangeConflict,
   type RxDB,
   type RxDBAdapterLocalBase
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   exclusionFixtures,

@@ -1,6 +1,6 @@
 # IRxDBAdapter
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L266)
+Defined in: [packages/rx/src/rxdb-adapter.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L266)
 
 RxDB database adapter interface.
 
@@ -17,7 +17,7 @@ RxDB database adapter interface.
 readonly name: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L268)
+Defined in: [packages/rx/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L268)
 
 The adapter name — the same value as the key used when registering via `RxDB.adapter()`; both error messages
 and `getAdapter()` recognize it by this.
@@ -30,7 +30,7 @@ and `getAdapter()` recognize it by this.
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L279)
+Defined in: [packages/rx/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L279)
 
 Establishes the connection and brings the system tables up to the current watermark.
 
@@ -53,7 +53,7 @@ and it may throw `UnsupportedRxDBSystemVersionError` because the database is new
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L288)
+Defined in: [packages/rx/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L288)
 
 Disconnects and releases the underlying handle.
 
@@ -74,7 +74,7 @@ afterwards. The implementation must be idempotent — calling it while not conne
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L305)
+Defined in: [packages/rx/src/rxdb-adapter.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L305)
 
 Gets this entity's repository instance on **this adapter**.
 
@@ -108,7 +108,7 @@ not the same object as the facade repository users usually get from `RxDB.getRep
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L332)
+Defined in: [packages/rx/src/rxdb-adapter.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L332)
 
 Whether this entity's table already exists in the database.
 
@@ -134,7 +134,7 @@ Asks about the **physical table**, not whether the entity is registered in the m
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L324)
+Defined in: [packages/rx/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L324)
 
 Batch-mutates entities (create/update/delete).
 
@@ -162,7 +162,7 @@ Batch-mutates entities (create/update/delete).
 rawQuery?(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L346)
+Defined in: [packages/rx/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L346)
 
 Executes a raw SQL query (for scenarios that bypass the ORM, such as conditional UPDATE).
 
@@ -196,7 +196,7 @@ the cache are not refreshed automatically.
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L319)
+Defined in: [packages/rx/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L319)
 
 Batch-deletes entities.
 
@@ -226,7 +226,7 @@ The deleted entities.
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L312)
+Defined in: [packages/rx/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L312)
 
 Batch-writes entities (inserts when absent, updates when present).
 
@@ -257,7 +257,7 @@ etc.) only have values here.
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L296)
+Defined in: [packages/rx/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L296)
 
 The underlying database engine's version number (e.g. SQLite's `3.45.0`), for diagnostics and capability checks.
 

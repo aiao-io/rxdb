@@ -1,4 +1,4 @@
-import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID } from '@aiao/rxdb';
+import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID } from '@aiao/rx';
 
 type SqliteQueryRow = unknown[];
 

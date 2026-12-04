@@ -1,4 +1,4 @@
-import { RxDB, type SyncRejection } from '@aiao/rxdb';
+import { RxDB, type SyncRejection } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';

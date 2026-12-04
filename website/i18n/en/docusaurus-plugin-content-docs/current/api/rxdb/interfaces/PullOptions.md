@@ -1,6 +1,6 @@
 # PullOptions
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L155)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L155)
 
 Options for pull operations
 
@@ -12,7 +12,7 @@ Options for pull operations
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L187)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L187)
 
 Conflict resolver
 
@@ -30,7 +30,7 @@ Passed through on both the batch path and the per-repository path; both paths gi
 fetchAll?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L166)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L166)
 
 Whether to handle pagination automatically and pull all data
 
@@ -48,7 +48,7 @@ false;
 limit?: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L160)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L160)
 
 Maximum number of items per pull
 
@@ -66,7 +66,7 @@ Maximum number of items per pull
 repositoryFilter?: (string | RepositoryIdentifier)[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L174)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L174)
 
 Optional entity filter list (for repository-level sync)
 Only pulls changes of the specified entities

@@ -24,7 +24,7 @@ import {
   getEntityMetadata,
   RxDBChange,
   type EntityMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { transformEntityValuePGliteToJs } from '../pglite.utils.js';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 

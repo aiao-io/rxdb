@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType, IEntity, IMutationContext, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, IEntity, IMutationContext, WorktreeTableSet } from '@aiao/rx';
 import { GenerateSqlResult } from '../query/query_sql.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import {

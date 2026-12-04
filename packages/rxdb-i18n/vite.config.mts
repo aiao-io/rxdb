@@ -31,7 +31,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: (_, entryName) => `${entryName}.js`
     },
-    rolldownOptions: { external: ['@aiao/rxdb', 'rxjs', 'intl-messageformat'], checks: { pluginTimings: false } }
+    rolldownOptions: { external: ['@aiao/rx', 'rxjs', 'intl-messageformat'], checks: { pluginTimings: false } }
   },
   test: {
     name: 'rxdb-i18n',

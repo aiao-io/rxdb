@@ -1,6 +1,6 @@
 # EntityMetadataOptions
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L113)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L113)
 
 Entity definition metadata options interface.
 Used to configure the complete options of the `@Entity` decorator, defining the structure and behavior of the entity.
@@ -37,7 +37,7 @@ class User extends EntityBase {}
 abstract?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L188)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L188)
 
 Whether it is an abstract entity.
 Abstract classes cannot be instantiated.
@@ -50,7 +50,7 @@ Abstract classes cannot be instantiated.
 checks?: EntityCheckMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L281)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:281](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L281)
 
 Entity-level CHECK constraints (single-row invariants, enforced at the storage layer).
 
@@ -101,7 +101,7 @@ class Item extends EntityBase {}
 computedProperties?: EntityPropertyMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L219)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L219)
 
 Computed properties.
 Dynamically computed read-only properties, not stored in the database.
@@ -134,7 +134,7 @@ computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 displayName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L140)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L140)
 
 Display name.
 
@@ -152,7 +152,7 @@ Display name.
 exclusions?: EntityExclusionMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L312)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L312)
 
 Entity-level interval exclusion constraints: two rows are mutually exclusive when all their equal columns are
 equal and their intervals intersect in every dimension (US-030 phase C).
@@ -195,7 +195,7 @@ class BomLineOccurrence extends EntityBase {}
 extends?: string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L146)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L146)
 
 The list of inherited entity names.
 Indicates which entities the current entity inherits from.
@@ -208,7 +208,7 @@ Indicates which entities the current entity inherits from.
 features?: EntityMetadataFeatures;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L317)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L317)
 
 Feature flags.
 
@@ -220,7 +220,7 @@ Feature flags.
 foreignKeys?: EntityForeignKeyMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L246)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L246)
 
 Entity-level multi-column foreign key constraints.
 
@@ -235,7 +235,7 @@ validated as one unit.
 indexes?: EntityIndexMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L239)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L239)
 
 The entity's index configuration.
 Indexes defined by this entity itself, not including inherited ones.
@@ -248,7 +248,7 @@ Indexes defined by this entity itself, not including inherited ones.
 log?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L177)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L177)
 
 Whether to write a change log (`rxdb_change`).
 
@@ -280,7 +280,7 @@ true;
 manualOrder?: boolean | ManualOrderOptions;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:360](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L360)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:360](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L360)
 
 Manual ordering: `true` means one sequence for the whole table, `{ groupBy }` means one sequence per group field.
 
@@ -332,7 +332,7 @@ class Todo extends EntityBase implements ISortableEntity {
 name: Capitalize<string>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L127)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L127)
 
 Name.
 
@@ -344,7 +344,7 @@ Name.
 namespace?: Lowercase<string>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L122)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L122)
 
 Namespace.
 May only contain lowercase English letters.
@@ -371,7 +371,7 @@ Becomes a table prefix in sqlite.
 permissions?: EntityPermissionOptions;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L324)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L324)
 
 Write-operation permissions, see [EntityPermissionOptions](EntityPermissionOptions.md).
 
@@ -387,7 +387,7 @@ All three operations are `'both'`.
 properties?: EntityPropertyMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L194)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L194)
 
 The entity's property table.
 Properties defined by this entity itself, not including inherited ones.
@@ -400,7 +400,7 @@ Properties defined by this entity itself, not including inherited ones.
 relations?: EntityRelationMetadataOptions[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L233)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L233)
 
 The entity's relation configuration.
 Relations defined by this entity itself, not including inherited ones.
@@ -423,7 +423,7 @@ configuration.
 repository?: RxDBRepositoryName;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L159)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L159)
 
 Custom repository.
 
@@ -448,7 +448,7 @@ core `Repository` and the facades plugins register via `declare module` (such as
 sync?: SyncOptions;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L182)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L182)
 
 Entity sync configuration.
 
@@ -460,7 +460,7 @@ Entity sync configuration.
 tableName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-options.interface.ts#L134)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-options.interface.ts#L134)
 
 Table name.
 The table name in the database.

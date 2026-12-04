@@ -5,7 +5,7 @@
  * 两个 spec 各写一份夹具时，`DevToolsRxDB` 一收紧就只有其中一份变红，
  * 另一份继续用旧形状跑绿 —— RDT-013 想锁的正是这种漂移。所以夹具只此一份。
  */
-import type { EntityType, RxDBEvent } from '@aiao/rxdb';
+import type { EntityType, RxDBEvent } from '@aiao/rx';
 import { vi } from 'vitest';
 import type { DevToolsRxDB } from '../../connector.js';
 

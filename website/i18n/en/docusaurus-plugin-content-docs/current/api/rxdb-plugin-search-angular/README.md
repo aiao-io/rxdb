@@ -5,14 +5,14 @@ The Angular integration layer for [`@aiao/rxdb-plugin-search`](../rxdb-plugin-se
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-search @aiao/rxdb-plugin-search-angular @angular/core rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-plugin-search-angular @angular/core rxjs
 ```
 
 ## Usage
 
 ```typescript
 import { Component, input } from '@angular/core';
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { useSearch, type UseSearchReturn } from '@aiao/rxdb-plugin-search-angular';
 

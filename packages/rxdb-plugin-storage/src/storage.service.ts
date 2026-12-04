@@ -12,7 +12,7 @@
  * @module rxdb-plugin-storage/storage-service
  */
 
-import type { IRepository, RxDB } from '@aiao/rxdb';
+import type { IRepository, RxDB } from '@aiao/rx';
 import { defer, from, map, Observable, startWith, Subject, switchMap } from 'rxjs';
 import {
   StorageConflictError,

@@ -1,4 +1,4 @@
-import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
 import { chunkByPgParamLimit, quoteIdentifier } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 

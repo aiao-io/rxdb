@@ -6,7 +6,7 @@ import {
   type RuleGroup,
   type RxDBEntityLocalUpdatedEventData,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { ConformanceNote } from '@aiao/rxdb-plugin-working-tree/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

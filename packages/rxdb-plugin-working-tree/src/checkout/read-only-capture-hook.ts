@@ -13,8 +13,8 @@
  * 挂载点 1（事务）放行：读也要开事务，事务里的写由第三层兜住。
  */
 
-import type { InterceptedBulkWrite, WorkingTreeCaptureHook } from '@aiao/rxdb';
-import { RxDBReadOnlyError } from '@aiao/rxdb';
+import type { InterceptedBulkWrite, WorkingTreeCaptureHook } from '@aiao/rx';
+import { RxDBReadOnlyError } from '@aiao/rx';
 import { breaksReadOnly } from '../working-tree/raw-write-judgment.js';
 
 const BULK_WRITE_METHODS: Readonly<Record<InterceptedBulkWrite, string>> = {

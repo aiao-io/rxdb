@@ -7,7 +7,7 @@ A plugin is a factory passed to `rxdb.use()`. RxDB calls the factory with the da
 Start with the database and adapter from Getting Started. Insert the following plugin before the example’s first `await rxdb.connect('wa-sqlite')`. [Getting Started](/getting-started/README.md)
 
 ```typescript
-import { ENTITY_LOCAL_CREATE_EVENT, type EntityLocalCreatedEvent, type Plugin } from '@aiao/rxdb';
+import { ENTITY_LOCAL_CREATE_EVENT, type EntityLocalCreatedEvent, type Plugin } from '@aiao/rx';
 
 const logInserts: Plugin = db => ({
   name: 'logInserts',

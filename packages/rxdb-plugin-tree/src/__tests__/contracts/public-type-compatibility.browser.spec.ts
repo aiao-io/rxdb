@@ -18,7 +18,7 @@ describe('@aiao/rxdb-plugin-tree 的公开类型必须可具名', () => {
     // 这个 it 连带整个文件一起红 —— 这就是它的红态。
     //
     // 这份文件的搬家史：核心
-    // （`packages/rxdb/src/__tests__/contracts/public-type-compatibility.spec.ts`，
+    // （`packages/rx/src/__tests__/contracts/public-type-compatibility.spec.ts`，
     // 现只留一条指路注释）→ 本包（US-025 阶段 E）。判据始终跟着实现走。
     expectTypeOf<ITreeRepository<ProxiedEntity>>().not.toBeNever();
     expectTypeOf<FindTreeOptions<ProxiedEntity>>().not.toBeNever();

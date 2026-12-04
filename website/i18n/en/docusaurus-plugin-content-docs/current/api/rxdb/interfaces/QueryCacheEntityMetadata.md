@@ -1,6 +1,6 @@
 # QueryCacheEntityMetadata
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L173)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L173)
 
 Entity metadata, used for QueryCache freshness comparison.
 
@@ -24,7 +24,7 @@ const remoteMetadata: QueryCacheEntityMetadata[] = [
 id: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L175)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L175)
 
 Unique identifier of the entity.
 
@@ -36,6 +36,6 @@ Unique identifier of the entity.
 updatedAt: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-options.interface.ts#L177)
+Defined in: [packages/rx/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-options.interface.ts#L177)
 
 Last update time (ISO 8601 string).

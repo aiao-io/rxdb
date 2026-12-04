@@ -11,7 +11,7 @@ pnpm add @aiao/rxdb-plugin-history
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 
 const rxdb = new RxDB({
@@ -73,7 +73,7 @@ await rxdb.versionManager.removeBranch('feature-1');
 当前分支是本实例挂着的那套表持有的分支。别按 `activated = true` 查：它只说主检出位停在哪条分支上，挂在[可写检出位](../plugins/rxdb-plugin-working-tree/README.md#可写检出位)上时，那套表持有的分支 `activated` 是假。
 
 ```typescript
-import { getCurrentBranch, RxDBBranch } from '@aiao/rxdb';
+import { getCurrentBranch, RxDBBranch } from '@aiao/rx';
 
 // 读一次（`rxdb.versionManager.getCurrentBranch()` 同一份）
 const currentBranch = await getCurrentBranch(rxdb);

@@ -1,4 +1,4 @@
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { EncryptedConfigurationError, EncryptedQueryError } from '../errors.js';
 import {

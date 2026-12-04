@@ -26,7 +26,7 @@ const input = {
   skillTemplate: await readFile(new URL('skill-template.md', fixture), 'utf8'),
   sample: await readFile(new URL('sample.ts', fixture), 'utf8'),
   compilerOptions: { strict: true },
-  install: ['@aiao/rxdb', '@aiao/rxdb-adapter-pglite']
+  install: ['@aiao/rx', '@aiao/rxdb-adapter-pglite']
 };
 const build = (changed = copy(), list = records, inputs = input, snapshot = release) =>
   buildKnowledge(analyzePackageGraph(changed, list), snapshot, inputs);
@@ -90,7 +90,7 @@ test('SQLite 双槽位与加密能力合法，实现依赖和 optional peer 不�
     remote: '@aiao/rxdb-adapter-supabase'
   });
   assert.deepEqual(scenarios.get('sqlite-http-querycache').packages, [
-    '@aiao/rxdb',
+    '@aiao/rx',
     '@aiao/rxdb-adapter-http',
     '@aiao/rxdb-adapter-wa-sqlite',
     '@aiao/rxdb-plugin-history',
@@ -154,26 +154,26 @@ test('损坏的包字段先返回 schema 错误，不能继续情景计算并抛
 
 test('manifest 安装边循环与未知兄弟包均被拒绝', () => {
   const cyclic = structuredClone(records);
-  cyclic.find(p => p.name === '@aiao/rxdb').manifest.dependencies = { '@aiao/rxdb-adapter-pglite': 'workspace:*' };
+  cyclic.find(p => p.name === '@aiao/rx').manifest.dependencies = { '@aiao/rxdb-adapter-pglite': 'workspace:*' };
   assert.ok(auditPackageGraph(copy(), cyclic).some(error => error.includes('循环')));
   cyclic[0].manifest.optionalDependencies = { '@aiao/missing': '*' };
   assert.ok(auditPackageGraph(copy(), cyclic).some(error => error.includes('@aiao/missing')));
 });
 
-test('@aiao/rxdb 放 dependencies / optionalDependencies 均被拒绝', () => {
+test('@aiao/rx 放 dependencies / optionalDependencies 均被拒绝', () => {
   const changed = structuredClone(records);
   const target = changed.find(p => p.name === '@aiao/rxdb-plugin-history');
-  target.manifest.dependencies = { '@aiao/rxdb': 'workspace:^' };
+  target.manifest.dependencies = { '@aiao/rx': 'workspace:^' };
   const inDeps = auditPackageGraph(copy(), changed);
   assert.ok(
-    inDeps.some(error => error.includes('dependencies') && error.includes('@aiao/rxdb')),
+    inDeps.some(error => error.includes('dependencies') && error.includes('@aiao/rx')),
     inDeps.join('\n')
   );
-  delete target.manifest.dependencies['@aiao/rxdb'];
-  target.manifest.optionalDependencies = { '@aiao/rxdb': 'workspace:^' };
+  delete target.manifest.dependencies['@aiao/rx'];
+  target.manifest.optionalDependencies = { '@aiao/rx': 'workspace:^' };
   const inOptional = auditPackageGraph(copy(), changed);
   assert.ok(
-    inOptional.some(error => error.includes('optionalDependencies') && error.includes('@aiao/rxdb')),
+    inOptional.some(error => error.includes('optionalDependencies') && error.includes('@aiao/rx')),
     inOptional.join('\n')
   );
 });
@@ -182,10 +182,10 @@ for (const range of ['*', 'workspace:*', '>=1.2.3', '^1.2.3']) {
   test(`@aiao/* peer 写成 ${range} 被拒绝`, () => {
     const changed = structuredClone(records);
     const target = changed.find(p => p.name === '@aiao/rxdb-adapter-http');
-    target.manifest.peerDependencies['@aiao/rxdb'] = range;
+    target.manifest.peerDependencies['@aiao/rx'] = range;
     const errors = auditPackageGraph(copy(), changed);
     assert.ok(
-      errors.some(error => error.includes('peer @aiao/rxdb') && error.includes('workspace:^') && error.includes(range)),
+      errors.some(error => error.includes('peer @aiao/rx') && error.includes('workspace:^') && error.includes(range)),
       errors.join('\n')
     );
   });
@@ -265,7 +265,7 @@ test('真实 git 发现只读登记标签的树：更新的标签与工作树改
     git('commit', '-qm', 'fixture');
     assert.throws(() => discoverRelease(root, 'v1.2.3'), /发布标签 v1\.2\.3 不在本地/);
     git('tag', 'v1.2.3');
-    await writeFile(join(root, 'packages/rxdb/package.json'), JSON.stringify({ name: '@aiao/rxdb', version: '1.2.4' }));
+    await writeFile(join(root, 'packages/rx/package.json'), JSON.stringify({ name: '@aiao/rx', version: '1.2.4' }));
     git('commit', '-qam', 'bump');
     git('tag', 'v1.2.4');
     await rm(join(root, 'packages/rxdb-test'), { recursive: true });
@@ -274,8 +274,8 @@ test('真实 git 发现只读登记标签的树：更新的标签与工作树改
     assert.equal(found.version, '1.2.3');
     assert.ok(found.packages.some(p => p.name === '@aiao/rxdb-test'));
     assert.ok(!found.packages.some(p => p.name === '@aiao/private'));
-    assert.equal(found.packages.find(p => p.name === '@aiao/rxdb').manifest.version, '1.2.3');
-    assert.equal(discoverRelease(root, 'v1.2.4').packages.find(p => p.name === '@aiao/rxdb').manifest.version, '1.2.4');
+    assert.equal(found.packages.find(p => p.name === '@aiao/rx').manifest.version, '1.2.3');
+    assert.equal(discoverRelease(root, 'v1.2.4').packages.find(p => p.name === '@aiao/rx').manifest.version, '1.2.4');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -291,7 +291,7 @@ test('提交生成物检查能检出手改，不会静默覆盖', async () => {
     await writeFile(join(root, 'requirements/generated/package-knowledge.md'), 'tampered');
     assert.equal(checkGenerated(root, rendered).length, 1);
     await writeFile(join(root, 'requirements/generated/package-knowledge.md'), rendered.markdown);
-    await writeFile(join(root, 'packages/rxdb/skills/aiao-rxdb/SKILL.md'), 'tampered');
+    await writeFile(join(root, 'packages/rx/skills/aiao-rxdb/SKILL.md'), 'tampered');
     assert.equal(checkGenerated(root, rendered).length, 1);
     assert.match(checkGenerated(root, rendered)[0], /skills\/aiao-rxdb\/SKILL\.md/);
   } finally {
@@ -358,7 +358,7 @@ test('退役包仍在 packages/、被情景引用或 retired 非 true 都失败'
 test('样例 import 的包必须都在安装清单里', () => {
   const sample = "import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';\nimport assert from 'node:assert/strict';\n";
   assert.throws(() => build(copy(), records, { ...input, sample }), /install\.json：@aiao\/rxdb-plugin-sync$/);
-  const covered = "import { RxDB } from '@aiao/rxdb/testing';\nimport { local } from './local.js';\n";
+  const covered = "import { RxDB } from '@aiao/rx/testing';\nimport { local } from './local.js';\n";
   assert.doesNotThrow(() => build(copy(), records, { ...input, sample: covered }));
 });
 

@@ -65,8 +65,8 @@ AC#1 是本仓铁律的直接落地：三框架 API 必须对称，单端缺失�
 因此本故事**不拆成三条按端的故事**——那会让「两端已交付」看起来像进度，而实际上能力不可用。
 
 AC#2 / #6～#9 的机制是活查询的保守依赖集，但**派生视图的额外依赖不在引擎既有推导内**：任务依赖今天由 `where` 关系推导
-（[`need_refresh_create.ts`](../../../packages/rxdb/src/query/need_refresh_create.ts) 与
-[`QueryTask.relationEntityTypes`](../../../packages/rxdb/src/repository/QueryTask.ts) 的内部通道），
+（[`need_refresh_create.ts`](../../../packages/rx/src/query/need_refresh_create.ts) 与
+[`QueryTask.relationEntityTypes`](../../../packages/rx/src/repository/QueryTask.ts) 的内部通道），
 而 ECN 状态转移不是行写入、换算率变化落在 `bom_line` 之外，两类都进不了既有依赖集。
 开工前先 spike 确认注册通道；不成立则本故事自带引擎侧工作量（对派生视图暴露依赖注册面），按实际缺口立 AC。
 BOM 侧的额外要求是：展开结果是**派生视图**，它的失效依赖不能只是「哪些 `bom_line` 参与了这次展开」。

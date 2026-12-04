@@ -11,7 +11,7 @@
  * 是不是库当前的同步状态」，断言方法被调用过只能证明有人喊了一声。`state$` 外面再包一层
  * 是为了让「退订」这件事可断言 —— hub 自己没有暴露订阅数。
  */
-import { RxDB, SyncStateHub, type SyncState } from '@aiao/rxdb';
+import { RxDB, SyncStateHub, type SyncState } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rxdb-test';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { BehaviorSubject, Observable } from 'rxjs';

@@ -34,8 +34,8 @@
  * 所以每组断言都配一条反向对照——先证明哨兵确实落进了 ChangeSet，再证明它没出现在别处。
  */
 
-import type { EntityManager, EntityMetadata } from '@aiao/rxdb';
-import { getEntityMetadata, PropertyType, RxDB, RXDB_CHANGE_VALUE_ENVELOPE_KEY, SyncType } from '@aiao/rxdb';
+import type { EntityManager, EntityMetadata } from '@aiao/rx';
+import { getEntityMetadata, PropertyType, RxDB, RXDB_CHANGE_VALUE_ENVELOPE_KEY, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';
@@ -105,7 +105,7 @@ const contextOf = (entityManager: EntityManager): CommitWriteContext => ({
  *
  * @remarks
  * 跨后端的权威扫描器是 `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()`，
- * 但 `packages/rxdb` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：
+ * 但 `packages/rx` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：
  * 把每个值变成人能读的文本再搜。`Uint8Array` 按 UTF-8 宽松解码——密文解出来是乱码，
  * 而**明文**解出来就是明文，这正是要抓的那一种。
  */

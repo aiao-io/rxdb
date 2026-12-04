@@ -22,7 +22,7 @@ import {
   SyncType,
   type UUID,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { convertChangesToHistories } from '../history-item-builder.js';

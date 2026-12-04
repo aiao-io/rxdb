@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 本仓库 e2e 与 demo 应用的维护者（阶段 C 之后扩展为使用 `@aiao/rxdb` 的应用开发者）
+**作为** 本仓库 e2e 与 demo 应用的维护者（阶段 C 之后扩展为使用 `@aiao/rx` 的应用开发者）
 **我想要** e2e 失败时自动留下失败那次尝试的界面现场，需要时再把失败时刻的应用数据带出来导入调试
 **以便** 一次失败就有案发现场，不靠反复重跑猜测复现条件
 
@@ -81,7 +81,7 @@ INVEST 检查清单:
 6. **同一个库里的新实体默认进版本化域**：[`versioned-domain.ts`](../../../packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts)
    默认 tracked，untracked 只有 [epic-006](../../epics/epic-006-working-tree-commits.md)「版本化域」列出的几类，新增一类须先改该节
    （硬规则）。录制事件若作为普通实体写进启用了 working-tree 的库，每条事件都是一条未提交条目。插件可在 `connect()`
-   之前经 `registerSystemEntities()`（[`system-entities.ts`](../../../packages/rxdb/src/system/system-entities.ts)）追加系统表，
+   之前经 `registerSystemEntities()`（[`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)）追加系统表，
    捕获按目标类别 `system` 跳过，working-tree 自己的十二张表就走这条（读源码，未实测）。
 7. **rrweb 的位置**：MIT；回放是录制 DOM 的重新渲染，**不重执行应用代码**。它在 e2e 路径上相对 trace 的增量只有
    「动作之间连续的 DOM 变化可检查」：trace 只有每个动作前后的 DOM 快照，阶段 A 按 research D6 关掉 `screenshots` 后，
@@ -173,7 +173,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rxdb-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rxdb-test`
   加导出与 adapter 依赖，React / Vue 扩展时再上提。第二个实例必须与 dev 应用同配置——同一份实体、迁移与插件：归档的结构指纹由
   `rxdb.config.entities` 算出，同一份列表才得出同一个指纹；`connect()` 在既有库上先过
-  [`RxDB`](../../../packages/rxdb/src/RxDB.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）
+  [`RxDB`](../../../packages/rx/src/RxDB.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）
   本实例没挂就拒开，缺的表与迁移则会被补写进库。归档经 `page.evaluate` 分块或 `exposeBinding` 流回 Node，再 `testInfo.attach`；
   流回方式由 plan 冻结。plan 之前先 spike 两件事（都是**推断**）：
   1. 与 SharedWorker 的连接并存时，第二连接的 `connect()` 在既有库上全是空操作（系统表、迁移水位与 `migrateSystemSchema()`

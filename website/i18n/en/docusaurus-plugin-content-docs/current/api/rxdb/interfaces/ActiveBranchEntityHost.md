@@ -1,6 +1,6 @@
 # ActiveBranchEntityHost
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L145)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L145)
 
 The minimal capability [resolveSingleActiveBranch](../functions/resolveSingleActiveBranch.md) needs to create `main`.
 
@@ -18,6 +18,6 @@ instance. `RxDB` structurally satisfies this interface, and both call sites shar
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L147)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L147)
 
 Used to `instantiate(RxDBBranch)`.

@@ -186,7 +186,7 @@ INVEST 检查清单:
   #31 修掉后，真机调试接着在连库时报 `Target has no entity status: it is not an attached RxDB entity`。原因是 Boatman
   的成员赋值调完 setter 会再读 getter，而 `RxDBBranch` / `RxDBChange` 的关系属性写成了 `parent$!:` 字段。在 es2018
   产物里，构造时会执行 `this.parent$ = void 0`，碰到原型上的关系 getter，而 STATUS 这时还没挂上。改成 `declare` 后修复
-  （`packages/rxdb/src/__tests__/system/system-relation-fields.spec.ts` 守住）。另外，define 语义下这些字段原本也会遮住
+  （`packages/rx/src/__tests__/system/system-relation-fields.spec.ts` 守住）。另外，define 语义下这些字段原本也会遮住
   原型 getter。demo 会在控制台逐步打出 `[dev-rxdb-miniprogram] …` 步骤，失败时打出 stack 与 cause 链。本地 Boatman 跑通
   连库、CRUD、重连（2026-10-04），iOS 真机调试待复测。
 - 拒绝路径跑在没核实过的宿主上，不能依赖宿主可能没有的内置，否则拒绝信息会被 `TypeError` 顶掉。

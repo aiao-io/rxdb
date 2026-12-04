@@ -16,7 +16,7 @@
  * 4. **QueryCache 实体照常放行。** 这个方法本来就是给缓存回填用的，拦掉它等于把行 11 的
  *    结论从「保护版本化表」误读成「禁用这个方法」。
  *
- * **接线在核心那一半**：`packages/rxdb/src/__tests__/entity/notify-external-update-gate.spec.ts`
+ * **接线在核心那一半**：`packages/rx/src/__tests__/entity/notify-external-update-gate.spec.ts`
  * 钉的是 `EntityManager.notifyExternalUpdate()` 有没有把实体身份交到转交门上、拒绝时事件
  * 一条都没派发、以及没装运行时的库上逐字不变。那些断言要运行期的 `EntityManager` 构造器，
  * 而核心对它**只转类型不转值**（`index.ts` 自陈「转出类只会让人以为可以自己 new 一个」），

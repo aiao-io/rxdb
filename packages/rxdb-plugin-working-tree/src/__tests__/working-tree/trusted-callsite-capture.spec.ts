@@ -3,8 +3,8 @@
  *
  * @remarks
  * 那张表的另外六列描述的是核心的事实——哪个文件、哪个符号、哪个写原语、什么意图——
- * 它们由 `packages/rxdb/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 逐格核对，
- * 那份还要在 `packages/rxdb/src/**` 上做静态扫描，只能跑在核心包里。
+ * 它们由 `packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 逐格核对，
+ * 那份还要在 `packages/rx/src/**` 上做静态扫描，只能跑在核心包里。
  *
  * 剩下的第 7 列跟着捕获语义走，于是落在这里。三条理由说明它为什么不能并回那一份：
  *
@@ -22,7 +22,7 @@
  * 悄悄咽掉了，少一行则意味着库自己的簿记开始落进用户的工作树。
  */
 
-import { TRUSTED_CALLSITE_REGISTRY } from '@aiao/rxdb';
+import { TRUSTED_CALLSITE_REGISTRY } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- requirements/ 不是 Nx 项目，是这张登记表的契约原文，越过包边界读的正是它
 import EPIC_MARKDOWN from '../../../../../requirements/epics/epic-006-working-tree-commits.md?raw';

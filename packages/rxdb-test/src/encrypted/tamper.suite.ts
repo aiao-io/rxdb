@@ -12,7 +12,7 @@
  * 用各自的 adapter factory 与 `resolveTableName` 辅助函数调用 `runTamperSuite`。
  * 套件仅触及用于原始信封篡改的 `adapter.query(...)` 与面向开发的 Repository 读路径。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

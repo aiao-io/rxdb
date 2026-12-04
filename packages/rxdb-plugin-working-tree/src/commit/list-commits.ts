@@ -19,8 +19,8 @@
  * 拿它截断继承来的历史，等于把 merge 进来的提交从历史里抹掉（FR-012）。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import type { WorkingTreePatchCodecContext } from '../working-tree/working-tree-patch-codec.js';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { CommitBranchRef } from './commit-branch-ref.entity.js';

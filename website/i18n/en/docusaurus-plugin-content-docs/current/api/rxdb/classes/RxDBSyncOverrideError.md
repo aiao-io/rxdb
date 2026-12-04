@@ -1,6 +1,6 @@
 # RxDBSyncOverrideError
 
-Defined in: [packages/rxdb/src/entity/sync-override.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-override.ts#L53)
+Defined in: [packages/rx/src/entity/sync-override.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L53)
 
 The instance-level sync override configuration is invalid.
 
@@ -26,7 +26,7 @@ new RxDBSyncOverrideError(
 ): RxDBSyncOverrideError;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-override.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-override.ts#L60)
+Defined in: [packages/rx/src/entity/sync-override.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L60)
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string | undefined;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-override.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-override.ts#L63)
+Defined in: [packages/rx/src/entity/sync-override.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L63)
 
 The target entity's `namespace.name`; `undefined` when the entity cannot be matched
 
@@ -79,7 +79,7 @@ The target entity's `namespace.name`; `undefined` when the entity cannot be matc
 readonly index: number;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-override.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-override.ts#L62)
+Defined in: [packages/rx/src/entity/sync-override.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L62)
 
 The entry index
 
@@ -119,7 +119,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: RxDBSyncOverrideErrorReason;
 ```
 
-Defined in: [packages/rxdb/src/entity/sync-override.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/sync-override.ts#L61)
+Defined in: [packages/rx/src/entity/sync-override.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/sync-override.ts#L61)
 
 The reason it is invalid
 

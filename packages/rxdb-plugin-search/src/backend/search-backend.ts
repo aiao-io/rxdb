@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import type { EntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 
 import type { FtsInstallPlan } from '../core/fts5-installer.js';
 import type { InstallFtsResult, MigrationRecordStore, RuntimeSqlExecutor } from '../core/fts5-runtime.js';

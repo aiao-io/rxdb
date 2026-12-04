@@ -6,7 +6,7 @@
  * `apps/dev-rxdb-react/src/app/components/SyncRejectionsPanel.spec.tsx` **逐条对齐**：
  * 三端经真的 `SyncStateHub` 上报同一份夹具，断言相同的字段与文案。
  */
-import { RxDB, SyncStateHub } from '@aiao/rxdb';
+import { RxDB, SyncStateHub } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rxdb-test';
 import { provideRxDB } from '@aiao/rxdb-vue';
 import { mount } from '@vue/test-utils';

@@ -1,6 +1,6 @@
 # SyncErrorEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:515](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L515)
+Defined in: [packages/rx/src/rxdb-events.ts:515](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L515)
 
 Sync error event
 
@@ -14,7 +14,7 @@ Fired when a pull() or push() operation fails
 new SyncErrorEvent(direction, error): SyncErrorEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:518](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L518)
+Defined in: [packages/rx/src/rxdb-events.ts:518](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L518)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:518](https://github.com/aiao-io/rx
 readonly direction: SyncDirection;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L520)
+Defined in: [packages/rx/src/rxdb-events.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L520)
 
 Sync direction
 
@@ -47,7 +47,7 @@ Sync direction
 readonly error: Error;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L522)
+Defined in: [packages/rx/src/rxdb-events.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L522)
 
 Error information
 
@@ -59,4 +59,4 @@ Error information
 readonly type: "SYNC_ERROR" = SYNC_ERROR_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L516)
+Defined in: [packages/rx/src/rxdb-events.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L516)

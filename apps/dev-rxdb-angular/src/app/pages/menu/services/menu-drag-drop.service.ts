@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 import { Injectable } from '@angular/core';
 import { resolveTreeDrop, type TreeDropDecision } from '../../../shared/tree-drop';
 import { DropMode } from '../models/drag-drop-types';

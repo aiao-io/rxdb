@@ -8,7 +8,7 @@ import {
   RxDBChange,
   RxDBError,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { VersionManager } from './VersionManager.js';
 
 /** {@link write_new_branch} 的入参：一条新分支在树上的位置，以及可选的点名提交。 */

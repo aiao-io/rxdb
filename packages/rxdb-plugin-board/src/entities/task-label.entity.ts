@@ -1,4 +1,4 @@
-import { Entity, EntityBase, RelationKind, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, RelationKind, type UUID } from '@aiao/rx';
 
 /**
  * `TaskLabel` —— 任务与板级标签的多对多关联表（US-536）。

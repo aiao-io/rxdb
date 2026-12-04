@@ -1,4 +1,4 @@
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import {

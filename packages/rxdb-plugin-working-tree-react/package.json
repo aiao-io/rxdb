@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "react",
     "local-first",
     "working-tree",
@@ -43,14 +43,14 @@
     }
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-working-tree": "workspace:^",
     "@aiao/rxdb-react": "workspace:^",
     "react": "^19.3.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
     "@aiao/rxdb-react": "workspace:*",
     "react": "^19.3.1"

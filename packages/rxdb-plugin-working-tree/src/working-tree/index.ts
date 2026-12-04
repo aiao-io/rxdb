@@ -59,7 +59,7 @@ export * from './status.js';
 // 语句形状是实现细节，调用方拿到手也没有能安全使用它的事务。
 export * from './switch-branch-options.js';
 // 目标分支物化（US-309 / FR-044/049）：**只出失败出口，不出原语**。
-// 来源契约（`BranchMaterializationSource` 与页指纹）住在核心 `@aiao/rxdb`：实现方是同步插件，
+// 来源契约（`BranchMaterializationSource` 与页指纹）住在核心 `@aiao/rx`：实现方是同步插件，
 // 它与本包互不依赖，接缝只能落在两者共同的下游。编排本身由插件的 `takeOverBranchSwitch`
 // 接线，调用方经 `versionManager.switchBranch()` 触发，用不到它。
 //

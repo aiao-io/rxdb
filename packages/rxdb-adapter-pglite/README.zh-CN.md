@@ -39,7 +39,7 @@ pnpm add @aiao/rxdb-adapter-pglite
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 
 const rxdb = new RxDB({
@@ -70,7 +70,7 @@ await adapter.transaction(async executor => {
 });
 ```
 
-> `PGliteTransactionExecutor` 不直接导出 —— 它是 `RxDBAdapterPGlite` 的内部产物；状态**自持**，绝不从驱动的 `tx.closed` 派生（该标志在失败路径上不翻转，逃逸出去的 tx 会以 autocommit 继续写）。外部代码通过 `@aiao/rxdb` 的 `TransactionExecutor` 接口与之交互。
+> `PGliteTransactionExecutor` 不直接导出 —— 它是 `RxDBAdapterPGlite` 的内部产物；状态**自持**，绝不从驱动的 `tx.closed` 派生（该标志在失败路径上不翻转，逃逸出去的 tx 会以 autocommit 继续写）。外部代码通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
 
 ## 备份与恢复
 

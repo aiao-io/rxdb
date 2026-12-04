@@ -1,7 +1,7 @@
 /**
  * @fileoverview QueryCache 行契约跨后端套件的接入点类型。
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 
 /**
  * 一个后端对 QueryCache 行契约的实现。

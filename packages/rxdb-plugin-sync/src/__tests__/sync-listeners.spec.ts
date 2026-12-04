@@ -20,7 +20,7 @@ import {
   SyncStateHub,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { SyncHistoryBridge } from '@aiao/rxdb-plugin-history';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

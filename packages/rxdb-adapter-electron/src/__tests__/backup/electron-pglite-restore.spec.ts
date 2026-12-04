@@ -7,7 +7,7 @@
  * 重新连接，等同于退出应用后重新启动。同步类型为 None 的本地库没有远端可推拉，「适用的同步
  * 操作」落到同步所依赖的本地状态：`rxdb_change` 历史逐行一致、恢复不追加历史、新写入接着记账。
  */
-import { isRxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { isRxDBBackupError, type RxDB } from '@aiao/rx';
 import { existsSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {

@@ -25,7 +25,7 @@
  * @module @aiao/rxdb-devtools/rxdb/database-provider
  */
 
-import type { EntityType, RxDBEvent, RxDBEventMap } from '@aiao/rxdb';
+import type { EntityType, RxDBEvent, RxDBEventMap } from '@aiao/rx';
 import { createEntityRegistry, resolveEntityKey, type EntityRegistry } from '../connector-entity-info.js';
 import { RXDB_EVENT_TYPES, toEventRecord } from '../connector-events.js';
 import { maskEncryptedDocument, maskEncryptedEvent, type ConnectorMaskContext } from '../connector-mask.js';

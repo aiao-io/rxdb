@@ -1,4 +1,4 @@
-import type { RxDBGrant } from '@aiao/rxdb';
+import type { RxDBGrant } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

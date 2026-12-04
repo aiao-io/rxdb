@@ -7,7 +7,7 @@ import {
   getEntityMetadata,
   PropertyType,
   RelationKind
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { INVALID_QUERY_ERROR_CODE, quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';

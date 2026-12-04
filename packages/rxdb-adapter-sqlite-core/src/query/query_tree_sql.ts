@@ -1,4 +1,4 @@
-import { assertOptionalNonNegativeSafeInteger, EntityMetadata, EntityRelationManyToOneMetadata } from '@aiao/rxdb';
+import { assertOptionalNonNegativeSafeInteger, EntityMetadata, EntityRelationManyToOneMetadata } from '@aiao/rx';
 import type { FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { SetOptional } from 'type-fest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

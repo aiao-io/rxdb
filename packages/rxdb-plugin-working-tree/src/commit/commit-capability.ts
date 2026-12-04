@@ -13,7 +13,7 @@
  * 拿新协议去写旧图。所以这里是**严格相等**。
  */
 
-import type { RxDBCapabilityVersionKind, TransactionExecutor } from '@aiao/rxdb';
+import type { RxDBCapabilityVersionKind, TransactionExecutor } from '@aiao/rx';
 import {
   getEntityMetadata,
   RXDB_CHANGE_CODEC_VERSION,
@@ -22,7 +22,7 @@ import {
   sqlStringLiteral,
   sqlTimestampLiteral,
   UnsupportedRxDBSystemVersionError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { WORKING_TREE_CAPABILITY } from '../capability-identity.js';
 import { createColumnOf } from '../entity-column.js';
 import {
@@ -183,7 +183,7 @@ export const assertSupportedCommitCapability = (info: CommitCapabilityInfo): voi
     throw new UnsupportedRxDBSystemVersionError(COMMIT_GRAPH_SCHEMA_KIND, info.schemaVersion, supported.schemaVersion);
   }
   // 第三个号是**核心的**（`RXDB_CHANGE_CODEC_VERSION`），所以报的是核心号名、不带能力归因：
-  // codec 对不上时该升的是 `@aiao/rxdb` 本身，指向本插件只会把人带偏。
+  // codec 对不上时该升的是 `@aiao/rx` 本身，指向本插件只会把人带偏。
   if (info.codecVersion !== supported.codecVersion) {
     throw new UnsupportedRxDBSystemVersionError('change codec', info.codecVersion, supported.codecVersion);
   }

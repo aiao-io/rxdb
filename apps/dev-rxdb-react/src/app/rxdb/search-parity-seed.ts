@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rxdb-test';
 import { Article, Comment } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

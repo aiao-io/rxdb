@@ -25,7 +25,7 @@
  * 共享的是**契约语义与消息骨架**，由 `@aiao/rxdb-test/query-cache-contract` 的
  * 跨后端套件钉死；两条分歧各自在本包的用例里锁。
  */
-import { PropertyType, RelationKind, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rxdb';
+import { PropertyType, RelationKind, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import { queryCachePrimaryProperty } from './query_cache_target.js';
@@ -39,7 +39,7 @@ import { queryCachePrimaryProperty } from './query_cache_target.js';
  * 前者的修法在后端或协议实现里，重试多少次都不会变。
  *
  * `name` 与 sqlite-core 侧的同名错误**逐字相同**。两个包各有自己的类：pglite 不依赖
- * sqlite-core，而把类挪进 `@aiao/rxdb` 会改掉 sqlite-core 已发布导出的基类，现有
+ * sqlite-core，而把类挪进 `@aiao/rx` 会改掉 sqlite-core 已发布导出的基类，现有
  * `catch (e instanceof RxDBAdapterSqliteError)` 会漏掉它。跨后端识别因此靠 `name`。
  *
  * @example

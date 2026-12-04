@@ -19,7 +19,7 @@ import {
   type RxDBBackupManifest,
   type RxDBBackupTrailer,
   type RxDBRestoreResult
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   PGLITE_BACKUP_ENGINE,
   toPGliteEngineInfo,

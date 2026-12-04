@@ -7,7 +7,7 @@
  *
  * 设计见 `code-reviews/transaction-executor-design.md` §5。
  */
-import { RxDBBranch, RxDBChange, RxDBMigration, RxDBSync } from '@aiao/rxdb';
+import { RxDBBranch, RxDBChange, RxDBMigration, RxDBSync } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 

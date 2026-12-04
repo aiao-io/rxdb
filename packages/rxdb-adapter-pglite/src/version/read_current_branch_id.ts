@@ -1,4 +1,4 @@
-import { getEntityMetadata, MAIN_BRANCH_ID, RxDBBranch, WorktreeTableSet, type EntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata, MAIN_BRANCH_ID, RxDBBranch, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 
 import { quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';

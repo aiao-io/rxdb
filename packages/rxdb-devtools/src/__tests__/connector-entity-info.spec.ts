@@ -7,7 +7,7 @@
  * `init()` 拍一张快照就再也不更新，于是「先 devtools 后 RxDB.init」的应用连
  * `RxDBBranch` 都看不见。本 spec 锁住注册表跟随该数组的行为。
  */
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createEntityRegistry } from '../connector-entity-info.js';
 import type { GetEntityMetadataFn } from '../connector-types.js';

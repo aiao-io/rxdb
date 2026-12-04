@@ -224,7 +224,7 @@ Electron 半边的改名与共享层下沉见 [US-207「包边界重整」](./US
 本故事另有一段代码曾被提名上移：`selectLocalBackend()` —— 「Tauri 窗口走宿主 SQLite、
 浏览器预览走 wa-sqlite」的判定。**2026-08-18 判定为不上移**，它留在 demo 里
 （`src/app/local-backend.ts`，候选表在 `src/app/setup_rxdb.ts`）：判定本体二十来行，
-候选与探针本来就只能由应用提供，进 `@aiao/rxdb` 换不到任何复用，只会多一个必须长期
+候选与探针本来就只能由应用提供，进 `@aiao/rx` 换不到任何复用，只会多一个必须长期
 兼容的公开 API。要复用的人照抄这两个文件比调一个框架 API 更直接。
 
 与之同源的另一件事归 US-207：两条候选分支走动态 `import()`，桌面 transport 不进浏览器 bundle，

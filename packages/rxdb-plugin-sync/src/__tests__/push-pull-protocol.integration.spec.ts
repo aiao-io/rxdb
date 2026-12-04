@@ -14,7 +14,7 @@ import {
   SyncType,
   type UUID,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pullRepository } from '../pull-repository.js';

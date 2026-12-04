@@ -10,7 +10,7 @@ import {
   RxDBEntityLocalUpdatedEventData,
   toStorageConstraintViolationError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { get_sql_value, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { envelopePlaintextPatches } from '../system/encrypt-patch.js';
@@ -116,7 +116,7 @@ export async function execute_switch_actions(
   //
   //    事件本身是安全的 —— 它们经 `rxdb.dispatchEvent`，而 RxDB 在事务打开期间会把非事务事件
   //    压进当前事务上下文的队列，COMMIT 时才真正 emit、ROLLBACK 时丢弃
-  //    （见 packages/rxdb/src/rxdb.transaction.ts）。所以顺序上不需要在这里等提交。
+  //    （见 packages/rx/src/rxdb.transaction.ts）。所以顺序上不需要在这里等提交。
   //
   //    但 dispatch_switch_events 里还有**不走事件、立即生效**的两笔身份缓存写：
   //    remove_entity_ids_from_cache 与 transaction_sqlite_result 的 hydrate。它们不受那个队列

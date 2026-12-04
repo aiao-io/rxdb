@@ -1,4 +1,4 @@
-import { SyncType } from '@aiao/rxdb';
+import { SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { applyRawWriteJudgment, judgeRawWrite } from '../working-tree/raw-write-judgment.js';
 import { buildVersionedDomain } from '../working-tree/versioned-domain.js';

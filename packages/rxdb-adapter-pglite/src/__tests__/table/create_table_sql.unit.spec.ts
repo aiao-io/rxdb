@@ -8,7 +8,7 @@ import {
   SyncType,
   transitionMetadata,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import create_table_sql from '../../table/create_table_sql.js';

@@ -21,7 +21,7 @@ import {
   getEntityMetadata,
   hashConstraintDefinition,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 约束名末尾的定义哈希：`_` 加 8 位小写十六进制（`storageConstraintName` 的格式） */
 const CONSTRAINT_HASH_LENGTH = 8;

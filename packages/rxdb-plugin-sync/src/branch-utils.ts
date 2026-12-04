@@ -1,4 +1,4 @@
-import { EntityStaticType, MAIN_BRANCH_ID, RxDBBranch } from '@aiao/rxdb';
+import { EntityStaticType, MAIN_BRANCH_ID, RxDBBranch } from '@aiao/rx';
 import type { SyncManager } from './SyncManager.js';
 
 /**

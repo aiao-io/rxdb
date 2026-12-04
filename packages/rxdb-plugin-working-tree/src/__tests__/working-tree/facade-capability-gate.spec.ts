@@ -28,8 +28,8 @@
  *    后者按「未启用」继续，等于让一个损坏的库看起来只是没开功能。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDB, RXDB_CHANGE_CODEC_VERSION, RxDBBranch, RxDBChange, SyncType } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDB, RXDB_CHANGE_CODEC_VERSION, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';

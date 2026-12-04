@@ -12,7 +12,7 @@ import {
   type EntityType,
   type FindOptions,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { find_sql, generate_entity_find_descendants_sql, get_table_name_by_metadata } from '../../index.js';

@@ -1,4 +1,4 @@
-import type { RxDBChange } from '@aiao/rxdb';
+import type { RxDBChange } from '@aiao/rx';
 
 /** 一个字段的改之前与改之后 */
 export interface FieldDiffLine {

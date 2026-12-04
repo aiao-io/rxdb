@@ -4,7 +4,7 @@
 function assertOptionalNonNegativeSafeInteger(value, errorMessage): number | undefined;
 ```
 
-Defined in: [packages/rxdb/src/repository/number-validation.utils.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/number-validation.utils.ts#L11)
+Defined in: [packages/rx/src/repository/number-validation.utils.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/number-validation.utils.ts#L11)
 
 Validates an optional non-negative safe integer, without giving the default value any domain semantics.
 

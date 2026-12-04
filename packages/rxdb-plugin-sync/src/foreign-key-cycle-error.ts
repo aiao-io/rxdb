@@ -1,4 +1,4 @@
-import { type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rxdb';
+import { type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rx';
 import type { DependencyCycle } from './dependency-graph.js';
 
 /**

@@ -5,7 +5,7 @@ import {
   RxDBChange,
   type RxDBEntityId,
   type RxDBEntityLocalRemovedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * 不写变更日志的实体删行之后补派删除事件（US-222）。

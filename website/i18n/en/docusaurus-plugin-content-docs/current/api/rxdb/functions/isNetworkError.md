@@ -4,7 +4,7 @@
 function isNetworkError(error): boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/network-error.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/network-error.ts#L85)
+Defined in: [packages/rx/src/repository/network-error.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/network-error.ts#L85)
 
 Determines whether an error is a network failure (cannot reach the remote), rather than a business result returned by the remote.
 

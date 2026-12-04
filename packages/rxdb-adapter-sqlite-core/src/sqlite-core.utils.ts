@@ -6,12 +6,12 @@ import {
   PropertyType,
   quoteSqlIdentifier,
   type RxDBEntityId
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { EncryptedDecryptError, EncryptedLockedError, isEnvelope, type Keyring } from '@aiao/rxdb-adapter-encrypted';
 import { isNil, isString } from '@aiao/utils';
 import type { SQLiteCompatibleType, SqliteDataType, SqliteResult } from './sqlite-core.interface.js';
 
-export { normalizeCreateEntity, normalizeUpdateEntity } from '@aiao/rxdb';
+export { normalizeCreateEntity, normalizeUpdateEntity } from '@aiao/rx';
 export { deserializeFromEnvelope, serializeForEnvelope } from '@aiao/rxdb-adapter-encrypted';
 
 /**

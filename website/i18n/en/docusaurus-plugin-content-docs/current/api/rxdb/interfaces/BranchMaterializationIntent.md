@@ -1,6 +1,6 @@
 # BranchMaterializationIntent
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L24)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L24)
 
 The intent of one materialization: up to where to pull, and what to pull.
 
@@ -21,7 +21,7 @@ be continued.
 readonly frozenRemoteWatermark: Record<string, unknown>;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L26)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L26)
 
 The terminating watermark frozen for this run; its shape is up to the source side, and the working tree only
 compares it key-order-independently.
@@ -34,6 +34,6 @@ compares it key-order-independently.
 readonly syncScope: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/branch-materialization-source.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/branch-materialization-source.ts#L29)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/branch-materialization-source.ts#L29)
 
 The complete sync scope (`namespace:entity`) to materialize this time; the order is the pagination order.

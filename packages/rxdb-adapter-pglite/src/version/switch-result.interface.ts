@@ -1,6 +1,6 @@
 import { Results } from '@electric-sql/pglite';
 
-import { EntityData, EntityMetadata, RxDBEntityId } from '@aiao/rxdb';
+import { EntityData, EntityMetadata, RxDBEntityId } from '@aiao/rx';
 
 /**
  * 版本切换 SQL 操作项

@@ -4,7 +4,7 @@
 function takeDeclaredWrite(scope): ResolvedTrustedWrite | undefined;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L115)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
 
 Takes out and clears the declaration on this scope
 

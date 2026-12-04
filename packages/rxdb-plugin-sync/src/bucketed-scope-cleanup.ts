@@ -11,7 +11,7 @@ import {
   type RxDBAdapterLocalBase,
   type RxDBEntityId,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
 import { blockingForeignKeysTo, findBlockingReferences, type CleanupCandidate } from './bucket-cleanup-references.js';
 import { createEmptyActions, queryPendingLocalChanges } from './pull-conflict-utils.js';

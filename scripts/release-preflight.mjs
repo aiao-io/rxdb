@@ -7,7 +7,7 @@ import { scanPackages } from './audit/lib/package-discovery.mjs';
 import { resolvePackageRoot } from './audit/link-release-peers.mjs';
 
 const RELEASE_MANIFEST = 'requirements/migration-release.json';
-const RXDB_PACKAGE = 'packages/rxdb/package.json';
+const RXDB_PACKAGE = 'packages/rx/package.json';
 const RELEASE_PROJECTS = 'nx.json';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');

@@ -8,7 +8,7 @@ function validateEntityMetadata(
 ): readonly EntityMetadataValidationError[];
 ```
 
-Defined in: [packages/rxdb/src/entity/metadata-validate.ts:776](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/metadata-validate.ts#L776)
+Defined in: [packages/rx/src/entity/metadata-validate.ts:776](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L776)
 
 Validates a single entity's metadata declaration; returns all violations sorted by `namespace/entity/field/rule`.
 

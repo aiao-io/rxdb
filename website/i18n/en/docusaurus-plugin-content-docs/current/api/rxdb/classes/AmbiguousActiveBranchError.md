@@ -1,6 +1,6 @@
 # AmbiguousActiveBranchError
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L160)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L160)
 
 More than one row in `RxDBBranch.activated` is true.
 
@@ -24,7 +24,7 @@ It only carries the branch ids — the diagnosis must answer "which two conflict
 new AmbiguousActiveBranchError(branchIds): AmbiguousActiveBranchError;
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L175)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L175)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rxdb/src/system/active-branch-guard.ts:175](https://github
 readonly branchIds: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L177)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L177)
 
 The ids of all active branches, sorted lexicographically
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "ambiguous_active_branch" = 'ambiguous_active_branch';
 ```
 
-Defined in: [packages/rxdb/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/active-branch-guard.ts#L173)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/active-branch-guard.ts#L173)
 
 Stable error code, always `'ambiguous_active_branch'`
 

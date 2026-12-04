@@ -6,7 +6,7 @@
  * 不会有一端的桩少一个方法、而那一端的用例照样绿。
  */
 
-import { WorktreeTableSet, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDB } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import type { Mock } from 'vitest';
 import { vi } from 'vitest';

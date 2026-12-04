@@ -3,7 +3,7 @@
  * 管理操作符的注册、查询和类型过滤
  */
 
-import type { OperatorName } from '@aiao/rxdb';
+import type { OperatorName } from '@aiao/rx';
 import { DEFAULT_OPERATORS, type OperatorDefinition } from '../models/operator.interface.js';
 import type { FieldMetadata, PropertyType } from '../models/query-builder-state.js';
 

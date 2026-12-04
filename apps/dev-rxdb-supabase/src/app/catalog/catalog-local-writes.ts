@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB } from '@aiao/rx';
 import { deriveCreateCapability, deriveEntityCapabilities, deriveRowCapabilities } from '@aiao/rxdb-model/headless';
 import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { computed, inject, Injectable, signal } from '@angular/core';

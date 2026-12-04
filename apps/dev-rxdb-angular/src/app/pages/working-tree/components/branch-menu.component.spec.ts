@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkingTreeBranchMenuComponent } from './branch-menu.component';

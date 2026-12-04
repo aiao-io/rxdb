@@ -1,4 +1,4 @@
-import { WorktreeTableSet } from '@aiao/rxdb';
+import { WorktreeTableSet } from '@aiao/rx';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppBranchManager } from './AppBranchManager';

@@ -1,4 +1,4 @@
-import { isNetworkError, NetworkOfflineError } from '@aiao/rxdb';
+import { isNetworkError, NetworkOfflineError } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HttpDisconnectedError,

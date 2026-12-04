@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/core/metadata-utils
  */
 
-import { ENTITY_BASE_METADATA_OPTIONS, EntityMetadataOptions } from '@aiao/rxdb';
+import { ENTITY_BASE_METADATA_OPTIONS, EntityMetadataOptions } from '@aiao/rx';
 
 export function getEntityMetadataOptions(className: string): EntityMetadataOptions[] | undefined {
   switch (className) {

@@ -1,6 +1,6 @@
 # IRxDBPlugin
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L80)
+Defined in: [packages/rx/src/rxdb-plugin.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L80)
 
 RxDB plugin interface
 
@@ -38,7 +38,7 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 readonly inject?: readonly RxDBPluginDependency[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L162)
+Defined in: [packages/rx/src/rxdb-plugin.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L162)
 
 Declares which dependencies must be ready before this plugin can be installed.
 
@@ -80,7 +80,7 @@ async install(scope: LifecycleScope) {
 readonly instanceLifecycle?: object;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L100)
+Defined in: [packages/rx/src/rxdb-plugin.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L100)
 
 Resources following the instance, finalized only on `RxDB.destroy()`; ordinary disconnects do not call them.
 
@@ -119,7 +119,7 @@ Stops accepting tasks without waiting for in-flight transactions.
 readonly lifecycle?: "scoped";
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L92)
+Defined in: [packages/rx/src/rxdb-plugin.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L92)
 
 Declares that this plugin has migrated to scope teardown.
 
@@ -140,7 +140,7 @@ and minifiers all rewrite parameter counts, so treating it as a contract would m
 name: Uncapitalize<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L108)
+Defined in: [packages/rx/src/rxdb-plugin.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L108)
 
 The plugin name, used for logging and host-side error attribution
 
@@ -152,7 +152,7 @@ The plugin name, used for logging and host-side error attribution
 readonly system?: RxDBSystemContribution;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L121)
+Defined in: [packages/rx/src/rxdb-plugin.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L121)
 
 This plugin's contribution to the system layer: system entities, initial rows, system migrations and capability claims.
 
@@ -173,7 +173,7 @@ The consequence of a silent skip is a database "with the plugin installed but th
 readonly worktreeTableSet?: WorktreeTableSetHooks;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L129)
+Defined in: [packages/rx/src/rxdb-plugin.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L129)
 
 This plugin's contribution to the writable checkout's table set (US-314 B2.5); see [WorktreeTableSetHooks](WorktreeTableSetHooks.md).
 
@@ -189,7 +189,7 @@ Only plugins that build auxiliary objects (such as full-text indexes) on busines
 destroy?(): void | Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L188)
+Defined in: [packages/rx/src/rxdb-plugin.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L188)
 
 Tears down the plugin.
 
@@ -215,7 +215,7 @@ and dual-version plugins keeping it are not cleaned up twice.
 install(scope): void | Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L175)
+Defined in: [packages/rx/src/rxdb-plugin.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L175)
 
 Installs the plugin.
 

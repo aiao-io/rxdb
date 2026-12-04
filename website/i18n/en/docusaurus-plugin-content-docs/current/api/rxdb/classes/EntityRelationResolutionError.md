@@ -1,6 +1,6 @@
 # EntityRelationResolutionError
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:342](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L342)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:342](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L342)
 
 Failed to resolve a relation target.
 
@@ -21,7 +21,7 @@ and reported in `EntityManager.init()`, while this error is thrown immediately w
 new EntityRelationResolutionError(message, details): EntityRelationResolutionError;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:343](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L343)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:343](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L343)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly details: object;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L345)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L345)
 
 #### entity
 

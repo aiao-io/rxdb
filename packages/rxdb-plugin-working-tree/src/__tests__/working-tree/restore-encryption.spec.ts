@@ -38,7 +38,7 @@
  * CAS 与会话终态（T102）。
  */
 
-import { RXDB_CHANGE_CODEC_VERSION, RXDB_CHANGE_SCHEMA_VERSION, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rxdb';
+import { RXDB_CHANGE_CODEC_VERSION, RXDB_CHANGE_SCHEMA_VERSION, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';

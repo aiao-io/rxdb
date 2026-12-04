@@ -10,7 +10,7 @@
  * 只能靠 `Parameters<typeof useGet>[1]` 这类脆弱的反射，或把类型抄一遍。
  * 下面每处显式类型标注都会在类型不再被导出时立刻编译失败。
  */
-import { type RxDB } from '@aiao/rxdb';
+import { type RxDB } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { computed, ref, shallowRef, type Ref } from 'vue';
 import {

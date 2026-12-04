@@ -15,7 +15,7 @@
  * （{@link canonicalizeRowUpdatedAt}）。
  */
 
-import type { QueryCacheEntityMetadata } from '@aiao/rxdb';
+import type { QueryCacheEntityMetadata } from '@aiao/rx';
 import { HttpInvalidMetadataError } from './errors.js';
 
 /**

@@ -5,7 +5,7 @@
  * 先拿到 id 却晚提交的事务，曾被已经越过它的拉取方永久漏掉，而且不报错。
  * 本套件走真实链路：慢事务是直写业务表（同步触发器记日志），快事务是另一个客户端的推送（rxdb_mutations）。
  */
-import { RxDB, SyncType, type SwitchVersionActions } from '@aiao/rxdb';
+import { RxDB, SyncType, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

@@ -8,7 +8,7 @@ import {
   RxDB,
   type RxDBMutationsMap,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { rxdb_adapter_mutations } from '../rxdb_adapter_mutations.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';

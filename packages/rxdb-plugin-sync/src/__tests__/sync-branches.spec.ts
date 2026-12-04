@@ -1,4 +1,4 @@
-import { RxDBChange } from '@aiao/rxdb';
+import { RxDBChange } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { syncBranches } from '../sync-branches.js';
 import { SyncManager } from '../SyncManager.js';

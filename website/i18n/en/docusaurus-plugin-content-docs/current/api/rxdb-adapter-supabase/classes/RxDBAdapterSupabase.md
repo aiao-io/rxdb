@@ -85,7 +85,7 @@ Defined in: [packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:115](http
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 
 #### Inherited from
 
@@ -99,7 +99,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterSupabase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 
 #### Inherited from
 
@@ -113,7 +113,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:347
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 
 #### Inherited from
 
@@ -707,7 +707,7 @@ Batch-removes entities (non-transactional)
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:352
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Type Parameters
 

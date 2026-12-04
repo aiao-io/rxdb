@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
 import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';

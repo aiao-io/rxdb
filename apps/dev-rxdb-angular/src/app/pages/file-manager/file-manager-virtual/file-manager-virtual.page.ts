@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useFindAll } from '@aiao/rxdb-angular';
 import { resolveUiLocale } from '@aiao/rxdb-i18n';
 import { useI18nOptional } from '@aiao/rxdb-i18n-angular';

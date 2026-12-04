@@ -1,6 +1,6 @@
 # Manual ordering (manualOrder and reorder)
 
-Manual ordering is an explicit opt-in at entity level. When you declare `manualOrder`, the engine takes over the entity's `sortOrder` key: queries without an `orderBy` return rows in manual order by default, a created row missing the key is appended to the end of its group, and `Repository.reorder()` moves a row to a target position. Ordering lives in the core package `@aiao/rxdb`, independent of the tree plugin — it works without installing `@aiao/rxdb-plugin-tree`.
+Manual ordering is an explicit opt-in at entity level. When you declare `manualOrder`, the engine takes over the entity's `sortOrder` key: queries without an `orderBy` return rows in manual order by default, a created row missing the key is appended to the end of its group, and `Repository.reorder()` moves a row to a target position. Ordering lives in the core package `@aiao/rx`, independent of the tree plugin — it works without installing `@aiao/rxdb-plugin-tree`.
 
 ## Declaring it
 
@@ -10,7 +10,7 @@ Declare `manualOrder` in the `@Entity()` decorator options, in one of two shapes
 - `manualOrder: { groupBy: [...] }` — one sequence per combination of the grouping fields (ordering domain)
 
 ```ts
-import { EntityBase, Entity, ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rxdb';
+import { EntityBase, Entity, ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rx';
 
 // One sequence for the whole table: flat lists such as categories or menus
 @Entity({
@@ -120,7 +120,7 @@ A failed reorder throws `SortOrderError`; nothing is committed when it throws �
 | `staleTarget`        | A neighbor no longer exists, is no longer adjacent, or is in another group — the caller's view of the order is stale                     | Re-query and retry  |
 
 ```ts
-import { SortOrderError } from '@aiao/rxdb';
+import { SortOrderError } from '@aiao/rx';
 
 try {
   await repository.reorder(id, { prevId, nextId });
@@ -167,7 +167,7 @@ Use `getEntityMetadata(Task)` to read metadata.
 
 ## Relationship to the tree plugin
 
-Ordering lives in the `@aiao/rxdb` core: default query ordering and creation-time appending are on the engine's write path, and flat-list ordering does not need the tree plugin. The dependency direction is tree plugin → ordering module.
+Ordering lives in the `@aiao/rx` core: default query ordering and creation-time appending are on the engine's write path, and flat-list ordering does not need the tree plugin. The dependency direction is tree plugin → ordering module.
 
 - A tree entity that declares `manualOrder: { groupBy: ['parentId'] }` (with a non-null `sortOrder`) makes the siblings under one parent an ordering domain; the root is the `NULL` group
 - `TreeRepository` extends `Repository`, so it inherits `reorder()`

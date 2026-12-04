@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "react",
     "full-text-search",
     "fts5",
@@ -42,13 +42,13 @@
     }
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-search": "workspace:^",
     "react": "^19.3.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-plugin-search": "workspace:*",
     "react": "^19.3.1"
   },

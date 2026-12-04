@@ -5,7 +5,7 @@ React 19 integration for Aiao RxDB. The package provides the database provider, 
 ## Install
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-react rxjs react react-dom
+pnpm add @aiao/rx @aiao/rxdb-react rxjs react react-dom
 ```
 
 ## Provide a database

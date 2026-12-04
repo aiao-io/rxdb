@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import type { eventWithTime } from '@rrweb/types';
 import type { BehaviorSubject, Subscription } from 'rxjs';

@@ -7,7 +7,7 @@
  * 与适配器删表集的找法相同（`wt_` 的下划线在 `LIKE` 里是通配符，所以用 `right()` 比）。
  */
 
-import { RxDB, SyncType, type WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, SyncType, type WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，适配器本体在下面按需 `import()`。
 import type { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 

@@ -3,7 +3,7 @@
  * 图数据库仓库，提供图遍历和路径查询能力
  */
 
-import { deterministicStringify, EntityType, getEntityMetadata, Repository, RxDB } from '@aiao/rxdb';
+import { deterministicStringify, EntityType, getEntityMetadata, Repository, RxDB } from '@aiao/rx';
 import { firstValueFrom, map, Observable, of, switchMap } from 'rxjs';
 import { GRAPH_QUERY_TYPES } from './constants.js';
 import { createGraphQueryResult } from './graph-query-result.js';

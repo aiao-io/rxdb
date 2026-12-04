@@ -1,4 +1,4 @@
-import { Entity, EntityBase, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, SyncType } from '@aiao/rx';
 
 import { RECIPE_SCHEMA } from './recipe-schema.js';
 

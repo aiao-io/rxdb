@@ -5,7 +5,7 @@
  * 远端根本没有；只存本地的业务实体也一样。把它们拿去远端查，默认模式下每次连接都误报，
  * `failureMode: 'throw'` 时连接直接失败（US-036 AC#4 暴露）。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';

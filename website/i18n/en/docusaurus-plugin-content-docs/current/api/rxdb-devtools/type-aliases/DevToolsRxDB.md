@@ -30,10 +30,10 @@ and the panel must truthfully report "unsupported" instead of misreporting "no b
 
 ## Remarks
 
-`Pick` from the `RxDB` of `@aiao/rxdb` rather than copying another duck-typed interface in this package:
+`Pick` from the `RxDB` of `@aiao/rx` rather than copying another duck-typed interface in this package:
 a copied `addEventListener(type: string, ...)` and a callback-only repository
 contract are simply not the real generic API, which forced all three framework demos to use `as any` just to call [DevToolsConnector.init](../classes/DevToolsConnector.md#init),
 and this package would get no compile-time signal when the upstream signature evolves.
 
-`@aiao/rxdb` is a **peerDependency + type-only import**: the types are erased at compile time,
+`@aiao/rx` is a **peerDependency + type-only import**: the types are erased at compile time,
 they do not enter the runtime bundle, and they add no installation-topology burden to devtools consumers.

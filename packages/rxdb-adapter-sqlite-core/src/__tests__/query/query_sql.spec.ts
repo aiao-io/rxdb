@@ -10,7 +10,7 @@ import {
   type EntityType,
   type OrderBy,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { MenuLarge, MenuSimple, TypeDemo } from '@aiao/rxdb-test/entities';
 import {
   Attribute,

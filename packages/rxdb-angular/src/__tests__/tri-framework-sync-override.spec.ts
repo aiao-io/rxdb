@@ -10,7 +10,7 @@
  * - `packages/rxdb-react/src/__tests__/tri-framework-sync-override.spec.ts`
  * - `packages/rxdb-vue/src/__tests__/tri-framework-sync-override.spec.ts`
  */
-import { RxDBMissingPluginError } from '@aiao/rxdb';
+import { RxDBMissingPluginError } from '@aiao/rx';
 import {
   connectWithoutSyncOverride,
   openSyncOverrideDatabase,

@@ -4,7 +4,7 @@
  * `encrypt` / `decrypt` API。
  */
 
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 import { fromBase64Url, toBase64Url } from './base64url.js';

@@ -5,7 +5,7 @@
  * @module rxdb-plugin-storage/file-meta-entity
  */
 
-import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 
 /** OPFS 文件对应的持久化 metadata 实体。 */
 @Entity({

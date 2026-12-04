@@ -4,7 +4,7 @@ sidebar_label: 'UpdateDataCache⟨T⟩'
 
 # UpdateDataCache`<T>`
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L123)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L123)
 
 Cache manager for update data
 Used to cache serialized entity data and avoid repeated serialization
@@ -28,7 +28,7 @@ Multiple events with the same id are folded into one via foldUpdate at construct
 new UpdateDataCache<T>(data, serialize): UpdateDataCache<T>;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L128)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L128)
 
 #### Parameters
 
@@ -51,7 +51,7 @@ getData(id):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L183)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L183)
 
 Gets the raw update data
 
@@ -74,7 +74,7 @@ Gets the raw update data
 getSerializedBefore(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L169)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L169)
 
 Gets the serialized pre-update data
 
@@ -105,7 +105,7 @@ The before-state is cached by id with only one copy, so old values from the call
 getSerializedUpdate(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L142)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L142)
 
 Gets the serialized update data
 

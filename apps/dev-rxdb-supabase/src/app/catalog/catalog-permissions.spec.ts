@@ -1,4 +1,4 @@
-import type { RxDBGrant } from '@aiao/rxdb';
+import type { RxDBGrant } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   ADMIN_PERMISSIONS,

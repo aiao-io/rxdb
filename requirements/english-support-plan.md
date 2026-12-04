@@ -24,7 +24,7 @@ GitHub 的英文 README 和贡献指南直接进入官网 `/en/`。官网根路�
 | 查看 Todo、文件管理和树菜单的操作历史 | 三端 Chromium 验证历史操作、时间、撤销状态和关闭按钮随语言更新，`time[datetime]` 保留原值。文件管理和树菜单的简单、懒加载和虚拟滚动入口都验证了中英文按钮及侧栏开合。                                                                 |
 | 从文档复制代码                        | 自动检查仓库首页、英文 Getting Started、模型定义、查询、响应式查询、写入、Vite 配置、插件编写、i18n 指南、三端框架指南和首批 12 个公共包 README 中的 TypeScript 示例。Vue 另有测试会实际编译并挂载 `useEntityChange` 的 README 示例。 |
 | 从未翻译页面跳到英文指南              | 文档链接以内容目录为根并保留 `.md`。英文单语言构建开启 Markdown、页面和锚点三种断链检查，已核对插件目录正文到编写插件、桌面迁移正文到兼容矩阵的生成链接。                                                                             |
-| 根据核心报错定位问题                  | `packages/rxdb/README.md` 列出 12 个具体错误码、诊断字段及处理方法，含原有小写事务错误码。                                                                                                                                            |
+| 根据核心报错定位问题                  | `packages/rx/README.md` 列出 12 个具体错误码、诊断字段及处理方法，含原有小写事务错误码。                                                                                                                                              |
 
 2026-11-23 已复核 63 个公开包的 101 个 API 入口。`resolveUiLocale` 与 `UiLocale` 已登记在 i18n 基线中。仓库脚本 622 项通过，官网测试 93 项通过，11 组中英文文案键一致。官网和仓库脚本均通过 lint，文档代码检查和需求一致性检查通过。
 
@@ -111,13 +111,13 @@ pnpm test-all
 
 ### 2.3 P1 缺口
 
-| 缺口                                   | 重点范围                                                                                                                                   | 影响                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rxdb-{react,vue,angular}`、`modules/rxdb-devtools-panel`                                     | 英文文案与中文日期混排                 |
-| 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                               | 英文环境下排序和格式化不一致           |
-| 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                           | 自动生成的 API 文档无法服务英文作者    |
-| 核心错误信息大量中文                   | `packages/rxdb/src/RxDB.ts`、`packages/rxdb/src/entity/entity-value.utils.ts`、`packages/rxdb/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
-| 文案目录完整性依赖人工检查             | Admin、Model、Application 多套目录                                                                                                         | 新增 key 可能只补中文或只补英文        |
+| 缺口                                   | 重点范围                                                                                                                             | 影响                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rxdb-{react,vue,angular}`、`modules/rxdb-devtools-panel`                               | 英文文案与中文日期混排                 |
+| 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                         | 英文环境下排序和格式化不一致           |
+| 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                     | 自动生成的 API 文档无法服务英文作者    |
+| 核心错误信息大量中文                   | `packages/rx/src/RxDB.ts`、`packages/rx/src/entity/entity-value.utils.ts`、`packages/rx/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
+| 文案目录完整性依赖人工检查             | Admin、Model、Application 多套目录                                                                                                   | 新增 key 可能只补中文或只补英文        |
 
 ## 3. 语言策略
 
@@ -330,7 +330,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 
 #### 推荐顺序
 
-1. `@aiao/rxdb`
+1. `@aiao/rx`
 2. `@aiao/rxdb-model`
 3. `@aiao/rxdb-i18n`
 4. `@aiao/rxdb-admin`
@@ -360,9 +360,9 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 
 #### 首批文件范围
 
-- `packages/rxdb/src/RxDB.ts`
-- `packages/rxdb/src/entity/entity-value.utils.ts`
-- `packages/rxdb/src/repository/QueryManager.ts`
+- `packages/rx/src/RxDB.ts`
+- `packages/rx/src/entity/entity-value.utils.ts`
+- `packages/rx/src/repository/QueryManager.ts`
 - 适配器和插件中面向调用方抛出的中文错误
 
 #### 实施内容
@@ -374,7 +374,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 - 先追加 code 和结构化上下文，再逐组迁移 message，避免一次性改动所有错误文本。
 - 为关键错误建立错误码清单、英文说明和中文界面映射。
 
-`RxDBMissingPluginError` 已提供 `RXDB_PLUGIN_MISSING`。调用方可以读取 `entity`、`packageName` 和 `registration`，定位缺少注册的实体和插件。完整清单见[核心包 README](../packages/rxdb/README.md#public-contracts)。
+`RxDBMissingPluginError` 已提供 `RXDB_PLUGIN_MISSING`。调用方可以读取 `entity`、`packageName` 和 `registration`，定位缺少注册的实体和插件。完整清单见[核心包 README](../packages/rx/README.md#public-contracts)。
 
 #### 完成条件
 

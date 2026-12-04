@@ -1,4 +1,4 @@
-import { EntityStaticType, EntityType, IRepository, RuleGroup } from '@aiao/rxdb';
+import { EntityStaticType, EntityType, IRepository, RuleGroup } from '@aiao/rx';
 
 /**
  * 树结构查询配置

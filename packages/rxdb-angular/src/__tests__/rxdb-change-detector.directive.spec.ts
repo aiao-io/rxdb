@@ -1,4 +1,4 @@
-import * as RxDBCore from '@aiao/rxdb';
+import * as RxDBCore from '@aiao/rx';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,

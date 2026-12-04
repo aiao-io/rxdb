@@ -1,4 +1,4 @@
-import { PropertyType, type EntityMetadata } from '@aiao/rxdb';
+import { PropertyType, type EntityMetadata } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 
 /**

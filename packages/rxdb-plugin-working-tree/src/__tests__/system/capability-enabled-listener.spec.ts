@@ -2,7 +2,7 @@
  * @fileoverview 红测试：跨连接的能力启用通知（顺延 1 / D-1，FR-037）的**插件这一半**。
  *
  * @remarks
- * 网关那一半在 `@aiao/rxdb` 的 `__tests__/gateway/capability-propagation.spec.ts`：它只负责
+ * 网关那一半在 `@aiao/rx` 的 `__tests__/gateway/capability-propagation.spec.ts`：它只负责
  * 把「某个能力刚被启用」送到同源的其他连接。送到之后**装钩子**是本包的事——核心读不到
  * `CommitCapabilityState`，也不知道该装什么运行时。
  *
@@ -27,7 +27,7 @@
  *    会有两个监听器，各自指着自己那一代的适配器。
  */
 
-import { CapabilityEnabledEvent, RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rxdb';
+import { CapabilityEnabledEvent, RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WORKING_TREE_CAPABILITY } from '../../capability-identity.js';
 import { rxDBPluginWorkingTree } from '../../plugin.js';

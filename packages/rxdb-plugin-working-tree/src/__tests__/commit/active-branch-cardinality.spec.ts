@@ -37,7 +37,7 @@ import {
   assertSingleActiveBranch,
   getEntityMetadata,
   resolveSingleActiveBranch
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { COMMIT_ERROR_CODES, CommitErrorCode, isCommitErrorCode } from '../../commit/commit-error-codes.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';

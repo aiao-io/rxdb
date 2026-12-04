@@ -1,4 +1,4 @@
-import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rxdb';
+import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { REPLAY_ENTITIES, ReplayEventRecord, ReplaySessionRecord } from './entities.js';
 import { RxDBReplayError } from './errors.js';

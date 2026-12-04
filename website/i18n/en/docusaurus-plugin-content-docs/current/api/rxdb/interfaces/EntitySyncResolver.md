@@ -1,6 +1,6 @@
 # EntitySyncResolver
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L30)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
 
 The **single** resolution entry point for an entity's effective sync configuration.
 
@@ -18,7 +18,7 @@ Each RxDB instance holds its own copy ([RxDB.entitySync](../classes/RxDB.md#enti
 readonly databaseSync: SyncOptions | undefined;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L32)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
 
 The database-level default `sync` (`rxdb.config.sync`)
 
@@ -30,7 +30,7 @@ The database-level default `sync` (`rxdb.config.sync`)
 resolve(target): SyncOptions | undefined;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L45)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
 
 Resolves the effective sync configuration of the target entity.
 
@@ -58,7 +58,7 @@ Returns the selected configuration as-is, without the inheritance special case o
 resolveType(target): RepositorySyncType;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L57)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
 
 Resolves the effective sync type of the target entity.
 

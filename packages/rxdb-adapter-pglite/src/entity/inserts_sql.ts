@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType, IEntity, IQueryContext, RxDBEntityId, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, IEntity, IQueryContext, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
 import {
   type EncryptionContext,
   getSqlValue,

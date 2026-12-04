@@ -1,4 +1,4 @@
-import { WorktreeTableSet } from '@aiao/rxdb';
+import { WorktreeTableSet } from '@aiao/rx';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive, shallowRef } from 'vue';

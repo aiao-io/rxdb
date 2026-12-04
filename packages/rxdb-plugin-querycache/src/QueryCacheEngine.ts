@@ -42,7 +42,7 @@ import {
   type QueryCacheRemoteAdapter,
   type RuleGroup,
   type SyncStats
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { concat, defer, EMPTY, finalize, forkJoin, Observable, of, throwError } from 'rxjs';
 import { catchError, filter, map, shareReplay, switchMap } from 'rxjs/operators';
 import { queryCacheFingerprint } from './query-cache-sync-memo.js';

@@ -34,7 +34,7 @@ describe('RCG-004 输出目录里的软链不得被跟随', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase } from '@aiao/rxdb';
+        import { Entity, EntityBase } from '@aiao/rx';
         @Entity({ name: 'Widget', properties: [] })
         class Widget extends EntityBase {}
       `,

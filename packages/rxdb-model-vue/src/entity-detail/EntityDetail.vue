@@ -14,7 +14,7 @@ import { useModelI18n } from '../i18n';
  * 对话框关闭经注入的 {@link ENTITY_DIALOG_CONTEXT}（CDK `DialogRef` 的包内替代）：
  * 无对话框语境时组件以独立表单形态运行，不主动关闭任何宿主。
  */
-import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
 import type {
   DetailTableTab,
   EntityFormData,

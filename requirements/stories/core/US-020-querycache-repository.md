@@ -53,7 +53,7 @@ QueryCache 接线独立有价值：supabase 声明了 QueryCache ducks（[US-203
 
 ### 病灶 1：配置了也不会生效
 
-[sync-options.interface.ts](../../../packages/rxdb/src/entity/sync-options.interface.ts) 的 `SyncType.QueryCache` 的接线前注释：
+[sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts) 的 `SyncType.QueryCache` 的接线前注释：
 
 > 统一 Repository 尚未接入 `QueryCacheRepository`，配置该模式当前不会生效。
 
@@ -65,7 +65,7 @@ QueryCache 接线独立有价值：supabase 声明了 QueryCache ducks（[US-203
 
 ### 病灶 2：写入落到本地 changelog
 
-[selectPrimaryAdapterKind](../../../packages/rxdb/src/entity/primary-adapter.ts) 是写入侧**唯一**判定点：
+[selectPrimaryAdapterKind](../../../packages/rx/src/entity/primary-adapter.ts) 是写入侧**唯一**判定点：
 
 ```ts
 export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): PrimaryAdapterKind {
@@ -73,13 +73,13 @@ export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): Primary
 }
 ```
 
-`'remote'` 仅当只配了 remote；其余一律 `'local'`。接线前 QueryCache 配了两端，`Repository.primary$` 因此走 `local$`；现在 [Repository.ts](../../../packages/rxdb/src/repository/Repository.ts) 在 `selectPrimaryAdapterKind` 之前按 `sync.type === QueryCache` 先分流。
+`'remote'` 仅当只配了 remote；其余一律 `'local'`。接线前 QueryCache 配了两端，`Repository.primary$` 因此走 `local$`；现在 [Repository.ts](../../../packages/rx/src/repository/Repository.ts) 在 `selectPrimaryAdapterKind` 之前按 `sync.type === QueryCache` 先分流。
 
 `EntityManager.mutations()` 共用这个选择器。接线前配置 QueryCache 的 `save` / `find` 打到统一 `Repository`，写入进 **local changelog**；引擎里的 `create` / `update` / `delete` 已经是 remote-then-local，生产却走不到。
 
 ### 病灶 3：EntityManager 只认识两种 Repository
 
-构造函数只 `.repository('Repository')` / `.repository('TreeRepository')`。[`#get_entity_repository`](../../../packages/rxdb/src/entity/entity-manager.ts) 按 `metadata.repository` 取 `config.class` 实例化，**从不**看 `sync.type`。`notifyExternalUpdate` 注释里的「QueryCache 更新」是事件路径，不是接线。
+构造函数只 `.repository('Repository')` / `.repository('TreeRepository')`。[`#get_entity_repository`](../../../packages/rx/src/entity/entity-manager.ts) 按 `metadata.repository` 取 `config.class` 实例化，**从不**看 `sync.type`。`notifyExternalUpdate` 注释里的「QueryCache 更新」是事件路径，不是接线。
 
 ### 病灶 4：类本身的降级从未被生产验证
 
@@ -87,13 +87,13 @@ export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): Primary
 
 **4a. 编译期已保证、不需要运行时 fail-fast 的**：
 
-| duck                | 声明位置                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `fetchMetadata`     | `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rxdb/src/rxdb-adapter.ts)） |
-| `findByIds`（远程） | `RxDBAdapterRemoteBase` 的 `abstract`                                                                  |
-| `getMetadataByIds`  | `RxDBAdapterLocalBase` 的 `abstract`                                                                   |
-| `upsertMany`        | `RxDBAdapterLocalBase` 的 `abstract`                                                                   |
-| `deleteByIds`       | `RxDBAdapterLocalBase` 的 `abstract`                                                                   |
+| duck                | 声明位置                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `fetchMetadata`     | `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rx/src/rxdb-adapter.ts)） |
+| `findByIds`（远程） | `RxDBAdapterRemoteBase` 的 `abstract`                                                                |
+| `getMetadataByIds`  | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
+| `upsertMany`        | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
+| `deleteByIds`       | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
 
 继承 base 的适配器**不可能缺**这五个。真正需要 fail-fast 的只有一种情况：不继承 base 的自定义适配器对象（见 AC#7）。
 
@@ -113,7 +113,7 @@ export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): Primary
 
 ### 病灶 5：`QueryCacheEngine` 与统一 Repository 存在三处接口断层
 
-这是原文完全没写、但阶段 A 一动手就会撞上的部分。`getRepository(E)` 返回 `Repository<T>`，其公开面由 [repository.interface.ts](../../../packages/rxdb/src/repository/repository.interface.ts) 的 `IRepository` 与 `Repository._STATIC_METHODS` 定死：
+这是原文完全没写、但阶段 A 一动手就会撞上的部分。`getRepository(E)` 返回 `Repository<T>`，其公开面由 [repository.interface.ts](../../../packages/rx/src/repository/repository.interface.ts) 的 `IRepository` 与 `Repository._STATIC_METHODS` 定死：
 
 | 断层             | 统一 `Repository`                                                                                                         | `QueryCacheEngine`                                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -125,7 +125,7 @@ export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): Primary
 
 ### 病灶 6：适配器是流，不是实例
 
-`QueryCacheEngine` 的构造器直接收两个具体适配器对象。而 `rxdb.localAdapter$` / `remoteAdapter$` 是**可重连的流**，[Repository.ts 构造函数注释](../../../packages/rxdb/src/repository/Repository.ts)专门讲过这个坑：
+`QueryCacheEngine` 的构造器直接收两个具体适配器对象。而 `rxdb.localAdapter$` / `remoteAdapter$` 是**可重连的流**，[Repository.ts 构造函数注释](../../../packages/rx/src/repository/Repository.ts)专门讲过这个坑：
 
 > 带引用计数的缓存：订阅归零即释放，否则这层缓存会把 `rxdb.localAdapter$` 的引用计数永久钉在 1 以上，使上游的适配器缓存永远不会释放 —— 断连重连后仓储仍打向已断开的旧适配器。
 
@@ -187,10 +187,10 @@ QueryCache 的 `find` 是 `fetchMetadata → diff → findByIds → upsertMany`�
 
 因此：
 
-| 原调用                                                        | 改为                                                                                                                                                                                                    |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `#getLocalCache(where)` = `findAll` + JS `isEntityMatchWhere` | `localRepo.find({ where })` —— SQL 过滤，不再全表进内存                                                                                                                                                 |
-| `#getLocalDataByIds(ids)` = `findByIds` 或 `of([])`           | `localRepo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: ids }] } })`（`in` 已在 [query.interface.ts](../../../packages/rxdb/src/repository/query.interface.ts) 里） |
+| 原调用                                                        | 改为                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#getLocalCache(where)` = `findAll` + JS `isEntityMatchWhere` | `localRepo.find({ where })` —— SQL 过滤，不再全表进内存                                                                                                                                               |
+| `#getLocalDataByIds(ids)` = `findByIds` 或 `of([])`           | `localRepo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: ids }] } })`（`in` 已在 [query.interface.ts](../../../packages/rx/src/repository/query.interface.ts) 里） |
 
 一次改动同时消掉四个问题：缺 `findByIds` 的空结果（AC#14）、SWR 的全量进内存（AC#15）、返回裸数据而非实体实例（AC#21）、以及 D4 里本来要为这两个 duck 写的运行时兜底。
 
@@ -230,7 +230,7 @@ QueryCache 的 `find` 是 `fetchMetadata → diff → findByIds → upsertMany`�
 
 ### D11 — 错误类型在本故事冻结，US-212 直接引用
 
-「可判别错误」不能停在形容词上：US-212 阶段 A 与本故事**并行开发**，两边各造一套就白做。本故事负责首次定义，全部落在 [RxDBError.ts](../../../packages/rxdb/src/RxDBError.ts)（沿用既有约定：`extends RxDBError` + 设 `name` + `setPrototypeOf`，本仓库不用 `code` 字段区分错误，除下表第三条另有出处）：
+「可判别错误」不能停在形容词上：US-212 阶段 A 与本故事**并行开发**，两边各造一套就白做。本故事负责首次定义，全部落在 [RxDBError.ts](../../../packages/rx/src/RxDBError.ts)（沿用既有约定：`extends RxDBError` + 设 `name` + `setPrototypeOf`，本仓库不用 `code` 字段区分错误，除下表第三条另有出处）：
 
 | 错误                                                                   | 触发                                               | 判别字段                                                                                                                                                                   | 相关 AC     |
 | ---------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -350,29 +350,29 @@ QueryCache 的拉取落地走 `local.upsertMany`，那是**绕开仓储的裸 SQ
 
 ## 技术笔记
 
-- `SyncType` 本体在 [sync-options.interface.ts](../../../packages/rxdb/src/entity/sync-options.interface.ts)，不要到 `metadata-options.interface.ts` 里找。后者只 re-export。
+- `SyncType` 本体在 [sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts)，不要到 `metadata-options.interface.ts` 里找。后者只 re-export。
 - `selectPrimaryAdapterKind` 的文件头写明它是「这个实体的写入该落到哪一侧」的**唯一**判定点。QueryCache 的「写」不是选 local 或 remote 一侧 `mutations()`，是 `QueryCacheEngine` 的 remote-then-local。不要为了省事在 kind 枚举上加第三种 `'cache'`——适配器模型仍是两个独立注册适配器 + `SyncType`。
-- 五个必需 duck 已是 `RxDBAdapterLocalBase` / `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rxdb/src/rxdb-adapter.ts)）。**先确认这一点再写能力检查**，否则会为编译期已保证的分支写永不执行的兜底，并把覆盖率拖下去。
+- 五个必需 duck 已是 `RxDBAdapterLocalBase` / `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rx/src/rxdb-adapter.ts)）。**先确认这一点再写能力检查**，否则会为编译期已保证的分支写永不执行的兜底，并把覆盖率拖下去。
 - 本地 `findByIds` / `findAll` 不在任何 base 上，只是 `QueryCacheLocalAdapter` 的 optional duck —— 这正是病灶 4b 的两条根因，按 D8 用 `IRepository` 替掉。
 - 401 vs 网络的分类在 Repository 层做，但必须落成 D11 表里的稳定类型，供 US-212 的 HTTP 适配器对齐。不要在 QueryCache 里 `catch (e)` 后猜。
 - 空远程 metadata 清孤儿时，删除范围是**本次查询匹配到的本地投影**，不是整张表 drop。where 下推之后，本地多出来、远端 metadata 没有的 id 才是 orphan。
-- 覆盖率：核心包 `@aiao/rxdb` ≥ 90%。生产路径测试必须经 EntityManager，否则阶段 A 可以在类测试全绿的情况下继续空操作。
+- 覆盖率：核心包 `@aiao/rx` ≥ 90%。生产路径测试必须经 EntityManager，否则阶段 A 可以在类测试全绿的情况下继续空操作。
 
 ## 实现文件
 
-| 文件                                                                                                                                                                                             | 阶段 | 说明                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | -------------------------------------------------------------------------------------------------------- |
-| [packages/rxdb/src/repository/Repository.ts](../../../packages/rxdb/src/repository/Repository.ts)                                                                                                | A    | 委托层：`sync.type === QueryCache` 时把 find / 写路径改道，保持 `IRepository` 形状（D9、D10）            |
-| [packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts](../../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts)                                                                      | A+B  | A 被生产实例化 + 本地读改走 `IRepository`（D8）；B 修 orphan / 指纹 / SWR / 错误分类                     |
-| [packages/rxdb/src/entity/primary-adapter.ts](../../../packages/rxdb/src/entity/primary-adapter.ts)                                                                                              | A    | 写侧判定不得把 QueryCache 继续送进 local changelog；不发明第三 kind                                      |
-| [packages/rxdb/src/entity/entity-manager.ts](../../../packages/rxdb/src/entity/entity-manager.ts)                                                                                                | A    | mutations 入口预检（AC#6）；顺手修 `save()` 过时注释                                                     |
-| [packages/rxdb/src/entity/metadata-validate.ts](../../../packages/rxdb/src/entity/metadata-validate.ts)                                                                                          | A    | 配置期 fail-fast（AC#8、D12）：给 `validateEntityMetadataSet` 加规则，经 `formatMetadataViolations` 报错 |
-| [packages/rxdb/src/RxDBError.ts](../../../packages/rxdb/src/RxDBError.ts)                                                                                                                        | A    | D11 的错误类型；进 `requirements/api-baseline/rxdb.json`                                                 |
-| [packages/rxdb/src/entity/sync-options.interface.ts](../../../packages/rxdb/src/entity/sync-options.interface.ts)                                                                                | B    | 去掉「配置该模式当前不会生效」                                                                           |
-| [packages/rxdb-plugin-querycache/src/**tests**/](../../../packages/rxdb-plugin-querycache/src/__tests__/) 与 [packages/rxdb/src/**tests**/entity/](../../../packages/rxdb/src/__tests__/entity/) | A+B  | 生产路径 + 缓存质量（读引擎的测试随插件）；保留直接 `new` 的单元测试作为类级回归                         |
-| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md) 与 [adapters/supabase.md](../../../website/docs/adapters/supabase.md)                                          | B    | AC#19；`website/docs/api/**` 是 typedoc 产物，不手改                                                     |
-| [packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)                                                        | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
-| [packages/rxdb-adapter-sqlite-wasm/src/**tests**/querycache-identity.spec.ts](../../../packages/rxdb-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts)                              | B    | AC#21：本地接真实 sqlite-wasm、只把远端换成内存替身，identity cache 语义因此可证伪                       |
+| 文件                                                                                                                                                                                         | 阶段 | 说明                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------- |
+| [packages/rx/src/repository/Repository.ts](../../../packages/rx/src/repository/Repository.ts)                                                                                                | A    | 委托层：`sync.type === QueryCache` 时把 find / 写路径改道，保持 `IRepository` 形状（D9、D10）            |
+| [packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts](../../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts)                                                                  | A+B  | A 被生产实例化 + 本地读改走 `IRepository`（D8）；B 修 orphan / 指纹 / SWR / 错误分类                     |
+| [packages/rx/src/entity/primary-adapter.ts](../../../packages/rx/src/entity/primary-adapter.ts)                                                                                              | A    | 写侧判定不得把 QueryCache 继续送进 local changelog；不发明第三 kind                                      |
+| [packages/rx/src/entity/entity-manager.ts](../../../packages/rx/src/entity/entity-manager.ts)                                                                                                | A    | mutations 入口预检（AC#6）；顺手修 `save()` 过时注释                                                     |
+| [packages/rx/src/entity/metadata-validate.ts](../../../packages/rx/src/entity/metadata-validate.ts)                                                                                          | A    | 配置期 fail-fast（AC#8、D12）：给 `validateEntityMetadataSet` 加规则，经 `formatMetadataViolations` 报错 |
+| [packages/rx/src/RxDBError.ts](../../../packages/rx/src/RxDBError.ts)                                                                                                                        | A    | D11 的错误类型；进 `requirements/api-baseline/rxdb.json`                                                 |
+| [packages/rx/src/entity/sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts)                                                                                | B    | 去掉「配置该模式当前不会生效」                                                                           |
+| [packages/rxdb-plugin-querycache/src/**tests**/](../../../packages/rxdb-plugin-querycache/src/__tests__/) 与 [packages/rx/src/**tests**/entity/](../../../packages/rx/src/__tests__/entity/) | A+B  | 生产路径 + 缓存质量（读引擎的测试随插件）；保留直接 `new` 的单元测试作为类级回归                         |
+| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md) 与 [adapters/supabase.md](../../../website/docs/adapters/supabase.md)                                      | B    | AC#19；`website/docs/api/**` 是 typedoc 产物，不手改                                                     |
+| [packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)                                                    | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
+| [packages/rxdb-adapter-sqlite-wasm/src/**tests**/querycache-identity.spec.ts](../../../packages/rxdb-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts)                          | B    | AC#21：本地接真实 sqlite-wasm、只把远端换成内存替身，identity cache 语义因此可证伪                       |
 
 ## References
 

@@ -1,4 +1,4 @@
-import { type FindByCursorOptions, RxDB, SyncType } from '@aiao/rxdb';
+import { type FindByCursorOptions, RxDB, SyncType } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

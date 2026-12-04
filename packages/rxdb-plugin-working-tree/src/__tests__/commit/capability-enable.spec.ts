@@ -29,7 +29,7 @@
  *    严格相等是唯一诚实的答案。
  */
 
-import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rxdb';
+import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
 import {
   getEntityMetadata,
   RxDB,
@@ -37,7 +37,7 @@ import {
   SyncType,
   UnsupportedRxDBSystemVersionError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   COMMIT_CAPABILITY_STATE_ID,

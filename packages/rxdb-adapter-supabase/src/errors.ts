@@ -2,7 +2,7 @@
  * @fileoverview Supabase Adapter 错误类型定义
  */
 
-import type { PropertyType } from '@aiao/rxdb';
+import type { PropertyType } from '@aiao/rx';
 
 /**
  * Supabase 同步错误基类

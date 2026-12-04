@@ -6,7 +6,7 @@
  * 旧实现从第一行取 `Object.keys` 直接拼列名，propertyMap / namespace /
  * 加密 / 类型转换全部绕过 —— 本文件逐条锁定正确契约。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

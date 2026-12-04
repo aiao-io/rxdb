@@ -110,7 +110,7 @@ Transport and logical database name
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterTauri, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 
 #### Inherited from
 
@@ -138,7 +138,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:347
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 
 #### Inherited from
 
@@ -212,7 +212,7 @@ Defined in: packages/rxdb-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:40
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:411
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:411
 
 The set of business tables this instance is mounted on (US-314 in-database shadow tables).
 
@@ -244,7 +244,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:379
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:379
 
 **`Internal`**
 
@@ -269,7 +269,7 @@ The capture runtime; always `undefined` on databases without commit capability e
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:402
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:402
 
 **`Internal`**
 
@@ -559,7 +559,7 @@ Defined in: packages/rxdb-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:25
 canDropStorage?(): boolean;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:691
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:691
 
 Whether [dropStorage](../../rxdb/classes/RxDBAdapterLocalBase.md#dropstorage) can delete this database under the current configuration (asked once before a read-only checkout builds its snapshot database, US-313).
 
@@ -951,7 +951,7 @@ error.
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:681
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:681
 
 Permanently deletes this adapter's persistent storage for this database (a read-only checkout reclaiming its snapshot database, US-313).
 
@@ -1269,7 +1269,7 @@ Determines whether a stored value is already in encrypted at-rest form (FR-038).
 There is only one authoritative judge, `isEnvelope` from `@aiao/rxdb-adapter-encrypted` — this method
 is a one-line forward from the core's optional slot
 ([RxDBAdapterLocalBase.isEncryptedAtRest](../../rxdb/classes/RxDBAdapterLocalBase.md#isencryptedatrest)) to it; no second shape is
-recognized here. `@aiao/rxdb` cannot depend on the encryption package (the dependency direction is
+recognized here. `@aiao/rx` cannot depend on the encryption package (the dependency direction is
 reversed), so this line can only live on the adapter side.
 
 #### Inherited from
@@ -1647,7 +1647,7 @@ always goes through [bootstrapTransaction](../../rxdb-adapter-wa-sqlite/interfac
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:611
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:611
 
 Idempotently converges entity indexes after user migrations and missing-table back-fill.
 
@@ -1757,7 +1757,7 @@ The deleted entities
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:352
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Type Parameters
 
@@ -1965,7 +1965,7 @@ Defined in: packages/rxdb-adapter-sqlite-core/dist/RxDBAdapterSqliteBase.d.ts:31
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:793
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:793
 
 Commits or rolls back the public repositories' entity state; must be called before returning the transaction queue.
 
@@ -1992,7 +1992,7 @@ Commits or rolls back the public repositories' entity state; must be called befo
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:429
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:429
 
 **`Internal`**
 
@@ -2181,7 +2181,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:795
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:795
 
 Wraps a public repository's whole operation in a transaction; not called when the executor creates repositories.
 

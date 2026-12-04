@@ -1,4 +1,4 @@
-import type { QueryCacheEntityMetadata } from '@aiao/rxdb';
+import type { QueryCacheEntityMetadata } from '@aiao/rx';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ALL, createReviewQueryCache, OLD_ROW } from './fixtures/review-querycache-harness.js';

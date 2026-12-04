@@ -15,7 +15,7 @@ import {
   RxDB,
   SyncType,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { resolvePGliteInitOptions } from '../../PGliteClient.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { resolvePGliteBackupStorage } from '../../backup/pglite-backup-compat.js';

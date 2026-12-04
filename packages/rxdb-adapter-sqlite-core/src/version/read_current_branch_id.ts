@@ -1,4 +1,4 @@
-import { getEntityMetadata, MAIN_BRANCH_ID, RxDBBranch, WorktreeTableSet, type EntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata, MAIN_BRANCH_ID, RxDBBranch, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';

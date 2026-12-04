@@ -9,7 +9,7 @@
  * 实体换成不依赖 RxDB 初始化的替身（真实实体构造需要全局 RxDB）；
  * 替身只记录「被赋了哪些字段」，所以 `'sortOrder' in menu` 能抓到任何对排序键的赋值。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { BehaviorSubject, of, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -60,8 +60,8 @@ const registry = vi.hoisted(() => ({
   getEntityMutations: vi.fn()
 }));
 
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   getEntityMutations: registry.getEntityMutations,
   // 替身没有实体状态：失败时退回 parentId 后按剩余差异重算 modified，这里给一份空差异
   getEntityStatus: () => ({ patch: {}, modified: false })

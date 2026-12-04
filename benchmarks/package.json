@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@aiao/orbit": "workspace:*",
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-pglite": "workspace:*",
     "@aiao/rxdb-adapter-sqlite": "workspace:*",
     "@aiao/rxdb-adapter-sqlite-wasm": "workspace:*",

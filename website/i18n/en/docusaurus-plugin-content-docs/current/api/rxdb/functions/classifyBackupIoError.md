@@ -4,7 +4,7 @@
 function classifyBackupIoError(error, message): RxDBBackupError;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L103)
+Defined in: [packages/rx/src/backup/backup-archive.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L103)
 
 Maps raw exceptions thrown by streams / storage onto a stable classification; already-classified errors are returned as-is.
 

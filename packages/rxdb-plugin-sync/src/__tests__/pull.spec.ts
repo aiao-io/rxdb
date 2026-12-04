@@ -1,4 +1,4 @@
-import { type PullResult, RxDB, RxDBError, RxDBPartialSyncError, SyncCompleteEvent, SyncErrorEvent } from '@aiao/rxdb';
+import { type PullResult, RxDB, RxDBError, RxDBPartialSyncError, SyncCompleteEvent, SyncErrorEvent } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { pull } from '../pull.js';
 import { SyncManager } from '../SyncManager.js';

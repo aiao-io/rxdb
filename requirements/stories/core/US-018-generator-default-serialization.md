@@ -62,10 +62,10 @@ return renderMetadataValue(plainMetadata, 0, 'metadata');
 ### G1 — 序列化源固定为「实体自身声明的三个数组」，不得改用 `propertyMap`
 
 `transitionMetadata()` 的输入是 `omit(metadata, ['propertyMap', 'relationMap', 'indexMap'])`，实际被遍历到的是
-`metadata.properties` / `computedProperties` / `relations`。[metadata-transition.ts](../../../packages/rxdb/src/entity/metadata-transition.ts)
+`metadata.properties` / `computedProperties` / `relations`。[metadata-transition.ts](../../../packages/rx/src/entity/metadata-transition.ts)
 的合并尾段（`metadata.properties = metadata.properties.map(...)` 一组）把这三个数组回填成**仅含本类自声明成员**的规范化克隆，继承自父类的属性不在其中——生成代码靠 `extends EntityBase` 补回。
 
-**这是本故事不炸全仓的唯一前提，必须显式锁住**：[entity-base.ts](../../../packages/rxdb/src/entity/entity-base.ts) 的
+**这是本故事不炸全仓的唯一前提，必须显式锁住**：[entity-base.ts](../../../packages/rx/src/entity/entity-base.ts) 的
 `ENTITY_BASE_METADATA_OPTIONS` 里 `id` / `createdAt` / `updatedAt` 全是函数 default（`() => uuid()` / `() => entityDefaultNow()`），每个实体都继承。若实现时把遍历源
 换成"更直觉"的 `propertyMap`（那才是全部属性的入口），G2 的函数工厂规则会让**每一个实体**生成失败。
 
@@ -102,8 +102,8 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 ### G3 — 关系的 `default` 走同一张表
 
 1:1 / m:1 关系可以声明 `default?: RxDBEntityId | (() => RxDBEntityId)`
-（[relation-types.interface.ts:296](../../../packages/rxdb/src/entity/relation-types.interface.ts#L296) /
-[L386](../../../packages/rxdb/src/entity/relation-types.interface.ts#L386)）。G2 的规则**逐条适用于 `relations` 数组**，
+（[relation-types.interface.ts:296](../../../packages/rx/src/entity/relation-types.interface.ts#L296) /
+[L386](../../../packages/rx/src/entity/relation-types.interface.ts#L386)）。G2 的规则**逐条适用于 `relations` 数组**，
 不是只管属性：关系上的函数 default 同样抛 `unsupportedDefaultFactory`。错误 message 用关系名作为字段名。
 
 ### G4 — 拆掉 JSON 往返，改运行时类型分派
@@ -141,7 +141,7 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 
 #### G4.3 — `enumerable: false` 的保护不来自 `JSON.stringify`
 
-[`transitionMetadata()`](../../../packages/rxdb/src/entity/metadata-transition.ts)（core 侧）在尾段的
+[`transitionMetadata()`](../../../packages/rx/src/entity/metadata-transition.ts)（core 侧）在尾段的
 `setSafeObjectKey*` 调用里一共挂了 **12 个 `enumerable: false` 的派生成员**：
 
 | 定义方式                                 | 个数 | 成员                                                                                                                                      |
@@ -152,8 +152,8 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 真正把它们挡在外面的是 **`omit()` 里的对象展开**
 （[`omit()`](../../../packages/utils/src/object/omit.ts) 里的 `{ ...obj }` 只拷自有可枚举属性）
 与 `renderMetadataValue` 里的 `Object.entries`，**不是** `JSON.stringify`
-（`enumerable: false` 由 [`setSafeObjectKey()`](../../../packages/rxdb/src/entity/entity.utils.ts) 与
-[`setSafeObjectKeyLazyInitOnce()`](../../../packages/rxdb/src/entity/entity.utils.ts) 写死）。三条推论：
+（`enumerable: false` 由 [`setSafeObjectKey()`](../../../packages/rx/src/entity/entity.utils.ts) 与
+[`setSafeObjectKeyLazyInitOnce()`](../../../packages/rx/src/entity/entity.utils.ts) 写死）。三条推论：
 
 - `omit(metadata, ['propertyMap', 'relationMap', 'indexMap'])` 的键名清单是**空操作**——展开已经把它们连同另外九个一起排除了。
   重写时既不要把它当成载重结构保留，也不要"顺手补全"成 12 个键名；它要么删掉，要么留下并注明是冗余。
@@ -218,8 +218,8 @@ AC#10 记 ⚠️：回归与 G5 迁移表（[generator-default.md](../../../webs
 
 ## 技术笔记
 
-- **仓库里有两个同名的 `transitionMetadata`，本故事只动后者**：`@aiao/rxdb` 的
-  [entity/metadata-transition.ts](../../../packages/rxdb/src/entity/metadata-transition.ts) 把 `EntityMetadataOptions`
+- **仓库里有两个同名的 `transitionMetadata`，本故事只动后者**：`@aiao/rx` 的
+  [entity/metadata-transition.ts](../../../packages/rx/src/entity/metadata-transition.ts) 把 `EntityMetadataOptions`
   合并成 `EntityMetadata`（装饰器求值时跑）；`rxdb-client-generator` 的
   [core/RxDBClientGenerator.utils.ts](../../../packages/rxdb-client-generator/src/core/RxDBClientGenerator.utils.ts)
   把 `EntityMetadata` 序列化成**字符串**回填 `Entity(...)`。两者已经在同一个文件里碰面：

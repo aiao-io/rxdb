@@ -5,7 +5,7 @@
  * @module rxdb-plugin-graph/graph-edge-entity-factory
  */
 
-import { Entity, EntityBase, EntityMetadata } from '@aiao/rxdb';
+import { Entity, EntityBase, EntityMetadata } from '@aiao/rx';
 import generate_graph_edge_entity from './graph_edge_entity.js';
 
 export const graphEdgeEntityFactory = (metadata: EntityMetadata) => {

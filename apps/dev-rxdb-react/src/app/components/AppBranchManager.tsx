@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { useWorktrees } from '@aiao/rxdb-plugin-working-tree-react';
 import { useFindAll, useRxDB } from '@aiao/rxdb-react';
 import { GitBranch, Plus } from 'lucide-react';

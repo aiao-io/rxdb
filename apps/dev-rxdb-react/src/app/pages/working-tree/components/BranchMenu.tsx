@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import clsx from 'clsx';
 import { Check, ChevronDown, ChevronRight, GitBranch, GitMerge, MoreVertical, Plus, Search } from 'lucide-react';

@@ -1,5 +1,5 @@
-import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalRemovedEventData } from '@aiao/rxdb';
-import { collectEmissions, createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rxdb/testing';
+import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalRemovedEventData } from '@aiao/rx';
+import { collectEmissions, createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { merge_remove as query_merge_remove_cache_impl } from '../../query/merge_remove.js';

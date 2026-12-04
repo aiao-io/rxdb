@@ -1,4 +1,4 @@
-import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rxdb';
+import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { createClient } from '@supabase/supabase-js';
 import { afterAll, describe, expect, it } from 'vitest';

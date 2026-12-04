@@ -24,7 +24,7 @@
  * `working-tree-patch-codec.ts` 与 `cold-replay.ts` 的事。
  */
 
-import { RxDBError, type TransactionExecutor } from '@aiao/rxdb';
+import { RxDBError, type TransactionExecutor } from '@aiao/rx';
 import { readWorkingTreeStateRow } from './capture-runtime.js';
 import { WorkingTreeEntry } from './working-tree-entry.entity.js';
 import type { WriteEntryOrigin } from './write-entry-matrix.js';

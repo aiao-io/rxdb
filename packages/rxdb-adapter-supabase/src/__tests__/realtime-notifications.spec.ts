@@ -7,7 +7,7 @@
  * 这里走真实 websocket 验证三件事：已登录的订阅者收到的通知不带行内容；anon 订阅被拒；
  * 适配器订阅之后，另一台设备推送当前分支的变更，本端可拉取计数增加，拉取后数据一致。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

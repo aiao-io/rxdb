@@ -1,6 +1,6 @@
 # 跨 realm writer lease 移除
 
-`@aiao/rxdb` 0.0.25 公开导出的一组 writer lease / upgrade guard API 已从 core 删除，**没有替代品**。**这是破坏性变更**：直接引用这些符号的代码会在编译期报错。
+`@aiao/rx` 0.0.25 公开导出的一组 writer lease / upgrade guard API 已从 core 删除，**没有替代品**。**这是破坏性变更**：直接引用这些符号的代码会在编译期报错。
 
 只经 `RxDB.connect()` 正常使用、从未直接 import 这些符号的应用不受影响，升级即可——lease 本来就由 core 在连接期内部启动，应用侧没有需要调用的入口。
 
@@ -20,7 +20,7 @@ lease 想在运行时挡住「先连上、又长时间挂起、之后才恢复�
 | 错误 | `RxDBWriterLeaseError`                                                                                                                                                                             |
 
 ```diff
--import { RxDBWriterLeaseError } from '@aiao/rxdb';
+-import { RxDBWriterLeaseError } from '@aiao/rx';
 -
 -try {
 -  await rxdb.connect('pglite');

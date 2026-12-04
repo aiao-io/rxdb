@@ -43,7 +43,7 @@
 import { describe, expect, it } from 'vitest';
 // 本包的测试跑在 chromium 里，没有 node:fs。要拿 epic-006 的**原文**做逐行核对，唯一的办法是
 // Vite 的 `?raw`——比对的是仓库里那份需求，而不是「我记得它写了 11 行」。
-import { WRITE_ENTRANCES } from '@aiao/rxdb';
+import { WRITE_ENTRANCES } from '@aiao/rx';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- requirements/ 不是 Nx 项目，是这条判定的需求原文，越过包边界读的正是它
 import EPIC_MARKDOWN from '../../../../../requirements/epics/epic-006-working-tree-commits.md?raw';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';

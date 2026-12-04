@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rxdb';
+import type { RxDBBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';

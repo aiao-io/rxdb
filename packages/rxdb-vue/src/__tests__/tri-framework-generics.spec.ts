@@ -10,7 +10,7 @@
  * - `packages/rxdb-angular/src/__tests__/tri-framework-generics.spec.ts`
  * - `packages/rxdb-react/src/__tests__/tri-framework-generics.spec.ts`
  */
-import { ENTITY_STATIC_TYPES, type EntityStaticType } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, type EntityStaticType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { ComputedRef, Ref } from 'vue';
 import { useCountNeighbors, useGraphNeighbors, useGraphPaths } from '../hooks';

@@ -1,4 +1,4 @@
-import { type RxDB, type UUID } from '@aiao/rxdb';
+import { type RxDB, type UUID } from '@aiao/rx';
 
 import { Board } from './entities/board.entity.js';
 import { Column } from './entities/column.entity.js';

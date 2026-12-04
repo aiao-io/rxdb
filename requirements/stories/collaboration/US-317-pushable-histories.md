@@ -35,9 +35,9 @@ INVEST 检查清单:
    const repoRules = buildPushableRepositoryRules(host.rxdb.config.entities, host.rxdb.entitySync, repoSyncs);
    ```
 
-   ——最后经 [`countRxDBChangeRecords`](../../../packages/rxdb/src/sync-contract/change-records.ts) 计数：不在事务里的变更各算一条，一个事务算一条。挂在可写检出位上时直接给 0（只有主检出位同步）。
+   ——最后经 [`countRxDBChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 计数：不在事务里的变更各算一条，一个事务算一条。挂在可写检出位上时直接给 0（只有主检出位同步）。
 
-2. 核心把这套口径当契约导出，注释写明它不能各算各的（[`index.ts`](../../../packages/rxdb/src/index.ts)）：
+2. 核心把这套口径当契约导出，注释写明它不能各算各的（[`index.ts`](../../../packages/rx/src/index.ts)）：
 
    ```ts
    // 待推数的计数口径：一个事务一条记录。历史插件的 `pushableCount$` 与同步插件的仓库状态共用，各数一套就会对不上。

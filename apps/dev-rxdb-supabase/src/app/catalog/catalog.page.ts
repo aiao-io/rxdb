@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, viewChild } from '@angular/core';

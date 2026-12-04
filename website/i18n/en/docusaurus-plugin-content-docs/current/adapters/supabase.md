@@ -14,7 +14,7 @@ database connection.
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
 ```
 
 ## Core concepts
@@ -62,7 +62,7 @@ sync of that `where`. Configuration and call surface: [Sync strategy · QueryCac
 ### Option 1: pass URL + key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
 
 const rxdb = new RxDB({

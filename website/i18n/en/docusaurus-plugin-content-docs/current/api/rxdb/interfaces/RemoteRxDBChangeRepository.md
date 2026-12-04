@@ -1,6 +1,6 @@
 # RemoteRxDBChangeRepository
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L66)
+Defined in: [packages/rx/src/system/types.remote.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L66)
 
 Remote repository interface for RxDBChange
 
@@ -17,7 +17,7 @@ Remote repository interface for RxDBChange
 readonly name: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L268)
+Defined in: [packages/rx/src/rxdb-adapter.ts:268](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L268)
 
 The adapter name, same value as the key used when registering with `RxDB.adapter()`; both error messages and `getAdapter()` recognize adapters by it
 
@@ -33,7 +33,7 @@ The adapter name, same value as the key used when registering with `RxDB.adapter
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L378)
+Defined in: [packages/rx/src/rxdb-adapter.ts:378](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L378)
 
 #### Inherited from
 
@@ -47,7 +47,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:378](https://github.com/aiao-io/r
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RemoteRxDBChangeRepository, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L377)
+Defined in: [packages/rx/src/rxdb-adapter.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L377)
 
 #### Inherited from
 
@@ -61,7 +61,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:377](https://github.com/aiao-io/r
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L380)
+Defined in: [packages/rx/src/rxdb-adapter.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L380)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:380](https://github.com/aiao-io/r
 abstract backendId(): Promise<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:958](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L958)
+Defined in: [packages/rx/src/rxdb-adapter.ts:958](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L958)
 
 Remote identity: an identifier generated when the remote database is created and changed after a rebuild
 
@@ -103,7 +103,7 @@ Both a remote rebuild and a change-log clear must produce a new value; do not su
 branchExists ? branchId : Promise<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1107)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1107)
 
 #### Parameters
 
@@ -127,7 +127,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:1107](https://github.com/aiao-io/
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L279)
+Defined in: [packages/rx/src/rxdb-adapter.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L279)
 
 Establishes the connection and brings the system tables up to the current watermark.
 
@@ -153,7 +153,7 @@ Table creation and system migration both happen here (see `isCurrentRxDBSystemVe
 count(options): Promise<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L81)
+Defined in: [packages/rx/src/system/types.remote.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L81)
 
 count query
 
@@ -177,7 +177,7 @@ Returns the number of query results
 create(entity): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L88)
+Defined in: [packages/rx/src/system/types.remote.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L88)
 
 Create an entity
 
@@ -201,7 +201,7 @@ Returns the created entity
 disconnect(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L288)
+Defined in: [packages/rx/src/rxdb-adapter.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L288)
 
 Disconnects and releases the underlying handle.
 
@@ -225,7 +225,7 @@ Unlike `RxDB.destroy()`, disconnecting is **reversible**: the same adapter insta
 abstract fetchMetadata(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1080](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1080)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1080](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1080)
 
 Fetches entity metadata for freshness comparison (QueryCache only)
 
@@ -282,7 +282,7 @@ A wrong classification does not error out — it just makes `find({ offlineFallb
 find(options): Promise<RxDBChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L72)
+Defined in: [packages/rx/src/system/types.remote.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L72)
 
 find query
 
@@ -306,7 +306,7 @@ Returns the array of query results
 abstract findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1103)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1103)
 
 Fetches full data in bulk by a list of IDs (QueryCache only)
 
@@ -362,7 +362,7 @@ abstract getChangeCount(
 }>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:993](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L993)
+Defined in: [packages/rx/src/rxdb-adapter.ts:993](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L993)
 
 Gets the remote change count (lightweight, downloads no data)
 
@@ -398,7 +398,7 @@ The change count and the latest changeId
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L382)
+Defined in: [packages/rx/src/rxdb-adapter.ts:382](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L382)
 
 Gets the repository instance of this entity **on this adapter**.
 
@@ -435,7 +435,7 @@ Returns the repository on the adapter axis (see [AdapterRepositoryConstructor](.
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L332)
+Defined in: [packages/rx/src/rxdb-adapter.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L332)
 
 Whether the table for this entity already exists in the database.
 
@@ -469,7 +469,7 @@ abstract mergeChanges(
 ): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1020](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1020)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1020](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1020)
 
 Applies compacted changes to the remote entity tables
 
@@ -510,7 +510,7 @@ When `changes` is provided, implementations must use the client ID and local cha
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L324)
+Defined in: [packages/rx/src/rxdb-adapter.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L324)
 
 Bulk-modifies entities (create/update/delete)
 
@@ -542,7 +542,7 @@ Bulk-modifies entities (create/update/delete)
 pullBranches?(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1109)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1109)
 
 #### Returns
 
@@ -566,7 +566,7 @@ abstract pullChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:974](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L974)
+Defined in: [packages/rx/src/rxdb-adapter.ts:974](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L974)
 
 Pulls change records from the remote
 
@@ -606,7 +606,7 @@ pullChangesBatch?(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1037](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1037)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1037](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1037)
 
 Pulls change records for multiple entities in bulk (a single HTTP request)
 
@@ -644,7 +644,7 @@ pushBranches ? branches : (
 );
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1105)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1105)
 
 #### Parameters
 
@@ -671,7 +671,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:1105](https://github.com/aiao-io/
 rawQuery?(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L346)
+Defined in: [packages/rx/src/rxdb-adapter.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L346)
 
 Executes a raw SQL query (scenarios that bypass the ORM, such as conditional UPDATEs)
 
@@ -704,7 +704,7 @@ Writes through here do not go through the entity Proxy, so they produce no entit
 remove(entity): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L106)
+Defined in: [packages/rx/src/system/types.remote.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L106)
 
 Delete an entity
 
@@ -728,7 +728,7 @@ Returns the deleted entity
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L319)
+Defined in: [packages/rx/src/rxdb-adapter.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L319)
 
 Bulk-deletes entities.
 
@@ -762,7 +762,7 @@ The deleted entities
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L384)
+Defined in: [packages/rx/src/rxdb-adapter.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L384)
 
 #### Type Parameters
 
@@ -793,7 +793,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:384](https://github.com/aiao-io/r
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L312)
+Defined in: [packages/rx/src/rxdb-adapter.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L312)
 
 Bulk-writes entities (inserts when absent, updates when present).
 
@@ -827,7 +827,7 @@ The entities after persistence; fields backfilled by the database, such as prima
 update(entity, patch): Promise<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.remote.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.remote.ts#L96)
+Defined in: [packages/rx/src/system/types.remote.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.remote.ts#L96)
 
 Update an entity
 
@@ -852,7 +852,7 @@ Returns the updated entity
 version(): Promise<string>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L296)
+Defined in: [packages/rx/src/rxdb-adapter.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L296)
 
 The version number of the underlying database engine (e.g. `3.45.0` for SQLite), used for diagnostics and capability checks.
 

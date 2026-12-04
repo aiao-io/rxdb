@@ -35,8 +35,8 @@ tags: [core, sync, broadcast]
 
 ## 实现文件
 
-- `packages/rxdb/src/gateway/` — TabsGateway 核心实现
+- `packages/rx/src/gateway/` — TabsGateway 核心实现
 
 ## 参考
 
-- 源码：[`isCrossTabEvent`](../../../packages/rxdb/src/rxdb-events.ts)
+- 源码：[`isCrossTabEvent`](../../../packages/rx/src/rxdb-events.ts)

@@ -3,8 +3,8 @@ import {
   type EntityLocalCreatedEvent,
   type SwitchVersionActions,
   WorktreeTableSet
-} from '@aiao/rxdb';
-// 只为把 `declare module '@aiao/rxdb'` 的 `versionManager` 声明带进本编译单元：
+} from '@aiao/rx';
+// 只为把 `declare module '@aiao/rx'` 的 `versionManager` 声明带进本编译单元：
 // 历史 / 撤销重做 / 分支自 US-025 阶段 C 起住在这个插件里，核心 `RxDB` 上没有这个成员。
 // 共享套件本身不 `use()` 它 —— 装插件是 `AdapterFactory` 的活（见 `testing.ts` 的契约）。
 //

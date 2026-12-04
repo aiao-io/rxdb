@@ -56,7 +56,7 @@ export default defineConfig(() => ({
       checks: { pluginTimings: false },
       // 不打进库里的外部依赖。
       external: [
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/rxdb-adapter-wa-sqlite',
         '@aiao/rxdb-client-generator',
@@ -82,13 +82,13 @@ export default defineConfig(() => ({
     }
   },
   optimizeDeps: {
-    // 排除包（@aiao/rxdb / @aiao/utils）的 CJS 深层依赖需显式预优化，
+    // 排除包（@aiao/rx / @aiao/utils）的 CJS 深层依赖需显式预优化，
     // 否则测试运行中途发现新依赖会触发 reload，打断测试文件的动态 import
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
       '@aiao/rxdb-test',
       '@aiao/rxdb-test/entities',
-      '@aiao/rxdb',
+      '@aiao/rx',
       '@aiao/utils',
       '@aiao/rxdb-adapter-wa-sqlite',
       'comlink',

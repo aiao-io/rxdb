@@ -50,7 +50,7 @@ INVEST 检查清单:
    另有复合外键 `user_id_card_owner_consistency_fkey`（`("idCardId", id)` → `id_card(id, "ownerId")`）。`User.idCardId` 可空、`IdCard.ownerId` 非空，所以存在合法的写入顺序：先写 User（`idCardId` 为空），再写 IdCard，最后补写 `User.idCardId`。
 
 4. 这个顺序没法由客户端自己拼出来（读代码得出，未实测）：
-   - 本地压缩 [`compactChanges`](../../../packages/rxdb/src/sync-contract/compact-changes.ts) 会把同一实体的 INSERT 与随后的 UPDATE 合成一条带外键值的 INSERT；
+   - 本地压缩 [`compactChanges`](../../../packages/rx/src/sync-contract/compact-changes.ts) 会把同一实体的 INSERT 与随后的 UPDATE 合成一条带外键值的 INSERT；
    - `rxdb_mutations` 的配对校验不接受没有日志的补写 UPDATE（RX002 `unpaired_write`），同一实体既 upsert 又 update 也不接受（RX002 `duplicate_write`）；
    - 补写如果复用已落库的源变更，会被幂等逻辑跳过，回执却报成功；
    - 推送按仓库各调一次 RPC，User 与 IdCard 不在同一个服务端事务里。
@@ -185,7 +185,7 @@ INVEST 检查清单:
 | A    | `packages/rxdb-plugin-sync/src/dependency-graph.ts`、`topological-sort.ts`                      | 强连通分量、断环边、按环为单元的拓扑排序               |
 | A    | `packages/rxdb-plugin-sync/src/push-cycle.ts`、`push-repository.ts`                             | 环内切批；环的相位调度与回执分发                       |
 | A    | `packages/rxdb-plugin-sync/src/foreign-key-cycle-error.ts`                                      | `RxDBForeignKeyCycleError`                             |
-| A    | `packages/rxdb/src/rxdb-adapter.ts`                                                             | `mergeChanges` 的 `options` 与能力标志                 |
+| A    | `packages/rx/src/rxdb-adapter.ts`                                                               | `mergeChanges` 的 `options` 与能力标志                 |
 | B    | `docker/sql/04-rxdb-utils-functions.sql`                                                        | `p_deferred_columns`、校验函数、三遍执行               |
 | B    | `docker/sql/production/rxdb-change-grants.sql`                                                  | 签名清单                                               |
 | B    | `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts`                                     | 发送延迟列、`PGRST202` 识别、能力标志                  |

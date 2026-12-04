@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "wa-sqlite",
     "sqlite",
     "wasm",
@@ -76,6 +76,6 @@
     "@aiao/rxdb-plugin-sync": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

@@ -17,7 +17,7 @@
  *   同步侧不复制一份判据，两边也就不会漂。
  */
 
-import type { PullOptions, PullResult } from '@aiao/rxdb';
+import type { PullOptions, PullResult } from '@aiao/rx';
 import type { HistoryManager } from './HistoryManager.js';
 import { isCompletePull } from './pullable-count.js';
 import type { PushInFlightRegistry } from './push-inflight.js';

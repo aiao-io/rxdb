@@ -52,7 +52,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb", "rxdb-adapter-pglite", "rxdb-plugin-history"]
+          "projects": ["rx", "rxdb-adapter-pglite", "rxdb-plugin-history"]
         }
       ],
       "options": {
@@ -76,7 +76,7 @@
           "target": "build",
           "projects": [
             "utils",
-            "rxdb",
+            "rx",
             "rxdb-adapter-sqlite-core",
             "rxdb-adapter-encrypted",
             "rxdb-adapter-http",

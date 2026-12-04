@@ -28,7 +28,7 @@ pnpm nx serve dev-rxdb-vue
 ### 核心包
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 ```
 
 ### 框架集成（按需）
@@ -51,7 +51,7 @@ npm install @aiao/rxdb-angular
 ### 1. 定义数据模型
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',
@@ -69,7 +69,7 @@ export class Todo extends EntityBase {}
 ### 2. 初始化数据库
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({

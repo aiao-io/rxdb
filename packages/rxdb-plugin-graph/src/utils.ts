@@ -5,7 +5,7 @@
  * @module rxdb-plugin-graph/utils
  */
 
-import { EntityType } from '@aiao/rxdb';
+import { EntityType } from '@aiao/rx';
 import {
   GRAPH_DEFAULT_MAX_DEPTH,
   GRAPH_DEFAULT_RESULT_LIMIT,

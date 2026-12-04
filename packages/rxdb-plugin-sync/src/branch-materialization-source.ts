@@ -38,7 +38,7 @@ import {
   RxDBSync,
   type SwitchVersionActions,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { ancestorBranchIdsFrom, type BranchLineageReader } from './branch-utils.js';
 import { buildDependencyGraph } from './dependency-graph.js';
 import { pullAncestorBranchChanges } from './pull-ancestor-changes.js';

@@ -4,7 +4,7 @@
 const REMOTE_ENTITY_INVALIDATED_EVENT: 'REMOTE_ENTITY_INVALIDATED';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L145)
+Defined in: [packages/rx/src/rxdb-events.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L145)
 
 Data of a remote entity has changed, and the local query cache for it is no longer trustworthy (US-023).
 

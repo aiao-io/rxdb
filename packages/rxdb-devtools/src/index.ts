@@ -29,7 +29,7 @@ export {
   resetDevToolsConnector
 } from './connector.js';
 export type {
-  /** 连接器读取的实体元数据形状；`@aiao/rxdb` 的 `EntityMetadata` 可直接赋值。 */
+  /** 连接器读取的实体元数据形状；`@aiao/rx` 的 `EntityMetadata` 可直接赋值。 */
   DevToolsEntityMetadata,
   /** 连接器配置项。 */
   DevToolsOptions,
@@ -39,7 +39,7 @@ export type {
   DevToolsRxDB,
   /** 连接器调用的分支写操作子集；`@aiao/rxdb-plugin-history` 的 `VersionManager` 可直接赋值。 */
   DevToolsVersionManager,
-  /** 实体元数据读取函数，通常直接传 `@aiao/rxdb` 的 `getEntityMetadata`。 */
+  /** 实体元数据读取函数，通常直接传 `@aiao/rx` 的 `getEntityMetadata`。 */
   GetEntityMetadataFn
 } from './connector.js';
 

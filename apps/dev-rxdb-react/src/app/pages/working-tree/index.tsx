@@ -1,4 +1,4 @@
-import { RxDBBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rxdb';
+import { RxDBBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import type { MergePreview } from '@aiao/rxdb-plugin-history';
 import type {

@@ -5,8 +5,8 @@
  * @module rxdb-client-generator/cli/analyze-file
  */
 
-import type { EntityMetadataOptions } from '@aiao/rxdb';
-import { OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import type { EntityMetadataOptions } from '@aiao/rx';
+import { OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
@@ -62,7 +62,7 @@ interface StaticObject {
 type StaticValue = boolean | number | string | null | StaticObject | StaticValue[];
 
 const ENTITY_DECORATOR_PACKAGES = new Map([
-  ['Entity', '@aiao/rxdb'],
+  ['Entity', '@aiao/rx'],
   ['GraphEntity', '@aiao/rxdb-plugin-graph'],
   ['TreeEntity', '@aiao/rxdb-plugin-tree']
 ]);
@@ -83,7 +83,7 @@ const createConstantMap = (value: object): ReadonlyMap<string, string> => {
   return result;
 };
 
-const CORE_PACKAGE = '@aiao/rxdb';
+const CORE_PACKAGE = '@aiao/rx';
 const SAFE_CONSTANTS = new Map<string, ReadonlyMap<string, string>>([
   ['OnDeleteAction', createConstantMap(OnDeleteAction)],
   ['PropertyType', createConstantMap(PropertyType)],
@@ -223,7 +223,7 @@ const findUnresolvedImport = (
  *
  * @remarks
  * 枚举与实体装饰器都按符号解析来源。import 解析失败时拿不到来源，只报「X must resolve to ...」
- * 会让人以为是自己写错了，实际多半是 `@aiao/rxdb` 没装，或从出事的文件解析不到它。
+ * 会让人以为是自己写错了，实际多半是 `@aiao/rx` 没装，或从出事的文件解析不到它。
  * 模块解析相对于出事的文件，所以经 re-export 转手时点明的是失败那一环所在的文件。
  */
 const describeUnresolvedImport = (node: Node): string => {
@@ -240,7 +240,7 @@ const describeUnresolvedImport = (node: Node): string => {
 };
 
 /**
- * 按绑定符号找枚举：沿别名链解析到声明，只认 `@aiao/rxdb` 导出的那几个枚举。
+ * 按绑定符号找枚举：沿别名链解析到声明，只认 `@aiao/rx` 导出的那几个枚举。
  *
  * @remarks
  * 只按名字查表会把同名的局部对象（`const PropertyType = {...}`）或别的模块的同名枚举
@@ -388,12 +388,12 @@ const getPackageName = (filePath: string): string | undefined => {
  * 内置实体基类的元数据由生成器直接持有，不再静态求值它们的装饰器实参。
  *
  * @remarks
- * 只有 `@aiao/rxdb` 的 `EntityBase` 是内置的；插件包的抽象基类由生成器自带的
+ * 只有 `@aiao/rx` 的 `EntityBase` 是内置的；插件包的抽象基类由生成器自带的
  * {@link IRepositoryGenerator.abstractEntityMetadata} 在 {@link createMetadataResolvers} 里并进来。
  * 不在表里的包一律走常规静态求值。
  */
 const BUILTIN_METADATA_RESOLVERS = new Map<string, (className: string) => EntityMetadataOptions[] | undefined>([
-  ['@aiao/rxdb', getEntityMetadataOptions]
+  ['@aiao/rx', getEntityMetadataOptions]
 ]);
 
 type MetadataResolver = (className: string) => EntityMetadataOptions[] | undefined;

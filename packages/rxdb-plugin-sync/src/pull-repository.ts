@@ -36,7 +36,7 @@ import {
   type SyncFailure,
   type SyncOptions,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { pullBucketedRepositoryIfSupported } from './bucketed-pull.js';
 import { findBlockingDependency } from './cascade-blocking.js';

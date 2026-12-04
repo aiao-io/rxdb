@@ -4,7 +4,7 @@
  * @remarks
  * 只验适配器这一侧：参数、日期、形状与错误。可见性、脱敏与写入点由 SQL 回归 `change-history` 与真栈用例覆盖。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, ReachabilityMonitor, type RxDB } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, ReachabilityMonitor, type RxDB } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseDataError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

@@ -20,7 +20,7 @@
  * 未启用的库上拒绝。
  */
 
-import type { EntityType, LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rxdb';
+import type { EntityType, LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
 import {
   computeRxDBSchemaFingerprint,
   RxDBBranch,
@@ -29,7 +29,7 @@ import {
   sha256Hex,
   uuid,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   compute_switch_branch_actions,
   get_branch_max_change,

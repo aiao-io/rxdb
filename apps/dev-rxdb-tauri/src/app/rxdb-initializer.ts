@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { I18nRuntimeSmokeResult } from '@aiao/rxdb-i18n/testing';
 import type { BackupProbeDatabase, BackupProbeMode, BackupProbeResult } from './backup-probe';
 import type { DevToolsProbeResult } from './devtools-probe';

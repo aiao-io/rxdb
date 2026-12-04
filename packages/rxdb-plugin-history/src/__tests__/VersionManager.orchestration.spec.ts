@@ -14,7 +14,7 @@ import {
   RxDBChange,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { ChangeInTableSet } from '../table-set-scope.js';

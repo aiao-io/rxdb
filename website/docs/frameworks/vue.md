@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-vue
+npm install @aiao/rx @aiao/rxdb-vue
 ```
 
 ## 核心概念
@@ -18,7 +18,7 @@ npm install @aiao/rxdb @aiao/rxdb-vue
 <!-- App.vue -->
 <script lang="ts" setup>
 import { provideRxDB } from '@aiao/rxdb-vue';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import TodoList from './TodoList.vue';
 import { Todo } from './entities/Todo';
 

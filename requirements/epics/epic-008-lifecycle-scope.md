@@ -78,7 +78,7 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 
 改造前贯穿全部九项的那处不对称——`RxDB.#destroy_plugin()` 用 `Promise.all` 并发拆卸、吞掉异常、且没有逆序
 ——也已随 US-014 关闭：现在是逆序串行 + 错误隔离不短路
-（[`RxDB.#destroy_plugin()`](../../packages/rxdb/src/RxDB.ts)）。
+（[`RxDB.#destroy_plugin()`](../../packages/rx/src/RxDB.ts)）。
 
 ## 承诺范围
 

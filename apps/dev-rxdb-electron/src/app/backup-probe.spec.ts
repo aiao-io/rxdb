@@ -5,7 +5,7 @@ import {
   type RxDBBackupManifest,
   type RxDBBackupResult,
   type RxDBRestoreResult
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   BACKUP_PROBE_KEY,
   backupProbeMode,

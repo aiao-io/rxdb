@@ -6,7 +6,7 @@ import {
   type QueryOptions,
   type RxDBEntityLocalUpdatedEventData,
   type UpdateClassification
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { EMPTY } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {

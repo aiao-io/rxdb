@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/dev-rxdb-electron-test',
-  // ELEC-25：没有它，任何 import 了工作区包（`@aiao/rxdb` / `@aiao/rxdb-adapter-electron`）的
+  // ELEC-25：没有它，任何 import 了工作区包（`@aiao/rx` / `@aiao/rxdb-adapter-electron`）的
   // spec 都会退回 node 解析、落到各包的 `dist/` 上 —— 能不能跑取决于别人有没有先构建过。
   // 与 dev-rxdb-tauri 的 TAURI-06 同一个理由。
   resolve: { tsconfigPaths: true },

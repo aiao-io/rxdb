@@ -9,7 +9,7 @@
  * @module rxdb-plugin-storage/__tests__/fixtures/memory-storage
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { type Mock, vi } from 'vitest';
 import type { StorageFileMeta } from '../../file-meta.entity.js';
 import { ObjectUrlRegistry } from '../../object-url.js';

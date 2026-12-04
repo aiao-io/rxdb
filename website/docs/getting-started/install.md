@@ -5,7 +5,7 @@
 ## 核心依赖
 
 ```bash npm2yarn
-npm install @aiao/rxdb rxjs
+npm install @aiao/rx rxjs
 ```
 
 ## 数据库适配器
@@ -50,7 +50,7 @@ npm install @aiao/rxdb-angular
 ### SQLite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 @Entity({
@@ -87,7 +87,7 @@ export async function createRxdb() {
 ### PGlite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 

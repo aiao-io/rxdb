@@ -1,4 +1,4 @@
-import { type EntityType, RxDB } from '@aiao/rxdb';
+import { type EntityType, RxDB } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Article, Comment } from '@aiao/rxdb-test/entities';
 import { inject, Injectable, signal } from '@angular/core';

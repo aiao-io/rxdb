@@ -13,7 +13,7 @@ import {
   PropertyType,
   type RuleGroup,
   SORT_ORDER_FIELD
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   INVALID_QUERY_ERROR_CODE,
   quoteIdentifier,

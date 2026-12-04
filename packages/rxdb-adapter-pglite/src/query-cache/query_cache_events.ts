@@ -19,7 +19,7 @@ import {
   type RxDBEntityLocalCreatedEventData,
   type RxDBEntityLocalRemovedEventData,
   type RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getEntityObjectFromResult, quoteIdentifier } from '../pglite.utils.js';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';

@@ -4,7 +4,7 @@
 function getRxDBEntityIdentityKey(id): string;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L476)
+Defined in: [packages/rx/src/system/change-codec.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L476)
 
 Computes a stable, indexable "identity key" string: `rxid1:` + hex of the encoded bytes.
 

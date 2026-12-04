@@ -14,7 +14,7 @@ import {
   type SwitchVersionActions,
   type SwitchVersionChange,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';

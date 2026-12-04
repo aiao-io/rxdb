@@ -1,4 +1,4 @@
-import type { AdapterRepositoryConstructor } from '@aiao/rxdb';
+import type { AdapterRepositoryConstructor } from '@aiao/rx';
 import type { UnlockOptions } from '@aiao/rxdb-adapter-encrypted';
 import type { Observable } from 'rxjs';
 import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';

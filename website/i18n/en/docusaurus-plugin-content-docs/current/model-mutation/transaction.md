@@ -79,7 +79,7 @@ Adapter-level transaction control is a lower-level capability and should not be 
 Adapter `transaction()` / `runInTransaction()` callbacks now receive a `TransactionExecutor`, not a bare client:
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const repo = executor.getRepository(Todo);

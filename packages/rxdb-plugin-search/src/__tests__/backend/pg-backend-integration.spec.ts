@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，
 // `import type` 会被擦除，不会把适配器拉进运行时图。
 import type { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';

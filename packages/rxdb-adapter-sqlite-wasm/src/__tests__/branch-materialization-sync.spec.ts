@@ -20,7 +20,7 @@ import type {
   RemoteBranchInfo,
   RemoteChange,
   RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   Entity,
   EntityBase,
@@ -31,7 +31,7 @@ import {
   RxDBSync,
   SyncType,
   uuid
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { BranchNotMaterializedError, rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';

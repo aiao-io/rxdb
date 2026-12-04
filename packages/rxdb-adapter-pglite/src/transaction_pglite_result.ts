@@ -14,7 +14,7 @@
  * @module transaction_pglite_result
  */
 
-import { EntityStaticType, EntityType, getEntityMetadata, getEntityStatus } from '@aiao/rxdb';
+import { EntityStaticType, EntityType, getEntityMetadata, getEntityStatus } from '@aiao/rx';
 import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 import { getEntityObjectFromResult } from './pglite.utils.js';
 import { decodeRxDBChangeRow, isRxDBChangeMetadata } from './system/change-row.js';

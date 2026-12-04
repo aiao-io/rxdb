@@ -11,7 +11,7 @@
  * 远端是内存桩，行按 id 存放并记下每次收到的实体标识：要验的是本地缓存怎么解析这个标识，
  * 远端怎么存不是这里的命题。
  */
-import { Entity, EntityBase, NetworkOfflineError, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, NetworkOfflineError, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { countQueryCacheOutbox, flushQueryCacheOutbox, rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

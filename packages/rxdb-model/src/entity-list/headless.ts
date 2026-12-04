@@ -1,5 +1,5 @@
 /** 无表格渲染依赖的实体列表状态。 */
-import type { OrderBy } from '@aiao/rxdb';
+import type { OrderBy } from '@aiao/rx';
 import type { EntityCapabilities } from '../entity-capabilities.js';
 import { cloneStructured, structuralEqual } from '../structural-equal.js';
 import type { EntityInstance } from './types.js';

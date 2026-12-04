@@ -4,7 +4,7 @@ sidebar_label: 'QueryManager⟨T⟩'
 
 # QueryManager`<T>`
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L171)
+Defined in: [packages/rx/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L171)
 
 Query cache manager
 
@@ -35,7 +35,7 @@ Core features:
 protected readonly EntityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L204)
+Defined in: [packages/rx/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L204)
 
 The entity type, used to identify the currently managed entity
 
@@ -47,7 +47,7 @@ The entity type, used to identify the currently managed entity
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L203)
+Defined in: [packages/rx/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L203)
 
 The RxDB instance, used to access the database and event system
 
@@ -59,7 +59,7 @@ The RxDB instance, used to access the database and event system
 createTask<RT>(taskOptions): QueryTask<T, RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L236)
+Defined in: [packages/rx/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L236)
 
 Creates a query task
 
@@ -95,7 +95,7 @@ The query task object, containing result$ for subscribing to query results
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L211)
+Defined in: [packages/rx/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L211)
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: [packages/rxdb/src/repository/QueryManager.ts:211](https://github.co
 hasDependency(entityType): boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L258)
+Defined in: [packages/rx/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L258)
 
 Whether this manager currently has a query depending on this entity type (US-023).
 
@@ -141,7 +141,7 @@ Internal interface: used by `Repository` to decide whether an invalidation repor
 refreshAllTasks(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L292)
+Defined in: [packages/rx/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L292)
 
 Re-runs all query tasks (US-314 B1.4).
 
@@ -162,7 +162,7 @@ Internal interface: called by `Repository.refreshAllQueries`; not part of the pu
 refreshDependentTasks(entityTypes): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L274)
+Defined in: [packages/rx/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L274)
 
 Re-runs the query tasks that depend on one of the given entity types (US-023).
 
@@ -192,7 +192,7 @@ Internal interface: called by `Repository`'s invalidation listener; not part of 
 registerMergeCreateFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L296)
+Defined in: [packages/rx/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L296)
 
 #### Parameters
 
@@ -213,7 +213,7 @@ Defined in: [packages/rxdb/src/repository/QueryManager.ts:296](https://github.co
 registerMergeRemoveFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L304)
+Defined in: [packages/rx/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L304)
 
 #### Parameters
 
@@ -234,7 +234,7 @@ Defined in: [packages/rxdb/src/repository/QueryManager.ts:304](https://github.co
 registerMergeUpdateFn(taskType, fn): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/QueryManager.ts#L300)
+Defined in: [packages/rx/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/QueryManager.ts#L300)
 
 #### Parameters
 

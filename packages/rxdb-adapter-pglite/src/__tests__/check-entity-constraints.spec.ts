@@ -21,7 +21,7 @@ import {
   SyncType,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { PGliteClient, type IPGliteClient } from '../PGliteClient.js';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

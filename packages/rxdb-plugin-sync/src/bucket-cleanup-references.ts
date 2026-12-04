@@ -7,7 +7,7 @@ import {
   type RepositoryIdentifier,
   type RuleGroup,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 一次查询最多带多少个被引用的值：SQLite 的绑定参数有上限 */
 const REFERENCE_QUERY_CHUNK = 500;

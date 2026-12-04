@@ -1,6 +1,6 @@
 # RxDBMigration
 
-Defined in: [packages/rxdb/src/system/migration.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L374)
+Defined in: [packages/rx/src/system/migration.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L374)
 
 Database migration record
 
@@ -28,7 +28,7 @@ new RxDBMigration(): RxDBMigration;
 executedAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:385](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L385)
+Defined in: [packages/rx/src/system/migration.ts:385](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L385)
 
 Execution time
 
@@ -46,7 +46,7 @@ new Date();
 id: number;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L380)
+Defined in: [packages/rx/src/system/migration.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L380)
 
 id
 
@@ -58,7 +58,7 @@ id
 name: string;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:389](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L389)
+Defined in: [packages/rx/src/system/migration.ts:389](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L389)
 
 Name
 
@@ -70,7 +70,7 @@ Name
 remove: () => Promise<RxDBMigration>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L446)
+Defined in: [packages/rx/src/system/migration.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L446)
 
 Delete
 
@@ -86,7 +86,7 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L450)
+Defined in: [packages/rx/src/system/migration.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L450)
 
 Reset data
 
@@ -102,7 +102,7 @@ Reset data
 save: () => Promise<RxDBMigration>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L454)
+Defined in: [packages/rx/src/system/migration.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L454)
 
 Save
 
@@ -118,7 +118,7 @@ Save
 static [ENTITY_STATIC_TYPES]: RxDBMigrationStaticTypes;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L375)
+Defined in: [packages/rx/src/system/migration.ts:375](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L375)
 
 ---
 
@@ -128,7 +128,7 @@ Defined in: [packages/rxdb/src/system/migration.ts:375](https://github.com/aiao-
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L395)
+Defined in: [packages/rx/src/system/migration.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L395)
 
 count query
 
@@ -150,7 +150,7 @@ count query
 static find: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:401](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L401)
+Defined in: [packages/rx/src/system/migration.ts:401](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L401)
 
 find query
 
@@ -172,7 +172,7 @@ find query
 static findAll: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L409)
+Defined in: [packages/rx/src/system/migration.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L409)
 
 findAll query
 
@@ -194,7 +194,7 @@ findAll query
 static findByCursor: (options) => Observable<RxDBMigration[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L417)
+Defined in: [packages/rx/src/system/migration.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L417)
 
 findByCursor query
 
@@ -216,7 +216,7 @@ findByCursor query
 static findOne: (options) => Observable<RxDBMigration | null>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:425](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L425)
+Defined in: [packages/rx/src/system/migration.ts:425](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L425)
 
 findOne query
 
@@ -238,7 +238,7 @@ findOne query
 static findOneOrFail: (options) => Observable<RxDBMigration>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L433)
+Defined in: [packages/rx/src/system/migration.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L433)
 
 findOneOrFail query
 
@@ -260,7 +260,7 @@ findOneOrFail query
 static get: (options) => Observable<RxDBMigration>;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L441)
+Defined in: [packages/rx/src/system/migration.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L441)
 
 get query
 

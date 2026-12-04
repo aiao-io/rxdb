@@ -31,7 +31,7 @@ import {
   RxDBPartialSyncError,
   RxDBSync,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { buildDependencyGraph } from './dependency-graph.js';
 import { pullAncestorBranchChanges } from './pull-ancestor-changes.js';

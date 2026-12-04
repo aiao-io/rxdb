@@ -1,11 +1,11 @@
 # rxdb-adapter-sqlite
 
-The official SQLite adapter for `@aiao/rxdb`, built on the official SQLite WASM build, providing the SQLite storage backend for the core engine.
+The official SQLite adapter for `@aiao/rx`, built on the official SQLite WASM build, providing the SQLite storage backend for the core engine.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqlite rxjs
+pnpm add @aiao/rx @aiao/rxdb-adapter-sqlite rxjs
 ```
 
 ## Usage
@@ -15,7 +15,7 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite
 ```
 
 - `createSqliteClient`: creates the SQLite client
-- `RxDBAdapterSqlite`: the adapter implementation that plugs into `@aiao/rxdb`
+- `RxDBAdapterSqlite`: the adapter implementation that plugs into `@aiao/rx`
 - `sqliteLoad` / `resetSqliteLoadCache`: WASM loading and cache control
 - Types: `SqliteOptions`, `SqliteLoadOptions`, `SqliteRepositoryConstructor`, etc.
 

@@ -1,13 +1,13 @@
 # rxdb-plugin-replay
 
-Session recording and replay plugin for `@aiao/rxdb`. **Does not record by default** — the application starts it explicitly. It uses rrweb to record the page DOM, and events are written into a **separate recording database**, so the recorded application database gains no extra data. Working tree commits are marked on the replay timeline; clicking a marker restores the working tree to that commit.
+Session recording and replay plugin for `@aiao/rx`. **Does not record by default** — the application starts it explicitly. It uses rrweb to record the page DOM, and events are written into a **separate recording database**, so the recorded application database gains no extra data. Working tree commits are marked on the replay timeline; clicking a marker restores the working tree to that commit.
 
 rrweb is pinned to the exact version `2.2.0`. The replay component loads `import('rrweb')` on demand, so the rrweb player is not loaded until the replay view is opened.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-replay rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-replay rxjs
 # Also install when commit markers and restore are needed (optional peer)
 pnpm add @aiao/rxdb-plugin-working-tree
 ```
@@ -15,7 +15,7 @@ pnpm add @aiao/rxdb-plugin-working-tree
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 

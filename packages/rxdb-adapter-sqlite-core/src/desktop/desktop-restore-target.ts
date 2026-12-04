@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import { RxDBAdapterDesktopError } from './desktop-error.js';
 import { DESKTOP_HOST_PROTOCOL_VERSION } from './desktop-host-protocol.js';

@@ -14,7 +14,7 @@
  * 整棵工作区由 {@link stopElectronPgliteTestHost} 在收尾时删掉。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import {
   runBootstrapAtomicitySuite,
   runReadinessSuite,

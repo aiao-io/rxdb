@@ -5,7 +5,7 @@ import {
   SyncType,
   WorktreeTableSet,
   type RuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';

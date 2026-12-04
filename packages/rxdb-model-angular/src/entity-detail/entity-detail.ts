@@ -1,4 +1,4 @@
-import { getEntityMetadata, RelationKind, RxDB, type EntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, RelationKind, RxDB, type EntityMetadata, type EntityType } from '@aiao/rx';
 import type {
   DetailTab,
   DetailTableTab,

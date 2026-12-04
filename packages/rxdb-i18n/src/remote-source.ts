@@ -1,4 +1,4 @@
-import { isNetworkError, SyncType, type FindOptions, type ReachabilityMonitor, type RxDB } from '@aiao/rxdb';
+import { isNetworkError, SyncType, type FindOptions, type ReachabilityMonitor, type RxDB } from '@aiao/rx';
 import { catchError, defer, merge, Observable, of, switchMap, throwError } from 'rxjs';
 import { RemoteMessageEntry } from './entities.js';
 

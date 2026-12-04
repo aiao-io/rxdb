@@ -104,7 +104,7 @@ The framework side reads the latest round's rejection list through `SyncState.la
 This change touches both the reference SQL and the client; **you must run the new SQL before upgrading the client dependency**:
 
 1. Run the new `docker/sql/04-rxdb-utils-functions.sql` on the Supabase database. `rxdb_mutations` goes from a 5-parameter signature to a 6-parameter signature; the new sixth parameter `p_receipts boolean DEFAULT false` has a default, so old clients match the first 5 parameters by name and behave unchanged.
-2. Upgrade the client dependency `@aiao/rxdb-adapter-supabase` (along with `@aiao/rxdb`, `@aiao/rxdb-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
+2. Upgrade the client dependency `@aiao/rxdb-adapter-supabase` (along with `@aiao/rx`, `@aiao/rxdb-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
 
 Doing it the other way around (client first) errors at push time, see the next section.
 

@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { Subject, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 

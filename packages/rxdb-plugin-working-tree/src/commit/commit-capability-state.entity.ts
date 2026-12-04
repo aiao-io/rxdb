@@ -4,7 +4,7 @@
  * 数据库级「提交能力」开关与版本协商的唯一真相。单行表，主键取常量。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * `rxdb_commit_capability` 的单行主键常量。

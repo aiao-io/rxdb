@@ -2,7 +2,7 @@
  * @fileoverview 检出位打不开、改不了名时的类型化错误：只读检出位（US-313）与可写检出位（US-314）共用。
  */
 
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 
 /**
  * 检出位打不开、改不了名的原因。

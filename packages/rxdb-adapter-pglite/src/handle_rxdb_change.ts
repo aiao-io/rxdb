@@ -21,7 +21,7 @@ import {
   type RxDBEntityLocalUpdatedEventData,
   getEntityMetadata,
   isAdapterShutdownError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { chunk, unionBy } from '@aiao/utils';
 import { PGliteChangeEvent, PGliteChangeType } from './pglite.interface.js';
 import { PGliteRepository } from './repository/PGliteRepository.js';

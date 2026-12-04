@@ -25,8 +25,8 @@
  * `unenvelopePlaintextPatches` 都指向核心 / `@aiao/rxdb-adapter-encrypted` 的同一份实现，
  * 不是各写一遍。新增逻辑先问一句「这一格与方言有关吗」——无关的往那两处放。
  */
-import type { EntityData, EntityMetadata, RxDBEntityId, SwitchVersionActions, WorktreeTableSet } from '@aiao/rxdb';
-import { orderExclusionUpdates, ordersWritesForExclusion, parseRxDBChangeKey } from '@aiao/rxdb';
+import type { EntityData, EntityMetadata, RxDBEntityId, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
+import { orderExclusionUpdates, ordersWritesForExclusion, parseRxDBChangeKey } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { generate_entity_insert_sql } from '../entity/insert_sql.js';
 import { update_sql } from '../entity/update_sql.js';

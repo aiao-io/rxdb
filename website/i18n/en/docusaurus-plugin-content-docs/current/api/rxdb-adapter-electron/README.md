@@ -146,7 +146,7 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 ### 3. renderer: use it like any other adapter
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
 
 const rxdb = new RxDB({

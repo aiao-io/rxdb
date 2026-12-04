@@ -1,4 +1,4 @@
-import { EntityType, RxDB } from '@aiao/rxdb';
+import { EntityType, RxDB } from '@aiao/rx';
 import { inject, Signal } from '@angular/core';
 import { InfiniteScrollingList, InfiniteScrollOptions } from './InfiniteScrollingList';
 

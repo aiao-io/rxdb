@@ -1,6 +1,6 @@
 # SwitchBranchCommitEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L430)
+Defined in: [packages/rx/src/rxdb-events.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L430)
 
 Branch switch commit event
 
@@ -16,7 +16,7 @@ Branch switch commit event
 new SwitchBranchCommitEvent(branchName): SwitchBranchCommitEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L418)
+Defined in: [packages/rx/src/rxdb-events.ts:418](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L418)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:418](https://github.com/aiao-io/rx
 readonly branchName: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L420)
+Defined in: [packages/rx/src/rxdb-events.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L420)
 
 Branch name
 
@@ -56,4 +56,4 @@ Branch name
 type: 'SWITCH_BRANCH_COMMIT' = SWITCH_BRANCH_COMMIT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L431)
+Defined in: [packages/rx/src/rxdb-events.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L431)

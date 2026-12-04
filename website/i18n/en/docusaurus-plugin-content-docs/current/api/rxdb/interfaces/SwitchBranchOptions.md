@@ -1,6 +1,6 @@
 # SwitchBranchOptions
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L187)
+Defined in: [packages/rx/src/rxdb-adapter.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L187)
 
 Parameters of `adapter.switchBranch()`.
 
@@ -20,7 +20,7 @@ between them.
 actions: SwitchVersionActions;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L206)
+Defined in: [packages/rx/src/rxdb-adapter.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L206)
 
 The version actions to apply in the same transaction as this switch (undo/redo write-back, redo-stack
 invalidation, etc.).
@@ -39,7 +39,7 @@ if the two were in separate transactions, writes in between would be mislabeled.
 branchId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L197)
+Defined in: [packages/rx/src/rxdb-adapter.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L197)
 
 Target branch id.
 
@@ -60,7 +60,7 @@ every subsequent write.
 prepare: context => Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L225)
+Defined in: [packages/rx/src/rxdb-adapter.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L225)
 
 Pre-hook inside the switch transaction: the adapter awaits it after resolving the target branch and before
 touching the first row.

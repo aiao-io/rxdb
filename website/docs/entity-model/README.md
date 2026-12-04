@@ -17,7 +17,7 @@ Headless 消费方可直接使用框架无关状态与动作，不安装默认�
 
 ```bash npm2yarn
 # 核心库（必须）
-npm install @aiao/rxdb @aiao/rxdb-model
+npm install @aiao/rx @aiao/rxdb-model
 
 # 按框架选其一
 npm install @aiao/rxdb-model-angular
@@ -31,10 +31,10 @@ npm install @aiao/rxdb-model-vue
 
 ### 实体元数据
 
-实体元数据是全部派生能力的**唯一输入源**：类型化属性、计算属性、校验规则与关系定义，来自 `@aiao/rxdb` 的 `@Entity` 装饰器（详见[模型定义](../model-definition/README.md)）。运行时经 `getEntityMetadata(cls)` 读取：
+实体元数据是全部派生能力的**唯一输入源**：类型化属性、计算属性、校验规则与关系定义，来自 `@aiao/rx` 的 `@Entity` 装饰器（详见[模型定义](../model-definition/README.md)）。运行时经 `getEntityMetadata(cls)` 读取：
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { Todo } from './entities/Todo';
 
 const meta = getEntityMetadata(Todo);

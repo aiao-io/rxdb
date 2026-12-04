@@ -39,7 +39,7 @@ import type {
   WorkingTreeCaptureMountTarget,
   WorkingTreeWriteHost,
   WriteEntrance
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   getEntityMetadata,
   getEntitySync,
@@ -52,7 +52,7 @@ import {
   takeDeclaredWrite,
   uuid,
   type ResolvedTrustedWrite
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Observable } from 'rxjs';
 import { gateBulkWrite } from './bulk-write-gate.js';
 import {

@@ -3,7 +3,7 @@
  *
  * 专门测试 pull 后 RxDBChange 的 remoteId 是否正确设置
  */
-import { encodeRxDBChangeEntityId, RxDB, RxDBChange, SyncType } from '@aiao/rxdb';
+import { encodeRxDBChangeEntityId, RxDB, RxDBChange, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

@@ -1,4 +1,4 @@
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { useI18nRuntime } from '@aiao/rxdb-i18n-angular';
 import { injectQueryBuilder } from '@aiao/rxdb-model-angular/headless';
 import { ChangeDetectionStrategy, Component, computed, output } from '@angular/core';

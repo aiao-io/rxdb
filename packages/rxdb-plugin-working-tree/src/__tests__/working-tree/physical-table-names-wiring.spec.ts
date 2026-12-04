@@ -15,7 +15,7 @@
  * 是各后端自己的用例（core / sqlite-core / pglite 各一条）。
  */
 
-import { RxDBError, SyncType } from '@aiao/rxdb';
+import { RxDBError, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildVersionedDomain, type VersionedDomainEntityInput } from '../../working-tree/versioned-domain.js';
 

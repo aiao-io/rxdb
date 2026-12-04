@@ -4,7 +4,7 @@
 function assertMutationsTableSet<T>(rxdb, options): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/worktree-table-set-guard.ts#L49)
+Defined in: [packages/rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/worktree-table-set-guard.ts#L49)
 
 Checks the entities' table set when a batch write actually executes; must share the transaction boundary with the write.
 

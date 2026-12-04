@@ -9,7 +9,7 @@ import {
   RxDBSystemMigrationLockError,
   UnsupportedRxDBSystemVersionError,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';

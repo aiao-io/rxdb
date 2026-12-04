@@ -1,11 +1,11 @@
 # @aiao/rxdb-react
 
-`@aiao/rxdb-react` 把 `@aiao/rxdb` 的响应式仓库查询接入 React 19。
+`@aiao/rxdb-react` 把 `@aiao/rx` 的响应式仓库查询接入 React 19。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-react react react-dom rxjs
+pnpm add @aiao/rx @aiao/rxdb-react react react-dom rxjs
 ```
 
 ## Provider
@@ -13,7 +13,7 @@ pnpm add @aiao/rxdb @aiao/rxdb-react react react-dom rxjs
 `RxDBProvider` 的 `db` 收 `RxDBSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。`db` 仍是**必填** —— 少传时报错要指得出「你没给数据库」，而不是把正在用 Provider 的人指回 Provider。
 
 ```tsx
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBProvider } from '@aiao/rxdb-react';
 
 interface AppProps {

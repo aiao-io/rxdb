@@ -1,4 +1,4 @@
-import { RelationKind, type EntityMetadata, type EntityRelationMetadata } from '@aiao/rxdb';
+import { RelationKind, type EntityMetadata, type EntityRelationMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { buildDetailTabs } from '../../entity-detail/detail-tabs.js';

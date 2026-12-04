@@ -11,7 +11,7 @@
  * 2. 不带 `where` 的 `notExists` 三态仍然正确（拒绝不能误伤既有能力）。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { ENTITIES, Order, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

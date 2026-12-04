@@ -1,4 +1,4 @@
-import type { RxDB, WorktreeTableSet } from '@aiao/rxdb';
+import type { RxDB, WorktreeTableSet } from '@aiao/rx';
 import {
   createWorktreeCommands,
   readMountedWorktreeTableSet,

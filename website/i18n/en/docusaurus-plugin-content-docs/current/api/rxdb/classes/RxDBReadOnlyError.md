@@ -1,6 +1,6 @@
 # RxDBReadOnlyError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L230)
+Defined in: [packages/rx/src/RxDBError.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L230)
 
 A public write entrance was called on a read-only instance (US-313)
 
@@ -22,7 +22,7 @@ Like US-027's permissions it is only fail-fast — the adapter and executor laye
 new RxDBReadOnlyError(operation, entity?): RxDBReadOnlyError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L231)
+Defined in: [packages/rx/src/RxDBError.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L231)
 
 #### Parameters
 
@@ -61,7 +61,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity?: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L235)
+Defined in: [packages/rx/src/RxDBError.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L235)
 
 The name of the entity being written; `undefined` for bulk write entrances with more than one entity
 
@@ -101,7 +101,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly operation: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L233)
+Defined in: [packages/rx/src/RxDBError.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L233)
 
 The rejected write entrance, e.g. `create`, `update`, `delete`, `reorder`, `mutations`, `notifyExternalUpdate`
 

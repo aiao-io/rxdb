@@ -7,7 +7,7 @@ import {
   RxDBError,
   type TransactionExecutor,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { create_branch } from '../create-branch.js';

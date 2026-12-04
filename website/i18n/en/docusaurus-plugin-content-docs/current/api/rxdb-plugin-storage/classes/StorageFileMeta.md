@@ -16,7 +16,7 @@ The persisted metadata entity corresponding to an OPFS file.
 new StorageFileMeta(initData?): StorageFileMeta;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:117
+Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 
 Entity base class constructor
 Subclasses enhance this constructor via the Entity decorator
@@ -55,7 +55,7 @@ The version number incremented after every successful overwrite of the content a
 readonly createdAt: Date;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:36
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 Creation time
 Automatically set to the current time when the entity is created
@@ -72,7 +72,7 @@ Automatically set to the current time when the entity is created
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:46
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 Creator ID
 Records the user ID that created this entity
@@ -89,7 +89,7 @@ Records the user ID that created this entity
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:31
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 Entity unique identifier
 An automatically generated UUID, used as the primary key
@@ -142,7 +142,7 @@ The unique path relative to the plugin's OPFS root directory.
 remove: () => Promise<StorageFileMeta>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:97
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 Remove
 
@@ -162,7 +162,7 @@ Remove
 reset: () => void;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:101
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 Reset data
 
@@ -182,7 +182,7 @@ Reset data
 save: () => Promise<StorageFileMeta>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:110
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 Saves the entity.
 
@@ -222,7 +222,7 @@ The file size in bytes.
 readonly updatedAt: Date;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:41
+Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 Update time
 Automatically set to the current time when the entity is created or updated
@@ -239,7 +239,7 @@ Automatically set to the current time when the entity is created or updated
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:51
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 Updater ID
 Records the user ID that last updated this entity
@@ -256,7 +256,7 @@ Records the user ID that last updated this entity
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:93
+Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 Queries the number of entities
 
@@ -291,7 +291,7 @@ The count wrapped in an Observable
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:75
+Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 Queries multiple entities
 
@@ -326,7 +326,7 @@ The entity instance array wrapped in an Observable
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:81
+Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 Queries all entities
 
@@ -361,7 +361,7 @@ The entity instance array wrapped in an Observable
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:87
+Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 Paginated queries via a cursor
 
@@ -396,7 +396,7 @@ The entity instance array wrapped in an Observable
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:63
+Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 Finds one entity
 
@@ -431,7 +431,7 @@ The entity instance or null, wrapped in an Observable
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:69
+Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 Finds one entity, throwing an error when none is found
 
@@ -466,7 +466,7 @@ The entity instance wrapped in an Observable
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:57
+Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 Gets an entity by id
 

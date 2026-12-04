@@ -15,7 +15,7 @@
  * 由框架决定那一格写进 signal、`useState` 还是 `shallowRef`。
  */
 
-import { RxDBError, type RxDB } from '@aiao/rxdb';
+import { RxDBError, type RxDB } from '@aiao/rx';
 // 只为把 `RxDB.versionManager` 那条 `declare module` 拉进本文件的程序里：形状声明在
 // `@aiao/rxdb-plugin-history` 的 `plugin.ts`，靠「本包别处正好 import 过它」间接生效的话，
 // 那个别处哪天不 import 了，这里就会退化成 `any` 上的属性访问而没有任何一条用例会红。

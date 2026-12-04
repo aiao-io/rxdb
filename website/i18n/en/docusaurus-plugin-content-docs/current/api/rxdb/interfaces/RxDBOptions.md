@@ -1,6 +1,6 @@
 # RxDBOptions
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L83)
+Defined in: [packages/rx/src/rxdb.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L83)
 
 Top-level RxDB configuration.
 
@@ -16,7 +16,7 @@ the remaining fields fall back to sensible defaults when omitted: no `migrations
 context?: RxDBContext;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L167)
+Defined in: [packages/rx/src/rxdb.interface.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L167)
 
 Environment context.
 
@@ -31,7 +31,7 @@ At runtime the whole object can be replaced via the `RxDB.context` setter (`clie
 dbName: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L91)
+Defined in: [packages/rx/src/rxdb.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L91)
 
 Database name.
 
@@ -48,7 +48,7 @@ suffix to avoid colliding with older databases as versions evolve — what the b
 entities: EntityType[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L100)
+Defined in: [packages/rx/src/rxdb.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L100)
 
 All entities.
 
@@ -64,7 +64,7 @@ Many-to-many junction tables (see `./entity/many-to-many-entity.ts`) do not need
 migrations?: MigrationType[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L134)
+Defined in: [packages/rx/src/rxdb.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L134)
 
 Upgrade scripts.
 
@@ -79,7 +79,7 @@ idempotency is controlled by the records in the `RxDBMigration` table.
 multiInstance?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L109)
+Defined in: [packages/rx/src/rxdb.interface.ts:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L109)
 
 Whether to enable database event coordination between multiple JavaScript realms.
 
@@ -96,7 +96,7 @@ The WeChat Mini Program logic layer has only a single realm and lacks these Web 
 readOnly?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L126)
+Defined in: [packages/rx/src/rxdb.interface.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L126)
 
 Read-only instance.
 
@@ -123,7 +123,7 @@ the read-only instance's write guard never sees it. To create an entity on the r
 sync: SyncOptions;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L141)
+Defined in: [packages/rx/src/rxdb.interface.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L141)
 
 Default sync configuration.
 
@@ -137,7 +137,7 @@ Each repository's [SyncType](../enumerations/SyncType.md) inherits from this, an
 syncOverrides?: readonly EntitySyncOverride[];
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L159)
+Defined in: [packages/rx/src/rxdb.interface.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L159)
 
 This instance's sync configuration overrides for specific entities.
 

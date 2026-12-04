@@ -34,7 +34,7 @@
  *    调的）会顺带把损坏守卫一起关掉，于是那条路径可以切进一份重放不出来的历史。
  */
 
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

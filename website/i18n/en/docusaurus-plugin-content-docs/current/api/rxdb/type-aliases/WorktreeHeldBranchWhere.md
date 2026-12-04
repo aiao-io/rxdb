@@ -24,7 +24,7 @@ type WorktreeHeldBranchWhere =
     };
 ```
 
-Defined in: [packages/rxdb/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/worktree-table-set.ts#L67)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/worktree-table-set.ts#L67)
 
 The shape of [WorktreeTableSet.heldBranchWhere](../classes/WorktreeTableSet.md#heldbranchwhere): a condition group with
 exactly one rule

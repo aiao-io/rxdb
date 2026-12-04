@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type EntityType, type RxDB } from '@aiao/rxdb';
+import { WorktreeTableSet, type EntityType, type RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../../sqlite-core.interface.js';

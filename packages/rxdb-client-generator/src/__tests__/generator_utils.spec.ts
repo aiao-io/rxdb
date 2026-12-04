@@ -1,4 +1,4 @@
-import { PropertyType, transitionMetadata } from '@aiao/rxdb';
+import { PropertyType, transitionMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { getIdType } from '../generators/utils.js';
 

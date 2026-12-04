@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind, transitionMetadata, WorktreeTableSet, type FindOptions } from '@aiao/rxdb';
+import { PropertyType, RelationKind, transitionMetadata, WorktreeTableSet, type FindOptions } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { count_sql } from '../query/count_sql.js';

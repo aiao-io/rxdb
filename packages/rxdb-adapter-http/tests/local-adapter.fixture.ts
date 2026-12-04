@@ -15,7 +15,7 @@
  * 加一个必需成员时，只补一份的结果是另一份原地变红——`transaction` 这一条就是这么来的。
  */
 
-import { isSystemEntity, type EntityType } from '@aiao/rxdb';
+import { isSystemEntity, type EntityType } from '@aiao/rx';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 

@@ -9,7 +9,7 @@
  * 每轮用带 runId 的租户、分类与用户：租户、成员关系与种子行经 service_role 直写，结束时按 id 清理，
  * 不碰演示租户（星河零售、极光百货）与其他用例的数据。
  */
-import { RxDB, SyncType, type RuleGroup } from '@aiao/rxdb';
+import { RxDB, SyncType, type RuleGroup } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

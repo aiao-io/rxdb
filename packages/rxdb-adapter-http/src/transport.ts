@@ -11,7 +11,7 @@
  * 参数，上面这四句的担保人立刻变成两个，而其中一个不在本包控制之下。
  */
 
-import { NetworkOfflineError } from '@aiao/rxdb';
+import { NetworkOfflineError } from '@aiao/rx';
 import { ConditionalRequestCache, requestFingerprint } from './conditional-cache.js';
 import {
   HttpAdapterError,

@@ -4,7 +4,7 @@ sidebar_label: 'EntityStatus⟨T⟩'
 
 # EntityStatus`<T>`
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L38)
+Defined in: [packages/rx/src/entity/entity-status.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L38)
 
 Entity status manager
 
@@ -39,7 +39,7 @@ Architecture:
 protected _fingerprint?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L135)
+Defined in: [packages/rx/src/entity/entity-status.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L135)
 
 Entity fingerprint
 Used to uniquely identify the entity's version
@@ -52,7 +52,7 @@ Used to uniquely identify the entity's version
 protected _local: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L103)
+Defined in: [packages/rx/src/entity/entity-status.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L103)
 
 Marks whether the entity exists in the local database
 
@@ -64,7 +64,7 @@ Marks whether the entity exists in the local database
 protected _modified: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L108)
+Defined in: [packages/rx/src/entity/entity-status.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L108)
 
 Marks whether the entity has been modified
 
@@ -76,7 +76,7 @@ Marks whether the entity has been modified
 protected _origin: InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L129)
+Defined in: [packages/rx/src/entity/entity-status.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L129)
 
 The entity's original data
 Used to compare changes and to restore
@@ -89,7 +89,7 @@ Used to compare changes and to restore
 protected _patch_cache?: Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L123)
+Defined in: [packages/rx/src/entity/entity-status.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L123)
 
 Entity change cache
 
@@ -101,7 +101,7 @@ Entity change cache
 protected _patches: EntityPatch<T>[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L118)
+Defined in: [packages/rx/src/entity/entity-status.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L118)
 
 Array of entity change records
 
@@ -113,7 +113,7 @@ Array of entity change records
 protected _remote: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L98)
+Defined in: [packages/rx/src/entity/entity-status.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L98)
 
 Marks whether the entity exists in the remote database
 
@@ -125,7 +125,7 @@ Marks whether the entity exists in the remote database
 protected _removed: boolean = false;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L113)
+Defined in: [packages/rx/src/entity/entity-status.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L113)
 
 Marks whether the entity has been deleted
 
@@ -137,7 +137,7 @@ Marks whether the entity has been deleted
 readonly patches$: Observable<EntityPatch<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L160)
+Defined in: [packages/rx/src/entity/entity-status.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L160)
 
 Observable stream of entity change records
 Used to subscribe to entity changes
@@ -150,7 +150,7 @@ Used to subscribe to entity changes
 readonly proxyTarget: InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L154)
+Defined in: [packages/rx/src/entity/entity-status.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L154)
 
 The entity proxy object
 Used to intercept and record property access and modification on the object
@@ -163,7 +163,7 @@ Used to intercept and record property access and modification on the object
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L325)
+Defined in: [packages/rx/src/entity/entity-status.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L325)
 
 The RxDB instance
 
@@ -175,7 +175,7 @@ The RxDB instance
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L148)
+Defined in: [packages/rx/src/entity/entity-status.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L148)
 
 The table set mounted on this instance when the entity was created or read (US-314 B2.4).
 
@@ -191,7 +191,7 @@ Checked against the table set currently mounted on the instance before writing: 
 readonly target: InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L140)
+Defined in: [packages/rx/src/entity/entity-status.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L140)
 
 The entity's raw object
 
@@ -209,7 +209,7 @@ The entity's raw object
 get fingerprint(): string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L307)
+Defined in: [packages/rx/src/entity/entity-status.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L307)
 
 Entity fingerprint (identifies the content version of **the same reference**)
 Format: `${id}@${updatedAt.getTime()}@${content revision number}`
@@ -242,7 +242,7 @@ Lazy-loaded: generated and cached on first access; reading itself does not advan
 get generation(): number;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L269)
+Defined in: [packages/rx/src/entity/entity-status.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L269)
 
 The current generation, incremented once per reset()/replace().
 Used by proxy.ts to determine whether a debounce-queued checkChange has expired; see the comment at the #generation declaration.
@@ -261,7 +261,7 @@ Used by proxy.ts to determine whether a debounce-queued checkChange has expired;
 get inversePatch(): Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L254)
+Defined in: [packages/rx/src/entity/entity-status.ts:254](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L254)
 
 The inverse change content (for undo operations)
 Returns the origin values of the properties in the patch
@@ -284,7 +284,7 @@ Note: returns `{}` to mean "no real change", never null.
 get local(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L206)
+Defined in: [packages/rx/src/entity/entity-status.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L206)
 
 Whether it is local data
 
@@ -298,7 +298,7 @@ Whether it is local data
 set local(value): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L209)
+Defined in: [packages/rx/src/entity/entity-status.ts:209](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L209)
 
 Whether it is local
 
@@ -326,7 +326,7 @@ Whether it is local
 get modified(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L166)
+Defined in: [packages/rx/src/entity/entity-status.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L166)
 
 Whether the entity has been modified
 Marks whether entity properties have changed (compared with origin)
@@ -341,7 +341,7 @@ Marks whether entity properties have changed (compared with origin)
 set modified(value): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L178)
+Defined in: [packages/rx/src/entity/entity-status.ts:178](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L178)
 
 Sets the modification state
 Clears caches so the next access to patch/fingerprint recomputes
@@ -372,7 +372,7 @@ Clears caches so the next access to patch/fingerprint recomputes
 get origin(): InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L279)
+Defined in: [packages/rx/src/entity/entity-status.ts:279](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L279)
 
 ##### Returns
 
@@ -384,7 +384,7 @@ Defined in: [packages/rxdb/src/entity/entity-status.ts:279](https://github.com/a
 set origin(value): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L276)
+Defined in: [packages/rx/src/entity/entity-status.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L276)
 
 Sets the original value
 
@@ -408,7 +408,7 @@ Sets the original value
 get patch(): Partial<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L231)
+Defined in: [packages/rx/src/entity/entity-status.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L231)
 
 The current change content (relative to origin)
 Returns the set of properties that differ from origin, used to generate database update statements
@@ -437,7 +437,7 @@ The type signature drops `| null`, aligning with runtime behavior.
 get patches(): EntityPatch<T>[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L261)
+Defined in: [packages/rx/src/entity/entity-status.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L261)
 
 Gets the changes
 
@@ -459,7 +459,7 @@ Gets the changes
 get remote(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L196)
+Defined in: [packages/rx/src/entity/entity-status.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L196)
 
 Whether it is remote data
 
@@ -473,7 +473,7 @@ Whether it is remote data
 set remote(value): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L199)
+Defined in: [packages/rx/src/entity/entity-status.ts:199](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L199)
 
 Whether it is remote
 
@@ -501,7 +501,7 @@ Whether it is remote
 get removed(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L186)
+Defined in: [packages/rx/src/entity/entity-status.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L186)
 
 Whether it has been deleted
 
@@ -515,7 +515,7 @@ Whether it has been deleted
 set removed(value): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L189)
+Defined in: [packages/rx/src/entity/entity-status.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L189)
 
 ##### Parameters
 
@@ -535,7 +535,7 @@ Defined in: [packages/rxdb/src/entity/entity-status.ts:189](https://github.com/a
 addRelationEntity(relation, entity): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L689)
+Defined in: [packages/rx/src/entity/entity-status.ts:689](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L689)
 
 Delegates to EntityRelationCache.add — see relation-cache.ts
 
@@ -558,7 +558,7 @@ Delegates to EntityRelationCache.add — see relation-cache.ts
 applyExternal(data): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:521](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L521)
+Defined in: [packages/rx/src/entity/entity-status.ts:521](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L521)
 
 Applies a piece of external data, automatically choosing the merge strategy based on whether the entity currently has unsaved edits.
 
@@ -595,7 +595,7 @@ applyWriteResult(
 ): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L564)
+Defined in: [packages/rx/src/entity/entity-status.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L564)
 
 Cleanup after a successful write: advances the baseline with the row returned by the database, keeping local edits made after the submission as unsaved changes.
 
@@ -631,7 +631,7 @@ Difference from [replace](#replace): `replace` overwrites the whole row and zero
 checkChange(recordAt?): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:592](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L592)
+Defined in: [packages/rx/src/entity/entity-status.ts:592](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L592)
 
 Records an entity change
 
@@ -664,7 +664,7 @@ Timestamp notes:
 checkpoint(): (committed) => void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L374)
+Defined in: [packages/rx/src/entity/entity-status.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L374)
 
 **`Internal`**
 
@@ -684,7 +684,7 @@ The finalizer receiving the commit result; repeated calls have no side effects
 cleanRelationEntity(relation): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:699](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L699)
+Defined in: [packages/rx/src/entity/entity-status.ts:699](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L699)
 
 Delegates to EntityRelationCache.clean — see relation-cache.ts
 
@@ -706,7 +706,7 @@ Delegates to EntityRelationCache.clean — see relation-cache.ts
 forgetRemovedJunctions(junctions): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L670)
+Defined in: [packages/rx/src/entity/entity-status.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L670)
 
 Saved deleted Junctions are no longer pending deletion; delegates to EntityRelationCache.forgetRemovedJunctions.
 
@@ -728,7 +728,7 @@ Saved deleted Junctions are no longer pending deletion; delegates to EntityRelat
 getNeedRemoveEntities(): object[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:655](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L655)
+Defined in: [packages/rx/src/entity/entity-status.ts:655](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L655)
 
 Gets the list of entities that need deletion
 
@@ -762,7 +762,7 @@ Array of Junction entities pending deletion
 getNeedSaveEntities(): InstanceType<T>[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L624)
+Defined in: [packages/rx/src/entity/entity-status.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L624)
 
 Gets the list of entities that need saving
 
@@ -793,7 +793,7 @@ Array of entities needing saving (includes itself and modified related entities)
 getRelationCache(relation): Set<any>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:704](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L704)
+Defined in: [packages/rx/src/entity/entity-status.ts:704](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L704)
 
 Delegates to EntityRelationCache.get — see relation-cache.ts
 
@@ -815,7 +815,7 @@ Delegates to EntityRelationCache.get — see relation-cache.ts
 getRelationObservableEntry(relation): RelationObservableEntry | undefined;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:709](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L709)
+Defined in: [packages/rx/src/entity/entity-status.ts:709](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L709)
 
 Delegates to EntityRelationCache.getObservableEntry — see relation-cache.ts
 
@@ -837,7 +837,7 @@ Delegates to EntityRelationCache.getObservableEntry — see relation-cache.ts
 invalidateCache(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:718](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L718)
+Defined in: [packages/rx/src/entity/entity-status.ts:718](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L718)
 
 #### Returns
 
@@ -851,7 +851,7 @@ Defined in: [packages/rxdb/src/entity/entity-status.ts:718](https://github.com/a
 markChanged(key, value?): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L362)
+Defined in: [packages/rx/src/entity/entity-status.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L362)
 
 Records a property change
 Called on Proxy set interception, synchronously recording which properties were modified
@@ -875,7 +875,7 @@ Called on Proxy set interception, synchronously recording which properties were 
 markContentChanged(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:735](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L735)
+Defined in: [packages/rx/src/entity/entity-status.ts:735](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L735)
 
 Declares that "the entity's visible content was just changed by an **external event**", advancing the content revision number (the third segment of [fingerprint](#fingerprint)).
 
@@ -895,7 +895,7 @@ Only the caller knows that "this write came from an external event", so the judg
 mergeExternal(data): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:479](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L479)
+Defined in: [packages/rx/src/entity/entity-status.ts:479](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L479)
 
 Applies an external update while **dodging local unsaved edits field by field**.
 
@@ -929,7 +929,7 @@ The semantics here:
 removeRelationEntity(relation, entity): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L694)
+Defined in: [packages/rx/src/entity/entity-status.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L694)
 
 Delegates to EntityRelationCache.remove — see relation-cache.ts
 
@@ -952,7 +952,7 @@ Delegates to EntityRelationCache.remove — see relation-cache.ts
 replace(data): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L442)
+Defined in: [packages/rx/src/entity/entity-status.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L442)
 
 Re-syncs the current entity reference with external data
 Used for safe backfill after a query cache hit, avoiding mis-recording user modifications through the Proxy.
@@ -978,7 +978,7 @@ The state of a user-initiated delete must not be overwritten by remote cache bac
 reset(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L419)
+Defined in: [packages/rx/src/entity/entity-status.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L419)
 
 Resets the entity state to the initial state (origin)
 
@@ -1005,7 +1005,7 @@ Use case: undo all unsaved modifications
 setRelationObservableEntry(relation, entry): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:714](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L714)
+Defined in: [packages/rx/src/entity/entity-status.ts:714](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L714)
 
 Delegates to EntityRelationCache.setObservableEntry — see relation-cache.ts
 
@@ -1028,7 +1028,7 @@ Delegates to EntityRelationCache.setObservableEntry — see relation-cache.ts
 writeMark(submitted): number;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-status.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-status.ts#L540)
+Defined in: [packages/rx/src/entity/entity-status.ts:540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-status.ts#L540)
 
 Takes the edit sequence number at the moment of write submission; handed together with the submitted values to [applyWriteResult](#applywriteresult) after the write succeeds.
 

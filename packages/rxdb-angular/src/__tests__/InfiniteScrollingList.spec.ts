@@ -1,4 +1,4 @@
-import { EntityType, RxDB, type FindByCursorOptions } from '@aiao/rxdb';
+import { EntityType, RxDB, type FindByCursorOptions } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rxdb-test';
 import { effect, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -225,7 +225,7 @@ describe('InfiniteScrollingList', () => {
     // RRE-006（三框架同款）：`hasMore.set(result.length >= limit)` 在 `limit: 0` 时
     // 恒为 true（`>= 0`），于是永久宣称有下一页 —— 自动触底的消费者会无界重复请求。
     // 核心已冻结契约：`limit: 0` 是合法值、语义是「返回空集」
-    // （`packages/rxdb/src/repository/Repository.ts:173,230`）。
+    // （`packages/rx/src/repository/Repository.ts:173,230`）。
     it('should treat an explicit zero limit as no further pages', async () => {
       mockRxDB._mockFindByCursor.mockReturnValue(of([]));
 

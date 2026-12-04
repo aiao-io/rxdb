@@ -4,10 +4,10 @@ import {
   RxDB,
   RxDBEntityLocalUpdatedEventData,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
+import { cloneEntityClasses as coreCloneEntityClasses } from '@aiao/rx/testing';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { ENTITIES } from '@aiao/rxdb-test/shop';
-import { cloneEntityClasses as coreCloneEntityClasses } from '@aiao/rxdb/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { cleanup_db, cloneEntityClasses, generateDbName } from '../testing.js';
@@ -94,11 +94,11 @@ describe('testing cleanup_db integration & cloneEntityClasses metadata', () => {
     expect(leaked).toEqual([]);
   });
 
-  it('cloneEntityClasses 是核心 @aiao/rxdb/testing 那一份，不是本包的副本', () => {
+  it('cloneEntityClasses 是核心 @aiao/rx/testing 那一份，不是本包的副本', () => {
     // 元数据槽位怎么找、原型链怎么上溯，判据全部归核心的
-    // `packages/rxdb/src/__tests__/testing/clone-entity-classes.spec.ts`。
+    // `packages/rx/src/__tests__/testing/clone-entity-classes.spec.ts`。
     // 这里原本用 `Symbol('ɵMetadata')` 造夹具自测一遍——而核心真正的槽位是
-    // `Symbol.for('@aiao/rxdb/ɵMetadata')`，那个夹具喂的是生产里不存在的输入。
+    // `Symbol.for('@aiao/rx/ɵMetadata')`，那个夹具喂的是生产里不存在的输入。
     expect(cloneEntityClasses).toBe(coreCloneEntityClasses);
   });
 });

@@ -22,7 +22,7 @@ structuralEqual({ a: 1, b: 2 }, { b: 2, a: 1 }); // true
 ## Forms: field config, two-way conversion, and validation
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import {
   buildFormFields,
   createDefaultFormData,
@@ -96,7 +96,7 @@ Each property type maps to a suitable cell editor (boolean switch, enum dropdown
 The full operation surface over a query condition tree (rules, AND/OR groups, nesting), mutually convertible with the repository query format:
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rxdb-model';
 import { Todo } from './entities/Todo';
 

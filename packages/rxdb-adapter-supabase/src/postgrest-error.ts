@@ -20,7 +20,7 @@
  * 调用方拿到陈旧缓存而不是失败原因。
  */
 
-import { NetworkOfflineError, type ReachabilityMonitor } from '@aiao/rxdb';
+import { NetworkOfflineError, type ReachabilityMonitor } from '@aiao/rx';
 import { SupabaseDataError, type SupabaseDataErrorOptions } from './errors.js';
 
 /**

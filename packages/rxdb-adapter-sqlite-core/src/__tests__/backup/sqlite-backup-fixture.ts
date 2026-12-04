@@ -18,8 +18,8 @@ import {
   RxDB,
   SyncType,
   type EntityType
-} from '@aiao/rxdb';
-import { cloneEntityClasses } from '@aiao/rxdb/testing';
+} from '@aiao/rx';
+import { cloneEntityClasses } from '@aiao/rx/testing';
 import { releaseProxy } from 'comlink';
 import { releaseComlinkProxy, sqliteStorageLockName } from '../../index.js';
 import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';

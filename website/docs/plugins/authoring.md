@@ -5,8 +5,8 @@
 ## 契约
 
 ```typescript
-import type { IRxDBPlugin, Plugin, RxDB } from '@aiao/rxdb';
-import { RxDBPluginBase } from '@aiao/rxdb';
+import type { IRxDBPlugin, Plugin, RxDB } from '@aiao/rx';
+import { RxDBPluginBase } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 
 export class RxDBPluginExample extends RxDBPluginBase implements IRxDBPlugin {

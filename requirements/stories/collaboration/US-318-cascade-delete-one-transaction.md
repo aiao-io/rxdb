@@ -82,7 +82,7 @@ INVEST 检查清单:
 
 验收证据：
 
-- AC#1～#4、#6：`packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` 的「级联写入与源删除记成一个事务（US-318）」，各 SQLite 适配器入口复用（`pnpm nx run-many -t test --projects=rxdb-adapter-sqlite-core,rxdb-adapter-wa-sqlite,rxdb-adapter-sqlite-wasm,rxdb-adapter-sqlite,rxdb-adapter-sqliteai,rxdb-adapter-electron`）；PGlite 的同一组断言在 `packages/rxdb-adapter-pglite/src/__tests__/cascade-delete-transaction.spec.ts`；`packages/rxdb/src/__tests__/schema/SchemaManager.spec.ts` 守 `isReferenced`。
+- AC#1～#4、#6：`packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` 的「级联写入与源删除记成一个事务（US-318）」，各 SQLite 适配器入口复用（`pnpm nx run-many -t test --projects=rxdb-adapter-sqlite-core,rxdb-adapter-wa-sqlite,rxdb-adapter-sqlite-wasm,rxdb-adapter-sqlite,rxdb-adapter-sqliteai,rxdb-adapter-electron`）；PGlite 的同一组断言在 `packages/rxdb-adapter-pglite/src/__tests__/cascade-delete-transaction.spec.ts`；`packages/rx/src/__tests__/schema/SchemaManager.spec.ts` 守 `isReferenced`。
 - AC#1、#2：真栈上 `apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts` 的「US-231 AC#12～#14」用例——删掉有证件、订单、订单项与分类关联的客户，点一次撤销全部回来。
 - AC#5：同一用例再删一次并推送，Bob 拉取后客户、订单、订单项与关联都不在了、分类还在；按 README 起栈后 `pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`。
 
@@ -94,7 +94,7 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/` — 删除入口的事务包装（`remove` / `removeMany`）
+- `packages/rx/src/entity/` — 删除入口的事务包装（`remove` / `removeMany`）
 - `packages/rxdb-adapter-sqlite-core/src/` — 如需在适配器侧补事务号
 - `packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` — 一致性用例
 - `packages/rxdb-plugin-history/src/__tests__/` — 撤销用例

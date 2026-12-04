@@ -14,7 +14,7 @@
  * 两个适配器语义必须一致，否则同一段业务代码换存储后结果会变。
  */
 
-import { RxDB, SyncType, type UUID } from '@aiao/rxdb';
+import { RxDB, SyncType, type UUID } from '@aiao/rx';
 import { rxDBPluginTree, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

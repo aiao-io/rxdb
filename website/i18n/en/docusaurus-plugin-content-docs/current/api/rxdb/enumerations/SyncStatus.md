@@ -1,6 +1,6 @@
 # SyncStatus
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L73)
+Defined in: [packages/rx/src/repository/repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L73)
 
 Sync status enumeration
 
@@ -19,7 +19,7 @@ for the UI to show "whether the data is up to date".
 Never: 'Never';
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L87)
+Defined in: [packages/rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L87)
 
 Never synced
 
@@ -31,7 +31,7 @@ Never synced
 Synced: 'Synced';
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L77)
+Defined in: [packages/rx/src/repository/repository.interface.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L77)
 
 Synced
 
@@ -43,6 +43,6 @@ Synced
 Syncing: 'Syncing';
 ```
 
-Defined in: [packages/rxdb/src/repository/repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/repository.interface.ts#L82)
+Defined in: [packages/rx/src/repository/repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/repository.interface.ts#L82)
 
 Syncing

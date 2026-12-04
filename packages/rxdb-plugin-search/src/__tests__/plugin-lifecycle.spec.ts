@@ -20,7 +20,7 @@ import {
   type EntityLocalUpdatedEvent,
   type EntityPropertyMetadataOptions,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { LifecycleScope } from '@aiao/utils';
 import { BehaviorSubject, firstValueFrom, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

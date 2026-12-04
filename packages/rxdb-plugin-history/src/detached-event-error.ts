@@ -11,7 +11,7 @@
  * 再撑大一圈公共表面，与 US-025「核心只留原语」的方向相反。
  */
 
-import { isAdapterShutdownError } from '@aiao/rxdb';
+import { isAdapterShutdownError } from '@aiao/rx';
 
 /**
  * 判断游离事件任务的错误是否可忽略

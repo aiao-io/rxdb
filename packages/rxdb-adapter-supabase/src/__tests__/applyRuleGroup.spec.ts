@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityRelationMetadata, RuleGroup, SchemaManager } from '@aiao/rxdb';
+import type { EntityMetadata, EntityRelationMetadata, RuleGroup, SchemaManager } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { apply_rule_group } from '../rule_group_builder.js';
 

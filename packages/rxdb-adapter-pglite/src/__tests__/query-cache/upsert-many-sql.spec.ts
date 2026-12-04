@@ -14,7 +14,7 @@ import {
   RelationKind,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBQueryCacheRowContractError } from '../../query-cache/query_cache_row_contract.js';
 import type { QueryCacheTarget } from '../../query-cache/query_cache_target.js';

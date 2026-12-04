@@ -1,4 +1,4 @@
-import { RxDB, type HistoryScopeAPI } from '@aiao/rxdb';
+import { RxDB, type HistoryScopeAPI } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';

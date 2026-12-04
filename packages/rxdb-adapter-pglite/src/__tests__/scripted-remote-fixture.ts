@@ -17,8 +17,8 @@ import type {
   RemoteMergeOptions,
   RemoteMergeResult,
   RxDB
-} from '@aiao/rxdb';
-import { RxDBAdapterRemoteBase } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { RxDBAdapterRemoteBase } from '@aiao/rx';
 import { Observable, of } from 'rxjs';
 
 /** 远端替身在 RxDB 上注册的适配器名 */

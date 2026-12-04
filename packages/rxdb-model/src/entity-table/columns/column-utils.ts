@@ -1,4 +1,4 @@
-import type { FieldFormat, FieldOptions } from '@aiao/rxdb';
+import type { FieldFormat, FieldOptions } from '@aiao/rx';
 import type { ColumnDefine, StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types/index.js';
 import type { RelatedEntityItem } from '../../entity-form/interfaces.js';
 import { formatEntityFieldValue, parseEntityFieldValue } from '../../entity-value.utils.js';
@@ -23,7 +23,7 @@ const SAFE_COLOR = /^[#\w(),.\-\s/%]+$/;
 
 /**
  * 实体属性类型字符串字面量
- * 与 `@aiao/rxdb` 的 `PropertyType` 枚举值一一对应，另扩展关系类型与计算属性
+ * 与 `@aiao/rx` 的 `PropertyType` 枚举值一一对应，另扩展关系类型与计算属性
  */
 export type PropertyTypeString =
   | 'uuid'

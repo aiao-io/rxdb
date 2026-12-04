@@ -33,8 +33,8 @@
  *    悬挂 commit 时才炸。历史必须是「从这个分支的 ref 沿父链能走到的」，不是「表里有的」。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';

@@ -4,7 +4,7 @@
 function getRxDBChangeKey<T>(change): string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.utils.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.utils.ts#L9)
+Defined in: [packages/rx/src/sync-contract/VersionManager.utils.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.utils.ts#L9)
 
 Constructs the unique key of a business entity (used for the deletes/updates/inserts Maps).
 

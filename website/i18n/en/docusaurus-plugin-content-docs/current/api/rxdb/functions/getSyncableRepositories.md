@@ -4,7 +4,7 @@
 function getSyncableRepositories(entities, globalSync?): Readonly<EntityMetadataType>[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L350)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L350)
 
 Gets the list of repositories that need syncing.
 

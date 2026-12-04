@@ -2,7 +2,7 @@
  * @fileoverview 拓扑排序测试
  */
 
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildDependencyGraph } from '../dependency-graph.js';
 import {

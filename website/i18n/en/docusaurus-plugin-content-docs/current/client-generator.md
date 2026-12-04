@@ -4,7 +4,7 @@ Generates type-safe client code from your entity models — entity types, query/
 
 ## What this page covers
 
-- Reads entity decorator definitions (`@Entity` from `@aiao/rxdb`, `@TreeEntity` from `@aiao/rxdb-plugin-tree`, `@GraphEntity` from `@aiao/rxdb-plugin-graph`)
+- Reads entity decorator definitions (`@Entity` from `@aiao/rx`, `@TreeEntity` from `@aiao/rxdb-plugin-tree`, `@GraphEntity` from `@aiao/rxdb-plugin-graph`)
 - Generates entity types and static type mappings
 - Generates `Repository` query method signatures (`get/find/findAll/findByCursor/...`)
 - Generates rule types for relation fields, enabling dot-notation relation queries

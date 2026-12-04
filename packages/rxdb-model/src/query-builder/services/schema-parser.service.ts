@@ -3,7 +3,7 @@
  * 从 EntityMetadata 解析字段元数据，用于 QueryBuilder 组件
  */
 
-import type { EntityMetadata, KeyValuePropertyMetadata, PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata, KeyValuePropertyMetadata, PropertyType } from '@aiao/rx';
 import type { FieldMetadata } from '../models/query-builder-state.js';
 import { extractKeyValueFields } from '../utils/metadata-field-extractor.js';
 

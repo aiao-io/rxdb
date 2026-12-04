@@ -1,4 +1,4 @@
-import { OperatorName, Rule, RuleGroup } from '@aiao/rxdb';
+import { OperatorName, Rule, RuleGroup } from '@aiao/rx';
 
 /**
  * UI 规则（宽松类型，用于查询构建器组件内部）

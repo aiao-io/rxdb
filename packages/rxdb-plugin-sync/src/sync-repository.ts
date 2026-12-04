@@ -9,7 +9,7 @@ import {
   RxDBPartialSyncError,
   type SyncProgress,
   type SyncRejection
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { SyncManager } from './SyncManager.js';
 import {
   partialRepositoryProgressOf,

@@ -23,4 +23,4 @@ type PropertyTypeString =
 Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:12
 
 String literal of entity property types
-Corresponds one-to-one with the `PropertyType` enum values of `@aiao/rxdb`, extended with relation types and computed properties
+Corresponds one-to-one with the `PropertyType` enum values of `@aiao/rx`, extended with relation types and computed properties

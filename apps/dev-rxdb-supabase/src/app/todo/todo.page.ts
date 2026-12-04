@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useAction, useFindAll } from '@aiao/rxdb-angular';
 import { Todo, TodoStaticTypes } from '@aiao/rxdb-test/entities';
 import { nextMacroTask } from '@aiao/utils';

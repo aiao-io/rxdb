@@ -1,4 +1,4 @@
-import type { RxDBChange } from '@aiao/rxdb';
+import type { RxDBChange } from '@aiao/rx';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { fieldDiffOf, formatFieldValue } from './field-diff';
 import { describeChange } from './history-describe';

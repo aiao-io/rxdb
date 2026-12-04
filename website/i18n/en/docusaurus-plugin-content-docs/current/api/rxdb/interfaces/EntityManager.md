@@ -1,6 +1,6 @@
 # EntityManager
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L88)
+Defined in: [packages/rx/src/entity/entity-manager.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L88)
 
 Entity manager.
 
@@ -23,7 +23,7 @@ it keeps entity states consistent and handles the relations between entities.
 readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L125)
+Defined in: [packages/rx/src/entity/entity-manager.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L125)
 
 The RxDB instance, providing database access and event dispatch.
 
@@ -35,7 +35,7 @@ The RxDB instance, providing database access and event dispatch.
 addEntityCache<T>(entity): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L387)
+Defined in: [packages/rx/src/entity/entity-manager.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L387)
 
 Adds an entity to the cache.
 Adds the entity instance to the cache map of the corresponding type.
@@ -73,7 +73,7 @@ is missed.
 cleanAllCache(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L261)
+Defined in: [packages/rx/src/entity/entity-manager.ts:261](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L261)
 
 Clears all caches.
 
@@ -95,7 +95,7 @@ kept and thrown uniformly after the clearing finishes, so the caller still sees 
 create<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:581](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L581)
+Defined in: [packages/rx/src/entity/entity-manager.ts:581](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L581)
 
 Creates an entity.
 Creates a new entity in the database and dispatches the related events.
@@ -134,7 +134,7 @@ createEntityRef<T>(
 ): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L324)
+Defined in: [packages/rx/src/entity/entity-manager.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L324)
 
 Creates an entity reference.
 Creates or obtains an entity instance from the provided data, and sets its state.
@@ -168,7 +168,7 @@ The created or obtained entity instance.
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L288)
+Defined in: [packages/rx/src/entity/entity-manager.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L288)
 
 Destroys the manager and unbinds the entity classes.
 
@@ -197,7 +197,7 @@ getEntityRef<T>(EntityType, id):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L354)
+Defined in: [packages/rx/src/entity/entity-manager.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L354)
 
 Gets an entity reference.
 Gets the entity instance with the given ID from the cache.
@@ -230,7 +230,7 @@ The entity instance, or undefined if it does not exist.
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:678](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L678)
+Defined in: [packages/rx/src/entity/entity-manager.ts:678](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L678)
 
 Gets the entity repository.
 Gets the repository instance of the given entity type.
@@ -262,7 +262,7 @@ The entity repository instance.
 hasEntityRef<T>(EntityType, id): boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L370)
+Defined in: [packages/rx/src/entity/entity-manager.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L370)
 
 Checks whether an entity is in the cache.
 Determines whether the entity with the given ID has been initialized in the cache.
@@ -294,7 +294,7 @@ Returns true if the entity exists in the cache.
 init(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L129)
+Defined in: [packages/rx/src/entity/entity-manager.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L129)
 
 #### Returns
 
@@ -308,7 +308,7 @@ Defined in: [packages/rxdb/src/entity/entity-manager.ts:129](https://github.com/
 instantiate<T>(EntityType, initData?): InstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:306](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L306)
+Defined in: [packages/rx/src/entity/entity-manager.ts:306](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L306)
 
 Constructs an entity in the current database context.
 When multiple databases share one Entity class, a direct `new Entity()` cannot tell which database is the
@@ -339,7 +339,7 @@ target; use this method to preserve the entity constructor's defaults and custom
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:508](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L508)
+Defined in: [packages/rx/src/entity/entity-manager.ts:508](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L508)
 
 Batch-mutates entities (create/update/delete).
 
@@ -387,7 +387,7 @@ notifyExternalUpdate<T>(
 ): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:641](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L641)
+Defined in: [packages/rx/src/entity/entity-manager.ts:641](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L641)
 
 Notifies an external update.
 After the database is modified directly in ways that bypass the ORM (such as `rawQuery`),
@@ -452,7 +452,7 @@ original `patch`):
 reindexEntityCache<T>(entity, previousId): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L409)
+Defined in: [packages/rx/src/entity/entity-manager.ts:409](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L409)
 
 Rebuilds the identity cache index after the primary key is written.
 
@@ -491,7 +491,7 @@ must not be affected by this rename.
 remove<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L549)
+Defined in: [packages/rx/src/entity/entity-manager.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L549)
 
 Deletes an entity.
 Deletes the entity from the database and dispatches the related events.
@@ -526,7 +526,7 @@ Throws if deletion fails.
 removeEntityCache<T>(entity): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L424)
+Defined in: [packages/rx/src/entity/entity-manager.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L424)
 
 Removes an entity from the cache.
 Removes the entity instance from the cache map.
@@ -555,7 +555,7 @@ Removes the entity instance from the cache map.
 removeMany<T>(entities): Promise<any[]>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:492](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L492)
+Defined in: [packages/rx/src/entity/entity-manager.ts:492](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L492)
 
 Batch deletion.
 
@@ -583,7 +583,7 @@ Batch deletion.
 reset<T>(data): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:565](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L565)
+Defined in: [packages/rx/src/entity/entity-manager.ts:565](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L565)
 
 Resets an entity.
 
@@ -620,7 +620,7 @@ unhandled Promise out of nowhere.
 resetForWorktreeTableSet(): void;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L246)
+Defined in: [packages/rx/src/entity/entity-manager.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L246)
 
 After this instance switches the table set it is attached to (US-314 B1.4): clears the entity identity cache
 so all live queries rerun; repositories and subscriptions are kept as-is.
@@ -646,7 +646,7 @@ are skipped.
 save<T>(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L437)
+Defined in: [packages/rx/src/entity/entity-manager.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L437)
 
 Saves an entity.
 Decides based on the entity's state whether to create a new entity or update an existing one.
@@ -678,7 +678,7 @@ The entity instance after saving.
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L472)
+Defined in: [packages/rx/src/entity/entity-manager.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L472)
 
 Batch save.
 
@@ -706,7 +706,7 @@ Batch save.
 update<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-manager.ts:596](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-manager.ts#L596)
+Defined in: [packages/rx/src/entity/entity-manager.ts:596](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-manager.ts#L596)
 
 Updates an entity.
 Updates the entity in the database — only the modified properties — and dispatches the related events.

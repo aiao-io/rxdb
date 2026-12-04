@@ -4,7 +4,7 @@ sidebar_label: 'RxDBMutationsMap⟨T⟩'
 
 # RxDBMutationsMap`<T>`
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L147)
+Defined in: [packages/rx/src/rxdb-adapter.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L147)
 
 All changes to be persisted in one transaction, grouped by "create / delete / update"
 
@@ -28,7 +28,7 @@ The execution order of the three groups is decided by the adapter, not expressed
 create: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L148)
+Defined in: [packages/rx/src/rxdb-adapter.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L148)
 
 ---
 
@@ -38,7 +38,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:148](https://github.com/aiao-io/r
 remove: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L149)
+Defined in: [packages/rx/src/rxdb-adapter.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L149)
 
 ---
 
@@ -48,4 +48,4 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:149](https://github.com/aiao-io/r
 update: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L150)
+Defined in: [packages/rx/src/rxdb-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L150)

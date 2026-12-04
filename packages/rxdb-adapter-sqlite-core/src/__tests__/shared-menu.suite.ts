@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';

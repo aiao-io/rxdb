@@ -17,7 +17,7 @@ import {
   type RxDB,
   RxDBChange,
   RxDBSync
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { resolveConfiguredFilter } from './pull-repository.js';
 import { assertRemoteBackend } from './remote-backend.js';

@@ -1,4 +1,4 @@
-import { RxDBBranch, RxDBError } from '@aiao/rxdb';
+import { RxDBBranch, RxDBError } from '@aiao/rx';
 /**
  * 分支切换步骤
  *

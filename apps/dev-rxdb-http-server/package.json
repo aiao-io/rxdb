@@ -5,7 +5,7 @@
   "type": "module",
   "//": "阶段 A（US-216）起，协议端点由 RxDB 引擎（pglite memory）实现，因此新增 workspace 依赖。「零第三方依赖」属性随依赖引入消失（README「零依赖」一节在阶段 B 修订）。",
   "dependencies": {
-    "@aiao/rxdb": "workspace:*",
+    "@aiao/rx": "workspace:*",
     "@aiao/rxdb-adapter-pglite": "workspace:*",
     "@aiao/rxdb-i18n": "workspace:*",
     "@modules/recipes-domain": "workspace:*"

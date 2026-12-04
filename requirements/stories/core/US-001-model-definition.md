@@ -39,10 +39,10 @@ tags: [core, model, entity, decorator]
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/entity.decorator.ts` — 实体装饰器
-- `packages/rxdb/src/entity/entity-manager.ts` — 实体生命周期/缓存/代理
-- `packages/rxdb/src/entity/metadata-options.interface.ts` — 元数据选项定义
-- `packages/rxdb/src/schema/SchemaManager.ts` — Schema 管理
+- `packages/rx/src/entity/entity.decorator.ts` — 实体装饰器
+- `packages/rx/src/entity/entity-manager.ts` — 实体生命周期/缓存/代理
+- `packages/rx/src/entity/metadata-options.interface.ts` — 元数据选项定义
+- `packages/rx/src/schema/SchemaManager.ts` — Schema 管理
 - `packages/rxdb-plugin-tree/src/entity/tree-entity.decorator.ts` — `@TreeEntity()`
 - `packages/rxdb-plugin-graph/src/@GraphEntity.ts` — `@GraphEntity()`
 

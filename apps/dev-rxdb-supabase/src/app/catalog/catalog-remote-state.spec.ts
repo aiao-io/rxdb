@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot, type RxDBGrant } from '@aiao/rxdb';
+import { RxDB, RxDBGrantSnapshot, type RxDBGrant } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';

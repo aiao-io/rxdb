@@ -7,7 +7,7 @@ import {
   PropertyType,
   RelationKind,
   RxDBChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

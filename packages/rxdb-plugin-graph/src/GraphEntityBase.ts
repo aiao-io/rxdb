@@ -3,7 +3,7 @@
  * 提供基于图数据结构的实现
  */
 
-import { Entity, EntityBase } from '@aiao/rxdb';
+import { Entity, EntityBase } from '@aiao/rx';
 import { Observable } from 'rxjs';
 import { GRAPH_ENTITY_BASE_OPTIONS } from './constants.js';
 import {

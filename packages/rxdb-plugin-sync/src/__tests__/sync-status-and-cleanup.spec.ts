@@ -14,7 +14,7 @@ import {
   type SwitchVersionActions,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkRepositoryUpdates } from '../check-repository-updates.js';
 import { cleanupExpired } from '../cleanup-expired.js';

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 
-import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 import { computed, inject, Injectable, InjectionToken, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { TreeMenuEntityConstructor, TreeMenuInstance, TreeNode } from '../models/tree-node.interface';

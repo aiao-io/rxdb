@@ -40,12 +40,12 @@ INVEST 检查清单:
 **其一，graph 插件的撤销无处可写。**
 改造前 `destroy()` 是空的、`install()` 通过 `rxdb.repository()` 写进 `#repository_config_map`，
 而该 Map 只有 `.set` 与 `.get`、**没有任何删除路径**——不是插件作者忘写，是宿主没提供撤销入口。
-现在 [`repository()`](../../../packages/rxdb/src/RxDB.ts) 接受 `scope` 并按配置身份登记撤销，
+现在 [`repository()`](../../../packages/rx/src/RxDB.ts) 接受 `scope` 并按配置身份登记撤销，
 graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../../packages/rxdb-plugin-graph/src/plugin.ts#L22-L38)）。
 
 **其二，storage 插件的获取与释放寿命不同。**
 改造前 `Object.defineProperty(rxdb, 'storage', …)` 在**构造器**里、`Reflect.deleteProperty` 在
-`destroy()` 里。构造器只在 `use()` 时跑一次（插件实例被 [`#plugin_map`](../../../packages/rxdb/src/RxDB.ts) 缓存），
+`destroy()` 里。构造器只在 `use()` 时跑一次（插件实例被 [`#plugin_map`](../../../packages/rx/src/RxDB.ts) 缓存），
 `destroy()` 却每次 `#shutdown()` 都跑——
 **断连一次之后 `rxdb.storage` 就永久消失，重连不会恢复**。现在服务创建与属性定义都登记在
 `install(scope)` 的作用域里（[plugin.ts:44-64](../../../packages/rxdb-plugin-storage/src/plugin.ts#L44-L64)），
@@ -66,7 +66,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 
 ### 不在本故事
 
-[`RxDB.#shutdown()`](../../../packages/rxdb/src/RxDB.ts) 那 8 处手工复位的收敛。本故事只创建并释放**连接纪元作用域**
+[`RxDB.#shutdown()`](../../../packages/rx/src/RxDB.ts) 那 8 处手工复位的收敛。本故事只创建并释放**连接纪元作用域**
 这一层容器（D3）。把 8 处复位迁进去归 `US-016`（无故事文件，见
 [epic-008 已移出承诺范围](../../epics/epic-008-lifecycle-scope.md)：复位不是资源释放，作用域原语碰不到）。
 
@@ -94,7 +94,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
   [`RxDBPluginWorkspace` 构造器](../../../packages/rxdb-plugin-workspace/src/RxDBPluginWorkspace.ts) 里 `Object.defineProperty(rxdb, 'workspace', …)` 挂的 `rxdb.workspace`
   都是 `configurable: false`。要覆盖它们需要先有 `unuse()`（`RxDB.destroy()` 是终态销毁，不撤销注册期属性）——本故事不提供，
   也**不宣称**注册期属性已纳入自动释放（D3）
-- **拆卸错误在 `RxDB` 边界的出口**：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rxdb/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）把插件拆卸异常 `console.error` 后吞掉，
+- **拆卸错误在 `RxDB` 边界的出口**：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）把插件拆卸异常 `console.error` 后吞掉，
   改成传播会改变 `disconnect()` / `disconnectAll()` 的可见行为，属独立的破坏性变更（D5）
 - **删除 `destroy()`**：本故事只让它变可选 + `@deprecated`；实际移除排在废弃周期结束后
 - **三框架绑定接入作用域**——归 `US-017`（无故事文件，
@@ -110,7 +110,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 | 3   | `init()` 之后调用 `use()` 注册新插件                                 | 该插件立即安装                                                         | 它同样拿到独立激活作用域，并与既有插件一起参与下一次 `#shutdown()` 的逆序释放                                                                                                                                                                | ✅   |
 | 4   | 插件声明了 `lifecycle: 'scoped'` 且**也**实现了 `destroy()`          | 触发 `#shutdown()`                                                     | **只**释放作用域；`destroy()` **不被调用**——双版本插件在新宿主上只清理一次（D6）                                                                                                                                                             | ✅   |
 | 5   | 插件**未**声明 `lifecycle`（旧插件），实现了 `destroy()`             | 触发 `#shutdown()`                                                     | 先释放它那个（通常为空的）激活作用域，再调用 `destroy()`；**就该插件自身而言**（是否被调用、调用次数、入参、错误出口）与升级前一致——插件**之间**的顺序与并发是本故事有意改变的，见 AC#1 与下方脚注                                           | ✅   |
-| 6   | 第三方插件只实现了旧契约（`install()` 无参 + `destroy()`）           | 升级 `@aiao/rxdb` 后编译并运行                                         | **编译通过**（实现方少写形参、`destroy` 由必选变可选、`lifecycle` 为可选，三者都不破坏既有实现）；运行时 `destroy()` 仍被调用                                                                                                                | ✅   |
+| 6   | 第三方插件只实现了旧契约（`install()` 无参 + `destroy()`）           | 升级 `@aiao/rx` 后编译并运行                                           | **编译通过**（实现方少写形参、`destroy` 由必选变可选、`lifecycle` 为可选，三者都不破坏既有实现）；运行时 `destroy()` 仍被调用                                                                                                                | ✅   |
 | 7   | graph 插件已迁移                                                     | `init()` → `connect()` → `disconnectAll()`                             | `getRepositoryConfig('GraphRepository')` 在连接期间有值、拆卸后为 `undefined`——**既有泄漏被证伪**                                                                                                                                            | ✅   |
 | 8   | 同名 repository 已被后来者以不同 config 覆盖注册                     | 先注册者的作用域释放                                                   | 撤销按**配置对象身份**守卫：不是自己那份就不删，后来者的注册保持有效                                                                                                                                                                         | ✅   |
 | 9   | storage 插件已迁移                                                   | 连接 → 断连 → **重新连接**                                             | `rxdb.storage` 与 `config.entities` 中的 `StorageFileMeta` 在每一轮连接期都存在、每一轮断连后都消失——**构造期获取 / 拆卸期释放的寿命错配被修掉**；`#ownsStorage` / `#registeredEntity` 已从源码删除                                          | ✅   |
@@ -124,11 +124,11 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 | 15  | 承接 AC#12～#14                                                      | 检查该插件状态                                                         | 失败插件的激活作用域已进入 `disposed` 且**不进入**已安装集合；下一次纪元（重连）使用**全新**作用域重试，不复用失败的那个                                                                                                                     | ✅   |
 | 16  | 已 `connect()` 且插件均已安装                                        | `disconnectAll()` 后再次 `connect()`                                   | `#shutdown()` 释放了连接纪元作用域；重连创建的是**全新**连接纪元作用域（不是在已 `disposed` 的作用域上 `child()`，那会抛 `LifecycleScopeDisposedError`）                                                                                     | ✅   |
 | 17  | 某插件的一个 disposer 抛错                                           | 触发 `#shutdown()`                                                     | 同插件内其余 disposer **照常跑完**（US-013 AC#7 的隔离语义）；其他插件的作用域不受影响；错误在 `RxDB` 边界的处置与本故事前一致（仍为 `console.error`，见 D5）                                                                                | ✅   |
-| 18  | `IRxDBPlugin` 的成员形状                                             | 跑 `packages/rxdb/src/__tests__/contracts/` 的类型契约测试             | 契约测试断言 `install` 接受 `LifecycleScope`、`destroy` 与 `lifecycle` 均为可选、`lifecycle` 只接受 `'scoped'` 字面量；**故意改坏签名时该测试失败**（见 D4）                                                                                 | ✅   |
-| 19  | 全部改动完成                                                         | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rxdb` 四项覆盖率 ≥ **90%**，四个插件包 ≥ **80%**；`api-surface.mjs --check` 通过。**注意**：`repository()` 与 `IRxDBPlugin` 的成员变更属公开 API 变更，只是不产生基线 diff（D4）                                      | ✅   |
+| 18  | `IRxDBPlugin` 的成员形状                                             | 跑 `packages/rx/src/__tests__/contracts/` 的类型契约测试               | 契约测试断言 `install` 接受 `LifecycleScope`、`destroy` 与 `lifecycle` 均为可选、`lifecycle` 只接受 `'scoped'` 字面量；**故意改坏签名时该测试失败**（见 D4）                                                                                 | ✅   |
+| 19  | 全部改动完成                                                         | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，四个插件包 ≥ **80%**；`api-surface.mjs --check` 通过。**注意**：`repository()` 与 `IRxDBPlugin` 的成员变更属公开 API 变更，只是不产生基线 diff（D4）                                        | ✅   |
 | 20  | 文档                                                                 | 检查插件作者文档与迁移说明                                             | 新契约写法、`lifecycle: 'scoped'` 的含义、`destroy()` 的废弃周期与双版本插件的写法已落到 `website/docs/plugins/` 与 `website/docs/migration/`；四个包 README 同步                                                                            | ✅   |
 | 21  | 插件**只**声明 `lifecycle: 'scoped'`，**不**实现 `destroy`           | 触发 `#shutdown()`                                                     | 不抛 `TypeError`：`#destroy_plugin()` 必须写成 `await plugin.destroy?.()`。拆卸路径对 `destroy` 必须带可选链保护，否则契约改成可选后，第一个纯作用域插件就在拆卸路径上崩                                                                     | ✅   |
-| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rxdb/src/RxDB.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rxdb_initialized` 拨回 `false`     | ✅   |
+| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rx/src/RxDB.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rxdb_initialized` 拨回 `false`       | ✅   |
 | 23  | 承接 AC#22                                                           | 修复问题后重新 `init()`                                                | 插件被**重新**安装到**全新**的连接纪元作用域下，不是叠在上一轮的半成品上；重复 `init()` 不产生双份注册                                                                                                                                       | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -161,7 +161,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 
 ### 改造前的契约（对照用）
 
-[`IRxDBPlugin`](../../../packages/rxdb/src/rxdb-plugin.ts)：
+[`IRxDBPlugin`](../../../packages/rx/src/rxdb-plugin.ts)：
 
 ```ts
 export interface IRxDBPlugin {
@@ -175,7 +175,7 @@ export interface IRxDBPlugin {
 
 1. `destroy` 由必选变可选，对**实现者**无破坏（AC#6 成立），但对**调用者**有——
    拆卸路径写成 `await plugin.destroy?.()`、**带可选链保护**
-   （见 [`destroyPlugin()`](../../../packages/rxdb/src/rxdb.plugin-lifecycle.ts)）。**没有它**，
+   （见 [`destroyPlugin()`](../../../packages/rx/src/rxdb.plugin-lifecycle.ts)）。**没有它**，
    第一个只写 `install(scope)` 的插件会在拆卸路径上抛 `TypeError`（AC#21）。
 2. 这正是 D4 那个门禁盲区的一次真实实例：`destroy` 从必选变可选，
    基线里的 `{"name": "IRxDBPlugin", "kind": "type"}` 一个字都不变。
@@ -196,7 +196,7 @@ export interface IRxDBPlugin {
 }
 ```
 
-当前 `IRxDBPlugin` 另有可选成员 `inject`（US-015）与 `system`，见 [`rxdb-plugin.ts`](../../../packages/rxdb/src/rxdb-plugin.ts)。
+当前 `IRxDBPlugin` 另有可选成员 `inject`（US-015）与 `system`，见 [`rxdb-plugin.ts`](../../../packages/rx/src/rxdb-plugin.ts)。
 
 迁移前后对照（以 storage 为例，[plugin.ts:19-64](../../../packages/rxdb-plugin-storage/src/plugin.ts#L19-L64)）：
 
@@ -252,12 +252,12 @@ install(scope: LifecycleScope) {
 
 #### D2 — `repository()` 的撤销入口长什么样
 
-| 方案                                            | 主要风险                                                                                                        | 结论        |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| `repository(name, config, scope?)` 内部登记撤销 | `repository()` 的签名变了（新增可选形参），属公开 API 变更，需要 TSDoc 与迁移说明                               | ✅ **推荐** |
-| 新增公开 `unregisterRepository(name, config)`   | 又造出一组**需要人工配对**的公开 API——与本 Epic 的目标正好相反；调用方仍然可以忘记配对                          | ❌          |
-| 改 `repository()` 返回 disposer                 | 它当前返回 `this` 支持链式调用（见 [`repository()`](../../../packages/rxdb/src/RxDB.ts)），改返回值是**真破坏** | ❌          |
-| 只在 `#shutdown()` 里整体 `clear()` 该 Map      | 与作用域语义脱节：插件作用域单独释放时（US-015 系列的场景）撤销不了                                             | ❌          |
+| 方案                                            | 主要风险                                                                                                      | 结论        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------- |
+| `repository(name, config, scope?)` 内部登记撤销 | `repository()` 的签名变了（新增可选形参），属公开 API 变更，需要 TSDoc 与迁移说明                             | ✅ **推荐** |
+| 新增公开 `unregisterRepository(name, config)`   | 又造出一组**需要人工配对**的公开 API——与本 Epic 的目标正好相反；调用方仍然可以忘记配对                        | ❌          |
+| 改 `repository()` 返回 disposer                 | 它当前返回 `this` 支持链式调用（见 [`repository()`](../../../packages/rx/src/RxDB.ts)），改返回值是**真破坏** | ❌          |
+| 只在 `#shutdown()` 里整体 `clear()` 该 Map      | 与作用域语义脱节：插件作用域单独释放时（US-015 系列的场景）撤销不了                                           | ❌          |
 
 推荐签名：
 
@@ -276,7 +276,7 @@ public repository<RT extends RepositoryInstance>(
 
 身份守卫（AC#8）是必需的：只有存储的那份就是调用方传入的那份时才删除，否则
 「A 注册 → B 覆盖注册同名 → A 拆卸」会把 B 的注册误删。同一守卫思路已经在
-[`closeTransactionContext`](../../../packages/rxdb/src/rxdb.transaction.ts)（按身份从栈中摘除，
+[`closeTransactionContext`](../../../packages/rx/src/rxdb.transaction.ts)（按身份从栈中摘除，
 而非假定在栈顶）用过，口径一致。撤销本身用私有方法实现，不进公开表面。
 
 #### D3 — 作用域层级与重连语义
@@ -293,7 +293,7 @@ RxDB 注册期            use() 起；没有释放点（无 unuse()；RxDB.destr
     └── 插件激活作用域  ← 每次 install 一个，逆插入序串行释放（AC#1）
 ```
 
-连接纪元作用域与 [`#rxdb_initialized`](../../../packages/rxdb/src/RxDB.ts)（在 `#shutdown()` 里被复位）
+连接纪元作用域与 [`#rxdb_initialized`](../../../packages/rx/src/RxDB.ts)（在 `#shutdown()` 里被复位）
 **寿命完全相同**——把那个布尔换成作用域状态因此在技术上成立，但那是**状态复位**不是资源释放，
 已随 `US-016` 移出 epic-008 承诺范围。
 
@@ -315,7 +315,7 @@ RxDB 注册期            use() 起；没有释放点（无 unuse()；RxDB.destr
 必须走 TSDoc + 迁移说明（AC#20），不能因为 CI 绿就当作无事发生。
 
 按第 4 节的三层守护，能覆盖成员签名的只有**编译期类型契约**
-（`packages/rxdb/src/__tests__/contracts/`）。因此 AC#18 要求本故事新增一个契约测试，
+（`packages/rx/src/__tests__/contracts/`）。因此 AC#18 要求本故事新增一个契约测试，
 并且**该测试必须能在签名被改坏时失败**（写完先故意改坏跑一次红，再改回来）。
 
 这条盲区本身属于 [epic-007](../../epics/epic-007-public-api-gates.md) 的主题，但**不扩大它的范围**：
@@ -323,9 +323,9 @@ RxDB 注册期            use() 起；没有释放点（无 unuse()；RxDB.destr
 
 #### D5 — 拆卸错误在 `RxDB` 边界的出口（本故事不改）
 
-拆卸与安装的不对称：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rxdb/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）对每个插件
-try/catch 后 `console.error` 吞掉；而 [`#track_plugin_install()`](../../../packages/rxdb/src/RxDB.ts) 会把安装错误经
-[`#await_plugin_installs()`](../../../packages/rxdb/src/RxDB.ts) 抛给 `connect()`。
+拆卸与安装的不对称：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）对每个插件
+try/catch 后 `console.error` 吞掉；而 [`#track_plugin_install()`](../../../packages/rx/src/RxDB.ts) 会把安装错误经
+[`#await_plugin_installs()`](../../../packages/rx/src/RxDB.ts) 抛给 `connect()`。
 
 本故事**只改插件内部**的拆卸语义（逆序、不短路、串行），**不改** `RxDB` 边界的吞错行为——
 改了会让 `disconnect()` / `disconnectAll()` 从「一定 resolve」变成「可能 reject」，
@@ -475,7 +475,7 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
 - `#destroy_plugin()` 改为 `await plugin.destroy?.()`（AC#21）。这一改与「逆序串行」是同一次改造，
   不要分两次做——`Promise.all` 换成串行循环时顺手加上可选链
 - `init()` 的失败路径要与作用域寿命对齐（AC#22）：`#install_plugin()` 在 `try` **之外**
-  （[`init()`](../../../packages/rxdb/src/RxDB.ts) 里注释解释了为什么），catch 里只把
+  （[`init()`](../../../packages/rx/src/RxDB.ts) 里注释解释了为什么），catch 里只把
   `#rxdb_initialized` 拨回 `false`。连接纪元作用域一旦在 `init()` 创建，catch 就必须**同时**
   释放 `#connection.scope`（`#release_connection_scope()`）并置空，否则「init 失败 → 修复 → 重新 init」会在一个
   已经装了半套插件的作用域上叠第二套
@@ -491,9 +491,9 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
 
 ## 实现文件
 
-- `packages/rxdb/src/rxdb-plugin.ts` — `IRxDBPlugin` 契约变更、`lifecycle` 标记与 TSDoc 废弃标注
-- `packages/rxdb/src/RxDB.ts` — `#connection`、`#plugin_scopes`、`#install_one_plugin` / `#destroy_plugin` 改造、`repository()` 的 `scope` 形参与私有撤销
-- `packages/rxdb/src/__tests__/contracts/plugin-scope-contract.spec.ts` — 成员形状的编译期契约（D4）
+- `packages/rx/src/rxdb-plugin.ts` — `IRxDBPlugin` 契约变更、`lifecycle` 标记与 TSDoc 废弃标注
+- `packages/rx/src/RxDB.ts` — `#connection`、`#plugin_scopes`、`#install_one_plugin` / `#destroy_plugin` 改造、`repository()` 的 `scope` 形参与私有撤销
+- `packages/rx/src/__tests__/contracts/plugin-scope-contract.spec.ts` — 成员形状的编译期契约（D4）
 - `packages/rxdb-plugin-storage/src/plugin.ts` — 两对配对收进 `install(scope)`，删 `#ownsStorage` / `#registeredEntity`
 - `packages/rxdb-plugin-search/src/plugin.ts` — 事件监听器登记改为 `acquire`，删 `#entityEventListeners`
 - `packages/rxdb-plugin-graph/src/plugin.ts` — `repository(name, config, scope)` 一次写完，删空 `destroy()`

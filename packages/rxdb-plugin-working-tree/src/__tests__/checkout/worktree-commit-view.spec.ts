@@ -6,8 +6,8 @@
  * 钉死「先撤工作树条目、再从 HEAD 往回逐个撤提交」的次序。真后端上的逐行一致由 `worktreeConformanceSuite` 验。
  */
 
-import type { EntityType, TransactionExecutor } from '@aiao/rxdb';
-import { parseRxDBChangeKey } from '@aiao/rxdb';
+import type { EntityType, TransactionExecutor } from '@aiao/rx';
+import { parseRxDBChangeKey } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { commitViewActions, planCommitView } from '../../checkout/worktree-commit-view.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';

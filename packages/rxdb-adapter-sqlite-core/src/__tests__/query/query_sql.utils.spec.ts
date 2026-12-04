@@ -8,7 +8,7 @@ import {
   RelationKind,
   RuleGroup,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   MAIN_TABLE_ALIAS,

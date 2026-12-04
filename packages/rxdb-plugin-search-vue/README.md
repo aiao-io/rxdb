@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-search @aiao/rxdb-plugin-search-vue vue rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-plugin-search-vue vue rxjs
 ```
 
 ## 用法

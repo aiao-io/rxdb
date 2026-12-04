@@ -12,7 +12,7 @@ import {
   type RxDBEntityLocalRemovedEventData,
   type RxDBEntityLocalUpdatedEventData,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';
 

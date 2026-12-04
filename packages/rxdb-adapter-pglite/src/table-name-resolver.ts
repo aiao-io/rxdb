@@ -14,7 +14,7 @@
  * 唯一要跟着换 schema 的是变更触发器函数（{@link getChangeTriggerFunctionName}）。
  */
 
-import { hashConstraintDefinition, WorktreeTableSet, type EntityMetadata } from '@aiao/rxdb';
+import { hashConstraintDefinition, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
 import { quoteIdentifier } from './pglite.utils.js';
 
 const MAX_IDENTIFIER_BYTES = 63;

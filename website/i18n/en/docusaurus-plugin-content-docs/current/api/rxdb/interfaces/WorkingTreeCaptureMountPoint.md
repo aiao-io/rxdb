@@ -1,6 +1,6 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L58)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L58)
 
 A write primitive that must mount working tree capture.
 
@@ -21,7 +21,7 @@ are both **compile errors** rather than a silently mismatching rule.
 readonly host: string;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L39)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L39)
 
 The name of the abstract base class declaring the method
 
@@ -37,7 +37,7 @@ The name of the abstract base class declaring the method
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L63)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L63)
 
 Which write primitive this row mounts
 
@@ -53,7 +53,7 @@ Which write primitive this row mounts
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L60)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L60)
 
 Which row of the contract §1 table this corresponds to
 
@@ -65,7 +65,7 @@ Which row of the contract §1 table this corresponds to
 readonly parameters: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L45)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L45)
 
 Parameter names, in declaration order; optional markers and types are not involved
 
@@ -81,6 +81,6 @@ Parameter names, in declaration order; optional markers and types are not involv
 readonly why: string;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L66)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L66)
 
 Why it must be mounted — the registry itself must be readable as documentation

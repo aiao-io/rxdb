@@ -1,6 +1,6 @@
 # RxDBBranchInitData
 
-Defined in: [packages/rxdb/src/system/types.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L761)
+Defined in: [packages/rx/src/system/types.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L761)
 
 Initialization data.
 
@@ -12,7 +12,7 @@ Initialization data.
 activated?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:769](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L769)
+Defined in: [packages/rx/src/system/types.ts:769](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L769)
 
 Whether it is activated.
 
@@ -24,7 +24,7 @@ Whether it is activated.
 createdAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:786](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L786)
+Defined in: [packages/rx/src/system/types.ts:786](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L786)
 
 Creation time.
 
@@ -42,7 +42,7 @@ new Date();
 fromChangeId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:773](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L773)
+Defined in: [packages/rx/src/system/types.ts:773](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L773)
 
 Source change ID.
 
@@ -54,7 +54,7 @@ Source change ID.
 id?: string;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:765](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L765)
+Defined in: [packages/rx/src/system/types.ts:765](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L765)
 
 id.
 
@@ -66,7 +66,7 @@ id.
 local?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:777](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L777)
+Defined in: [packages/rx/src/system/types.ts:777](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L777)
 
 Whether it is local.
 
@@ -78,7 +78,7 @@ Whether it is local.
 remote?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L781)
+Defined in: [packages/rx/src/system/types.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L781)
 
 Whether it is remote.
 
@@ -90,7 +90,7 @@ Whether it is remote.
 updatedAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:791](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L791)
+Defined in: [packages/rx/src/system/types.ts:791](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L791)
 
 Update time.
 

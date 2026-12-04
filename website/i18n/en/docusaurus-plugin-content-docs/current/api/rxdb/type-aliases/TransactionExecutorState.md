@@ -4,7 +4,7 @@
 type TransactionExecutorState = 'active' | 'committed' | 'rolled-back';
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L15)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L15)
 
 Transaction lifecycle state.
 

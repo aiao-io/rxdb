@@ -5,7 +5,7 @@
  * 适配器连测试宿主；判据是断开之后宿主工作区里再也找不到这个库的文件，日志旁文件一并消失。
  */
 
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { ADAPTER_NAME } from '../electron-adapter.interface.js';

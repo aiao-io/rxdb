@@ -42,11 +42,11 @@ tags: [core, transaction, acid]
 
 ## 实现文件
 
-- `packages/rxdb/src/transaction/transaction-executor.interface.ts` — `TransactionExecutor` 接口 + `mergeChanges` / `run` 契约
-- `packages/rxdb/src/rxdb-adapter.ts` — `TransactionFun` 类型 + 适配器 `transaction()` 接口
-- `packages/rxdb/src/rxdb.interface.ts` — `MigrationType.up(executor)` 签名
-- `packages/rxdb/src/RxDB.ts` — migrations 经 executor 仓库执行，外部 migration 也收 executor
-- `packages/rxdb/src/rxdb-events.ts` — 事务事件类定义
+- `packages/rx/src/transaction/transaction-executor.interface.ts` — `TransactionExecutor` 接口 + `mergeChanges` / `run` 契约
+- `packages/rx/src/rxdb-adapter.ts` — `TransactionFun` 类型 + 适配器 `transaction()` 接口
+- `packages/rx/src/rxdb.interface.ts` — `MigrationType.up(executor)` 签名
+- `packages/rx/src/RxDB.ts` — migrations 经 executor 仓库执行，外部 migration 也收 executor
+- `packages/rx/src/rxdb-events.ts` — 事务事件类定义
 - `packages/rxdb-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts` — SQLite executor 实现（门面 Proxy 模式）
 - `packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — `#run_transaction` 接入 executor；`createUncachedRepository` 避免污染 `repository_cache`；适配器上的 `runInTransaction` 一律新开事务，事务内复用由 executor 门面完成
 - `packages/rxdb-adapter-sqlite-core/src/version/execute-sql-statements.ts` — `SqlStatementSink` 形参放宽，使 executor 与 client 都能传
@@ -65,7 +65,7 @@ tags: [core, transaction, acid]
 - `packages/rxdb-adapter-sqlite-core/src/__tests__/transaction_sqlite_result.spec.ts` — forcedUpdate 时 binary origin 与实体引用隔离
 - `packages/rxdb-adapter-pglite/src/__tests__/transaction_pglite_result.spec.ts` — 同上
 - `packages/rxdb-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts` — 回调参数断言改为 executor 身份而非 client 同一性
-- `packages/rxdb/src/__tests__/RxDB.migration-watermark.spec.ts` — `up(executor)` 形参适配
+- `packages/rx/src/__tests__/RxDB.migration-watermark.spec.ts` — `up(executor)` 形参适配
 - `packages/rxdb-adapter-pglite/src/__tests__/RxDBAdapterPGlite.spec.ts` — 事务处理 + 主键冲突检测
 
 ## 参考

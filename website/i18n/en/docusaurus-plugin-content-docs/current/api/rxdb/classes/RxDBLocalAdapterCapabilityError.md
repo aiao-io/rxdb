@@ -1,6 +1,6 @@
 # RxDBLocalAdapterCapabilityError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L116)
+Defined in: [packages/rx/src/RxDBError.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L116)
 
 An adapter configured as `sync.local` cannot run the system bootstrap — it lacks the members the local path of `RxDB.connect()` needs to call.
 
@@ -41,7 +41,7 @@ try {
 new RxDBLocalAdapterCapabilityError(adapterName, missing): RxDBLocalAdapterCapabilityError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L117)
+Defined in: [packages/rx/src/RxDBError.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L117)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:117](https://github.com/aiao-io/rxdb
 readonly adapterName: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L119)
+Defined in: [packages/rx/src/RxDBError.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L119)
 
 The name of `sync.local.adapter` in the configuration
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly missing: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L121)
+Defined in: [packages/rx/src/RxDBError.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L121)
 
 The missing member names, in declaration order
 

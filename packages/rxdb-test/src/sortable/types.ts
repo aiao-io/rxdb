@@ -3,7 +3,7 @@
  *
  * 与 `../tree-unique/types.ts` 同一口径：只声明**结构类型**，不 import 任何具体 adapter 包。
  */
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 
 /** 建库参数。`dbName` 由套件生成，保证每个用例都是全新的空库。 */
 export interface ManualOrderSuiteDatabaseOptions {

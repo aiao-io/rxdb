@@ -4,7 +4,7 @@
  * 不可变提交节点。只追加，永不 UPDATE / DELETE。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 提交节点的种类

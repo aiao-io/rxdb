@@ -40,7 +40,7 @@ const scopes = [
 ];
 
 // 根据 `git status` 推测当前改动的包作为默认 scope：
-//   git status --porcelain 一行列如 `M  packages/rxdb/src/foo.ts`，
+//   git status --porcelain 一行列如 `M  packages/rx/src/foo.ts`，
 //   从中抽出 `packages` 后面的包名（限定 \w|-，避免掉进深层路径）。
 // 没改 packages/ 时保持 undefined，由 commitizen 走手动选择。
 const scopeComplete = execSync('git status --porcelain || true')

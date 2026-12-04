@@ -4,7 +4,7 @@
 type RxDBSystemVersionKind = 'system schema' | 'change codec';
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L136)
+Defined in: [packages/rx/src/system/migration.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L136)
 
 "Which number" to report to users on a version mismatch — the two that belong to **the core itself**.
 

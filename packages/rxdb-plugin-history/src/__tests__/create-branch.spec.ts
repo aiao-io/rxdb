@@ -11,7 +11,7 @@ import {
   SyncType,
   type TransactionExecutor,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assert_branch_id_free_on_remote,

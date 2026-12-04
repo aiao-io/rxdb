@@ -1,6 +1,6 @@
 # RxDBMigrationStaticTypes
 
-Defined in: [packages/rxdb/src/system/types.ts:560](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L560)
+Defined in: [packages/rx/src/system/types.ts:560](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L560)
 
 Static types
 
@@ -12,7 +12,7 @@ Static types
 countOptions: CountOptions<typeof RxDBMigration, RxDBMigrationRuleGroup>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:592](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L592)
+Defined in: [packages/rx/src/system/types.ts:592](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L592)
 
 Query options
 
@@ -24,7 +24,7 @@ Query options
 findAllOptions: FindAllOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:584](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L584)
+Defined in: [packages/rx/src/system/types.ts:584](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L584)
 
 Query options
 
@@ -36,7 +36,7 @@ Query options
 findByCursorOptions: FindByCursorOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L588)
+Defined in: [packages/rx/src/system/types.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L588)
 
 Query options
 
@@ -48,7 +48,7 @@ Query options
 findOneOptions: FindOneOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:580](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L580)
+Defined in: [packages/rx/src/system/types.ts:580](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L580)
 
 Query options
 
@@ -60,7 +60,7 @@ Query options
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:572](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L572)
+Defined in: [packages/rx/src/system/types.ts:572](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L572)
 
 Query options
 
@@ -72,7 +72,7 @@ Query options
 findOptions: FindOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:576](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L576)
+Defined in: [packages/rx/src/system/types.ts:576](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L576)
 
 Query options
 
@@ -84,7 +84,7 @@ Query options
 getOptions: number;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:568](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L568)
+Defined in: [packages/rx/src/system/types.ts:568](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L568)
 
 Query options
 
@@ -96,6 +96,6 @@ Query options
 idType: number;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L564)
+Defined in: [packages/rx/src/system/types.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L564)
 
 id type

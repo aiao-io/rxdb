@@ -4,7 +4,7 @@
  * 与提交同一事务写入，只追加。从提交建分支时，新分支就在这里分叉。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 一个提交刚完成时，它所在的分支停在变更日志的哪一点

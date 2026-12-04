@@ -29,7 +29,7 @@ import {
   type SyncOptions,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { defer, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryCacheEntityIdentifier } from '../index.js';

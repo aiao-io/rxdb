@@ -6,7 +6,7 @@
  * 应用层去重挡不住并发双写和批量导入。
  * SQLite 侧的同一命题在 `rxdb-adapter-sqlite-core` 的 `shared-crud.suite.ts` 里。
  */
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Attribute, AttributeValue, ENTITIES, IdCard, Product, SKU, SKUAttributes, User } from '@aiao/rxdb-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

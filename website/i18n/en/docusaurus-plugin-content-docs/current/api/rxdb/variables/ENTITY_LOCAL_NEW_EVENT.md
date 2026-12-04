@@ -4,7 +4,7 @@
 const ENTITY_LOCAL_NEW_EVENT: 'ENTITY_LOCAL_NEW';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L13)
+Defined in: [packages/rx/src/rxdb-events.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L13)
 
 The entity was just `new`ed and is **not yet persisted** (`type: 'NEW'`).
 

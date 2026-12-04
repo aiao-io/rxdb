@@ -33,7 +33,7 @@ import {
   type RuleGroup,
   type SyncStateHub,
   type SyncStats
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { queryCacheEntityIdentifier } from '@aiao/rxdb-plugin-sync';
 import { firstValueFrom, map, Observable } from 'rxjs';
 import { QueryCacheEngine } from './QueryCacheEngine.js';

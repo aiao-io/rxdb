@@ -9,7 +9,7 @@
  * 这份用例住在插件包而不是核心：核心已经不认识 `TreeEntity`，写不出「声明了树实体」
  * 这个前置条件。反过来插件包两边都拿得到——它依赖核心，且能选择**不**把自己装上。
  */
-import { RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';
 import { rxDBPluginTree } from '../../plugin.js';

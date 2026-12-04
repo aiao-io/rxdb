@@ -1,4 +1,4 @@
-import { EntityStaticType, reorderTargetForMove, type UUID } from '@aiao/rxdb';
+import { EntityStaticType, reorderTargetForMove, type UUID } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useFindAll, useRxDB } from '@aiao/rxdb-react';
 import { Task } from '@aiao/rxdb-test/entities';

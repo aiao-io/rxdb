@@ -4,7 +4,7 @@ sidebar_label: 'CountOptions⟨T, U⟩'
 
 # CountOptions`<T, U>`
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L212)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L212)
 
 Count query options
 
@@ -23,7 +23,7 @@ Count query options
 groupBy?: string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L214)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L214)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [packages/rxdb/src/repository/query-options.interface.ts:214](https:
 where: U;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L213)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L213)

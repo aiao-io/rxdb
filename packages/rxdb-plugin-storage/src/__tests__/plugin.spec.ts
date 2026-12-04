@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
 import { LifecycleScope } from '@aiao/utils';
 import { describe, expect, it, vi } from 'vitest';
 import { StorageFileMeta } from '../file-meta.entity.js';

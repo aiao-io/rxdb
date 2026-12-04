@@ -38,8 +38,8 @@
  *    「可按 attempt 清理」写成一条**独立**能力，清理是调用方的决定，不是判定的副作用。
  */
 
-import type { BranchMaterializationPage, EntityManager, TransactionExecutor } from '@aiao/rxdb';
-import { ACTIVE_BRANCH_KEY, branchMaterializationPageFingerprint, RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import type { BranchMaterializationPage, EntityManager, TransactionExecutor } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, branchMaterializationPageFingerprint, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

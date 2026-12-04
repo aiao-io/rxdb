@@ -182,7 +182,7 @@ pnpm publish-local
 
 ```sh
 # 方式一：命令行指定注册表
-pnpm add @aiao/rxdb --registry http://localhost:4873
+pnpm add @aiao/rx --registry http://localhost:4873
 
 # 方式二：项目级配置 (.npmrc)
 echo "@aiao:registry=http://localhost:4873" >> .npmrc
@@ -195,7 +195,7 @@ pnpm config set @aiao:registry http://localhost:4873
 
 ```sh
 # 方式一：命令行指定注册表
-npm install @aiao/rxdb --registry http://localhost:4873
+npm install @aiao/rx --registry http://localhost:4873
 
 # 方式二：项目级配置 (.npmrc)
 echo "@aiao:registry=http://localhost:4873" >> .npmrc
@@ -208,7 +208,7 @@ npm config set @aiao:registry http://localhost:4873
 
 ```sh
 # 方式一：命令行指定注册表
-bun add @aiao/rxdb --registry http://localhost:4873
+bun add @aiao/rx --registry http://localhost:4873
 
 # 方式二：项目级配置 (.npmrc)
 echo "@aiao:registry=http://localhost:4873" >> .npmrc

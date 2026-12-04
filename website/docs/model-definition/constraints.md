@@ -13,7 +13,7 @@ SQLite family 与 PGlite 的行为一致，违约时抛同一个错误类。远�
 规则写法复用查询的 `RuleGroup`（`combinator` + `rules`），收窄为只看单行的子集，另外多一个字段对字段比较 `ref`：
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'BomLine',
@@ -147,7 +147,7 @@ import {
   exclusionRangeExpressionPG,
   getEntityMetadata,
   type MigrationType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 const LEGACY = 'ex_SerialLedger_serial_no_overlap_<旧哈希>'; // 取自漂移错误的 extra
 
@@ -176,7 +176,7 @@ export const rebuildSerialExclusion: MigrationType = {
 SQLite family（SQLite 没有动态 SQL，触发器的 `_i` 与 `_u` 各取回原文、换掉约束名后重建）：
 
 ```typescript
-import { compileExclusionConstraint, exclusionTriggerNames, getEntityMetadata, type MigrationType } from '@aiao/rxdb';
+import { compileExclusionConstraint, exclusionTriggerNames, getEntityMetadata, type MigrationType } from '@aiao/rx';
 
 const LEGACY = 'ex_SerialLedger_serial_no_overlap_<旧哈希>'; // 取自漂移错误的 extra，去掉 _i / _u 后缀
 

@@ -1,11 +1,11 @@
 # rxdb-react
 
-`@aiao/rxdb-react` connects the reactive repository queries of `@aiao/rxdb` to React 19.
+`@aiao/rxdb-react` connects the reactive repository queries of `@aiao/rx` to React 19.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-react react react-dom rxjs
+pnpm add @aiao/rx @aiao/rxdb-react react react-dom rxjs
 ```
 
 ## Provider
@@ -13,7 +13,7 @@ pnpm add @aiao/rxdb @aiao/rxdb-react react react-dom rxjs
 `RxDBProvider`'s `db` accepts `RxDBSource`: an instance, a `Promise`, or a factory returning either. The three framework packages accept the same union type. `db` is still **required** — when it is missing, the error must be able to point out "you did not provide a database" rather than pointing people who are using the Provider back at the Provider.
 
 ```tsx
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBProvider } from '@aiao/rxdb-react';
 
 interface AppProps {

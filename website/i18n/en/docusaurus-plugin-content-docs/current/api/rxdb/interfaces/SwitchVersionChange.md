@@ -4,7 +4,7 @@ sidebar_label: 'SwitchVersionChange⟨T⟩'
 
 # SwitchVersionChange`<T>`
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:337](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L337)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:337](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L337)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:337](ht
 inversePatch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:339](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L339)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:339](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L339)
 
 ---
 
@@ -30,4 +30,4 @@ Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:339](ht
 patch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L338)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:338](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L338)

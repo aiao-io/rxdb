@@ -168,7 +168,7 @@ demo 后端两处落地定形：`?pageMode=token` 走不了 `createRestHandlers(
 ### 后端选型：`node:http` + RxDB 引擎（pglite），不引入服务端框架
 
 后端路由用 `node:http`，存储与查询由 RxDB 引擎承担（[US-216](./US-216-server-side-rxdb.md)）：
-`@aiao/rxdb` + `@aiao/rxdb-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
+`@aiao/rx` + `@aiao/rxdb-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
 不是外部第三方库。不引入 express / fastify / knex 中的任何一个：
 
 - 与 US-213 参考后端同风格（路由手写），两份实现的对照才有意义；

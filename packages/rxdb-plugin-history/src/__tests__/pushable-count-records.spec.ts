@@ -14,7 +14,7 @@ import {
   type CountOptions,
   type RxDB,
   type RxDBChangeRuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { buildPendingPushWhere, updatePushableCount, type UndoRedoApplyHost } from '../undo-redo-apply.js';

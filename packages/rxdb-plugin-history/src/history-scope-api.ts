@@ -5,7 +5,7 @@ import {
   type HistoryScope,
   type HistoryScopeAPI,
   RxDBEntityId
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { distinctUntilChanged, map, Observable, shareReplay } from 'rxjs';
 import {
   type ChildFork,

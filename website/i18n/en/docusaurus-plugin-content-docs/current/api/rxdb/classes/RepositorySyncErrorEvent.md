@@ -1,6 +1,6 @@
 # RepositorySyncErrorEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:615](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L615)
+Defined in: [packages/rx/src/rxdb-events.ts:615](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L615)
 
 Repository sync error event
 
@@ -19,7 +19,7 @@ new RepositorySyncErrorEvent(
 ): RepositorySyncErrorEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:618](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L618)
+Defined in: [packages/rx/src/rxdb-events.ts:618](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L618)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:618](https://github.com/aiao-io/rx
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:620](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L620)
+Defined in: [packages/rx/src/rxdb-events.ts:620](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L620)
 
 Sync direction
 
@@ -54,7 +54,7 @@ Sync direction
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L624)
+Defined in: [packages/rx/src/rxdb-events.ts:624](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L624)
 
 Entity name
 
@@ -66,7 +66,7 @@ Entity name
 readonly error: Error;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:626](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L626)
+Defined in: [packages/rx/src/rxdb-events.ts:626](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L626)
 
 Error information
 
@@ -78,7 +78,7 @@ Error information
 readonly namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:622](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L622)
+Defined in: [packages/rx/src/rxdb-events.ts:622](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L622)
 
 Namespace
 
@@ -90,4 +90,4 @@ Namespace
 readonly type: "REPOSITORY_SYNC_ERROR" = REPOSITORY_SYNC_ERROR_EVENT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:616](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L616)
+Defined in: [packages/rx/src/rxdb-events.ts:616](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L616)

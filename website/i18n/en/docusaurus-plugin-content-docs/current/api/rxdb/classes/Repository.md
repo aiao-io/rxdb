@@ -4,7 +4,7 @@ sidebar_label: 'Repository⟨T, RT⟩'
 
 # Repository`<T, RT>`
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L80)
+Defined in: [packages/rx/src/repository/Repository.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L80)
 
 Entity repository
 Decides the concrete operations of an entity based on configuration
@@ -33,7 +33,7 @@ Decides the concrete operations of an entity based on configuration
 new Repository<T, RT>(rxdb, EntityType): Repository<T, RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L169)
+Defined in: [packages/rx/src/repository/Repository.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L169)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ Defined in: [packages/rxdb/src/repository/Repository.ts:169](https://github.com/
 readonly EntityType: T;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L44)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:44](https://github.c
 protected readonly local$: Observable<RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L141)
+Defined in: [packages/rx/src/repository/Repository.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L141)
 
 Local repository
 
@@ -84,7 +84,7 @@ Local repository
 protected readonly primary$: Observable<RT>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L153)
+Defined in: [packages/rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L153)
 
 Primary repository (chooses local or remote based on SyncOptions)
 
@@ -99,7 +99,7 @@ Primary repository (chooses local or remote based on SyncOptions)
 protected readonly queryManager: QueryManager<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L158)
+Defined in: [packages/rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L158)
 
 Query cache manager
 
@@ -111,7 +111,7 @@ Query cache manager
 protected readonly remote$: Observable<IRepository<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L146)
+Defined in: [packages/rx/src/repository/Repository.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L146)
 
 Remote repository
 
@@ -123,7 +123,7 @@ Remote repository
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L43)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 #### Inherited from
 
@@ -137,7 +137,7 @@ Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:43](https://github.c
 readonly sync: SyncOptions;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L167)
+Defined in: [packages/rx/src/repository/Repository.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L167)
 
 This instance's effective sync configuration for the entity (resolved via `rxdb.entitySync.resolve`)
 
@@ -154,7 +154,7 @@ For uncovered entities this happens to be the decorator or database-level config
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L127)
+Defined in: [packages/rx/src/repository/Repository.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L127)
 
 The list of "static method names" declared by subclasses, used to inject methods like `User.findOne(...)`
 onto the entity class (mounted during [EntityManager.init](../interfaces/EntityManager.md#init)).
@@ -178,7 +178,7 @@ along the `extends` chain, so the `_STATIC_METHODS` defined by subclasses is not
 get static staticMethods(): string[];
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L38)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L38)
 
 All static method names declared by the current class (including every layer of the inheritance chain)
 
@@ -203,7 +203,7 @@ reflection of ancestor names like `get` / `findOne` being accidentally overridde
 protected _setLocal(entity): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:563](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L563)
+Defined in: [packages/rx/src/repository/Repository.ts:563](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L563)
 
 Sets the state to local
 
@@ -225,7 +225,7 @@ Sets the state to local
 protected _setLocals(entities): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:575](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L575)
+Defined in: [packages/rx/src/repository/Repository.ts:575](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L575)
 
 #### Parameters
 
@@ -245,7 +245,7 @@ Defined in: [packages/rxdb/src/repository/Repository.ts:575](https://github.com/
 count(options): Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:427](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L427)
+Defined in: [packages/rx/src/repository/Repository.ts:427](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L427)
 
 Queries the number of entities
 
@@ -267,7 +267,7 @@ Queries the number of entities
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L443)
+Defined in: [packages/rx/src/repository/Repository.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L443)
 
 Creates an entity
 
@@ -301,7 +301,7 @@ Creates an entity
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L58)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L58)
 
 Creates (or reuses) an entity reference
 
@@ -335,7 +335,7 @@ different call stacks getting two out-of-sync clones.
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L230)
+Defined in: [packages/rx/src/repository/Repository.ts:230](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L230)
 
 #### Returns
 
@@ -349,7 +349,7 @@ Defined in: [packages/rxdb/src/repository/Repository.ts:230](https://github.com/
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L319)
+Defined in: [packages/rx/src/repository/Repository.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L319)
 
 Queries multiple entities
 
@@ -371,7 +371,7 @@ Queries multiple entities
 findAll(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L357)
+Defined in: [packages/rx/src/repository/Repository.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L357)
 
 Queries all entities
 
@@ -393,7 +393,7 @@ Queries all entities
 findByCursor(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L386)
+Defined in: [packages/rx/src/repository/Repository.ts:386](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L386)
 
 Paginated query via cursor
 
@@ -426,7 +426,7 @@ persisted ordering key; after the anchor row's ordering key is edited, the adjac
 findOne(options): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L278)
+Defined in: [packages/rx/src/repository/Repository.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L278)
 
 Finds one entity
 
@@ -448,7 +448,7 @@ Finds one entity
 findOneOrFail(options): Observable<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L297)
+Defined in: [packages/rx/src/repository/Repository.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L297)
 
 Finds one entity, throws when not found
 
@@ -470,7 +470,7 @@ Finds one entity, throws when not found
 get(id): Observable<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L244)
+Defined in: [packages/rx/src/repository/Repository.ts:244](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L244)
 
 Gets an entity by id
 
@@ -494,7 +494,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L68)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L68)
 
 Looks up an entity by ID in the current process's entity cache
 
@@ -523,7 +523,7 @@ Returns the instance on a cache hit, `undefined` on a miss (**does not** trigger
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L82)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L82)
 
 Determines whether the given ID exists in the current process's entity cache
 
@@ -556,7 +556,7 @@ Equivalent to `getEntityRef(id) !== undefined`; provided separately so that hot 
 protected rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L552)
+Defined in: [packages/rx/src/repository/Repository.ts:552](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L552)
 
 Executes a raw SQL query
 Used for scenarios like conditional UPDATE that need to bypass the ORM
@@ -580,7 +580,7 @@ Used for scenarios like conditional UPDATE that need to bypass the ORM
 refreshAllQueries(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L226)
+Defined in: [packages/rx/src/repository/Repository.ts:226](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L226)
 
 **`Internal`**
 
@@ -598,7 +598,7 @@ Re-runs all live queries of this repository (US-314 B1.4): this instance re-moun
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:495](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L495)
+Defined in: [packages/rx/src/repository/Repository.ts:495](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L495)
 
 Deletes an entity
 
@@ -632,7 +632,7 @@ Deletes an entity
 reorder(id, target): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L529)
+Defined in: [packages/rx/src/repository/Repository.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L529)
 
 Moves a row to the target position (only for entities with `manualOrder` enabled)
 
@@ -685,7 +685,7 @@ await todos.reorder(todoId, { group: { completed: true } }); // grouped ordering
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/repository/Repository.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/Repository.ts#L472)
+Defined in: [packages/rx/src/repository/Repository.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/Repository.ts#L472)
 
 Updates an entity
 
@@ -728,7 +728,7 @@ When a grouped manually ordered entity changes its grouping field without provid
 updateEntity(entity, update): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/RepositoryBase.ts#L97)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/RepositoryBase.ts#L97)
 
 Overwrites the entity fields with `update`
 

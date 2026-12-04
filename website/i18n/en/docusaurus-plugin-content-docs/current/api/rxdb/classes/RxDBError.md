@@ -1,6 +1,6 @@
 # RxDBError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L1)
+Defined in: [packages/rx/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L1)
 
 ## Extends
 
@@ -55,7 +55,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:1](https://github.com/aiao-io/rxdb/b
 new RxDBError(message, options?): RxDBError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L2)
+Defined in: [packages/rx/src/RxDBError.ts:2](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L2)
 
 #### Parameters
 

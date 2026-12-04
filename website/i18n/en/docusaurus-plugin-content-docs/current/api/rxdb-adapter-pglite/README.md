@@ -39,7 +39,7 @@ pnpm add @aiao/rxdb-adapter-pglite
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 
 const rxdb = new RxDB({
@@ -70,7 +70,7 @@ await adapter.transaction(async executor => {
 });
 ```
 
-> `PGliteTransactionExecutor` is not exported directly — it is an internal product of `RxDBAdapterPGlite`; its state is **self-contained**, never derived from the driver's `tx.closed` (that flag does not flip on failure paths, so an escaped tx would keep writing in autocommit). External code interacts with it through the `TransactionExecutor` interface of `@aiao/rxdb`.
+> `PGliteTransactionExecutor` is not exported directly — it is an internal product of `RxDBAdapterPGlite`; its state is **self-contained**, never derived from the driver's `tx.closed` (that flag does not flip on failure paths, so an escaped tx would keep writing in autocommit). External code interacts with it through the `TransactionExecutor` interface of `@aiao/rx`.
 
 ## Backup and restore
 

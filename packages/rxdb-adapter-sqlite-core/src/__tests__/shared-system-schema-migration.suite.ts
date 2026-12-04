@@ -11,7 +11,7 @@ import {
   WorktreeTableSet,
   encodeRxDBChangeEntityId,
   getEntityMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

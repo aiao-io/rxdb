@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { RxDBBranch } from '@aiao/rxdb';
+import { RxDBBranch } from '@aiao/rx';
 import { useWorktrees } from '@aiao/rxdb-plugin-working-tree-vue';
 import { useFindAll, useRxDB } from '@aiao/rxdb-vue';
 import { GitBranch, Plus } from '@lucide/vue';

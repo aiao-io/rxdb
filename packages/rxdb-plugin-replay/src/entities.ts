@@ -1,4 +1,4 @@
-import { Entity, PropertyType, SyncType, type EntityType } from '@aiao/rxdb';
+import { Entity, PropertyType, SyncType, type EntityType } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import type { ReplayTruncatedCode } from './markers.js';
 

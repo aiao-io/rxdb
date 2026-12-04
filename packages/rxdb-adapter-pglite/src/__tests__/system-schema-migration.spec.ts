@@ -23,7 +23,7 @@ import {
   WorktreeTableSet,
   type EntityType,
   type MigrationType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';

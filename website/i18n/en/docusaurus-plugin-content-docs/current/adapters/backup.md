@@ -41,7 +41,7 @@ An in-memory target is only promised to be usable within the current instance: t
 
 ### Archive
 
-The archive is a streaming container (`backup-archive`) defined by the `@aiao/rxdb` core and shared by both adapter families:
+The archive is a streaming container (`backup-archive`) defined by the `@aiao/rx` core and shared by both adapter families:
 
 - An 8-byte magic `RXDBBAK\x01`, followed by a frame sequence of `type (1 byte) + length (4-byte big-endian) + payload`: manifest → one entry-header frame plus data frames per entry → end marker.
 - Data frames never exceed `RXDB_BACKUP_CHUNK_SIZE` (64 KiB) and JSON frames never exceed 64 KiB; readers reject oversized frames. This is where the memory bound on both ends comes from: the codec layer never holds more than one frame plus one chunk of the input stream.
@@ -76,10 +76,10 @@ The archive begins with a manifest (`RxDBBackupManifest`); compatibility is vali
 
 `computeRxDBSchemaFingerprint(entities)` SHA-256s the storage-relevant fields of user entities — `namespace` / `name` / `tableName` / `extends` / properties / computed properties / relations / indexes / foreign keys / features — as canonicalized JSON (keys sorted by code point, display text such as `displayName` / `description` dropped, bigint / dates / binary tagged with their types). It does not depend on the entity declaration order; system entities do not participate (system table structure is gated separately by `rxdb.systemSchemaVersion`).
 
-Both backup and restore compute and compare the fingerprint automatically — **normal flows never need to call it**. It is exported from `@aiao/rxdb` for tooling and tests:
+Both backup and restore compute and compare the fingerprint automatically — **normal flows never need to call it**. It is exported from `@aiao/rx` for tooling and tests:
 
 ```typescript
-import { computeRxDBSchemaFingerprint } from '@aiao/rxdb';
+import { computeRxDBSchemaFingerprint } from '@aiao/rx';
 
 const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 ```
@@ -104,7 +104,7 @@ Each adapter has its own serial queue (`AsyncQueueExecutor`); backup tasks run t
 Backup ships with the adapters; nothing extra to install:
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
 ```
 
 ## Backup
@@ -122,7 +122,7 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 ### SQLite adapters
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
@@ -214,7 +214,7 @@ Change events are silent during restore: restored rows are not new changes and p
 PGlite restore is a **free function** (the target is not connected yet, so there is no adapter to call). The target instance is `init()`ed (computing the entity set) but not connected; `options` must be the **same options object** passed later to `new RxDBAdapterPGlite(rxdb, options)`:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
 
 const options = { store: 'idb' };
@@ -255,7 +255,7 @@ await target.connect('pglite');
 When the page closed mid-restore, or a failed restore's own cleanup also failed, the target keeps an incomplete marker and later connections report `restore_incomplete`. Cleanup must be called before connecting; without a marker it does nothing, and in-memory storage has nothing left behind:
 
 ```typescript
-import { isRxDBBackupError } from '@aiao/rxdb';
+import { isRxDBBackupError } from '@aiao/rx';
 import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
 
 try {
@@ -326,7 +326,7 @@ From `@aiao/rxdb-adapter-pglite`:
 | `PGLITE_EXCLUDED_FILES`          | set of runtime files not archived                                                                                                   |
 | `PGLITE_DATA_DIR`                | `'/pglite/data'`                                                                                                                    |
 
-From `@aiao/rxdb` (archive container and error classification, shared by both ends):
+From `@aiao/rx` (archive container and error classification, shared by both ends):
 
 | export                                                                        | description                                                                                           |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |

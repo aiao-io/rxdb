@@ -119,7 +119,7 @@ owner 2026-10-20 定。撤销与重做的候选去掉「当前分支上、不晚
 
 ## 实现文件
 
-- `packages/rxdb/src/sync-contract/VersionManager.interface.ts` — `HistoryScopeAPI.undoBarrier$` / `redoBarrier$`
+- `packages/rx/src/sync-contract/VersionManager.interface.ts` — `HistoryScopeAPI.undoBarrier$` / `redoBarrier$`
 - `packages/rxdb-plugin-history/src/history-filters.ts` — 分叉点、撤销候选分组、重做截断、拦住栈的原因
 - `packages/rxdb-plugin-history/src/undo-redo-apply.ts` — 现查分叉点；写事务里复核
 - `packages/rxdb-plugin-history/src/HistoryManager.ts`、`history-scope-api.ts`、`VersionManager.ts` — 视图与执行、建 / 删 / 合并后的重查

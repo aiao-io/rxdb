@@ -1,6 +1,6 @@
 # RxDBBranch
 
-Defined in: [packages/rxdb/src/system/branch.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L138)
+Defined in: [packages/rx/src/system/branch.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L138)
 
 Branch table
 
@@ -55,7 +55,7 @@ new RxDBBranch(): RxDBBranch;
 activated: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L157)
+Defined in: [packages/rx/src/system/branch.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L157)
 
 Whether it is active
 
@@ -67,7 +67,7 @@ Whether it is active
 activeKey?: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L176)
+Defined in: [packages/rx/src/system/branch.ts:176](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L176)
 
 Hold key: `ACTIVE_BRANCH_KEY` when the main checkout rests on this branch, that checkout's hold key when held by a writable checkout,
 `null` when nobody holds it
@@ -94,7 +94,7 @@ Old sentinels can also only be cleared by value — clearing by "non-null" would
 changes$: RelationEntitiesObservable<typeof RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L208)
+Defined in: [packages/rx/src/system/branch.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L208)
 
 Changes
 
@@ -106,7 +106,7 @@ Changes
 children$: RelationEntitiesObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L218)
+Defined in: [packages/rx/src/system/branch.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L218)
 
 Child branches
 
@@ -118,7 +118,7 @@ Child branches
 createdAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L192)
+Defined in: [packages/rx/src/system/branch.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L192)
 
 Creation time
 
@@ -136,7 +136,7 @@ new Date();
 fromChangeId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L186)
+Defined in: [packages/rx/src/system/branch.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L186)
 
 Source change ID
 
@@ -148,7 +148,7 @@ Source change ID
 id: string;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L143)
+Defined in: [packages/rx/src/system/branch.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L143)
 
 id
 
@@ -160,7 +160,7 @@ id
 local: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L147)
+Defined in: [packages/rx/src/system/branch.ts:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L147)
 
 Local branch
 
@@ -172,7 +172,7 @@ Local branch
 parent$: RelationEntityObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L203)
+Defined in: [packages/rx/src/system/branch.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L203)
 
 Parent branch
 
@@ -184,7 +184,7 @@ Parent branch
 parentId?: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L181)
+Defined in: [packages/rx/src/system/branch.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L181)
 
 Parent branch ID
 
@@ -196,7 +196,7 @@ Parent branch ID
 remote: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L152)
+Defined in: [packages/rx/src/system/branch.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L152)
 
 Branch already existing online
 
@@ -208,7 +208,7 @@ Branch already existing online
 remove: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L269)
+Defined in: [packages/rx/src/system/branch.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L269)
 
 Delete
 
@@ -224,7 +224,7 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L273)
+Defined in: [packages/rx/src/system/branch.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L273)
 
 Reset data
 
@@ -240,7 +240,7 @@ Reset data
 save: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L277)
+Defined in: [packages/rx/src/system/branch.ts:277](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L277)
 
 Save
 
@@ -256,7 +256,7 @@ Save
 syncs$: RelationEntitiesObservable<typeof RxDBSync>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L213)
+Defined in: [packages/rx/src/system/branch.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L213)
 
 syncs - this branch's Repository sync records
 
@@ -268,7 +268,7 @@ syncs - this branch's Repository sync records
 updatedAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L198)
+Defined in: [packages/rx/src/system/branch.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L198)
 
 Update time
 
@@ -286,7 +286,7 @@ new Date();
 static [ENTITY_STATIC_TYPES]: RxDBBranchStaticTypes;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L139)
+Defined in: [packages/rx/src/system/branch.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L139)
 
 ---
 
@@ -296,7 +296,7 @@ Defined in: [packages/rxdb/src/system/branch.ts:139](https://github.com/aiao-io/
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L224)
+Defined in: [packages/rx/src/system/branch.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L224)
 
 count query
 
@@ -318,7 +318,7 @@ count query
 static find: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L229)
+Defined in: [packages/rx/src/system/branch.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L229)
 
 find query
 
@@ -340,7 +340,7 @@ find query
 static findAll: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L236)
+Defined in: [packages/rx/src/system/branch.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L236)
 
 findAll query
 
@@ -362,7 +362,7 @@ findAll query
 static findByCursor: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L243)
+Defined in: [packages/rx/src/system/branch.ts:243](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L243)
 
 findByCursor query
 
@@ -384,7 +384,7 @@ findByCursor query
 static findOne: (options) => Observable<RxDBBranch | null>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L250)
+Defined in: [packages/rx/src/system/branch.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L250)
 
 findOne query
 
@@ -406,7 +406,7 @@ findOne query
 static findOneOrFail: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L257)
+Defined in: [packages/rx/src/system/branch.ts:257](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L257)
 
 findOneOrFail query
 
@@ -428,7 +428,7 @@ findOneOrFail query
 static get: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/branch.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/branch.ts#L264)
+Defined in: [packages/rx/src/system/branch.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/branch.ts#L264)
 
 get query
 

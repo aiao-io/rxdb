@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/generators/repository-generator-base
  */
 
-import { type EntityMetadata, type EntityMetadataOptions, PropertyType } from '@aiao/rxdb';
+import { type EntityMetadata, type EntityMetadataOptions, PropertyType } from '@aiao/rx';
 import { capitalizeFirst } from '@aiao/utils';
 import {
   addEntityBaseNamedImport,
@@ -21,7 +21,7 @@ import type {
 import { getIdType, type IdType } from './utils.js';
 
 /**
- * keyValue 规则值类型里引用的类型要能在当前声明文件里解析：核心 `KeyValue` 从 `@aiao/rxdb` 导入；
+ * keyValue 规则值类型里引用的类型要能在当前声明文件里解析：核心 `KeyValue` 从 `@aiao/rx` 导入；
  * 关系递归下（`key` 带 `.`）的精确接口归对端实体所有，split 模式要从对端文件导入。
  */
 const registerKeyValueRuleType = (
@@ -44,7 +44,7 @@ const registerKeyValueRuleType = (
  * 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。
  *
  * @param entityRules - {@link generateEntityRules} 产出的规则数据
- * @param rxdbNamedImports - 从 `@aiao/rxdb` 引入的规则名集合，渲染时就地补齐
+ * @param rxdbNamedImports - 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐
  * @param siblingNamedImports - 同目录实体文件的命名导入集合，关系递归产生的
  *   `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记
  * @returns 规则类型字面量数组，顺序与 `entityRules` 一致
@@ -136,7 +136,7 @@ export abstract class RepositoryGeneratorBase implements IRepositoryGenerator {
    *
    * @remarks
    * 树实体的基类与配套选项类型（`TreeAdjacencyListEntityBase` / `FindTreeOptions`）在
-   * `@aiao/rxdb-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rxdb`。
+   * `@aiao/rxdb-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rx`。
    */
   protected addTypeImport(context: GeneratorContext, name: string): void {
     addEntityBaseNamedImport(

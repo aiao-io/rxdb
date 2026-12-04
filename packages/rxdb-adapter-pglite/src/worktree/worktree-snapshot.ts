@@ -14,8 +14,8 @@ import type {
   WorktreeSnapshotCursor,
   WorktreeSnapshotPage,
   WorktreeSnapshotTable
-} from '@aiao/rxdb';
-import { getEntityMetadata } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { getEntityMetadata } from '@aiao/rx';
 import { quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
 
 const primaryColumnOf = (metadata: EntityMetadata): string => {

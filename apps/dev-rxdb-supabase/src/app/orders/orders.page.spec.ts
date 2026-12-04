@@ -1,4 +1,4 @@
-import { RxDB, type PullResult, type SyncRejection } from '@aiao/rxdb';
+import { RxDB, type PullResult, type SyncRejection } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { BehaviorSubject, of } from 'rxjs';

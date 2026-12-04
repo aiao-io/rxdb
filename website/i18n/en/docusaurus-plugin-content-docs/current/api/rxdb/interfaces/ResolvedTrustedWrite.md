@@ -1,6 +1,6 @@
 # ResolvedTrustedWrite
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L57)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L57)
 
 A declaration with its entry resolved; the return shape of [takeDeclaredWrite](../functions/takeDeclaredWrite.md).
 
@@ -27,7 +27,7 @@ readonly entrance:
   | "unknown";
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L59)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L59)
 
 The row of this registration in the write entry semantics matrix
 
@@ -39,14 +39,14 @@ The row of this registration in the write entry semantics matrix
 readonly file: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L47)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
 
 The **basename** of the file containing the call site
 
 #### Remarks
 
 No package name and no directory, isomorphic with the `file` column of [TRUSTED\_CALLSITE\_REGISTRY](../variables/TRUSTED_CALLSITE_REGISTRY.md). US-025 moved 9
-call sites from `packages/rxdb/src/version/` into `@aiao/rxdb-plugin-history` and
+call sites from `packages/rx/src/version/` into `@aiao/rxdb-plugin-history` and
 `@aiao/rxdb-plugin-sync`; the basename key exists exactly for this — the move only changed directories, and the keys did not move by one cell.
 
 #### Inherited from
@@ -61,7 +61,7 @@ call sites from `packages/rxdb/src/version/` into `@aiao/rxdb-plugin-history` an
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L53)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
 
 The intent self-reported by the call site
 
@@ -77,7 +77,7 @@ The intent self-reported by the call site
 readonly symbol: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L50)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
 
 The innermost named function that initiated this write
 

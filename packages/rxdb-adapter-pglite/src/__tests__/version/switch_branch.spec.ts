@@ -8,7 +8,7 @@ import {
   RxDBEntityLocalUpdatedEventData,
   SyncType,
   WorktreeBranchHeldError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';

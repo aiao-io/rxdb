@@ -1,7 +1,7 @@
 /**
  * @fileoverview 分区清理的引用检查（评审 M1）：哪些外键会挡住删被引用的行，哪些本地行还被引用着
  */
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, type TransactionExecutor } from '@aiao/rxdb';
+import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, type TransactionExecutor } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { blockingForeignKeysTo, findBlockingReferences } from '../bucket-cleanup-references.js';
 

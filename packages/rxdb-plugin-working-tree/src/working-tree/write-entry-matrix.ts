@@ -19,8 +19,8 @@
  * （唯一那份见 `./versioned-domain.ts`）。
  */
 
-import type { WriteEntrance } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { WriteEntrance } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import { CommitErrorCode } from '../commit/commit-error-codes.js';
 
 /**

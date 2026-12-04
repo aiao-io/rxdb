@@ -82,15 +82,15 @@ tags: [domain, board, schema]
 
 **引擎缺口为零，本故事必须新建 schema 但不需要新建引擎能力。** 排序域（含分组排序域与跨组移动）
 已由 [US-028](../core/US-028-sortable-entity.md) 交付（阶段 A～E 全 ✅）：core 的排序模块提供
-[`ManualOrderOptions`](../../../packages/rxdb/src/sortable/sortable.interface.ts)
-与 [`Repository.reorder()`](../../../packages/rxdb/src/repository/Repository.ts)；
+[`ManualOrderOptions`](../../../packages/rx/src/sortable/sortable.interface.ts)
+与 [`Repository.reorder()`](../../../packages/rx/src/repository/Repository.ts)；
 `manualOrderGroupFields(metadata)` 只读取声明，不能替代 `manualOrder.groupBy`。写集合最小——
 组内移动只写 `sortOrder`，跨组移动在一个事务内只写分组字段与 `sortOrder`。本故事只做三件事：
 实体声明、结构归属约束、删除级联的领域语义。
 
-**分组外键必须由 schema 声明非空。** 引擎允许可空分组字段，[`ManualOrderOptions`](../../../packages/rxdb/src/sortable/sortable.interface.ts)
+**分组外键必须由 schema 声明非空。** 引擎允许可空分组字段，[`ManualOrderOptions`](../../../packages/rx/src/sortable/sortable.interface.ts)
 注释写明「NULL 是一个独立的组，默认排序里排在最前」。外键的默认删除行为来自
-[`get_default_cascade_options`](../../../packages/rxdb/src/entity/metadata-cascade-default.ts)：多对一非空为
+[`get_default_cascade_options`](../../../packages/rx/src/entity/metadata-cascade-default.ts)：多对一非空为
 `RESTRICT`，可空为 `SET_NULL`。所以 `task.columnId` 与 `column.boardId` 都声明为非空——可空时删列会把任务
 悄悄移进 NULL 组。门面 `Repository.create()` 会按组自动追加 `sortOrder`；executor 仓储不追加、不校验键、
 不查权限、不补默认排序，所以创建走门面，executor 只用于删除、详情保存与本列排序这类显式事务。

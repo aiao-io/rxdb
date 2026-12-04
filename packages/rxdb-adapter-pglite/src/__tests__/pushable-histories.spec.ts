@@ -15,7 +15,7 @@ import {
   RxDB,
   SyncType,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { firstValueFrom, type Observable } from 'rxjs';

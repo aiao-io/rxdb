@@ -5,7 +5,7 @@
  * 断言对象是归一后的错误类与落库行为，SQLite family 与 PGlite 各跑一份。
  */
 
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 
 /** 建库参数。`dbName` 由套件生成，保证每个用例都是全新的空库。 */
 export interface CheckConstraintSuiteDatabaseOptions {

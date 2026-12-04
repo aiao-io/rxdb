@@ -4,7 +4,7 @@
  * 这些用例全部经**统一 `Repository`** 断言，而不是直接 `new QueryCacheEngine`：
  * 病灶 1 的核心正是「类是好的，生产路径打不到它」，只测类本身无法证伪。
  */
-import type { QueryOptions, RuleGroup, RxDB, RxDBIdentity, SyncStats } from '@aiao/rxdb';
+import type { QueryOptions, RuleGroup, RxDB, RxDBIdentity, SyncStats } from '@aiao/rx';
 import {
   createEntitySyncResolver,
   deterministicStringify,
@@ -14,7 +14,7 @@ import {
   RxDBQueryCacheCapabilityError,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, delay, firstValueFrom, Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';

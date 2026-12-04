@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * `Task` —— 三端 Todo 页的可排序待办：按 `completed` 分组手动排序，进行中与已完成各一条序列。

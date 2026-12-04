@@ -1,6 +1,6 @@
 ---
 name: aiao-rxdb
-description: Aiao RxDB（@aiao/rxdb）包选型、槽位组合、插件时序与事务规则，覆盖 {{version}} 发布范围。
+description: Aiao RxDB（@aiao/rx）包选型、槽位组合、插件时序与事务规则，覆盖 {{version}} 发布范围。
 license: MIT
 ---
 
@@ -14,7 +14,7 @@ license: MIT
 
 ## 选型规则
 
-- 核心 `@aiao/rxdb` 必须是消费者直接依赖。
+- 核心 `@aiao/rx` 必须是消费者直接依赖。
 - local、remote 各选一个 backend adapter，可组合本地与远端。
 - 框架绑定按应用选一个；shared-impl、capability 不占槽位。
 

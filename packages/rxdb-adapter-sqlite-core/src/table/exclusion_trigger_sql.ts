@@ -29,7 +29,7 @@ import {
   type CompiledExclusionRange,
   type EntityMetadata,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { get_primary_key_column, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_storage_object_name, get_table_name_by_metadata } from '../table-name-resolver.js';
 

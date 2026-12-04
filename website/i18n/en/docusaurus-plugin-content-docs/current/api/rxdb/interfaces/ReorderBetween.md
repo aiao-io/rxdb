@@ -4,7 +4,7 @@ sidebar_label: 'ReorderBetween⟨Id⟩'
 
 # ReorderBetween`<Id>`
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L74)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L74)
 
 Reorder target: move to between two neighbors.
 
@@ -27,7 +27,7 @@ being `null` is invalid — to move to the end, use [ReorderToGroupEnd](ReorderT
 expectedGroup?: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L80)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L80)
 
 Optional expected target group; its key set matches the group fields. Reports staleTarget when the neighbors
 are found to have changed groups inside the transaction.
@@ -40,7 +40,7 @@ are found to have changed groups inside the transaction.
 nextId: Id | null;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L78)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L78)
 
 The row after the target position; `null` when moving to the tail.
 
@@ -52,6 +52,6 @@ The row after the target position; `null` when moving to the tail.
 prevId: Id | null;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.interface.ts#L76)
+Defined in: [packages/rx/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.interface.ts#L76)
 
 The row before the target position; `null` when moving to the head.

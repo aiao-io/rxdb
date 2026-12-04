@@ -6,7 +6,7 @@
  * 直接调用 core 的 `describeEntityFields()` / `parseEntityFieldsDescriptor()` /
  * `validateFieldValue()`，三端一律不新增专属语义 API。
  *
- * 与 `packages/rxdb/src/__tests__/fixtures/field-descriptor-entities.ts` 是两份独立数据：
+ * 与 `packages/rx/src/__tests__/fixtures/field-descriptor-entities.ts` 是两份独立数据：
  * 那份在 `src/__tests__` 下，跨包导入它等于把别人的测试目录当公共 API，故不复用。
  * 本夹具只覆盖三端真正需要断言的语义面（format / enum / options / 四种关系 / 计算属性 /
  * 系统字段），不追求与 core 矩阵等宽。
@@ -26,7 +26,7 @@ import {
   type FieldFormat,
   type FieldSource,
   type FieldValidationRule
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 关系目标：只需要主键，字段描述取的是目标主键类型。 */
 const uuidTarget = (name: Capitalize<string>): EntityMetadata =>

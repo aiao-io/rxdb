@@ -14,7 +14,7 @@ import {
   WorktreeTableSet,
   type EntityType,
   type SwitchBranchOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { HistoryManager } from '../HistoryManager.js';

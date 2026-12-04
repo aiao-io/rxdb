@@ -1,4 +1,4 @@
-import { RxDB, SyncType, getEntityMetadata } from '@aiao/rxdb';
+import { RxDB, SyncType, getEntityMetadata } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { filter, firstValueFrom, take } from 'rxjs';
 import {

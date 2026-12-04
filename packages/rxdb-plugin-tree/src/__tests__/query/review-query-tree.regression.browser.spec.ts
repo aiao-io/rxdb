@@ -7,8 +7,8 @@
  * 跟着树进插件。放在核心已经证不了任何东西：核心的 merge 不再认识这个任务类型，
  * 「结果不变」会无条件成立，断言变成恒真。
  */
-import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalUpdatedEventData } from '@aiao/rxdb';
-import { createHarnessQueryTask } from '@aiao/rxdb/testing';
+import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalUpdatedEventData } from '@aiao/rx';
+import { createHarnessQueryTask } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { merge_update as mergeUpdate } from '../../query/merge_update.js';

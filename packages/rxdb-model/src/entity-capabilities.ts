@@ -18,7 +18,7 @@ import {
   type EntityMetadata,
   type EntityOperation,
   type RxDBGrantSnapshot
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * 实体在公开写入口上允许的界面操作

@@ -38,7 +38,7 @@ import type {
   SwitchVersionActions,
   TransactionExecutor,
   UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   branchMaterializationPageFingerprint,
   declareTrustedWrite,
@@ -59,7 +59,7 @@ import {
   WRITE_ENTRANCES,
   type TrustedWriteDeclaration,
   type WriteEntrance
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Worktree } from '../../checkout/worktree.entity.js';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';

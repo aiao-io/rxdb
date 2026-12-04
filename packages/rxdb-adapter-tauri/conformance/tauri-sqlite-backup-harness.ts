@@ -10,7 +10,7 @@
  * @module conformance/tauri-sqlite-backup-harness
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import {
   hostKillingRestoreWorker,

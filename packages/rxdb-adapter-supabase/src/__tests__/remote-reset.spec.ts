@@ -6,7 +6,7 @@
  * 抬到远端全部 id 之上（重建后 id 从头计数，旧游标越过新库的全部 id）。
  * 远端身份在用例结束时换回原值。
  */
-import { RxDB, RxDBSync, SyncType } from '@aiao/rxdb';
+import { RxDB, RxDBSync, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

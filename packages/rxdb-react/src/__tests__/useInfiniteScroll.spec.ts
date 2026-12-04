@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES, RxDB } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, RxDB } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rxdb-test';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, createElement, useLayoutEffect, type PropsWithChildren, type ReactElement } from 'react';
@@ -309,7 +309,7 @@ describe('useInfiniteScroll', () => {
   // RRE-006：`hasMore` 用 `result.length >= (limit ?? 100)`，显式 0 让任何结果都满足 `>= 0`，
   // 于是永久宣称有下一页 —— 自动触底的消费者会无界重复请求。
   // 核心已冻结契约：`limit: 0` 是合法值、语义是「返回空集」
-  // （`packages/rxdb/src/repository/Repository.ts:173,230`，`?? 100` 而非 `|| 100`），
+  // （`packages/rx/src/repository/Repository.ts:173,230`，`?? 100` 而非 `|| 100`），
   // 因此这里必须是 hasMore=false，而不是原用例断言的 true。
   it('treats an explicit zero limit as no further pages', async () => {
     findByCursor.mockReturnValue(of([]));

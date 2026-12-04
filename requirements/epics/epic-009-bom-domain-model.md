@@ -26,13 +26,13 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 [epic-007](epic-007-public-api-gates.md) 按**发布约束**分组，
 [epic-008](epic-008-lifecycle-scope.md) 是**横切实现约束**。BOM 领域模型三者都不是：
 
-- 它不是引擎能力——`@aiao/rxdb` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
+- 它不是引擎能力——`@aiao/rx` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
 - 它是**应用领域模型**：一层建立在现有实体/仓储/活查询之上的行业语义。
 
 **但分界线不落在「只差多重边」这一句上。** 本 Epic 的 AC 有四类要求落在引擎声明面之外：
 属性级与实体级 CHECK、条件唯一与区间排他索引、生成列与索引方法、以及写入期的跨行判定。
-[`EntityMetadataOptions`](../../packages/rxdb/src/entity/entity-options.interface.ts) 里没有 CHECK 的落点，
-[`EntityIndexMetadataOptions`](../../packages/rxdb/src/entity/property-types.interface.ts) 的自有字段只有
+[`EntityMetadataOptions`](../../packages/rx/src/entity/entity-options.interface.ts) 里没有 CHECK 的落点，
+[`EntityIndexMetadataOptions`](../../packages/rx/src/entity/property-types.interface.ts) 的自有字段只有
 `properties` 与 `normalized`（`unique` 来自它继承的 `IEntityObject`）——没有 `where`、没有表达式列、没有索引方法。
 
 前三类与 BOM 无关，已单列为 [US-030 实体元数据层的声明式存储约束](../stories/core/US-030-declarative-storage-constraints.md)

@@ -4,7 +4,7 @@
 type MergeChangesNext = (host, actions, localChanges?, disableTriggers?) => Promise<number | void>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L102)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L102)
 
 The unintercepted `mergeChanges` with a rebindable host
 

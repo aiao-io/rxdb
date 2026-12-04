@@ -12,7 +12,7 @@
  * 这份用例补的就是那半边：断言经由**真实**的 `rxDBPluginTree` 安装后，树实体 + QueryCache
  * 在 `init()` 同步抛错。它住在插件包，因为只有这里同时拿得到 `@TreeEntity` 和核心。
  */
-import { RxDB, SyncType, type EntitySyncOverride, type EntityType, type IRxDBAdapter } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntitySyncOverride, type EntityType, type IRxDBAdapter } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';
 import { rxDBPluginTree } from '../../plugin.js';

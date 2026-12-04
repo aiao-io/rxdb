@@ -1,6 +1,6 @@
 # @aiao/rxdb-adapter-encrypted
 
-Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rxdb`](../rxdb).
+Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).
 Plugs into the SQLite-core / PGlite / wa-sqlite / sqliteai adapters with
 zero-plaintext-at-rest guarantees on the structural database files,
 change log, query cache and history snapshots.
@@ -23,7 +23,7 @@ Not needed for Supabase or remote-only adapters.
 ## Quickstart
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 @Entity({

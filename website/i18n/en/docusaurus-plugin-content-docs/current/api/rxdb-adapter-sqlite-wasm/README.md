@@ -33,9 +33,9 @@ Shares the core capabilities in `@aiao/rxdb-adapter-sqlite-core` with `@aiao/rxd
 ## Installation
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm
+npm install @aiao/rx @aiao/rxdb-adapter-sqlite-wasm
 # or
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm
+pnpm add @aiao/rx @aiao/rxdb-adapter-sqlite-wasm
 ```
 
 When running in a Worker / SharedWorker (required by `opfs`), the Worker file needs you to `import { expose } from 'comlink'` yourself,
@@ -50,7 +50,7 @@ pnpm add comlink
 ## Usage
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 
 const rxdb = new RxDB({

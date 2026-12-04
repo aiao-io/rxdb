@@ -4,7 +4,7 @@
 function applyExternalEntityUpdate<T>(entity, patch): void;
 ```
 
-Defined in: [packages/rxdb/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/query/merge-update.utils.ts#L76)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/query/merge-update.utils.ts#L76)
 
 Merges an external event's incremental patch into the cached entity, without recording it as the user's local modification.
 

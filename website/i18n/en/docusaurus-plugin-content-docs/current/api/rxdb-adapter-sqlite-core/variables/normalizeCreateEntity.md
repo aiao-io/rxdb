@@ -4,7 +4,7 @@
 const normalizeCreateEntity: (metadata, entity) => EntityData;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity.utils.d.ts:161
+Defined in: packages/rx/dist/entity/entity.utils.d.ts:161
 
 Normalizes create data (filters out unassigned fields).
 

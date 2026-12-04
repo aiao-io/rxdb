@@ -1,6 +1,6 @@
 # TransactionExecutor
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L43)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
 
 The scope handle of one transaction.
 
@@ -37,7 +37,7 @@ await adapter.transaction(async executor => {
 readonly id: string;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L50)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
 
 The transaction identifier, used for logging and assertions.
 
@@ -53,7 +53,7 @@ Do **not** use it to judge whether two executors are the same transaction — us
 readonly state: TransactionExecutorState;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L53)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
 
 Lifecycle state.
 
@@ -65,7 +65,7 @@ Lifecycle state.
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L62)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
 
 Which business table set this transaction lands on: the one mounted by the instance that initiated it (US-314 writable checkouts)
 
@@ -82,7 +82,7 @@ not the one active on the main checkout. [tableRef](#tableref) also uses it to a
 getRepository<T>(EntityType): IRepository<T>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L121)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
 
 Gets a repository within this transaction.
 
@@ -135,7 +135,7 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L156)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
 
 Applies compacted changes within this transaction.
 
@@ -168,7 +168,7 @@ It is the main writer of the 4 transaction bodies in the sync chain (`merge-bran
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L95)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
 
 Executes entity mutations within this transaction.
 
@@ -196,7 +196,7 @@ Executes entity mutations within this transaction.
 query(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L70)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
 
 Executes a raw query within this transaction, without re-enqueueing.
 
@@ -219,7 +219,7 @@ Executes a raw query within this transaction, without re-enqueueing.
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L139)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
 
 Removes multiple entities within this transaction.
 
@@ -247,7 +247,7 @@ Removes multiple entities within this transaction.
 run<T>(fun): Promise<T>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L171)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
 
 Nests inner work: reuses this transaction, neither opening a new one nor enqueueing.
 
@@ -280,7 +280,7 @@ and using it to open a semantically independent concurrent transaction would sil
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L132)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
 
 Saves multiple entities within this transaction.
 
@@ -313,7 +313,7 @@ Calling `adapter.saveMany()` inside a transaction body is an **outside call** th
 tableRef(EntityType): string;
 ```
 
-Defined in: [packages/rxdb/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/transaction/transaction-executor.interface.ts#L88)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
 
 Resolves an entity into this backend's **physical table reference**, already quoted per the dialect, ready to splice into SQL.
 
@@ -335,7 +335,7 @@ A table reference that can be inserted directly into SQL
 into a schema (`"rxdb"."rxdb_commit_capability"`), the SQLite family splices it into a table name prefix
 (`"rxdb$rxdb_commit_capability"`). Splicing `tableName` directly into SQL finds the table on **neither** side.
 
-The naming rules belong to the adapter, not to this package — so the executor answers it, rather than `packages/rxdb`
+The naming rules belong to the adapter, not to this package — so the executor answers it, rather than `packages/rx`
 forking per backend and copying the rules once more. It only serves the one kind of statement described in `system/sql-literal.ts` (single, no placeholders,
 CAS); ordinary reads and writes go through [getRepository](#getrepository) / [mutations](#mutations), where table names are resolved by the adapter
 itself and callers need not know the physical naming.

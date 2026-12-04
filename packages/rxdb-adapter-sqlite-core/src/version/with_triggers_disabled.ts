@@ -1,4 +1,4 @@
-import type { WorktreeTableSet } from '@aiao/rxdb';
+import type { WorktreeTableSet } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';

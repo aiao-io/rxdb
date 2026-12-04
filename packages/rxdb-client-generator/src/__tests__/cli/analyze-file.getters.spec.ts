@@ -26,7 +26,7 @@ describe('analyzeFile 保留的 getter 只能引用自身可携带的绑定', ()
     await writeFile(
       filePath,
       `
-        import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+        import { Entity, EntityBase, PropertyType } from '@aiao/rx';
         ${prelude}
 
         @Entity({ name: 'Measure', properties: [{ name: 'value', type: PropertyType.number }] })

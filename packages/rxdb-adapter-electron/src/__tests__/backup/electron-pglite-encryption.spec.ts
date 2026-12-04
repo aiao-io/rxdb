@@ -7,7 +7,7 @@
  * 归档字节里搜索即可覆盖全部载荷；对照归档把同一哨兵写进非加密列，证明这种搜索确实能发现明文。源 host 备份完
  * 就连根目录一起删掉，恢复只依赖归档字节。用例与浏览器侧 `backup-encryption.spec.ts` 逐条对齐。
  */
-import type { EntityType, RxDB } from '@aiao/rxdb';
+import type { EntityType, RxDB } from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { restoreElectronPGliteDatabase } from '../../pglite/restore-electron-pglite-database.js';
 import type { RxDBAdapterElectronPGlite } from '../../pglite/RxDBAdapterElectronPGlite.js';

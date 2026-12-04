@@ -8,7 +8,7 @@
  * 可写检出位的登记行、分支表上的持有键与那套影子表都在主库里，同一笔事务里一起建、一起删，没有中间态。
  */
 
-import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /** 检出位的 HEAD 是一条分支，还是一个提交。 */
 export type WorktreeKind = 'branch' | 'commit';

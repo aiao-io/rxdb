@@ -6,7 +6,7 @@
  * {@link RxDBAdapterLocalBase.setWorkingTreeCaptureHook} 这个装卸口，一个捕获语义都不认识。
  */
 
-import type { RxDB, RxDBAdapterLocalBase } from '@aiao/rxdb';
+import type { RxDB, RxDBAdapterLocalBase } from '@aiao/rx';
 import { createWorkingTreeCaptureRuntime } from './capture-hook.js';
 
 /**

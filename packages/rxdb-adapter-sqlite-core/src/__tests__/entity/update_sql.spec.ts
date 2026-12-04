@@ -5,7 +5,7 @@ import {
   WorktreeTableSet,
   type EntityMetadata,
   type EntityPropertyMetadataOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { createKeyring, type KeyringRow, type KeyringStorageBinding } from '@aiao/rxdb-adapter-encrypted';
 import { describe, expect, it } from 'vitest';
 import { update_sql } from '../../entity/update_sql.js';

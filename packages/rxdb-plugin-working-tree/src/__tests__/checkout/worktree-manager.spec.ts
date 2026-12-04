@@ -6,8 +6,8 @@
  * 视图的关闭与刷新。真后端上的端到端语义由 `worktreeConformanceSuite` 验。
  */
 
-import type { EntityType, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rxdb';
-import { Entity, EntityBase, RxDB, RxDBBranch, RxDBError, SyncType } from '@aiao/rxdb';
+import type { EntityType, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rx';
+import { Entity, EntityBase, RxDB, RxDBBranch, RxDBError, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { planCommitView } from '../../checkout/worktree-commit-view.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';

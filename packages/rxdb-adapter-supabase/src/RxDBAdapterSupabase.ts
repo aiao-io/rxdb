@@ -27,8 +27,8 @@ import type {
   RxDBIdentity,
   RxDBMutationsMap,
   SwitchVersionActions
-} from '@aiao/rxdb';
-import { getEntityMetadata, getSyncConfig, RxDBAdapterRemoteBase, tryGetEntityStatus } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { getEntityMetadata, getSyncConfig, RxDBAdapterRemoteBase, tryGetEntityStatus } from '@aiao/rx';
 import {
   createClient,
   RealtimeChannel,

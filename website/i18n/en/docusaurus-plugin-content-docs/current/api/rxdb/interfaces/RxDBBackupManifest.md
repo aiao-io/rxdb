@@ -1,6 +1,6 @@
 # RxDBBackupManifest
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L36)
+Defined in: [packages/rx/src/backup/backup.interface.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L36)
 
 Archive metadata. Written at the very front of the archive; on restore, compatibility is validated before anything is written to the target.
 
@@ -12,7 +12,7 @@ Archive metadata. Written at the very front of the archive; on restore, compatib
 readonly adapter: object;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L42)
+Defined in: [packages/rx/src/backup/backup.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L42)
 
 #### engine
 
@@ -70,7 +70,7 @@ Source storage backend, e.g. `memory` / `idb`, recorded for reference only.
 readonly constraintFingerprint?: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L71)
+Defined in: [packages/rx/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L71)
 
 Entity-level storage constraint fingerprint (the result of [getRxDBBackupConstraintFingerprint](../functions/getRxDBBackupConstraintFingerprint.md)).
 
@@ -86,7 +86,7 @@ Archives written by 0.0.28 or earlier do not have this field: on restore only th
 readonly createdAt: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L40)
+Defined in: [packages/rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L40)
 
 Time the snapshot was captured (ISO 8601).
 
@@ -102,7 +102,7 @@ readonly encryption:
   | null;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L73)
+Defined in: [packages/rx/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L73)
 
 Encryption auth domain; `null` when there are no encrypted columns.
 
@@ -114,7 +114,7 @@ Encryption auth domain; `null` when there are no encrypted columns.
 readonly format: "rxdb-backup";
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L37)
+Defined in: [packages/rx/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L37)
 
 ---
 
@@ -124,7 +124,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:37](https://github.com
 readonly formatVersion: 1;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L38)
+Defined in: [packages/rx/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L38)
 
 ---
 
@@ -134,7 +134,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:38](https://github.com
 readonly rxdb: object;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L56)
+Defined in: [packages/rx/src/backup/backup.interface.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L56)
 
 #### changeCodecVersion
 
@@ -164,7 +164,7 @@ Source RxDB version, recorded for reference only; data compatibility is determin
 readonly schemaFingerprint: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L63)
+Defined in: [packages/rx/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L63)
 
 The result of [computeRxDBSchemaFingerprint](../functions/computeRxDBSchemaFingerprint.md).
 
@@ -176,4 +176,4 @@ The result of [computeRxDBSchemaFingerprint](../functions/computeRxDBSchemaFinge
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L41)
+Defined in: [packages/rx/src/backup/backup.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L41)

@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType } from '@aiao/rx';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';
 import { DemoCategory, DemoCustomer, DemoIdCard, DemoOrder, DemoOrderItem } from './orders/order-entities';

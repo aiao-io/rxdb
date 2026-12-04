@@ -79,8 +79,8 @@ vi.mock('../version/switch_branch.js', () => ({
   generateSwitchBranchSql: () => ''
 }));
 
-import type { RxDB, SwitchBranchOptions } from '@aiao/rxdb';
-import { SKIP_BRANCH_SWITCH_PREPARE } from '@aiao/rxdb';
+import type { RxDB, SwitchBranchOptions } from '@aiao/rx';
+import { SKIP_BRANCH_SWITCH_PREPARE } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { PGliteChangeEvent, PGliteChangeType } from '../pglite.interface.js';
 

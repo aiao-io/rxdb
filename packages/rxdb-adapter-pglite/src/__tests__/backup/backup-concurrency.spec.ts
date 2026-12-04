@@ -5,7 +5,7 @@
  * 「其他标签页 / 窗口」的竞争在这里以同页面的第二个 RxDB 实例代表：独占靠的是 Web Locks 与持久标记，
  * 两者都按 origin 生效，与请求来自哪个标签页无关。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import { pgliteStorageLockName, writeRestoreMarker } from '../../backup/pglite-restore-lock.js';
 import { cleanupIncompletePGliteRestore, restorePGliteDatabase } from '../../backup/restore-pglite-database.js';

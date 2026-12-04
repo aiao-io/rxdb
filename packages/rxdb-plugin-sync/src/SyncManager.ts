@@ -12,7 +12,7 @@ import {
   SWITCH_BRANCH_BEGIN,
   SWITCH_BRANCH_COMMIT,
   SyncResult
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { PushInFlightRegistry, SyncHistoryBridge } from '@aiao/rxdb-plugin-history';
 import { ReplaySubject, Subscription } from 'rxjs';
 import { bulkSync, type BulkSyncOptions, type BulkSyncResult } from './bulk-sync.js';

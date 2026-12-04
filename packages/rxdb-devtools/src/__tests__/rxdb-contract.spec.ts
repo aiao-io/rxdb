@@ -1,5 +1,5 @@
 /**
- * @fileoverview RDT-013 / RDT-009 / RDT-017：与 `@aiao/rxdb` 的真实契约。
+ * @fileoverview RDT-013 / RDT-009 / RDT-017：与 `@aiao/rx` 的真实契约。
  *
  * @remarks
  * 其余 spec 全部跑在手写夹具上 —— 夹具是照着连接器**现在的用法**写的，
@@ -16,8 +16,8 @@
  * `new RxDB()` 只做纯内存的构造（见 `RxDB.ts` 构造函数），**不调用 `init()`**，
  * 因此不需要任何存储适配器，也不会碰 OPFS / IDB。
  */
-import type { EntityMetadata, EntityType, RxDBEvent } from '@aiao/rxdb';
-import { getEntityMetadata, RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, RxDBEvent } from '@aiao/rx';
+import { getEntityMetadata, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {

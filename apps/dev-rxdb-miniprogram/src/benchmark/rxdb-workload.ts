@@ -5,11 +5,11 @@
  * 只 `import type` RxDB；运行时模块由调用方传入（支付宝构建要求 RxDB 栈只经动态 `import()` 可达）。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { firstValue } from '../first-value';
 import type { BenchmarkWorkload } from './scenarios';
 
-type RxdbModule = typeof import('@aiao/rxdb');
+type RxdbModule = typeof import('@aiao/rx');
 
 /** 一组 where 规则；字段名与运算符同 `benchmarks/`。 */
 type Rule =
@@ -18,7 +18,7 @@ type Rule =
 /**
  * 定义性能测试专用的 Todo 实体，表 `miniprogram$benchmark_todo`，与演示 Todo 分开。
  *
- * @param rxdb - 动态加载的 `@aiao/rxdb`
+ * @param rxdb - 动态加载的 `@aiao/rx`
  */
 export function defineBenchmarkEntities(rxdb: RxdbModule) {
   class BenchmarkTodoModel extends rxdb.EntityBase {

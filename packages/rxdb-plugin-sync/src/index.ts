@@ -3,7 +3,7 @@
  * `@aiao/rxdb-plugin-sync` —— 推拉同步、冲突处理与仓库依赖序。
  *
  * @remarks
- * 核心 `@aiao/rxdb` 只保留**原语**：`RxDBSync` 水位表、变更编解码、冲突模型
+ * 核心 `@aiao/rx` 只保留**原语**：`RxDBSync` 水位表、变更编解码、冲突模型
  * （`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：
  * 整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与出站队列。
  *

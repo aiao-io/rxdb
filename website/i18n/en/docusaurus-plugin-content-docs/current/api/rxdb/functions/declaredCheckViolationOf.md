@@ -4,7 +4,7 @@
 function declaredCheckViolationOf(cause, metadata): string | undefined;
 ```
 
-Defined in: [packages/rxdb/src/system/check-violation.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/check-violation.ts#L64)
+Defined in: [packages/rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/check-violation.ts#L64)
 
 Judges whether the raw error is a CHECK violation declared in the metadata (used to decide whether the message should carry the conflicting value).
 

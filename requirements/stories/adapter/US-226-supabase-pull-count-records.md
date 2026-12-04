@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 现状
 
-本地一侧已经按记录计。[`countRxDBChangeRecords`](../../../packages/rxdb/src/sync-contract/change-records.ts) 把待推变更分成「不在事务里的」与「按 `transactionId` 分组」两次数，历史插件的 [`updatePushableCount`](../../../packages/rxdb-plugin-history/src/undo-redo-apply.ts) 与同步插件的 `calculatePushableCount`（[`get-repository-sync-status.ts`](../../../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts)）都用它；`count({ groupBy })` 由 [`count_sql`](../../../packages/rxdb-adapter-sqlite-core/src/query/count_sql.ts) 与 PGlite 的 [`generate_count_sql`](../../../packages/rxdb-adapter-pglite/src/query/query_sql.ts) 执行。dev-rxdb-supabase 的 Todo 页批量添加 10 条，Push 显示 1。
+本地一侧已经按记录计。[`countRxDBChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 把待推变更分成「不在事务里的」与「按 `transactionId` 分组」两次数，历史插件的 [`updatePushableCount`](../../../packages/rxdb-plugin-history/src/undo-redo-apply.ts) 与同步插件的 `calculatePushableCount`（[`get-repository-sync-status.ts`](../../../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts)）都用它；`count({ groupBy })` 由 [`count_sql`](../../../packages/rxdb-adapter-sqlite-core/src/query/count_sql.ts) 与 PGlite 的 [`generate_count_sql`](../../../packages/rxdb-adapter-pglite/src/query/query_sql.ts) 执行。dev-rxdb-supabase 的 Todo 页批量添加 10 条，Push 显示 1。
 
 远端一侧按行计，三处都拿不到事务：
 

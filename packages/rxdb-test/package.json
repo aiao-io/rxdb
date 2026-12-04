@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "testing",
     "vitest",
     "angular",
@@ -97,7 +97,7 @@
     "@aiao/rxdb-client-generator": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-tree": "workspace:^"
   },
   "peerDependenciesMeta": {

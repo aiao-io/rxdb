@@ -5,7 +5,7 @@
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-model @aiao/rxdb-model-react
+npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-react
 ```
 
 Components read the database through `@aiao/rxdb-react`; the app must provide the instance with `RxDBProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useRxDB()`: it only reads the nearest Provider and performs no initialization.

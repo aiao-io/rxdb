@@ -1,6 +1,6 @@
 # RxDBBranchCreationContext
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L61)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L61)
 
 The context a contributor needs to write its rows when a new branch is created
 
@@ -18,7 +18,7 @@ and such a half branch is indistinguishable in shape from a normal old branch.
 readonly branchId: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L66)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L66)
 
 The id of the branch just written
 
@@ -30,7 +30,7 @@ The id of the branch just written
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L63)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L63)
 
 The transaction executor writing this branch
 
@@ -42,7 +42,7 @@ The transaction executor writing this branch
 readonly fromCommitId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin-system.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin-system.ts#L77)
+Defined in: [packages/rx/src/rxdb-plugin-system.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin-system.ts#L77)
 
 The source commit named by the caller; provided only on the "create branch from commit" path (US-314). When none is named, this key is absent
 

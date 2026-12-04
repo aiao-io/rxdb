@@ -1,4 +1,4 @@
-import { getRxDBChangeKey, PropertyType, SwitchVersionActions, WorktreeTableSet } from '@aiao/rxdb';
+import { getRxDBChangeKey, PropertyType, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';

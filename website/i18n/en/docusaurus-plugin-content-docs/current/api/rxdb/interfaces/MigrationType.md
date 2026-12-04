@@ -1,6 +1,6 @@
 # MigrationType
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L20)
+Defined in: [packages/rx/src/rxdb.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L20)
 
 Upgrade script
 
@@ -15,7 +15,7 @@ The same `name` can only be recorded once in history; re-running a migration wit
 name: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L24)
+Defined in: [packages/rx/src/rxdb.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L24)
 
 The migration name, unique across the database
 
@@ -27,7 +27,7 @@ The migration name, unique across the database
 down(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L46)
+Defined in: [packages/rx/src/rxdb.interface.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L46)
 
 Rolls back
 
@@ -48,7 +48,7 @@ Integrators should implement an idempotent rollback path so unfinished changes c
 up(executor): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L38)
+Defined in: [packages/rx/src/rxdb.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L38)
 
 Migrates forward.
 

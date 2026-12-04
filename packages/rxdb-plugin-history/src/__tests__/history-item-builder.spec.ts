@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, type RxDBChange, type UUID } from '@aiao/rxdb';
+import { getRxDBEntityIdentityKey, type RxDBChange, type UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { convertChangesToHistories, createHistoryItem, generateHistoryDescription } from '../history-item-builder.js';
 

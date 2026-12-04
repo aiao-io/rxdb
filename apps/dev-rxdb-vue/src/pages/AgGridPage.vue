@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getEntityStatus } from '@aiao/rxdb';
+import { getEntityStatus } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { injectRxDB } from '@aiao/rxdb-vue';

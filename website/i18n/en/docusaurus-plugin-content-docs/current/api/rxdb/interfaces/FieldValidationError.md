@@ -1,6 +1,6 @@
 # FieldValidationError
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L234)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L234)
 
 The description of a field value validation failure.
 
@@ -17,7 +17,7 @@ The description of a field value validation failure.
 field: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L236)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L236)
 
 The field's physical name
 
@@ -29,7 +29,7 @@ The field's physical name
 message: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L238)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L238)
 
 User-facing error text
 
@@ -41,7 +41,7 @@ User-facing error text
 rule?: FieldValidationRule;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L240)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L240)
 
 The identifier of the rule that was hit, for callers to branch on programmatically
 
@@ -53,6 +53,6 @@ The identifier of the rule that was hit, for callers to branch on programmatical
 value?: JsonValue;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L242)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L242)
 
 The value that triggered the failure, normalized into a JSON-safe form; the key is absent when the value cannot be safely converted or the field is encrypted

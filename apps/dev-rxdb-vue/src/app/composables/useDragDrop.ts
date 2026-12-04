@@ -1,4 +1,4 @@
-import { type ReorderTarget, type RxDBEntityId } from '@aiao/rxdb';
+import { type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
 import { ISortableTreeEntity } from '@aiao/rxdb-plugin-tree';
 import { computed, ref, unref, type MaybeRef } from 'vue';
 import { SortMode } from '../utils/file-sorters';

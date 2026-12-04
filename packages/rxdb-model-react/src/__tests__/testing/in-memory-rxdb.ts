@@ -15,7 +15,7 @@
  *   不复制匹配逻辑；
  * - `switchBranch` / `mergeChanges` 支持 undo/redo 回放（SwitchVersionActions）。
  *
- * 这不是「复制组件逻辑的假适配器」：所有查询语义与事件契约都来自 @aiao/rxdb 核心。
+ * 这不是「复制组件逻辑的假适配器」：所有查询语义与事件契约都来自 @aiao/rx 核心。
  *
  * @internal 仅测试使用，不随库发布。
  */
@@ -47,7 +47,7 @@ import {
   type SwitchVersionActions,
   type TransactionExecutor,
   type TransactionFun
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { generateTestDbName } from '@aiao/rxdb-test';
 import { of, type Observable } from 'rxjs';

@@ -11,7 +11,7 @@ React component layer for [`@aiao/rxdb-model`](../rxdb-model/README.md): metadat
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-react @aiao/rxdb-model @aiao/rxdb-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
+pnpm add @aiao/rx @aiao/rxdb-react @aiao/rxdb-model @aiao/rxdb-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
 ```
 
 ## Usage
@@ -206,7 +206,7 @@ Provides React components for entity detail, dialog, form, list, table, and more
 | [ManualOrderListMetadata](type-aliases/ManualOrderListMetadata.md)         | Entity metadata needed for list ordering decisions                                                                                                            |
 | [OperatorName](type-aliases/OperatorName.md)                               | All operators                                                                                                                                                 |
 | [PropertyType](type-aliases/PropertyType.md)                               | Property type                                                                                                                                                 |
-| [PropertyTypeString](type-aliases/PropertyTypeString.md)                   | Entity property type string literals. One-to-one with the `PropertyType` enum values of `@aiao/rxdb`, extended with relation types and computed properties    |
+| [PropertyTypeString](type-aliases/PropertyTypeString.md)                   | Entity property type string literals. One-to-one with the `PropertyType` enum values of `@aiao/rx`, extended with relation types and computed properties      |
 | [QueryBuilderEvent](type-aliases/QueryBuilderEvent.md)                     | Change event for query state, field metadata, or validation results.                                                                                          |
 | [QueryBuilderOperator](type-aliases/QueryBuilderOperator.md)               | Operator type (reuses the RxDB definition directly)                                                                                                           |
 | [QueryBuilderRule](type-aliases/QueryBuilderRule.md)                       | Query rule (reuses the RxDB Rule type + UI metadata)                                                                                                          |

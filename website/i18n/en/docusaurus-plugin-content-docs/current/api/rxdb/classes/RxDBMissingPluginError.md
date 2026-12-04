@@ -1,6 +1,6 @@
 # RxDBMissingPluginError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L158)
+Defined in: [packages/rx/src/RxDBError.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L158)
 
 A strategy was declared, but the plugin that provides it is not installed.
 
@@ -46,7 +46,7 @@ new RxDBMissingPluginError(
 ): RxDBMissingPluginError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L159)
+Defined in: [packages/rx/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L159)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:159](https://github.com/aiao-io/rxdb
 readonly capability: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L163)
+Defined in: [packages/rx/src/RxDBError.ts:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L163)
 
 The capability this entity declares and needs plugin support for
 
@@ -100,7 +100,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L161)
+Defined in: [packages/rx/src/RxDBError.ts:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L161)
 
 The name of the entity that triggered this error (the `name` in metadata)
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly packageName: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L165)
+Defined in: [packages/rx/src/RxDBError.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L165)
 
 The package name to install
 
@@ -152,7 +152,7 @@ The package name to install
 readonly registration: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L167)
+Defined in: [packages/rx/src/RxDBError.ts:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L167)
 
 The registration spelling after installation
 
@@ -178,7 +178,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string = 'engine';
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L173)
+Defined in: [packages/rx/src/RxDBError.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L173)
 
 What the missing half is called, embedded into `no ${subject} is installed`.
 

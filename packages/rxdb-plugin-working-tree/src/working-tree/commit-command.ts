@@ -28,7 +28,7 @@
  * 判定全压在那一列上。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
 import type { CommitBranchRef } from '../commit/commit-branch-ref.entity.js';
 import type { CommitWriteContext } from '../commit/commit-context.js';

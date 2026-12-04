@@ -5,7 +5,7 @@
  * 只经 `@aiao/rxdb-model/headless` 与 `@aiao/rxdb-model-vue/headless` 取状态和动作：
  * 表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是本页自己的，不渲染任何默认组件，也不使用 Tailwind / daisyUI 类名。
  */
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { useEntityDialog, useEntityList } from '@aiao/rxdb-model-vue/headless';
 import { injectRxDB } from '@aiao/rxdb-vue';

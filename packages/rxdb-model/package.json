@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "entity",
     "form",
     "table",
@@ -58,7 +58,7 @@
     "uuid": "^14.0.3"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@visactor/vtable": "~1.26.9",
     "@visactor/vtable-editors": "~1.26.9"
   },

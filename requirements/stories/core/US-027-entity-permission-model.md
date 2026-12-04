@@ -88,7 +88,7 @@ tags: [core, permission, model, rxdb-model]
    非测试源码没有子类调用它。门面子类里额外的写方法只有图插件 `GraphRepository` 的 `addEdge()` / `removeEdge()`
    （也挂成实体静态方法），直接交给本地适配器的图仓储，写 `graph_edge_entity.ts` 生成的 `<Name>_edges` 边实体。
 
-5. **受信写通道守的是捕获层一致性，不是执行者身份。** `packages/rxdb/src/trusted-write/`：fail-closed、
+5. **受信写通道守的是捕获层一致性，不是执行者身份。** `packages/rx/src/trusted-write/`：fail-closed、
    作用域对象 + WeakMap、取用即清除。每个作用域只存一条声明，挂在适配器实例上时并发调用会互相顶掉
    （`trusted-write-concurrency.spec.ts` 的文件头）——拿这种作用域给写归类执行者，并发的用户写会被算成系统写，
    反之亦然。本故事因此不复用它：执行者按层区分（见「权限声明」），不需要系统写作用域、actor 归类或
@@ -211,7 +211,7 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-各条 AC 的证据（用例名可直接 grep；`rxdb` 指 `packages/rxdb/src/__tests__/entity/`）：
+各条 AC 的证据（用例名可直接 grep；`rxdb` 指 `packages/rx/src/__tests__/entity/`）：
 
 | AC     | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -291,16 +291,16 @@ owner 决定不等 US-029 立项，三个阶段一次交付。下游 [US-029](US
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | `packages/rxdb-model/src/entity-table/columns/column-utils.ts`                                                                                             | `actionsColumn()` 对只读行保留「查看」                                                                                                          |
 | 0    | `packages/rxdb-model-angular/src/entity-list/`、`packages/rxdb-model-react/src/entity-list/`、`packages/rxdb-model-vue/src/entity-list/`                   | `openViewDialog` 对只读行传 `'view'`，三端同交                                                                                                  |
-| A    | `packages/rxdb/src/entity/entity-options.interface.ts`、`packages/rxdb/src/entity/metadata.interface.ts`                                                   | `EntityMetadataOptions.permissions` 类型与 TSDoc（定位、判定入口、不判定的路径）；运行期元数据的 `permissions`                                  |
-| A    | `packages/rxdb/src/entity/entity-permissions.ts`                                                                                                           | `ENTITY_OPERATIONS`、`SYSTEM_ENTITY_PERMISSIONS`、`getEntityPermission()`、`mergeEntityPermissions()`、`assertSystemEntityPermissions()`        |
-| A    | `packages/rxdb/src/entity/metadata-transition.ts`                                                                                                          | `transitionMetadata()` 经 `mergeEntityPermissions()` 按操作就近继承                                                                             |
-| A    | `packages/rxdb/src/entity/metadata-validate.ts`                                                                                                            | `validatePermissions()`：非法值与未知键进 `invalidPermissions` 违规                                                                             |
-| A    | `packages/rxdb/src/system/{change,migration,branch,sync}.ts`                                                                                               | 核心 4 张系统表的声明                                                                                                                           |
+| A    | `packages/rx/src/entity/entity-options.interface.ts`、`packages/rx/src/entity/metadata.interface.ts`                                                       | `EntityMetadataOptions.permissions` 类型与 TSDoc（定位、判定入口、不判定的路径）；运行期元数据的 `permissions`                                  |
+| A    | `packages/rx/src/entity/entity-permissions.ts`                                                                                                             | `ENTITY_OPERATIONS`、`SYSTEM_ENTITY_PERMISSIONS`、`getEntityPermission()`、`mergeEntityPermissions()`、`assertSystemEntityPermissions()`        |
+| A    | `packages/rx/src/entity/metadata-transition.ts`                                                                                                            | `transitionMetadata()` 经 `mergeEntityPermissions()` 按操作就近继承                                                                             |
+| A    | `packages/rx/src/entity/metadata-validate.ts`                                                                                                              | `validatePermissions()`：非法值与未知键进 `invalidPermissions` 违规                                                                             |
+| A    | `packages/rx/src/system/{change,migration,branch,sync}.ts`                                                                                                 | 核心 4 张系统表的声明                                                                                                                           |
 | A    | `packages/rxdb-plugin-working-tree/src/commit/*.entity.ts`、`packages/rxdb-plugin-working-tree/src/working-tree/*.entity.ts`                               | working-tree 贡献的 10 张系统表的声明                                                                                                           |
-| A    | `packages/rxdb/src/RxDB.ts`                                                                                                                                | `init()` 调 `assertSystemEntityPermissions(this.systemEntities)`，与 `assertNoSystemEntityOverride()` 相邻                                      |
-| B    | `packages/rxdb/src/entity/entity-permissions.ts`                                                                                                           | `PermissionDeniedError`、`PermissionViolation`、`assertEntityOperationAllowed()`、`assertMutationsAllowed()`                                    |
-| B    | `packages/rxdb/src/repository/Repository.ts`                                                                                                               | 门面 `create()` / `update()` / `remove()` 调 `assertEntityOperationAllowed()`，以 rejected Promise 给出；`reorder()` 开事务前同样调用（US-028） |
-| B    | `packages/rxdb/src/entity/entity-manager.ts`                                                                                                               | `mutations()` 分派前调 `assertMutationsAllowed()` 整批预检                                                                                      |
+| A    | `packages/rx/src/RxDB.ts`                                                                                                                                  | `init()` 调 `assertSystemEntityPermissions(this.systemEntities)`，与 `assertNoSystemEntityOverride()` 相邻                                      |
+| B    | `packages/rx/src/entity/entity-permissions.ts`                                                                                                             | `PermissionDeniedError`、`PermissionViolation`、`assertEntityOperationAllowed()`、`assertMutationsAllowed()`                                    |
+| B    | `packages/rx/src/repository/Repository.ts`                                                                                                                 | 门面 `create()` / `update()` / `remove()` 调 `assertEntityOperationAllowed()`，以 rejected Promise 给出；`reorder()` 开事务前同样调用（US-028） |
+| B    | `packages/rx/src/entity/entity-manager.ts`                                                                                                                 | `mutations()` 分派前调 `assertMutationsAllowed()` 整批预检                                                                                      |
 | C    | `packages/rxdb-model/src/entity-capabilities.ts`                                                                                                           | `deriveEntityCapabilities()` 与 `EntityCapabilities`                                                                                            |
 | C    | `packages/rxdb-model/src/entity-table/columns/column-utils.ts`                                                                                             | `actionsColumn()` 的删除谓词 `(record) => boolean`                                                                                              |
 | C    | `packages/rxdb-model/src/entity-table/columns/build-editable-columns.ts`                                                                                   | 删除谓词取 `canDelete`                                                                                                                          |
@@ -311,10 +311,10 @@ owner 决定不等 US-029 立项，三个阶段一次交付。下游 [US-029](US
 ## References
 
 - [vision.md](../../vision.md) — 阶段 4「字段级权限、只读规则、条件显示和统一校验」
-- [受信写作用域](../../../packages/rxdb/src/trusted-write/trusted-write-scope.ts) — 「不是防御边界，是一致性契约」：本故事判定的同一定位
+- [受信写作用域](../../../packages/rx/src/trusted-write/trusted-write-scope.ts) — 「不是防御边界，是一致性契约」：本故事判定的同一定位
 - [受信写并发用例](../../../packages/rxdb-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts) — 挂在适配器上的作用域在并发下互相顶掉，不适合拿来归类执行者
-- [受信调用点登记表](../../../packages/rxdb/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) — 登记的全部调用点都守在 `switchBranch()` / `mergeChanges()` 上
-- [实体管理器](../../../packages/rxdb/src/entity/entity-manager.ts) — `mutations()` 与「本批不是原子的」`#mutations_query_cache()`
-- [系统表清单](../../../packages/rxdb/src/system/system-entities.ts) — `CORE_SYSTEM_ENTITIES` 与 `isSystemEntity()`
+- [受信调用点登记表](../../../packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) — 登记的全部调用点都守在 `switchBranch()` / `mergeChanges()` 上
+- [实体管理器](../../../packages/rx/src/entity/entity-manager.ts) — `mutations()` 与「本批不是原子的」`#mutations_query_cache()`
+- [系统表清单](../../../packages/rx/src/system/system-entities.ts) — `CORE_SYSTEM_ENTITIES` 与 `isSystemEntity()`
 - [US-029 按作用域的成员写权限](US-029-rbac-owner-role-permission.md) — 下游：阶段 A / B / D 分别依赖本故事阶段 A / B / C
 - [US-028 可排序实体](US-028-sortable-entity.md) — `Repository.reorder()` 接入本故事的判定原语；`update: 'system'` 的可排序实体经 `_readonly` 派生整表不开拖拽手柄

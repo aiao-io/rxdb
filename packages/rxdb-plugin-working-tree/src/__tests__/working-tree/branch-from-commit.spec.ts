@@ -6,8 +6,8 @@
  * `commit/commit-fork-point.spec.ts`，真后端上的整条路径由 `worktreeConformanceSuite` 验。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { RxDBError } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { RxDBError } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
 import { isForkPointLineageRewritten, readCommitForkPoint } from '../../commit/commit-fork-point.js';

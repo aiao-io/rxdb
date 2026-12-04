@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type EntityType, type ReorderTarget, type RxDB } from '@aiao/rxdb';
+import { reorderTargetForDrop, type EntityType, type ReorderTarget, type RxDB } from '@aiao/rx';
 
 /** 落点相对目标行的位置：上方、下方、拖进。 */
 export type TreeDropPosition = 'before' | 'after' | 'into';

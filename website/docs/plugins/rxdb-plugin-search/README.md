@@ -1,6 +1,6 @@
 # @aiao/rxdb-plugin-search
 
-`@aiao/rxdb-plugin-search` 为 `@aiao/rxdb` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `rxDB.search(query)` / `collection.search(query)` API 暴露响应式结果流。
+`@aiao/rxdb-plugin-search` 为 `@aiao/rx` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `rxDB.search(query)` / `collection.search(query)` API 暴露响应式结果流。
 
 > 适配器放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`（未实测放行）。其余适配器无本地 SQL 连接，未放行的适配器在插件注册阶段抛 `SearchUnsupportedAdapterError` fail-fast。
 
@@ -24,7 +24,7 @@ npm install @aiao/rxdb-plugin-search-react
 npm install @aiao/rxdb-plugin-search-vue
 ```
 
-peer dependencies：`@aiao/rxdb-adapter-pglite`、`@aiao/rxdb-adapter-sqlite-wasm`（均为可选）；`@aiao/rxdb` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` 为常规依赖。
+peer dependencies：`@aiao/rxdb-adapter-pglite`、`@aiao/rxdb-adapter-sqlite-wasm`（均为可选）；`@aiao/rx` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` 为常规依赖。
 
 ## Schema 标注
 
@@ -35,7 +35,7 @@ peer dependencies：`@aiao/rxdb-adapter-pglite`、`@aiao/rxdb-adapter-sqlite-was
 - `StringArrayProperty`（数组元素按 `\n` join 后索引）
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Article',
@@ -57,7 +57,7 @@ class Article extends EntityBase {}
 ## 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 
 const rxdb = new RxDB({
@@ -78,7 +78,7 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useSearch } from '@aiao/rxdb-plugin-search-angular';
 
 @Component({

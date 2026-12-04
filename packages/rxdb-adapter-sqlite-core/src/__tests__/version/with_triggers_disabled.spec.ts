@@ -1,4 +1,4 @@
-import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteResult } from '../../sqlite-core.interface.js';

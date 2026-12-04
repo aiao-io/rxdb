@@ -5,7 +5,7 @@
  * 多一个字符都报 `corrupt_archive`，而不是交给 SQLite 去「尽量理解」。
  */
 
-import { isRxDBBackupError } from '@aiao/rxdb';
+import { isRxDBBackupError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   assertSqliteSchemaSql,

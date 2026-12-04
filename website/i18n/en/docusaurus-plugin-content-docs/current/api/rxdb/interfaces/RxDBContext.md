@@ -1,6 +1,6 @@
 # RxDBContext
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L55)
+Defined in: [packages/rx/src/rxdb.interface.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L55)
 
 RxDB environment context.
 
@@ -19,7 +19,7 @@ sync code skips unfilled fields as `undefined` (a typical scenario: no `userId` 
 clientId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L73)
+Defined in: [packages/rx/src/rxdb.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L73)
 
 Unique client ID.
 
@@ -38,7 +38,7 @@ it just pushed for someone else's and pull them back.
 userId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb.interface.ts#L62)
+Defined in: [packages/rx/src/rxdb.interface.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb.interface.ts#L62)
 
 The currently logged-in user ID.
 

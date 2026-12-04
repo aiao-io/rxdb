@@ -5,13 +5,13 @@
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-react
+npm install @aiao/rx @aiao/rxdb-react
 ```
 
 ## Provide the database
 
 ```tsx
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBProvider } from '@aiao/rxdb-react';
 
 export function AppRoot({ rxdb }: { rxdb: RxDB }) {

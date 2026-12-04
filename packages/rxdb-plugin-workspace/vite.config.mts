@@ -57,7 +57,7 @@ export default defineConfig(() => ({
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
       // 不打进库里的外部依赖。
-      external: ['@aiao/rxdb', 'rxjs', 'idb-keyval']
+      external: ['@aiao/rx', 'rxjs', 'idb-keyval']
     }
   },
   // wa-sqlite 只在浏览器 project 里用到（RWS-009 的真实 RxDB 夹具）：
@@ -74,7 +74,7 @@ export default defineConfig(() => ({
   optimizeDeps: {
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
-      '@aiao/rxdb',
+      '@aiao/rx',
       '@aiao/rxdb-adapter-wa-sqlite',
       '@aiao/utils',
       'comlink',

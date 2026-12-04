@@ -8,7 +8,7 @@ function validateEntityMetadataSet(
 ): readonly EntityMetadataValidationError[];
 ```
 
-Defined in: [packages/rxdb/src/entity/metadata-validate.ts:813](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/metadata-validate.ts#L813)
+Defined in: [packages/rx/src/entity/metadata-validate.ts:813](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/metadata-validate.ts#L813)
 
 Cross-entity aggregate validation; returns all violations at once, sorted.
 

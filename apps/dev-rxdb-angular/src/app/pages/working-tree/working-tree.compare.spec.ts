@@ -1,4 +1,4 @@
-import { RxDB, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, WorktreeTableSet } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

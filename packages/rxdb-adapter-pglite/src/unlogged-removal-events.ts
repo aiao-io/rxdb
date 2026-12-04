@@ -4,7 +4,7 @@ import {
   RxDBChange,
   type RxDBEntityId,
   type RxDBEntityLocalRemovedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 
 /**

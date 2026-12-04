@@ -85,7 +85,7 @@ Adapter name
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:349
 
 #### Inherited from
 
@@ -99,7 +99,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:349
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterPGlite, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:348
 
 #### Inherited from
 
@@ -113,7 +113,7 @@ Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:348
 readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:347
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:347
 
 #### Inherited from
 
@@ -161,7 +161,7 @@ Defined in: [packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts:234](https://
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:411
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:411
 
 The business table set mounted on this instance (US-314 in-database shadow tables)
 
@@ -189,7 +189,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:379
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:379
 
 **`Internal`**
 
@@ -214,7 +214,7 @@ The capture runtime; always `undefined` on databases without commit capability e
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:402
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:402
 
 **`Internal`**
 
@@ -974,7 +974,7 @@ Determines whether a persisted value is already in the encrypted at-rest form (F
 
 #### Remarks
 
-There is only one authoritative predicate, `isEnvelope` from `@aiao/rxdb-adapter-encrypted` — this method is a one-line forward from the core's optional slot ([RxDBAdapterLocalBase.isEncryptedAtRest](../../rxdb/classes/RxDBAdapterLocalBase.md#isencryptedatrest)) to it; no second shape is recognized here. `@aiao/rxdb` cannot depend on the encryption package (the dependency direction is reversed), so this line can only live on the adapter side.
+There is only one authoritative predicate, `isEnvelope` from `@aiao/rxdb-adapter-encrypted` — this method is a one-line forward from the core's optional slot ([RxDBAdapterLocalBase.isEncryptedAtRest](../../rxdb/classes/RxDBAdapterLocalBase.md#isencryptedatrest)) to it; no second shape is recognized here. `@aiao/rx` cannot depend on the encryption package (the dependency direction is reversed), so this line can only live on the adapter side.
 
 #### Overrides
 
@@ -1166,7 +1166,7 @@ Bulk-modifies entities (create/update/delete)
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:484
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:484
 
 All names an entity table may be written as in SQL emitted by this adapter.
 
@@ -1378,7 +1378,7 @@ Array of deleted entities
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:352
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:352
 
 #### Type Parameters
 
@@ -1550,7 +1550,7 @@ Sets the RxDBChange sequence. `sequence` is the last used id; `< 1` uses `setval
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:793
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:793
 
 Commits or rolls back the entity state of public repositories; must be called before handing the transaction queue back.
 
@@ -1577,7 +1577,7 @@ Commits or rolls back the entity state of public repositories; must be called be
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:429
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:429
 
 **`Internal`**
 
@@ -1699,7 +1699,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:795
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:795
 
 Puts a public repository's entire operation into a transaction; not called when the executor creates a repository.
 
@@ -1794,7 +1794,7 @@ PostgreSQL version string
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-adapter.d.ts:459
+Defined in: packages/rx/dist/rxdb-adapter.d.ts:459
 
 **`Internal`**
 

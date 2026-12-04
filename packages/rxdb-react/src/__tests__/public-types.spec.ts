@@ -4,7 +4,7 @@
  * @remarks
  * 只从包入口导入，避免测试通过内部路径绕过真实 consumer 契约。
  */
-import { type RxDB } from '@aiao/rxdb';
+import { type RxDB } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   makeRxDBProvider,

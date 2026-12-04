@@ -8,7 +8,7 @@ import {
   WorktreeTableSet,
   type EntityUpdateData,
   type RxDBChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Keyring } from '@aiao/rxdb-adapter-encrypted';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

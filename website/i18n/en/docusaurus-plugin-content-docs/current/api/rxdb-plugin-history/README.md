@@ -4,20 +4,20 @@
 
 History, undo/redo and branches. Once installed, `rxdb.versionManager` exists.
 
-What the core `@aiao/rxdb` keeps is the **primitives**: the three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding/decoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — the change log trigger writes `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moves into this package is the **consumer**: reading history, undo/redo, and creating/switching/merging/deleting branches.
+What the core `@aiao/rx` keeps is the **primitives**: the three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding/decoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — the change log trigger writes `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moves into this package is the **consumer**: reading history, undo/redo, and creating/switching/merging/deleting branches.
 
 Push/pull sync scheduling is **not here**; it lives in [`@aiao/rxdb-plugin-sync`](../rxdb-plugin-sync/README.md): `rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, with no dependency in the other direction — this package does not know the sync package.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-history
+pnpm add @aiao/rx @aiao/rxdb-plugin-history
 ```
 
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 
 const rxdb = new RxDB({
@@ -67,7 +67,7 @@ When an instance is mounted on a writable checkout (the working tree plugin's `c
 
 - **DevTools**: `DevToolsRxDB.versionManager` is an optional member, and connectors truthfully report "branch capability unavailable" instead of lying that "there are no branches".
 - **Sync state hub**: `SyncStateHub` stays in the core, but the pushable count is wired by this plugin via `bindPushableCount()`. Without the plugin, that reading is simply unmaintained — which is the truth. The pullable count belongs to `@aiao/rxdb-plugin-sync`: it catches the `requestPullableRefresh()` emitted by remote adapters.
-- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rxdb'`. Modules that only consume it without installing (framework components, shared UI) should write `import type {} from '@aiao/rxdb-plugin-history';` — it pulls the type declaration into the compilation unit while being fully erased at emit time, producing no runtime dependency.
+- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rx'`. Modules that only consume it without installing (framework components, shared UI) should write `import type {} from '@aiao/rxdb-plugin-history';` — it pulls the type declaration into the compilation unit while being fully erased at emit time, producing no runtime dependency.
 
 ## Connection epochs
 
@@ -81,7 +81,7 @@ The plugin **declares no `inject`**: `VersionManager.init()` only attaches liste
 
 ## Remarks
 
-The core `@aiao/rxdb` keeps only the **primitives**: the three system tables (RxDBBranch / `RxDBChange` /
+The core `@aiao/rx` keeps only the **primitives**: the three system tables (RxDBBranch / `RxDBChange` /
 `RxDBSync`), change encoding/decoding, the conflict model and sync eligibility checks. The reason is that these do not belong to the history subsystem —
 the change log trigger writes `branchId` directly, `RxDBChange.branch` generates a real
 `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`.

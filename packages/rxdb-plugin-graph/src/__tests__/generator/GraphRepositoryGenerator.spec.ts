@@ -1,4 +1,4 @@
-import { type EntityType, getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { type EntityType, getEntityMetadata, PropertyType } from '@aiao/rx';
 import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
 import { describe, expect, it } from 'vitest';
 import { GraphEntity } from '../../@GraphEntity.js';
@@ -128,7 +128,7 @@ describe('graph', () => {
       'static findNeighbors$(options: FindNeighborsOptions<typeof Person, GraphWhere<typeof Person>, EdgeFilterOptionsWithWeight>): Observable<GraphQueryResult<NeighborResult<typeof Person, EdgeInfoWithWeight>>>;'
     );
     expect(indexJSFile?.getText()).toMatchInlineSnapshot(`
-      "import { Entity, PropertyType, __decorateClass } from '@aiao/rxdb';
+      "import { Entity, PropertyType, __decorateClass } from '@aiao/rx';
       import { GraphEntityBase } from '@aiao/rxdb-plugin-graph';
       let Person = class extends GraphEntityBase {};
       Person = __decorateClass(
@@ -192,7 +192,7 @@ describe('graph', () => {
       export { ENTITIES, Person };"
     `);
     expect(indexDJSFile?.getText()).toMatchInlineSnapshot(`
-      "import type { CountOptions, DateRules, ENTITY_STATIC_TYPES, EntityBase, EntityType, FindAllOptions, FindByCursorOptions, FindOneOptions, FindOneOrFailOptions, FindOptions, IEntity, NumberRules, RuleGroupBase, StringRules, UUID, UUIDRules } from '@aiao/rxdb';
+      "import type { CountOptions, DateRules, ENTITY_STATIC_TYPES, EntityBase, EntityType, FindAllOptions, FindByCursorOptions, FindOneOptions, FindOneOrFailOptions, FindOptions, IEntity, NumberRules, RuleGroupBase, StringRules, UUID, UUIDRules } from '@aiao/rx';
       import type { EdgeFilterOptions, EdgeFilterOptionsWithWeight, EdgeInfoWithWeight, FindNeighborsOptions, FindPathsOptions, GraphEdgeInfoType, GraphEdgePropertiesRecord, GraphEntityBase, GraphPath, GraphQueryResult, GraphWhere, NeighborResult } from '@aiao/rxdb-plugin-graph';
       import type { Observable } from 'rxjs';
 
@@ -232,7 +232,7 @@ describe('graph', () => {
       /**
        * rxdb
        */
-      declare module "@aiao/rxdb" {
+      declare module "@aiao/rx" {
         /**
          * RxDB
          */

@@ -4,7 +4,7 @@
  * @module services/desktop-launch.service
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { DesktopLaunch } from '../desktop-launch.entity';

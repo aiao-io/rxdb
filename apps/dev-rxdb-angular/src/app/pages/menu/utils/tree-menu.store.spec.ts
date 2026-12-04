@@ -1,4 +1,4 @@
-import { getEntityMutations, SortOrderError, type HistoryScopeAPI, type RxDB } from '@aiao/rxdb';
+import { getEntityMutations, SortOrderError, type HistoryScopeAPI, type RxDB } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n } from '@aiao/rxdb-i18n-angular';
 import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
@@ -15,8 +15,8 @@ import { TreeMenuDragDropStore, TreeMenuStore } from './tree-menu.store';
 
 // 假实体没有 EntityStatus，真 getEntityMutations 会读不到；这里让它原样回传入参，断言 `mutations` 收到的分组。
 // 失败时退回 parentId 后按剩余差异重算 modified，状态同理给一份空差异
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   getEntityMutations: vi.fn((options: unknown) => options),
   getEntityStatus: () => ({ patch: {}, modified: false })
 }));

@@ -14,7 +14,7 @@ import {
   RelationKind,
   UUIDProperty,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isFunction, isString } from '@aiao/utils';
 import { isCurrentTimestampDefault } from '../entity/encrypted-defaults.js';
 import {

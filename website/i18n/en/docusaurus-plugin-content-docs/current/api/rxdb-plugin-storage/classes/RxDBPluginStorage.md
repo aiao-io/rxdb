@@ -93,7 +93,7 @@ The unique name of the RxDB plugin.
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-plugin.d.ts:183
+Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 

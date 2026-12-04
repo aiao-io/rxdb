@@ -6,7 +6,7 @@ import {
   WorktreeTableSet,
   type EntityType,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';

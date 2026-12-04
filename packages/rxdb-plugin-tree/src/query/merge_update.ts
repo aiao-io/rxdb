@@ -12,7 +12,7 @@ import {
   QueryTask,
   RefreshMatchRules,
   RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { TREE_QUERY_TYPES } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
 import {

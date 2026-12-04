@@ -8,7 +8,7 @@ import {
   RelationKind,
   uuid,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Todo, type TodoStaticTypes, TypeDemo } from '@aiao/rxdb-test/entities';
 import {
   Attribute,

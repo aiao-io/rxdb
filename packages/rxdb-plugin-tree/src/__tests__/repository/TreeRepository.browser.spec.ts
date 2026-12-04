@@ -1,5 +1,5 @@
-import { createEntitySyncResolver, ENTITY_STATIC_TYPES, RxDBError, SyncType, type RxDB, type UUID } from '@aiao/rxdb';
-import { METADATA } from '@aiao/rxdb/testing';
+import { createEntitySyncResolver, ENTITY_STATIC_TYPES, RxDBError, SyncType, type RxDB, type UUID } from '@aiao/rx';
+import { METADATA } from '@aiao/rx/testing';
 import { BehaviorSubject, firstValueFrom, NEVER, Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FindTreeOptions } from '../../repository/tree-repository.interface.js';

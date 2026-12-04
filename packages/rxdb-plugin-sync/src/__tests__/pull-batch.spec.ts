@@ -20,7 +20,7 @@ import {
   type SyncOptions,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { pullBatch } from '../pull-batch.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';

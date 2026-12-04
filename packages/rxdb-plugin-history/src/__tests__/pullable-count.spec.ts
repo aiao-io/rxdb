@@ -10,7 +10,7 @@
  * 让两条调用路径共用同一份口径。
  */
 
-import type { PullOptions, PullResult } from '@aiao/rxdb';
+import type { PullOptions, PullResult } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { isCompletePull, settledPullableCount } from '../pullable-count.js';
 

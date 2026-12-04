@@ -10,7 +10,7 @@ import {
   UUID,
   getEntityStatus,
   getRxDBChangeEntityIdQueryValues
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { firstValueFrom } from 'rxjs';

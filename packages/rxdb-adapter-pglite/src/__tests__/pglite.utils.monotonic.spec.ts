@@ -1,4 +1,4 @@
-import type { EntityType } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { getMonotonicUpdatedAt, getSwitchUpdatedAt } from '../pglite.utils.js';
 

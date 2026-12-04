@@ -26,7 +26,7 @@ import {
   type EntityType,
   type TransactionExecutor,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import {

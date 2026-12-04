@@ -90,7 +90,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
   （四条结论记在 `git show f9528e8f:specs/001-working-tree-commits/quickstart.md` §5）。
   真实桥接 tag 已存在：`v0.0.26` 打在 `852f3b20`（从 `de70a1a9` 切出的发布分支），经 merge commit 并入 `main`，
   版本严格新于 `0.0.25`、其系统 schema 版本常量（3）低于 `main` 当前值（见
-  [`migration.ts`](../../../packages/rxdb/src/system/migration.ts)），满足门禁对桥接锚点的硬前提，
+  [`migration.ts`](../../../packages/rx/src/system/migration.ts)），满足门禁对桥接锚点的硬前提，
   定案见 [release-plan 桥接锚点定案](../../release-plan.md#桥接锚点定案)。
   真实 tag 上的那一次重跑——清单切 `kind=migration`、`bridge.tag` / `bridge.version` 指向 `v0.0.26`——
   是首个迁移发布的动作、不是代码交付，**由
@@ -243,7 +243,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 > 命名遵守 [epic-006](../../epics/epic-006-working-tree-commits.md) 的术语表：新导出一律 `Commit*` 前缀，
 > **不得**使用 `Workspace*`——该前缀已被 `@aiao/rxdb-plugin-workspace` 的草稿缓存占用。
 > 另注意现有 `TransactionCommitEvent` / `SwitchBranchCommitEvent` / `MergeBranchCommitEvent`
-> （[`rxdb-events.ts`](../../../packages/rxdb/src/rxdb-events.ts)）里的 "Commit" 指**事务提交**，与本故事的 git commit 无关：
+> （[`rxdb-events.ts`](../../../packages/rx/src/rxdb-events.ts)）里的 "Commit" 指**事务提交**，与本故事的 git commit 无关：
 > 新导出只用 `Commit*` **前缀**形式，MUST NOT 新增 `*CommitEvent` 形状的名字，避免两种语义在同一命名空间里混淆。
 
 ## 设计展开
@@ -278,7 +278,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
   该事务的规模与既有分支数、`RxDBChange` 条数线性相关，plan 阶段必须给出在 6 个 v1 后端上的实测耗时上界；
   若某后端超出可接受范围，改为可续跑分段迁移属于 plan 阶段的显式决策变更，需回写本故事而不是实现时静默偏离。
 - 启用事务先收敛 active 分支基数：零 active 沿用 `main` 恢复语义，多 active 直接失败；成功后用数据库约束维持至多一个 active，并在连接时验证至少一个。
-  现有 [`resolve_current_branch()`](../../../packages/rxdb/src/system/system-repositories.ts) 以 `limit: 1` 取首个
+  现有 [`resolve_current_branch()`](../../../packages/rx/src/system/system-repositories.ts) 以 `limit: 1` 取首个
   `activated=true`，多 active 时静默选一行；迁移与连接握手 MUST 自己统计基数，不得复用该静默行为（AC US2-12 / US2-16）。
 - 启动图校验不得“修复”不可变历史。可达链损坏时保留原 ref 和原始行，把分支标记为派生的只读损坏态；显式历史修复工具不在本 Epic 范围。
 - Workspace NEW 草稿继续由插件独立恢复；commit 迁移不读取、不搬迁、不删除 IndexedDB 记录，草稿保存后按普通 INSERT 处理。
@@ -328,7 +328,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 | `packages/rxdb-plugin-working-tree/src/commit/`           | A    | commit 图、HEAD 与分支引用（`write-commit.ts`、`commit-log.ts`、`commit-graph-guard.ts`）                                                                           |
 | `packages/rxdb-plugin-working-tree/src/commit/`           | A    | commit 元数据表（`commit.entity.ts`、`commit-branch-ref.entity.ts`、`commit-change-set.entity.ts`）                                                                 |
 | `packages/rxdb-plugin-working-tree/src/`                  | B    | 首次启用迁移、baseline、`WorkingTreeActivationState`（`commit/enable-migration.ts`、`migrations/0004-working-tree-commits.ts`、`working-tree/activation-state.ts`） |
-| `packages/rxdb/src/system/migration.ts`                   | B    | `RXDB_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
+| `packages/rx/src/system/migration.ts`                     | B    | `RXDB_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
 | `requirements/migration-release.json`                     | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
 | `packages/rxdb-plugin-working-tree/src/__tests__/`        | A/B  | 核心回归套件                                                                                                                                                        |
 | `requirements/api-baseline/rxdb-plugin-working-tree.json` | A/B  | 新增公开类型登记                                                                                                                                                    |

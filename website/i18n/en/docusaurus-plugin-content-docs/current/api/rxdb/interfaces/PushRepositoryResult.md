@@ -1,6 +1,6 @@
 # PushRepositoryResult
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:555](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L555)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:555](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L555)
 
 Push repository result
 
@@ -12,7 +12,7 @@ Push repository result
 compacted: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:598](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L598)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:598](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L598)
 
 Number of changes compacted/discarded
 
@@ -24,7 +24,7 @@ Number of changes compacted/discarded
 error?: Error;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:569](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L569)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:569](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L569)
 
 The error when repository sync fails
 
@@ -36,7 +36,7 @@ The error when repository sync fails
 failed: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:593](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L593)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:593](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L593)
 
 Number of changes that failed to push
 
@@ -48,7 +48,7 @@ Number of changes that failed to push
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:619](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L619)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:619](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L619)
 
 All repositories whose sync failed in this call (including the target repository itself), ordered by execution order
 
@@ -66,7 +66,7 @@ and does not enter this list.
 originalCount: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:604](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L604)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:604](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L604)
 
 Original number of unpushed changes (before compaction)
 Relation: originalCount = pushed + failed + rejected + compacted
@@ -79,7 +79,7 @@ Relation: originalCount = pushed + failed + rejected + compacted
 pushed: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:579](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L579)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:579](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L579)
 
 Number of changes accepted (applied) by the remote (after compaction)
 
@@ -91,7 +91,7 @@ Number of changes accepted (applied) by the remote (after compaction)
 rejected: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L588)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:588](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L588)
 
 Number of changes rejected by the remote and already marked locally (after compaction, same measure as `pushed`)
 
@@ -108,7 +108,7 @@ those entries count into `failed` and are re-pushed as-is next round.
 relatedResults?: PushRepositoryResult[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:609](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L609)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:609](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L609)
 
 Results of related repositories (when includeRelated=true)
 
@@ -120,7 +120,7 @@ Results of related repositories (when includeRelated=true)
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:559](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L559)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:559](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L559)
 
 Repository identifier
 
@@ -132,7 +132,7 @@ Repository identifier
 skipped?: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L574)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L574)
 
 The reason the repository was skipped
 
@@ -144,6 +144,6 @@ The reason the repository was skipped
 success?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L564)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:564](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L564)
 
 Whether the repository sync succeeded

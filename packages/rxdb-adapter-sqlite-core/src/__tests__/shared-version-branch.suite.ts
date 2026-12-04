@@ -12,7 +12,7 @@ import {
   encodeRxDBChangeEntityId,
   getEntityMetadata,
   type SwitchVersionChange
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

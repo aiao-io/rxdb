@@ -34,7 +34,7 @@ tags: [p2p, clone, backup, restore, sync]
   - 请求方与源端属于同一认证主体（epic-012 规则 R3）。
 - **目标端检查**：
   - 目标存储为空且未连接；
-  - 归档与目标的兼容键一致，由 [`assertRxDBBackupCompatible`](../../../packages/rxdb/src/backup/backup-manifest.ts) 判定。兼容键包括：adapter 名、引擎、引擎兼容键、系统表版本、变更编码版本、schema 指纹、加密认证域。
+  - 归档与目标的兼容键一致，由 [`assertRxDBBackupCompatible`](../../../packages/rx/src/backup/backup-manifest.ts) 判定。兼容键包括：adapter 名、引擎、引擎兼容键、系统表版本、变更编码版本、schema 指纹、加密认证域。
 - **校验**：传输层逐块校验之外，再核对归档自带的 SHA-256 尾标。任何一项不符，都不连接、不留半成品。
 - **克隆后同步**：目标实例用自己的新 `clientId`，从归档带来的水位线继续向服务器增量拉取，不重复应用已有的变更。
 - **进度**：只进本地事件，不写同步实体（同 epic-011）。

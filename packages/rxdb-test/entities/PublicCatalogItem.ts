@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * PublicCatalogItem — 规则之外的公开商品在线浏览（US-036 夹具，视图 `public.catalog_items_public`）。

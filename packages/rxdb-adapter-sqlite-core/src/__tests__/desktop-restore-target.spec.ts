@@ -4,7 +4,7 @@
  * @remarks
  * 真 host 上的撞锁、握手失败与通道断开由桌面包的备份套件验证；这里只覆盖错误码的换算与失败时的连接回收。
  */
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterDesktopError } from '../desktop/desktop-error.js';
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../desktop/desktop-host-protocol.js';

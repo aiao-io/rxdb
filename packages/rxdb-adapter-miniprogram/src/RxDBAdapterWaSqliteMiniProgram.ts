@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '@aiao/rxdb-adapter-sqlite-core';
 import { createWaSqliteMiniProgramClient } from './create-client.js';
 import { ADAPTER_NAME, type WaSqliteMiniProgramAdapterOptions } from './mini-program.interface.js';
@@ -21,7 +21,7 @@ export class RxDBAdapterWaSqliteMiniProgram extends RxDBAdapterSqliteBase {
   }
 }
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     [ADAPTER_NAME]: RxDBAdapterWaSqliteMiniProgram;
   }

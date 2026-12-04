@@ -9,7 +9,7 @@ import {
   transitionMetadata,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { create_table_sql } from '../../index.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

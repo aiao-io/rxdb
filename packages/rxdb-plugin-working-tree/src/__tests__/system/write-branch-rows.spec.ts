@@ -6,7 +6,7 @@
  * 各有自己的 spec。第三条曾经整条漏掉过，代价是 `createBranch()` 之后 `enable()` 在这条分支上
  * 永久失败，而 `working-tree-facade.ts` 承诺的「再调一次 `enable()` 就能补根」对它从不成立。
  *
- * 抽包前这两条断言长在 `packages/rxdb/src/__tests__/version/create-branch.spec.ts` 里，
+ * 抽包前这两条断言长在 `packages/rx/src/__tests__/version/create-branch.spec.ts` 里，
  * 因为那时 `create_branch` 自己就写这两行。现在核心只负责**调**
  * {@link RxDBSystemContribution.writeBranchRows}（那一侧的契约——调没调、拿到的是不是同一个
  * 执行器、抛错让不让它穿出去——仍由核心那份 spec 守），**写什么**归本包。
@@ -15,8 +15,8 @@
  * 编排再测一遍，而那段的失败模式与本文件要守的东西没有交集。
  */
 
-import type { EntityManager, EntityType, IRepository, TransactionExecutor, TransactionExecutorFun } from '@aiao/rxdb';
-import { RxDB, RxDBBranch, SyncType } from '@aiao/rxdb';
+import type { EntityManager, EntityType, IRepository, TransactionExecutor, TransactionExecutorFun } from '@aiao/rx';
+import { RxDB, RxDBBranch, SyncType } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';

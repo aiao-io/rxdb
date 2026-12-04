@@ -13,7 +13,7 @@ import {
   getEntityMetadata,
   RelationKind,
   transitionMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 import { generateEntityDefinition } from '../generators/entity-definition.js';
 import type { IRepositoryGenerator } from '../generators/RepositoryGenerator.interface.js';
@@ -491,7 +491,7 @@ export class RxDBClientGenerator {
     const { metadataSet } = this;
     const project = this.getOutputProject();
     let fileStr = '';
-    const namedImportsByModule = new Map<string, Set<string>>([['@aiao/rxdb', new Set(['Entity', '__decorateClass'])]]);
+    const namedImportsByModule = new Map<string, Set<string>>([['@aiao/rx', new Set(['Entity', '__decorateClass'])]]);
 
     metadataSet.forEach(metadata => {
       const extendName = metadata.extends[0];
@@ -501,9 +501,9 @@ export class RxDBClientGenerator {
         addNamedImport(namedImportsByModule, this.#resolve_entity_base_module(metadata.repository), extendName);
       }
       if (metadata.properties.length || metadata.computedProperties?.length) {
-        addNamedImport(namedImportsByModule, '@aiao/rxdb', 'PropertyType');
+        addNamedImport(namedImportsByModule, '@aiao/rx', 'PropertyType');
       }
-      if (metadata.relations?.length) addNamedImport(namedImportsByModule, '@aiao/rxdb', 'RelationKind');
+      if (metadata.relations?.length) addNamedImport(namedImportsByModule, '@aiao/rx', 'RelationKind');
       const sourceGetters = this.getSourceGetters(metadata).map(getter => getter.runtime);
       const classBody = sourceGetters.length ? `{\n${sourceGetters.join('\n')}\n}` : '{}';
       fileStr += `\nlet ${className} = class ${extendName ? 'extends ' + extendName : ''} ${classBody};`;
@@ -535,17 +535,15 @@ ${className}
       const extendName = metadata.extends[0];
       const { name: className } = metadata;
       const decoratorArguments = transitionMetadataUtil(metadata);
-      const namedImportsByModule = new Map<string, Set<string>>([
-        ['@aiao/rxdb', new Set(['Entity', '__decorateClass'])]
-      ]);
+      const namedImportsByModule = new Map<string, Set<string>>([['@aiao/rx', new Set(['Entity', '__decorateClass'])]]);
 
       if (extendName) {
         addNamedImport(namedImportsByModule, this.#resolve_entity_base_module(metadata.repository), extendName);
       }
       if (metadata.properties.length || metadata.computedProperties?.length) {
-        addNamedImport(namedImportsByModule, '@aiao/rxdb', 'PropertyType');
+        addNamedImport(namedImportsByModule, '@aiao/rx', 'PropertyType');
       }
-      if (metadata.relations?.length) addNamedImport(namedImportsByModule, '@aiao/rxdb', 'RelationKind');
+      if (metadata.relations?.length) addNamedImport(namedImportsByModule, '@aiao/rx', 'RelationKind');
 
       let entityStr = renderRuntimeImports(namedImportsByModule);
       const sourceGetters = this.getSourceGetters(metadata).map(getter => getter.runtime);
@@ -591,7 +589,7 @@ ${className}
 
     // namespace（命名空间）
     const rxDBModule = indexDefinitionFile.addModule({
-      name: '"@aiao/rxdb"',
+      name: '"@aiao/rx"',
       hasDeclareKeyword: true,
       docs: ['rxdb']
     });
@@ -623,7 +621,7 @@ ${className}
     indexDefinitionFile.addImportDeclaration({
       namedImports: Array.from(imports).sort(),
       isTypeOnly: true,
-      moduleSpecifier: '@aiao/rxdb'
+      moduleSpecifier: '@aiao/rx'
     });
     addTypeImports(indexDefinitionFile, namedImportsByModule);
     // rxjs imports（rxjs 导入）
@@ -678,7 +676,7 @@ ${className}
 
     // module augmentation（模块扩展）
     const rxDBModule = indexDefinitionFile.addModule({
-      name: '"@aiao/rxdb"',
+      name: '"@aiao/rx"',
       hasDeclareKeyword: true,
       docs: ['rxdb']
     });
@@ -707,7 +705,7 @@ ${className}
       entityFile.addImportDeclaration({
         namedImports: Array.from(entityImports).sort(),
         isTypeOnly: true,
-        moduleSpecifier: '@aiao/rxdb'
+        moduleSpecifier: '@aiao/rx'
       });
       addTypeImports(entityFile, namedImportsByModule);
       entityFile.addImportDeclaration({
@@ -735,7 +733,7 @@ ${className}
     indexDefinitionFile.addImportDeclaration({
       namedImports: ['EntityType'],
       isTypeOnly: true,
-      moduleSpecifier: '@aiao/rxdb'
+      moduleSpecifier: '@aiao/rx'
     });
 
     // ENTITIES 常量

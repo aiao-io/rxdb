@@ -69,7 +69,7 @@ All six host mutations are registered on `scope` and released by the host in rev
 new RxDBPluginSync(rxdb): RxDBPluginSync;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-plugin.d.ts:184
+Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
@@ -192,7 +192,7 @@ The plugin name, used for logging and host-side error attribution
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: packages/rxdb/dist/rxdb-plugin.d.ts:183
+Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 

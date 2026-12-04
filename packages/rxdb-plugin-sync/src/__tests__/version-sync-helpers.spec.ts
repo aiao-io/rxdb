@@ -1,4 +1,4 @@
-import { getOrCreateSyncRecord, type IRepository, type RxDBBranch, RxDBSync, WorktreeTableSet } from '@aiao/rxdb';
+import { getOrCreateSyncRecord, type IRepository, type RxDBBranch, RxDBSync, WorktreeTableSet } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getAncestorBranchIds } from '../branch-utils.js';
 import { pushBranch } from '../push-branch.js';

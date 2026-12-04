@@ -13,7 +13,7 @@
  * - `packages/rxdb-angular/src/__tests__/tri-framework-field-descriptor.spec.ts`
  * - `packages/rxdb-react/src/__tests__/tri-framework-field-descriptor.spec.ts`
  */
-import { parseEntityFieldsDescriptor, validateFieldValue, type EntityFieldDescriptor } from '@aiao/rxdb';
+import { parseEntityFieldsDescriptor, validateFieldValue, type EntityFieldDescriptor } from '@aiao/rx';
 import {
   ENTITY_FIELD_VALUE_CASES,
   ENTITY_FIELDS_EXPECTATIONS,

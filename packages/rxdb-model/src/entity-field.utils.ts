@@ -4,7 +4,7 @@ import { modelText, type ModelI18n } from './i18n.js';
  * 提供实体字段值的解析、格式化、验证等功能
  * @module entity-field.utils
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import {
   PropertyType,
   RelationKind,
@@ -13,7 +13,7 @@ import {
   type FieldFormat,
   type FieldOptions,
   type KeyValuePropertyMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * 实体字段类型

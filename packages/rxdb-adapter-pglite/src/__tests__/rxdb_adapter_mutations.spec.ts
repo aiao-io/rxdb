@@ -5,7 +5,7 @@
  * 目标：将覆盖率从 37.68% 提升到 90%+
  */
 
-import { EntityType, getEntityStatus, RxDB, SyncType } from '@aiao/rxdb';
+import { EntityType, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
 import { Category, ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

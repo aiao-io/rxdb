@@ -3,7 +3,7 @@
  *
  * UI 只读一份声明：`permissions` 的每个操作是 `'both'` 才算用户能做；没声明等于 `'both'`。
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { deriveEntityCapabilities } from '../entity-capabilities.js';
 

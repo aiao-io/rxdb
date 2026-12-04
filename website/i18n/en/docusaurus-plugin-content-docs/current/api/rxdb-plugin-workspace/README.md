@@ -19,7 +19,7 @@ The RxDB Workspace plugin provides local recovery for **NEW entity drafts that h
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb-plugin-workspace @aiao/rxdb
+pnpm add @aiao/rxdb-plugin-workspace @aiao/rx
 ```
 
 ## Usage

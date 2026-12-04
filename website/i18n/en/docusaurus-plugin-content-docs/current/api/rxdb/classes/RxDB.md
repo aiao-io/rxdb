@@ -1,6 +1,6 @@
 # RxDB
 
-Defined in: [packages/rxdb/src/RxDB.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L96)
+Defined in: [packages/rx/src/RxDB.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L96)
 
 RxDB is a singleton object responsible for managing global features such as plugins, adapters, events and context
 Only one RxDB instance can be created globally; all entities are managed through this instance
@@ -14,7 +14,7 @@ Every Entity class can also only be registered once
 new RxDB(options): RxDB;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:654](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L654)
+Defined in: [packages/rx/src/RxDB.ts:654](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L654)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:654](https://github.com/aiao-io/rxdb/blob
 readonly connected$: Observable<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L430)
+Defined in: [packages/rx/src/RxDB.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L430)
 
 Connection state Observable
 
@@ -54,7 +54,7 @@ Emits deduplicated: under multiple adapters, every single connect/disconnect rec
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L449)
+Defined in: [packages/rx/src/RxDB.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L449)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:449](https://github.com/aiao-io/rxdb/blob
 readonly entitySync: EntitySyncResolver;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L469)
+Defined in: [packages/rx/src/RxDB.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L469)
 
 This instance's entity sync configuration resolver — the single answer to "which sync strategy an entity uses in this database".
 
@@ -82,7 +82,7 @@ strategies in two instances, and the one on the metadata is only the decorator's
 readonly localAdapter$: Observable<LocalRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L396)
+Defined in: [packages/rx/src/RxDB.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L396)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:396](https://github.com/aiao-io/rxdb/blob
 readonly reachability: ReachabilityMonitor;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L445)
+Defined in: [packages/rx/src/RxDB.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L445)
 
 Remote reachability monitor, **alongside** rather than merged with [RxDB.connected$](#connected).
 
@@ -115,7 +115,7 @@ monitor stuck at the old state forever, whose `report()` no longer takes effect.
 readonly remoteAdapter$: Observable<RemoteRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L411)
+Defined in: [packages/rx/src/RxDB.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L411)
 
 Remote adapter
 
@@ -131,7 +131,7 @@ Caching semantics are the same as [RxDB.localAdapter$](#localadapter).
 readonly schemaManager: SchemaManager;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L447)
+Defined in: [packages/rx/src/RxDB.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L447)
 
 ---
 
@@ -141,7 +141,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:447](https://github.com/aiao-io/rxdb/blob
 readonly syncState: SyncStateHub;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L459)
+Defined in: [packages/rx/src/RxDB.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L459)
 
 Sync state aggregation surface: whether the network is up, how much remains un-pushed, whether a push is in progress right now, what the last error was, and what the last rejection was.
 
@@ -159,7 +159,7 @@ it follows the instance rather than the connection epoch, and `#shutdown()` does
 readonly worktreeTableSet$: Observable<WorktreeTableSet>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:394](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L394)
+Defined in: [packages/rx/src/RxDB.ts:394](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L394)
 
 The stream of [RxDB.worktreeTableSet](#worktreetableset-1): yields the current set on subscription, and emits the new set on re-mount (US-314 B1.4)
 
@@ -178,7 +178,7 @@ Emitted only after the re-mount finishes: the entity cache is already cleared an
 get config(): RxDBOptions;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L524)
+Defined in: [packages/rx/src/RxDB.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L524)
 
 ##### Returns
 
@@ -194,7 +194,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:524](https://github.com/aiao-io/rxdb/blob
 get context(): RxDBContext;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:503](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L503)
+Defined in: [packages/rx/src/RxDB.ts:503](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L503)
 
 ##### Returns
 
@@ -206,7 +206,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:503](https://github.com/aiao-io/rxdb/blob
 set context(context): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:507](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L507)
+Defined in: [packages/rx/src/RxDB.ts:507](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L507)
 
 ##### Parameters
 
@@ -228,7 +228,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:507](https://github.com/aiao-io/rxdb/blob
 get firstConnectedAt(): Date | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L516)
+Defined in: [packages/rx/src/RxDB.ts:516](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L516)
 
 ##### Returns
 
@@ -244,7 +244,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:516](https://github.com/aiao-io/rxdb/blob
 get initialized(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:545](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L545)
+Defined in: [packages/rx/src/RxDB.ts:545](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L545)
 
 Whether this connection epoch has already gone through [RxDB.init](#init) (the first step of `connect()`)
 
@@ -267,7 +267,7 @@ Still `true` inside the shutdown window, reset to `false` after teardown; also `
 get localAdapterIfConnected(): LocalRxDBAdapter | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L644)
+Defined in: [packages/rx/src/RxDB.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L644)
 
 **`Internal`**
 
@@ -306,7 +306,7 @@ the two may point to different objects across epochs, and the hook must be insta
 get localAdapterSync(): LocalRxDBAdapter;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L489)
+Defined in: [packages/rx/src/RxDB.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L489)
 
 The currently connected local adapter instance, read **synchronously**.
 
@@ -343,7 +343,7 @@ The local adapter instance
 get readOnly(): boolean;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L534)
+Defined in: [packages/rx/src/RxDB.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L534)
 
 Whether this is a read-only instance ([RxDBOptions.readOnly](../interfaces/RxDBOptions.md#readonly))
 
@@ -365,7 +365,7 @@ All public write entrances of a read-only instance throw [RxDBReadOnlyError](RxD
 get systemContributions(): readonly RxDBSystemContribution[];
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:573](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L573)
+Defined in: [packages/rx/src/RxDB.ts:573](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L573)
 
 **`Internal`**
 
@@ -395,7 +395,7 @@ readonly [`RxDBSystemContribution`](../interfaces/RxDBSystemContribution.md)[]
 get systemEntities(): readonly EntityType[];
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:594](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L594)
+Defined in: [packages/rx/src/RxDB.ts:594](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L594)
 
 **`Internal`**
 
@@ -428,7 +428,7 @@ readonly [`EntityType`](../type-aliases/EntityType.md)[]
 get version(): string;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L520)
+Defined in: [packages/rx/src/RxDB.ts:520](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L520)
 
 ##### Returns
 
@@ -446,7 +446,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:614](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L614)
+Defined in: [packages/rx/src/RxDB.ts:614](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L614)
 
 **`Internal`**
 
@@ -479,7 +479,7 @@ The hook lives on the **adapter instance** ([RxDBAdapterLocalBase.workingTreeCap
 get worktreeTableSet(): WorktreeTableSet;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:555](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L555)
+Defined in: [packages/rx/src/RxDB.ts:555](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L555)
 
 The set of business tables this instance mounts (US-314 writable checkout): the main table set if it has never re-mounted
 
@@ -499,7 +499,7 @@ One instance mounts only one table set at a time; the state lives only here; the
 adapter(adapterName, adapter): this;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:903](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L903)
+Defined in: [packages/rx/src/RxDB.ts:903](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L903)
 
 Registers an adapter
 
@@ -524,7 +524,7 @@ Returns the RxDB instance, supports chaining
 adapterConnected$(adapterName): Observable<boolean>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1309)
+Defined in: [packages/rx/src/RxDB.ts:1309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1309)
 
 The connection state stream of a specific adapter.
 
@@ -556,7 +556,7 @@ Therefore it means "the table structure is available", not "the whole `connect()
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1532)
+Defined in: [packages/rx/src/RxDB.ts:1532](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1532)
 
 #### Type Parameters
 
@@ -583,7 +583,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:1532](https://github.com/aiao-io/rxdb/blo
 branchMaterializationSource(source, scope?): this;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:885](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L885)
+Defined in: [packages/rx/src/RxDB.ts:885](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L885)
 
 Registers the first materialization source of metadata-only branches
 
@@ -627,7 +627,7 @@ rxdb.use(rxDBPluginSync); // registered automatically during assembly
 broadcastCapabilityEnabled(capability): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1528](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1528)
+Defined in: [packages/rx/src/RxDB.ts:1528](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1528)
 
 Notifies other same-origin connections: a capability was just enabled on this connection (FR-037).
 
@@ -667,7 +667,7 @@ A no-op when the gateway is disabled (`multiInstance: false`), does not throw.
 connect<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1081](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1081)
+Defined in: [packages/rx/src/RxDB.ts:1081](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1081)
 
 Connects an adapter
 
@@ -705,7 +705,7 @@ Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see 
 connect(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1082](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1082)
+Defined in: [packages/rx/src/RxDB.ts:1082](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1082)
 
 Connects an adapter
 
@@ -739,7 +739,7 @@ Thrown when the bootstrap is aborted by `disconnect()` / `disconnectAll()` (see 
 destroy(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1451)
+Defined in: [packages/rx/src/RxDB.ts:1451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1451)
 
 Terminal destruction: disconnect all adapters, then release the resources that **follow the instance** rather than the connection epoch.
 
@@ -776,7 +776,7 @@ await rxdb.destroy();
 disconnect(adapterName): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1331](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1331)
+Defined in: [packages/rx/src/RxDB.ts:1331](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1331)
 
 Disconnects an adapter
 
@@ -807,7 +807,7 @@ this call does not shut down a second time, nor does it clean up connections cre
 disconnectAll(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1424)
+Defined in: [packages/rx/src/RxDB.ts:1424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1424)
 
 Disconnects all adapters and runs the global teardown.
 
@@ -837,7 +837,7 @@ A `connect()` of the same adapter during teardown waits for this teardown to fin
 dispatchEvent(event): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1540)
+Defined in: [packages/rx/src/RxDB.ts:1540](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1540)
 
 #### Parameters
 
@@ -859,7 +859,7 @@ Defined in: [packages/rxdb/src/RxDB.ts:1540](https://github.com/aiao-io/rxdb/blo
 getAdapter<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:978](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L978)
+Defined in: [packages/rx/src/RxDB.ts:978](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L978)
 
 Gets the adapter instance
 
@@ -891,7 +891,7 @@ Throws when the adapter is not registered
 getAdapter(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:979](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L979)
+Defined in: [packages/rx/src/RxDB.ts:979](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L979)
 
 Gets the adapter instance
 
@@ -921,7 +921,7 @@ getBranchMaterializationSource():
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1064](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1064)
+Defined in: [packages/rx/src/RxDB.ts:1064](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1064)
 
 Gets the registered first materialization source
 
@@ -945,7 +945,7 @@ this layer does not know which branch to name.
 getPlugins(name): readonly IRxDBPlugin[];
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:967](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L967)
+Defined in: [packages/rx/src/RxDB.ts:967](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L967)
 
 Gets the registered plugin instances by name.
 
@@ -979,7 +979,7 @@ getQueryCacheEngine():
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1038](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1038)
+Defined in: [packages/rx/src/RxDB.ts:1038](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1038)
 
 Gets the registered QueryCache read engine factory
 
@@ -1005,7 +1005,7 @@ getQueryCacheOutbox():
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1051](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1051)
+Defined in: [packages/rx/src/RxDB.ts:1051](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1051)
 
 Gets the registered query outbox provider
 
@@ -1031,7 +1031,7 @@ getRepositoryConfig(repositoryName):
   | undefined;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1011](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1011)
+Defined in: [packages/rx/src/RxDB.ts:1011](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1011)
 
 Gets the Repository configuration
 
@@ -1056,7 +1056,7 @@ The Repository configuration object, or undefined if it does not exist
 getRepositoryNames(): string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1025](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1025)
+Defined in: [packages/rx/src/RxDB.ts:1025](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1025)
 
 Lists the currently registered Repository names
 
@@ -1080,7 +1080,7 @@ or the plugin is not installed; listing what exists lets the caller see at a gla
 init(): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L694)
+Defined in: [packages/rx/src/RxDB.ts:694](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L694)
 
 Initializes the instance: assembles plugins, starts the Schema / Entity / Version managers, opens the gateway and the event system.
 
@@ -1107,7 +1107,7 @@ after fixing the problem the caller can re-run `init()` and actually re-run the 
 invalidateRemoteEntity(entity, namespace?): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1504)
+Defined in: [packages/rx/src/RxDB.ts:1504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1504)
 
 Reports "a remote entity's data has changed" (US-023).
 
@@ -1149,7 +1149,7 @@ socket.on('changed', ({ entity }) => rxdb.invalidateRemoteEntity(entity));
 mountWorktreeTableSet(tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1354)
+Defined in: [packages/rx/src/RxDB.ts:1354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1354)
 
 Re-mounts a set of business tables (US-314 B1.4): from then on this instance's reads and writes land on this set, and the current branch is the branch it holds.
 
@@ -1184,7 +1184,7 @@ The table set itself (creating tables, writing the hold key, seeding) is prepare
 notifyWorktreeTableSetCreated(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1381)
+Defined in: [packages/rx/src/RxDB.ts:1381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1381)
 
 A writable checkout's table set was just created: inside the transaction that created it, call each plugin's `worktreeTableSet.created` in `use()` order (US-314 B2.5, see `WorktreeTableSetHooks`).
 
@@ -1212,7 +1212,7 @@ auxiliary objects, or not at all. Called by the table-set-creating side (the wor
 queryCacheEngine(factory, scope?): this;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:820](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L820)
+Defined in: [packages/rx/src/RxDB.ts:820](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L820)
 
 Registers the QueryCache read engine factory
 
@@ -1253,7 +1253,7 @@ rxdb.use(rxDBPluginQueryCache);
 queryCacheOutbox(provider, scope?): this;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:851](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L851)
+Defined in: [packages/rx/src/RxDB.ts:851](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L851)
 
 Registers the query outbox provider
 
@@ -1291,7 +1291,7 @@ rxdb.use(rxDBPluginSync);
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1536)
+Defined in: [packages/rx/src/RxDB.ts:1536](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1536)
 
 #### Type Parameters
 
@@ -1322,7 +1322,7 @@ repository<RT>(
 ): this;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L781)
+Defined in: [packages/rx/src/RxDB.ts:781](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L781)
 
 Registers a Repository
 Unified interface; all repository configurations are stored in RxDB
@@ -1363,7 +1363,7 @@ exists to prevent.
 use<Options>(plugin, options?): RxDB;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:937](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L937)
+Defined in: [packages/rx/src/RxDB.ts:937](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L937)
 
 Installs a plugin
 
@@ -1422,7 +1422,7 @@ Returns the RxDB instance, supports chaining
 worktreeTableSetFingerprint(tableSet): string;
 ```
 
-Defined in: [packages/rxdb/src/RxDB.ts:1398](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDB.ts#L1398)
+Defined in: [packages/rx/src/RxDB.ts:1398](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDB.ts#L1398)
 
 The fingerprint of a writable checkout's table set (US-314 B2.6): the structure fingerprints of the member entities ([WorktreeTableSet.schemaFingerprintOf](WorktreeTableSet.md#schemafingerprintof)),
 combined with the fingerprints of each plugin's table-set hooks (`WorktreeTableSetHooks.fingerprint`).

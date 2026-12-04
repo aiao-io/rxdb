@@ -9,7 +9,7 @@ import {
   type EntityType,
   type RuleGroup,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpConfigError, HttpDisconnectedError, HttpUnsupportedOperationError } from '../errors.js';

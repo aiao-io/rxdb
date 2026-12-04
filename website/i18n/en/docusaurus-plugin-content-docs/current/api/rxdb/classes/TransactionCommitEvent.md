@@ -1,6 +1,6 @@
 # TransactionCommitEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L395)
+Defined in: [packages/rx/src/rxdb-events.ts:395](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L395)
 
 Transaction commit event
 
@@ -12,7 +12,7 @@ Transaction commit event
 new TransactionCommitEvent(transactionId?): TransactionCommitEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L399)
+Defined in: [packages/rx/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L399)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:399](https://github.com/aiao-io/rx
 readonly transactionId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L399)
+Defined in: [packages/rx/src/rxdb-events.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L399)
 
 The identity of the transaction being committed, must match the corresponding [TransactionBeginEvent](TransactionBeginEvent.md)
 
@@ -44,4 +44,4 @@ The identity of the transaction being committed, must match the corresponding [T
 type: 'TRANSACTION_COMMIT' = TRANSACTION_COMMIT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L396)
+Defined in: [packages/rx/src/rxdb-events.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L396)

@@ -19,7 +19,7 @@ import {
   type EntityType,
   type FindByCursorOptions,
   type HistoryScopeAPI
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   actionsColumn,
   applyListViewColumns,

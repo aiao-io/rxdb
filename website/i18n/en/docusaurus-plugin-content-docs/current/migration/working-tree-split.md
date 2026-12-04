@@ -1,6 +1,6 @@
 # Working tree split: core → `@aiao/rxdb-plugin-working-tree`
 
-The working tree and commit history (epic-006) were extracted from `@aiao/rxdb` core into a standalone plugin package, **effective from the next published version**: the ten system tables, write capture, commit graph codec, and the `0004-working-tree-commits` migration all ship with `@aiao/rxdb-plugin-working-tree`; core keeps only the mount/unmount port and the "unclaimed capability guard".
+The working tree and commit history (epic-006) were extracted from `@aiao/rx` core into a standalone plugin package, **effective from the next published version**: the ten system tables, write capture, commit graph codec, and the `0004-working-tree-commits` migration all ship with `@aiao/rxdb-plugin-working-tree`; core keeps only the mount/unmount port and the "unclaimed capability guard".
 
 **No data migration is involved.** The database files on disk, the table structures, the `rxdb_change` chain, and the migration names already written into `rxdb_migration` — none of them changed. What must change: the dependency list, one `use()` line, and (for databases that used the working tree) one `enable()` convergence. Under the [versioning and API stability policy](/versioning.md), breaking changes are allowed in minor versions during 0.x.
 
@@ -27,7 +27,7 @@ Applications that do not plan to use the working tree do **not need** to install
 This is the only runtime-visible wiring change:
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 
 const db = new RxDB(config);
@@ -37,7 +37,7 @@ await db.connect('sqlite-wasm');
 
 This plugin declares `system` (`RxDBSystemContribution`), and the host must read its entities, initial rows, and migrations before creating tables; a `use()` after `connect()` is too late for table creation, and core throws on the spot rather than silently skipping.
 
-The type entry changes with it: `db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rxdb'` — without this package, `db.workingTree` is a **compile error**, not a runtime `undefined`. Whether the plugin is installed is a build-time property; whether it is usable is a property of the database.
+The type entry changes with it: `db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rx'` — without this package, `db.workingTree` is a **compile error**, not a runtime `undefined`. Whether the plugin is installed is a build-time property; whether it is usable is a property of the database.
 
 ## 3. Existing databases: one `enable()` convergence
 
@@ -85,7 +85,7 @@ Installing the plugin still happens on the database side (`db.use(rxDBPluginWork
 
 ## 6. The capture mount point registry is renamed and sunk into core
 
-The mount point list (the table in contract §1) used to be written **twice**, once in core and once in this plugin, with the plugin's copy verified by comparing parameter names character-for-character against the core source: a rename in core only turned tests red, with no reaction from types or runtime. Now the single definition lives in `@aiao/rxdb`, and this plugin just re-exports it — **the import paths are unchanged, the names changed**:
+The mount point list (the table in contract §1) used to be written **twice**, once in core and once in this plugin, with the plugin's copy verified by comparing parameter names character-for-character against the core source: a rename in core only turned tests red, with no reaction from types or runtime. Now the single definition lives in `@aiao/rx`, and this plugin just re-exports it — **the import paths are unchanged, the names changed**:
 
 | Old name                   | New name                              |
 | -------------------------- | ------------------------------------- |
@@ -99,7 +99,7 @@ The mount point list (the table in contract §1) used to be written **twice**, o
 // Old
 import { CAPTURE_MOUNT_POINTS, isCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
 
-// New: same path, just rename; importing from `@aiao/rxdb` directly is equivalent (it is the same object)
+// New: same path, just rename; importing from `@aiao/rx` directly is equivalent (it is the same object)
 import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
 ```
 
@@ -129,15 +129,15 @@ await db.versionManager.switchBranch('feature'); // first switch materializes
 
 The public surface changes that follow:
 
-| Old (`@aiao/rxdb-plugin-working-tree`)                                  | New                                                                                                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `db.workingTree.registerMaterializationSource(source)`                  | Deleted; custom sources use `db.branchMaterializationSource(source, scope?)`                                         |
-| `db.workingTree.materializationSource`                                  | Deleted; read with `db.getBranchMaterializationSource()`                                                             |
-| `BranchMaterializationSource` / `BranchMaterializationIntent`           | Moved to `@aiao/rxdb`, members changed to `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
-| `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | Moved to `@aiao/rxdb`                                                                                                |
-| `branchMaterializationPageFingerprint`                                  | Moved to `@aiao/rxdb` (algorithm unchanged)                                                                          |
-| `BranchMaterializationApplyContext`                                     | Deleted; replaced by `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext`                |
-| `takeOverBranchSwitchWithMaterialization`                               | Deleted; the plugin already wired it inside `takeOverBranchSwitch`, triggered through `switchBranch()`               |
+| Old (`@aiao/rxdb-plugin-working-tree`)                                  | New                                                                                                                |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `db.workingTree.registerMaterializationSource(source)`                  | Deleted; custom sources use `db.branchMaterializationSource(source, scope?)`                                       |
+| `db.workingTree.materializationSource`                                  | Deleted; read with `db.getBranchMaterializationSource()`                                                           |
+| `BranchMaterializationSource` / `BranchMaterializationIntent`           | Moved to `@aiao/rx`, members changed to `freezeIntent` / `pages` / `resolveIntentDrift` / `projectPage` / `settle` |
+| `BranchMaterializationPagePayload` / `BranchMaterializationPageRequest` | Moved to `@aiao/rx`                                                                                                |
+| `branchMaterializationPageFingerprint`                                  | Moved to `@aiao/rx` (algorithm unchanged)                                                                          |
+| `BranchMaterializationApplyContext`                                     | Deleted; replaced by `BranchMaterializationBarrierContext` / `BranchMaterializationProjectionContext`              |
+| `takeOverBranchSwitchWithMaterialization`                               | Deleted; the plugin already wired it inside `takeOverBranchSwitch`, triggered through `switchBranch()`             |
 
 The source slot holds **at most one** per connection: on a database with the sync plugin installed the slot is already taken by it, and calling `db.branchMaterializationSource()` throws. Only applications that do not install the sync plugin and bring their own remote need to implement and register one. `BranchNotMaterializedError` and `BranchNotMaterializedReason` are still exported from this package; on failure the source branch stays active and the pulled pages stay in staging, so the next switch resumes the transfer.
 

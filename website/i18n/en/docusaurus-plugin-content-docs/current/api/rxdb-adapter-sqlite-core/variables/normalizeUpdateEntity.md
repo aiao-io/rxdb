@@ -4,7 +4,7 @@
 const normalizeUpdateEntity: (metadata, entity) => EntityData;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity.utils.d.ts:132
+Defined in: packages/rx/dist/entity/entity.utils.d.ts:132
 
 Normalizes update data and filters out readonly fields.
 

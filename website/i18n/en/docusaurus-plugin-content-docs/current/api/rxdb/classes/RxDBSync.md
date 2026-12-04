@@ -1,6 +1,6 @@
 # RxDBSync
 
-Defined in: [packages/rxdb/src/system/sync.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L126)
+Defined in: [packages/rx/src/system/sync.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L126)
 
 Repository sync metadata table
 
@@ -32,7 +32,7 @@ new RxDBSync(): RxDBSync;
 branch?: RxDBBranch;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L210)
+Defined in: [packages/rx/src/system/sync.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L210)
 
 The related branch
 
@@ -44,7 +44,7 @@ The related branch
 branchId: string;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L149)
+Defined in: [packages/rx/src/system/sync.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L149)
 
 The ID of the branch it belongs to
 
@@ -56,7 +56,7 @@ The ID of the branch it belongs to
 createdAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L200)
+Defined in: [packages/rx/src/system/sync.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L200)
 
 Creation time
 
@@ -68,7 +68,7 @@ Creation time
 enabled: boolean;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L195)
+Defined in: [packages/rx/src/system/sync.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L195)
 
 Whether sync is enabled (the manual disable switch)
 
@@ -80,7 +80,7 @@ Whether sync is enabled (the manual disable switch)
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L144)
+Defined in: [packages/rx/src/system/sync.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L144)
 
 Entity name
 
@@ -98,7 +98,7 @@ Entity name
 id: string;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L132)
+Defined in: [packages/rx/src/system/sync.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L132)
 
 Primary key ID
 Format: \{namespace\}:\{entity\}:\{branchId\}
@@ -117,7 +117,7 @@ Format: \{namespace\}:\{entity\}:\{branchId\}
 lastPulledAt: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L175)
+Defined in: [packages/rx/src/system/sync.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L175)
 
 Last pull time
 
@@ -129,7 +129,7 @@ Last pull time
 lastPullRemoteChangeId: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L180)
+Defined in: [packages/rx/src/system/sync.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L180)
 
 The last pulled remote changeId
 
@@ -141,7 +141,7 @@ The last pulled remote changeId
 lastPushedAt: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L170)
+Defined in: [packages/rx/src/system/sync.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L170)
 
 Last push time
 
@@ -153,7 +153,7 @@ Last push time
 lastPushedChangeId: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L165)
+Defined in: [packages/rx/src/system/sync.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L165)
 
 The last pushed local changeId
 
@@ -165,7 +165,7 @@ The last pushed local changeId
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L138)
+Defined in: [packages/rx/src/system/sync.ts:138](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L138)
 
 Entity namespace
 
@@ -183,7 +183,7 @@ Entity namespace
 remoteBackendId: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L190)
+Defined in: [packages/rx/src/system/sync.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L190)
 
 The remote identity this row's cursor belongs to (the return value of `RxDBAdapterRemoteBase.backendId()`)
 
@@ -201,7 +201,7 @@ when it finds the remote identity has changed. `null` means not yet bound (rows 
 remove: () => Promise<RxDBSync>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L238)
+Defined in: [packages/rx/src/system/sync.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L238)
 
 Delete
 
@@ -217,7 +217,7 @@ Delete
 reset: () => void;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L242)
+Defined in: [packages/rx/src/system/sync.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L242)
 
 Reset data
 
@@ -233,7 +233,7 @@ Reset data
 save: () => Promise<RxDBSync>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L246)
+Defined in: [packages/rx/src/system/sync.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L246)
 
 Save
 
@@ -249,7 +249,7 @@ Save
 syncType: 'local' | 'remote' | 'filter' | 'full' | 'querycache' | 'none';
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L160)
+Defined in: [packages/rx/src/system/sync.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L160)
 
 Sync type
 
@@ -268,7 +268,7 @@ Sync type
 updatedAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L205)
+Defined in: [packages/rx/src/system/sync.ts:205](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L205)
 
 Update time
 
@@ -280,7 +280,7 @@ Update time
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L233)
+Defined in: [packages/rx/src/system/sync.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L233)
 
 #### Parameters
 
@@ -300,7 +300,7 @@ Defined in: [packages/rxdb/src/system/sync.ts:233](https://github.com/aiao-io/rx
 static find: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L213)
+Defined in: [packages/rx/src/system/sync.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L213)
 
 #### Parameters
 
@@ -320,7 +320,7 @@ Defined in: [packages/rxdb/src/system/sync.ts:213](https://github.com/aiao-io/rx
 static findAll: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L217)
+Defined in: [packages/rx/src/system/sync.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L217)
 
 #### Parameters
 
@@ -340,7 +340,7 @@ Defined in: [packages/rxdb/src/system/sync.ts:217](https://github.com/aiao-io/rx
 static findByCursor: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L229)
+Defined in: [packages/rx/src/system/sync.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L229)
 
 #### Parameters
 
@@ -360,7 +360,7 @@ Defined in: [packages/rxdb/src/system/sync.ts:229](https://github.com/aiao-io/rx
 static findOne: (options) => Observable<RxDBSync | null>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L221)
+Defined in: [packages/rx/src/system/sync.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L221)
 
 #### Parameters
 
@@ -380,7 +380,7 @@ Defined in: [packages/rxdb/src/system/sync.ts:221](https://github.com/aiao-io/rx
 static findOneOrFail: (options) => Observable<RxDBSync>;
 ```
 
-Defined in: [packages/rxdb/src/system/sync.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/sync.ts#L225)
+Defined in: [packages/rx/src/system/sync.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/sync.ts#L225)
 
 #### Parameters
 

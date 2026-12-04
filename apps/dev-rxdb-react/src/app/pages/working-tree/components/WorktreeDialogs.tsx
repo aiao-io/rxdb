@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rxdb';
+import type { RxDBBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
 import { SquareStack, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';

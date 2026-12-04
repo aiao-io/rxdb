@@ -4,7 +4,7 @@
  * 这里刻意**不** mock `installFtsForEntity`——它是唯一会调用
  * `listInstallMigrationsForTable` 的地方，mock 掉就等于什么都没测。
  */
-import { Entity, EntityBase, PropertyType, type RxDB, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, type RxDB, WorktreeTableSet } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

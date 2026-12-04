@@ -5,7 +5,7 @@
  * `mappedEntity` / `mappedNamespace` —— A.x→B.y、B.y→C.x、C.x→B.y 这种
  * 三实体错连整体被接受，生成的客户端两端对不上。
  */
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 

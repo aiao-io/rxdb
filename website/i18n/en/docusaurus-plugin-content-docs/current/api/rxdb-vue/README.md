@@ -1,11 +1,11 @@
 # rxdb-vue
 
-`@aiao/rxdb-vue` connects the live queries of `@aiao/rxdb` to the Vue 3 Composition API. The package provides dependency injection, reactive query hooks and cursor-based infinite scroll; it contains no UI components.
+`@aiao/rxdb-vue` connects the live queries of `@aiao/rx` to the Vue 3 Composition API. The package provides dependency injection, reactive query hooks and cursor-based infinite scroll; it contains no UI components.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-vue rxjs vue
+pnpm add @aiao/rx @aiao/rxdb-vue rxjs vue
 ```
 
 `vue >= 3.5` and `rxjs ^7.8` are peer dependencies.
@@ -54,7 +54,7 @@ provideRxDB(async () => {
 The `Ref` form is Vue-specific: the caller holds it and decides when to fill it in.
 
 ```ts
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { provideRxDB, useRxDBRef } from '@aiao/rxdb-vue';
 import { shallowRef } from 'vue';
 

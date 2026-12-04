@@ -1,4 +1,4 @@
-import type { HistoryItem } from '@aiao/rxdb';
+import type { HistoryItem } from '@aiao/rx';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 /**

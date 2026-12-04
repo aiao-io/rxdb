@@ -33,7 +33,7 @@ import {
   TransactionRollbackEvent,
   type RxDB,
   type RxDBEvent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * 探针写进事件载荷的实体名。

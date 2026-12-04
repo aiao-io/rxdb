@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
 import type { EntityFormData, EntityInstance, FormFieldConfig, FormMode } from '@aiao/rxdb-model';
 import { provideRxDB, type RxDBInput } from '@aiao/rxdb-vue';
 import { flushPromises, mount } from '@vue/test-utils';

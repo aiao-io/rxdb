@@ -1,4 +1,4 @@
-import type { EntityStaticType } from '@aiao/rxdb';
+import type { EntityStaticType } from '@aiao/rx';
 import type { TreeEntityType } from '@aiao/rxdb-plugin-tree';
 import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rxdb-react';
 

@@ -1,5 +1,5 @@
-import type { EntityMetadata, IEntity, IMutationContext, WorktreeTableSet } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata, IEntity, IMutationContext, WorktreeTableSet } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import {
   type EncryptionContext,
   normalizeCreateEntity,

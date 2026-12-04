@@ -13,7 +13,7 @@ import {
   type QueryCacheEntityMetadata,
   type RuleGroup,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
@@ -206,7 +206,7 @@ const handlers: HttpHandlers = {
  * @remarks
  * `find` 不求值 `where`（`isEntityMatchWhere` 不在 core 的公开 API 上，本包不该为测试
  * 去够它）。这不削弱本文件要证的东西：where 下推是 core 自己的账，已由
- * `packages/rxdb` 的 QueryCache 套件覆盖；这里要证的是**行缓存落在了这一侧**。
+ * `packages/rx` 的 QueryCache 套件覆盖；这里要证的是**行缓存落在了这一侧**。
  */
 /**
  * 系统实体各自的内存仓储，与业务行仓储**分开**。

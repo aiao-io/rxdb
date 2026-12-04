@@ -1,6 +1,6 @@
 # RxDBPluginBase
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L194)
+Defined in: [packages/rx/src/rxdb-plugin.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L194)
 
 RxDB plugin base class
 
@@ -25,7 +25,7 @@ RxDB plugin base class
 new RxDBPluginBase(rxdb): RxDBPluginBase;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L195)
+Defined in: [packages/rx/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L195)
 
 #### Parameters
 
@@ -45,4 +45,4 @@ Defined in: [packages/rxdb/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rx
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L195)
+Defined in: [packages/rx/src/rxdb-plugin.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L195)

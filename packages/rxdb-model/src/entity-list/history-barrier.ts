@@ -1,4 +1,4 @@
-import type { HistoryScopeAPI } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
 import type { ObservedValueOf } from 'rxjs';
 import { modelText, type ModelI18n } from '../i18n.js';
 

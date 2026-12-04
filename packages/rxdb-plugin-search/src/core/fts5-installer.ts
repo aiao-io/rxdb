@@ -8,7 +8,7 @@
  * @packageDocumentation
  */
 
-import { WorktreeTableSet, type EntityMetadata } from '@aiao/rxdb';
+import { WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
 import { get_table_name_by_metadata, type FtsField } from '@aiao/rxdb-adapter-sqlite-core';
 import { SearchEncryptedFieldError } from '../types.js';
 import { SEARCHABLE_PROPERTY_TYPES } from './schema-validator.js';

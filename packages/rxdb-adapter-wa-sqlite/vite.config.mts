@@ -72,7 +72,7 @@ export default defineConfig(() => ({
       checks: { pluginTimings: false },
       // 不打进库里的外部依赖。
       external: [
-        '@aiao/rxdb',
+        '@aiao/rx',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/utils',
         'comlink',
@@ -101,7 +101,7 @@ export default defineConfig(() => ({
       '@aiao/rxdb-test/check-constraint',
       '@aiao/rxdb-test/entities',
       '@aiao/rxdb-test/shop',
-      '@aiao/rxdb',
+      '@aiao/rx',
       '@aiao/rxdb-adapter-sqlite-core',
       '@aiao/utils',
       'comlink',

@@ -20,7 +20,7 @@ import {
   RxDBError,
   type SwitchVersionActions,
   TrustedWriteIntent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 /**
  * 仅要求「能拿到 RxDBChange 仓库并 find」的最小结构 —— 适配器与
  * {@link TransactionExecutor} 都满足。声明成两者的联合类型会因泛型方法不可调用而失败。

@@ -19,7 +19,7 @@ import {
   SyncType,
   type EntityType,
   type RxDBBackupManifest
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { cloneEntityClasses } from '@aiao/rxdb-adapter-pglite/testing';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { PGlite } from '@electric-sql/pglite';

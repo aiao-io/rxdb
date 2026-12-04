@@ -4,7 +4,7 @@
 type EntityFieldTypeName = `${PropertyType}` | 'oneToOne' | 'manyToOne' | 'computed';
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-value.utils.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-value.utils.ts#L41)
+Defined in: [packages/rx/src/entity/entity-value.utils.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-value.utils.ts#L41)
 
 The string-literal view of [EntityFieldType](EntityFieldType.md).
 

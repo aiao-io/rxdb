@@ -19,7 +19,7 @@ type RxDBBackupErrorCode =
   | 'invalid_state';
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-error.ts#L27)
+Defined in: [packages/rx/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-error.ts#L27)
 
 Stable error classification for backup / restore (US-217 public contract).
 

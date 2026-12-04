@@ -4,7 +4,7 @@
 function tryAcquireRxDBBackupLock(name, mode): Promise<RxDBBackupHeldLock | null>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-lock.ts#L34)
+Defined in: [packages/rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-lock.ts#L34)
 
 Tries to acquire the lock immediately; returns `null` when unavailable, without queueing.
 

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, transitionMetadata } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, transitionMetadata } from '@aiao/rx';
 import { runQueryCacheRowContractSuite } from '@aiao/rxdb-test/query-cache-contract';
 import { describe, expect, it } from 'vitest';
 import {

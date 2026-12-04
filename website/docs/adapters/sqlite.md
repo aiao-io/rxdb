@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
 ```
 
 ## 核心概念
@@ -25,7 +25,7 @@ SQLite 适配器支持多种 VFS，接入时同时考虑支持等级与宿主能
 ## 基础使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
@@ -231,7 +231,7 @@ const adapter = new RxDBAdapterWaSqlite(db, {
 使用事务批量执行操作（正确入口是适配器的 `transaction()`，见[事务](/model-mutation/transaction.md)）：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
 
@@ -366,7 +366,7 @@ if (available) {
 下例默认使用 IDB。仅在完成实验性 OPFS 评估后，显式调用 `initDatabase({ experimentalOPFS: true })`；启用时检查宿主能力，不支持则报错。
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
 import { checkOPFSAvailable } from '@aiao/utils';
 

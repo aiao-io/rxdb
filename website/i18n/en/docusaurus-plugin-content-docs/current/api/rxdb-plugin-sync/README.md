@@ -5,7 +5,7 @@
 Push/pull sync, conflict landing, and repository dependency ordering. Install it
 and `rxdb.syncManager` exists.
 
-What the core `@aiao/rxdb` keeps are the **primitives**: the `RxDBSync`
+What the core `@aiao/rx` keeps are the **primitives**: the `RxDBSync`
 waterline table, change codec, conflict model (`ConflictResolution` /
 `RxDBConflictError`), and sync eligibility judgment. What moved into this
 package are the **consumers**: push / pull / sync at the whole-database and
@@ -15,7 +15,7 @@ ordering, expiry cleanup, and the QueryCache outbound queue.
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+pnpm add @aiao/rx @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ```
 
 `@aiao/rxdb-plugin-history` is not optional: this package declares `inject: ['plugin:history']`.
@@ -23,7 +23,7 @@ pnpm add @aiao/rxdb @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 
@@ -131,7 +131,7 @@ previous epoch's one — the event bus the latter points at has already been dis
 
 ## Remarks
 
-The core `@aiao/rxdb` only keeps the **primitives**: the `RxDBSync` waterline
+The core `@aiao/rx` only keeps the **primitives**: the `RxDBSync` waterline
 table, change codec, conflict model (`ConflictResolution` / `RxDBConflictError`),
 and sync eligibility judgment. What moved into this package are the
 **consumers**: push / pull / sync at the whole-database and single-repository

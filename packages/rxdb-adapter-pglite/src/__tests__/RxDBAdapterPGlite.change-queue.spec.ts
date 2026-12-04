@@ -69,7 +69,7 @@ vi.mock('../PGliteClient.js', async importOriginal => ({
   PGliteClient: state.MockPGliteClient
 }));
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { PGliteChangeEvent, PGliteChangeType } from '../pglite.interface.js';
 

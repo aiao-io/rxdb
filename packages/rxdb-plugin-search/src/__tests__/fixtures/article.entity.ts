@@ -2,7 +2,7 @@
  * Article 测试 fixture：包含 `searchable` 字段（title/body/tags）以及非搜索字段。
  * 由 unit/integration/E2E/benchmark 共用。
  */
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Article',

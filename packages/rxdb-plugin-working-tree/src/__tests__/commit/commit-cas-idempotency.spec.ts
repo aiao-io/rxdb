@@ -31,8 +31,8 @@
  *    （`system/migration-runner.ts` 的 TSDoc 早就写明了这条语义）。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';

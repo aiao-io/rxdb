@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rxdb';
+import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WorkingTreeBranchMenu } from './BranchMenu';

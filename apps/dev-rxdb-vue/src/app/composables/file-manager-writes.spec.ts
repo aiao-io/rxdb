@@ -11,7 +11,7 @@
  *
  * 实体换成不依赖 RxDB 初始化的替身（真实实体构造需要全局 RxDB）。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rxdb-test/entities';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';

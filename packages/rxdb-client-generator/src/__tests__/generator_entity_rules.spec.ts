@@ -1,4 +1,4 @@
-import { PropertyType, transitionMetadata as createEntityMetadata } from '@aiao/rxdb';
+import { PropertyType, transitionMetadata as createEntityMetadata } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { generateEntityRules } from '../generators/entity-rules.js';

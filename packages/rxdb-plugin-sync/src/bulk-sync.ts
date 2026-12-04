@@ -21,7 +21,7 @@ import {
   RxDBError,
   RxDBPartialSyncError,
   type SyncRejection
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RepositoryIdentifier } from './dependency-graph.js';
 import type { PullRepositoryOptions } from './pull-repository.js';
 import { pushRepositories, type PushRepositoryOptions, reportPushRejections } from './push-repository.js';

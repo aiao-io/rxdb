@@ -72,7 +72,7 @@ INVEST 检查清单:
 拿不到分块行为。
 
 **`offlineFallback` 的降级行为不在本故事的验收面内**，AC#13 / #15 因此落在方式 ①。
-[`FindOptions.offlineFallback`](../../../packages/rxdb/src/repository/query-options.interface.ts) 是公开字段，
+[`FindOptions.offlineFallback`](../../../packages/rx/src/repository/query-options.interface.ts) 是公开字段，
 [`QueryCachePrimaryRepository.find()`](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts)
 把它透传给引擎；但降级发生在引擎的 `QueryCacheEngine#wrapWithOfflineFallback()`，而本故事的断言主体是
 wire 层与适配器 transport。于是本故事只断言**降级判据本身**（`HttpResponseError` 带数字 `status`、

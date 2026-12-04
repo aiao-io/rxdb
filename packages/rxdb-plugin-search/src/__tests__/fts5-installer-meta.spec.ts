@@ -2,7 +2,7 @@
  * Pure-logic 单元测试：FTS5 installer 的元数据提取与签名计算。
  * 不依赖浏览器 / sqlite-wasm runtime，可在 node 环境运行。
  */
-import { getEntityMetadata, type EntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityMetadata } from '@aiao/rx';
 import { indexTextForFts } from '@aiao/rxdb-adapter-sqlite-core';
 import { describe, expect, it } from 'vitest';
 import { computeFtsSchemaSignature, extractFtsPlanFromMetadata, ftsMigrationName } from '../core/fts5-installer.js';

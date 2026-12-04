@@ -22,7 +22,7 @@ structuralEqual({ a: 1, b: 2 }, { b: 2, a: 1 }); // true
 ## 表单：字段配置、双向转换与校验
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import {
   buildFormFields,
   createDefaultFormData,
@@ -96,7 +96,7 @@ const columns = buildEditableColumns(metadata, {
 查询条件树（规则、AND/OR 分组、嵌套）的完整操作面，与仓库查询格式互为可转换表示：
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rxdb-model';
 import { Todo } from './entities/Todo';
 

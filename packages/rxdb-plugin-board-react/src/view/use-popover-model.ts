@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import { nextLabelColor, placePopover } from '@aiao/rxdb-plugin-board';
 import { useRef, type KeyboardEvent } from 'react';
 

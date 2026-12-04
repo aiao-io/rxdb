@@ -20,7 +20,7 @@ import {
   RxDBConstraintDriftError,
   WorktreeTableSet,
   type EntityType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createRealSqliteDatabase } from '../__tests__/fixtures/real-sqlite.js';
 import { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

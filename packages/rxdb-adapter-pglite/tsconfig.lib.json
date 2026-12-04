@@ -11,7 +11,7 @@
       "@aiao/code-editor-angular": ["../../packages/code-editor-angular/src/index.ts"],
       "@aiao/code-editor-react": ["../../packages/code-editor-react/src/index.ts"],
       "@aiao/code-editor-vue": ["../../packages/code-editor-vue/src/index.ts"],
-      "@aiao/rxdb": ["../../packages/rxdb/src/index.ts"],
+      "@aiao/rx": ["../../packages/rx/src/index.ts"],
       "@aiao/rxdb-devtools": ["../../packages/rxdb-devtools/src/index.ts"],
       "@aiao/rxdb-adapter-pglite": ["../../packages/rxdb-adapter-pglite/src/index.ts"],
       "@aiao/rxdb-adapter-pglite/testing": ["../../packages/rxdb-adapter-pglite/src/testing.ts"],

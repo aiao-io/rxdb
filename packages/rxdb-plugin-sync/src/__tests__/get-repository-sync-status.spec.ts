@@ -8,7 +8,7 @@ import {
   RxDBSync,
   type SyncOptions,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getRepositorySyncStatus } from '../get-repository-sync-status.js';
 import { noIdentityDeclared } from './fixtures/no-identity-declared.js';

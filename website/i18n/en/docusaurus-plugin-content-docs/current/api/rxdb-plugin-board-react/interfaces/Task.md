@@ -34,7 +34,7 @@ Defined in: packages/rxdb-plugin-board/dist/entities/task.entity.d.ts:12
 readonly createdAt: Date;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:36
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 Creation time.
 Automatically set to the current time when the entity is created.
@@ -51,7 +51,7 @@ Automatically set to the current time when the entity is created.
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:46
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 Creator ID.
 Records the ID of the user who created this entity.
@@ -88,7 +88,7 @@ Defined in: packages/rxdb-plugin-board/dist/entities/task.entity.d.ts:15
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:31
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 Unique entity identifier.
 An automatically generated UUID used as the primary key.
@@ -105,7 +105,7 @@ An automatically generated UUID used as the primary key.
 remove: () => Promise<Task>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:97
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 Deletes the entity.
 
@@ -125,7 +125,7 @@ Deletes the entity.
 reset: () => void;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:101
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 Resets the data.
 
@@ -145,7 +145,7 @@ Resets the data.
 save: () => Promise<Task>;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:110
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 Saves the entity.
 
@@ -195,7 +195,7 @@ Defined in: packages/rxdb-plugin-board/dist/entities/task.entity.d.ts:13
 readonly updatedAt: Date;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:41
+Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 Update time.
 Automatically set to the current time when the entity is created or updated.
@@ -212,7 +212,7 @@ Automatically set to the current time when the entity is created or updated.
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: packages/rxdb/dist/entity/entity-base.d.ts:51
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 Updater ID.
 Records the ID of the user who last updated this entity.

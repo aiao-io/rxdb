@@ -25,7 +25,7 @@ import {
   type RxDBChange,
   type SwitchVersionActions,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { merge_branch } from '../merge-branch.js';
 import { restore_entity } from '../restore-entity.js';

@@ -19,7 +19,7 @@ RxDB Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复�
 ## 安装
 
 ```bash
-pnpm add @aiao/rxdb-plugin-workspace @aiao/rxdb
+pnpm add @aiao/rxdb-plugin-workspace @aiao/rx
 ```
 
 ## 使用

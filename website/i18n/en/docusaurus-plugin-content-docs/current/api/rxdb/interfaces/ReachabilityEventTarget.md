@@ -1,6 +1,6 @@
 # ReachabilityEventTarget
 
-Defined in: [packages/rxdb/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L33)
+Defined in: [packages/rx/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L33)
 
 The shape of an event source for listening to `online` / `offline`
 
@@ -17,7 +17,7 @@ have no `window`, and narrowing to these two methods is what allows tests to pas
 addEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L34)
+Defined in: [packages/rx/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L34)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [packages/rxdb/src/network/reachability.ts:34](https://github.com/ai
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L35)
+Defined in: [packages/rx/src/network/reachability.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L35)
 
 #### Parameters
 

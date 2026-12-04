@@ -21,7 +21,7 @@
  * 涨过 `limit` 的页也只是暂时的：之后任何一次回 SQL 都整页重裁，页尾同样会移动。
  * 三端的重锚判断必须对**两条**都正确，所以两条都要有消费者。
  *
- * 建模对象是 `packages/rxdb/src/query/merge_create.ts` 的 `clip_to_window`，
+ * 建模对象是 `packages/rx/src/query/merge_create.ts` 的 `clip_to_window`，
  * 其行为由核心用例 `merge_create.spec.ts`（「应该在增量场景下结果集大小超过 limit」）与
  * `review-query.regression.spec.ts` 的 `Q6`（涨）/ `Q10`（涨过的页回 SQL 后重裁）钉住；
  * 公开契约写在 `FindByCursorOptions.limit` 上。

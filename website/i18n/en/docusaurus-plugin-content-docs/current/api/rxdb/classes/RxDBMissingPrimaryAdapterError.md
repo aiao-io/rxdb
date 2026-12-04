@@ -1,6 +1,6 @@
 # RxDBMissingPrimaryAdapterError
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L220)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L220)
 
 No adapter is configured on the primary side.
 
@@ -21,7 +21,7 @@ This error replaces the "Promise that never settles": when the primary side's ad
 new RxDBMissingPrimaryAdapterError(kind, entityNames): RxDBMissingPrimaryAdapterError;
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L221)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L221)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entityNames: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L223)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L223)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: [packages/rxdb/src/entity/primary-adapter.ts:223](https://github.com
 readonly kind: PrimaryAdapterKind;
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L222)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L222)
 
 ---
 

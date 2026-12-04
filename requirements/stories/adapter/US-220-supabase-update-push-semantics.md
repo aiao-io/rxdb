@@ -33,10 +33,10 @@ INVEST 检查清单:
 
 本地 UPDATE 产生的 `patch` 只含变更过的列。依据：
 
-- [`IRxDBChange`](../../../packages/rxdb/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
+- [`IRxDBChange`](../../../packages/rx/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
 - SQLite 的更新触发器（[`trigger_sql.ts`](../../../packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts)）逐列以 `WHERE OLD.col IS NOT NEW.col` 收集，
   PGlite 的同名文件（[`trigger_sql.ts`](../../../packages/rxdb-adapter-pglite/src/table/trigger_sql.ts)）用 `IS DISTINCT FROM`；
-- [`compactChanges()`](../../../packages/rxdb/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
+- [`compactChanges()`](../../../packages/rx/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
 
 推送时 [`build_merge_changes_payload()`](../../../packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts) 原先把它组装成
 `{ id, ...patch, updatedBy }` 交给 [`rxdb_batch_upsert`](../../../docker/sql/04-rxdb-utils-functions.sql)；现在 UPDATE 单独分组为 `p_updates`，交给 `rxdb_batch_update`。

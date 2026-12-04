@@ -19,7 +19,7 @@ import {
   TransactionBeginEvent,
   TransactionCommitEvent,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryManager } from '../HistoryManager.js';

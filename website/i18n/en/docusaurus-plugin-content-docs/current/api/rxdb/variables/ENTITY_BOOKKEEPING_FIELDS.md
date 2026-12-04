@@ -4,7 +4,7 @@
 const ENTITY_BOOKKEEPING_FIELDS: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-bookkeeping.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-bookkeeping.ts#L16)
+Defined in: [packages/rx/src/entity/entity-bookkeeping.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-bookkeeping.ts#L16)
 
 Bookkeeping fields on an entity row that express no user intent: the sync-backfilled `remoteId` and the audit timestamps `createdAt` / `updatedAt`.
 

@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityRelationMetadata } from '@aiao/rxdb';
+import type { EntityMetadata, EntityRelationMetadata } from '@aiao/rx';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 
 /**

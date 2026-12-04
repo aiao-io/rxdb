@@ -11,7 +11,7 @@
  * 本文件是纯函数，不碰 Angular，也不碰网络：面板的行为可以脱离浏览器验。
  */
 
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 
 /** 参与过滤的字段。与 `@modules/recipes-domain` 的 `RECIPE_SCHEMA` 属性同名，未知字段由后端引擎拒绝。 */
 interface RecipeFilterFields {

@@ -20,8 +20,8 @@
  * 「读回来那一次走仓库」时用例照常绿，而那两处正是这两条语句存在的唯一理由。
  */
 
-import type { EntityType } from '@aiao/rxdb';
-import { getEntityColumnName, getEntityMetadata, quoteSqlIdentifier, sqlStringLiteral } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
+import { getEntityColumnName, getEntityMetadata, quoteSqlIdentifier, sqlStringLiteral } from '@aiao/rx';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
   WorkingTreeActivationState

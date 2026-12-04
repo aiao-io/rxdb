@@ -1,6 +1,6 @@
 # RxDBMixedPrimaryAdapterError
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L201)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L201)
 
 Entities in a single bulk mutation belong to different primary adapters.
 
@@ -20,7 +20,7 @@ Only the caller can decide how to split — write in batches by primary side, or
 new RxDBMixedPrimaryAdapterError(assignments): RxDBMixedPrimaryAdapterError;
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L202)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L202)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [packages/rxdb/src/entity/primary-adapter.ts:202](https://github.com
 readonly assignments: readonly PrimaryAdapterAssignment[];
 ```
 
-Defined in: [packages/rxdb/src/entity/primary-adapter.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/primary-adapter.ts#L202)
+Defined in: [packages/rx/src/entity/primary-adapter.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/primary-adapter.ts#L202)
 
 ---
 

@@ -4,7 +4,7 @@ sidebar_label: 'FindOneOrFailOptions⟨T, U, W⟩'
 
 # FindOneOrFailOptions`<T, U, W>`
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L35)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L35)
 
 FindOneOrFail query options
 
@@ -24,7 +24,7 @@ FindOneOrFail query options
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L41)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L41)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [packages/rxdb/src/repository/query-options.interface.ts:41](https:/
 where: U;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L40)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L40)

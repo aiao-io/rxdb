@@ -1,6 +1,6 @@
 # SortOrderError
 
-Defined in: [packages/rxdb/src/sortable/sortable-error.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable-error.ts#L45)
+Defined in: [packages/rx/src/sortable/sortable-error.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable-error.ts#L45)
 
 A manual ordering write was rejected
 
@@ -40,7 +40,7 @@ new SortOrderError(
 ): SortOrderError;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable-error.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable-error.ts#L46)
+Defined in: [packages/rx/src/sortable/sortable-error.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable-error.ts#L46)
 
 #### Parameters
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable-error.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable-error.ts#L48)
+Defined in: [packages/rx/src/sortable/sortable-error.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable-error.ts#L48)
 
 Entity name (the `name` in metadata)
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: SortOrderErrorReason;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable-error.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable-error.ts#L50)
+Defined in: [packages/rx/src/sortable/sortable-error.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable-error.ts#L50)
 
 Rejection reason, see [SortOrderErrorReason](../type-aliases/SortOrderErrorReason.md)
 

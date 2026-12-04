@@ -1,4 +1,4 @@
-import { getEntityStatus, type EntityType } from '@aiao/rxdb';
+import { getEntityStatus, type EntityType } from '@aiao/rx';
 import { withTimeWindows } from '@aiao/utils';
 import { type Subscription } from 'rxjs';
 import {

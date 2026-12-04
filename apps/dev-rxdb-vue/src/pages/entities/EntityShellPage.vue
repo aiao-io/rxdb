@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, type EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { injectRxDB, useCount } from '@aiao/rxdb-vue';
 import { computed, watch } from 'vue';

@@ -21,7 +21,7 @@ import { useEntityChange } from '../use-entity-change';
 
 const rxdbMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
 
-vi.mock('@aiao/rxdb', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
+vi.mock('@aiao/rx', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
 
 interface MockEntity {
   id: string;

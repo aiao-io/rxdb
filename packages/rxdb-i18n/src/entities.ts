@@ -1,4 +1,4 @@
-import { Entity, PropertyType, SyncType, type EntityType } from '@aiao/rxdb';
+import { Entity, PropertyType, SyncType, type EntityType } from '@aiao/rx';
 import type { MessageSource } from './catalog.js';
 
 /** 当前设备的语言状态；不参与跨设备同步。 */

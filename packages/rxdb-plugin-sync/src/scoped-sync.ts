@@ -8,7 +8,7 @@ import {
   type RepositoryIdentifier,
   type RuleGroup,
   type RxDBIdentity
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 同步插件绑定本地库时用的身份，与核心的 `RxDBIdentity` 同形状 */
 export type ScopedSyncIdentity = RxDBIdentity;

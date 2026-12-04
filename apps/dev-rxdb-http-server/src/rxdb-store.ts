@@ -15,8 +15,8 @@
  * 不需要 http 适配器、也不需要 QueryCache 插件；共享类的原声明不被改写。
  */
 
-import type { Repository, RuleGroup, SyncOptions } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { Repository, RuleGroup, SyncOptions } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { RemoteMessageEntry } from '@aiao/rxdb-i18n';
 import { Recipe } from '@modules/recipes-domain';

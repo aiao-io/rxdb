@@ -1,6 +1,6 @@
 # RxDBConstraintDriftError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L430)
+Defined in: [packages/rx/src/RxDBError.ts:430](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L430)
 
 Storage constraints on an existing table do not match the entity metadata declaration (US-030, thrown during `init()`).
 
@@ -45,7 +45,7 @@ new RxDBConstraintDriftError(
 ): RxDBConstraintDriftError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L431)
+Defined in: [packages/rx/src/RxDBError.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L431)
 
 #### Parameters
 
@@ -87,7 +87,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L433)
+Defined in: [packages/rx/src/RxDBError.ts:433](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L433)
 
 The name of the entity where drift occurred (the `name` in metadata)
 
@@ -99,7 +99,7 @@ The name of the entity where drift occurred (the `name` in metadata)
 readonly extra: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L439)
+Defined in: [packages/rx/src/RxDBError.ts:439](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L439)
 
 Constraint names present in the database but not declared by metadata
 
@@ -125,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly missing: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L437)
+Defined in: [packages/rx/src/RxDBError.ts:437](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L437)
 
 Constraint names declared by metadata but absent in the database
 
@@ -165,7 +165,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly tableMissing: boolean = false;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L441)
+Defined in: [packages/rx/src/RxDBError.ts:441](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L441)
 
 The table itself does not exist in the catalog (missing table), named separately from "table exists but constraints mismatch"
 
@@ -177,7 +177,7 @@ The table itself does not exist in the catalog (missing table), named separately
 readonly tableName: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L435)
+Defined in: [packages/rx/src/RxDBError.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L435)
 
 The name of the table where drift occurred (the `tableName` in metadata)
 

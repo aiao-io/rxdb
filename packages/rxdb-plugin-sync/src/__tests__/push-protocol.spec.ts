@@ -11,7 +11,7 @@ import {
   type TransactionExecutor,
   type TransactionExecutorFun,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { pushRepository } from '../push-repository.js';

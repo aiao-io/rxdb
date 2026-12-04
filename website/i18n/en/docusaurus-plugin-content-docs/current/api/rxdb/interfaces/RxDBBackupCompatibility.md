@@ -1,6 +1,6 @@
 # RxDBBackupCompatibility
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L79)
+Defined in: [packages/rx/src/backup/backup.interface.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L79)
 
 The target side's compatibility expectations, computed by the adapter from the target configuration supplied
 in advance.
@@ -13,7 +13,7 @@ in advance.
 readonly adapterName: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L80)
+Defined in: [packages/rx/src/backup/backup.interface.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L80)
 
 ---
 
@@ -23,7 +23,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:80](https://github.com
 readonly authDomain: string | null;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L91)
+Defined in: [packages/rx/src/backup/backup.interface.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L91)
 
 The target's encryption auth domain; `null` when the target entity has no encrypted columns.
 
@@ -35,7 +35,7 @@ The target's encryption auth domain; `null` when the target entity has no encryp
 readonly changeCodecVersion: number;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L86)
+Defined in: [packages/rx/src/backup/backup.interface.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L86)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:86](https://github.com
 readonly constraintFingerprint: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L89)
+Defined in: [packages/rx/src/backup/backup.interface.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L89)
 
 The target's entity-level storage-constraint fingerprint ([getRxDBBackupConstraintFingerprint](../functions/getRxDBBackupConstraintFingerprint.md)).
 
@@ -57,7 +57,7 @@ The target's entity-level storage-constraint fingerprint ([getRxDBBackupConstrai
 readonly engine: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L81)
+Defined in: [packages/rx/src/backup/backup.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L81)
 
 ---
 
@@ -67,7 +67,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:81](https://github.com
 readonly engineCompatibility: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L82)
+Defined in: [packages/rx/src/backup/backup.interface.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L82)
 
 ---
 
@@ -77,7 +77,7 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:82](https://github.com
 readonly extensions: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L84)
+Defined in: [packages/rx/src/backup/backup.interface.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L84)
 
 The extensions the target can provide.
 
@@ -89,7 +89,7 @@ The extensions the target can provide.
 readonly schemaFingerprint: string;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L87)
+Defined in: [packages/rx/src/backup/backup.interface.ts:87](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L87)
 
 ---
 
@@ -99,4 +99,4 @@ Defined in: [packages/rxdb/src/backup/backup.interface.ts:87](https://github.com
 readonly systemSchemaVersion: number;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup.interface.ts#L85)
+Defined in: [packages/rx/src/backup/backup.interface.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup.interface.ts#L85)

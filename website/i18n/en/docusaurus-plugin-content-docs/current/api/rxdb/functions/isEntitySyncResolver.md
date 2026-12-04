@@ -4,7 +4,7 @@
 function isEntitySyncResolver(source): source is EntitySyncResolver;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/entity-sync-resolver.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/entity-sync-resolver.ts#L103)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/entity-sync-resolver.ts#L103)
 
 Judges whether the argument is a resolver (rather than a database-level `SyncOptions`).
 

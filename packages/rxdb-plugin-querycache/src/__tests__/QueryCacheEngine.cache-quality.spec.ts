@@ -15,8 +15,8 @@ import type {
   QueryCacheRemoteAdapter,
   RuleGroup,
   SyncStats
-} from '@aiao/rxdb';
-import { isEntityMatchWhere, NetworkOfflineError } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { isEntityMatchWhere, NetworkOfflineError } from '@aiao/rx';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryCacheEngine } from '../QueryCacheEngine.js';

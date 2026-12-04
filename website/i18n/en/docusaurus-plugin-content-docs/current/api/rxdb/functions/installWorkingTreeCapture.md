@@ -4,7 +4,7 @@
 function installWorkingTreeCapture(target, hook): RawWritePrimitives;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L251)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L251)
 
 Installs the four capture mount points on a local adapter instance.
 

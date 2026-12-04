@@ -10,7 +10,7 @@
  *    不残留 `workspace:` 协议；核心只在 peerDependencies；入口与 `.d.ts` 齐全。
  * 2. **代表组合可装配**：本地 QueryCache 链（adapter + 三个插件）、三框架绑定、
  *    optional peer 缺口（未发布的可选 peer 缺失不炸安装）分别经 npm 与 pnpm 安装并类型检查 / 最小构建。
- * 3. **核心单实例**：同一消费者里从不同包的上下文解析 `@aiao/rxdb` 得到同一物理路径，
+ * 3. **核心单实例**：同一消费者里从不同包的上下文解析 `@aiao/rx` 得到同一物理路径，
  *    `node_modules` 里只有一份核心目录。
  * 4. **核心版本冲突明确失败**：核心与 utils 的 tgz 抬一个 patch 后与旧版插件同装，
  *    npm 与 pnpm 都必须以清晰的 peer 冲突错误退出，而不是静默装成两份。
@@ -335,7 +335,7 @@ const auditPackedManifest = async (tgzPath, versions, destination) => {
 
     // 依赖写法：核心只在 peer；每个 @aiao/* 安装边必须是 ^<该包版本>。
     // 未发布的可选 peer（如 rxdb-plugin-tree）允许不在本批打包集里。
-    assert.equal(manifest.dependencies?.['@aiao/rxdb'], undefined, `${label}: @aiao/rxdb 必须在 peerDependencies`);
+    assert.equal(manifest.dependencies?.['@aiao/rx'], undefined, `${label}: @aiao/rx 必须在 peerDependencies`);
     const optionalPeers = new Set(
       Object.entries(manifest.peerDependenciesMeta ?? {})
         .filter(([, meta]) => meta?.optional === true)
@@ -399,16 +399,16 @@ for (const pkg of packages) {
   assert.ok(Object.keys(namespace).length > 0, pkg + ' 入口没有任何导出');
 }
 
-const core = require.resolve('@aiao/rxdb');
+const core = require.resolve('@aiao/rx');
 const coreReal = realpathSync(core);
 for (const pkg of packages) {
   const entry = require.resolve(pkg);
   const contextRequire = createRequire(entry);
-  const resolved = realpathSync(contextRequire.resolve('@aiao/rxdb'));
+  const resolved = realpathSync(contextRequire.resolve('@aiao/rx'));
   assert.equal(resolved, coreReal, pkg + ' 解析出第二个核心副本：' + resolved);
 }
 
-const consumerRoot = path.dirname(require.resolve('@aiao/rxdb/package.json'));
+const consumerRoot = path.dirname(require.resolve('@aiao/rx/package.json'));
 const nodeModules = consumerRoot.slice(0, consumerRoot.indexOf('node_modules') + 'node_modules'.length);
 const copies = [];
 const walk = directory => {
@@ -432,16 +432,16 @@ console.log('✅ 探针：入口导入、核心单实例（' + coreReal + '）�
 /** 类型检查源码：每个包的主入口都要能被消费端 TS 解析并真用一遍类型。 */
 const writeTypecheckSource = (root, packageNames) => {
   const source = `
-import * as rxdb from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import * as rxdb from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 ${packageNames
-  .filter(name => name !== '@aiao/rxdb')
+  .filter(name => name !== '@aiao/rx')
   .map((name, index) => `import * as pkg${index} from '${name}';`)
   .join('\n')}
-import type { EntityBase } from '@aiao/rxdb';
+import type { EntityBase } from '@aiao/rx';
 
 const namespaces: unknown[] = [rxdb, ${packageNames
-    .filter(name => name !== '@aiao/rxdb')
+    .filter(name => name !== '@aiao/rx')
     .map((_, index) => `pkg${index}`)
     .join(', ')}];
 void namespaces;
@@ -571,7 +571,7 @@ const auditConsumer = async (combo, manager, packed, bumped) => {
       assert.match(
         result.output,
         /@aiao\/rxdb/,
-        `${combo.id}/${manager}: 安装失败但没有指出 @aiao/rxdb：\n${result.output}`
+        `${combo.id}/${manager}: 安装失败但没有指出 @aiao/rx：\n${result.output}`
       );
       assert.match(
         result.output,

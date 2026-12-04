@@ -6,7 +6,7 @@
  * `nextSeq` 就知道在途那批落没落。所以这里专门有一条「重复 `seq` 被拒时会话行也不动」。
  */
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { afterEach, describe, expect, it } from 'vitest';
 import { eventBytes } from '../markers.js';

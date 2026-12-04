@@ -18,7 +18,7 @@ import {
   type HistoryScope,
   type HistoryScopeAPI,
   type RxDBBranch
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { ObservedValueOf } from 'rxjs';
 import { generateHistoryDescription } from './history-item-builder.js';
 import { historyTouchesScope, isChangeInScope } from './scope-selection.js';

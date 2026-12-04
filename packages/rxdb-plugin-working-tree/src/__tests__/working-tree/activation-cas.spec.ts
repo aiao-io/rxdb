@@ -25,8 +25,8 @@
  * 「判据现读库，不认内存也不认广播」。同一条 FR 的两侧，缺一侧都留得下整个失效形态。
  */
 
-import type { TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, RxDBBranch } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, RxDBBranch } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import {

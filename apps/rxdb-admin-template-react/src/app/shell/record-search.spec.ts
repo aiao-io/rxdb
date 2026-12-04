@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { PaletteItem, PaletteSource } from '@aiao/rxdb-admin';
 import { I18n } from '@aiao/rxdb-i18n';
 import type { SearchResult } from '@aiao/rxdb-plugin-search';

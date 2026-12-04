@@ -1,5 +1,5 @@
-import type { EntityType } from '@aiao/rxdb';
-import { cloneEntityClasses as coreCloneEntityClasses } from '@aiao/rxdb/testing';
+import type { EntityType } from '@aiao/rx';
+import { cloneEntityClasses as coreCloneEntityClasses } from '@aiao/rx/testing';
 import { describe, expect, it } from 'vitest';
 import packageJson from '../../package.json';
 import {
@@ -143,7 +143,7 @@ describe('testing subpath', () => {
     expect(Object.getPrototypeOf(clones[1])).toBe(Second);
   });
 
-  it('cloneEntityClasses 是核心 @aiao/rxdb/testing 那一份，不是本包的副本', () => {
+  it('cloneEntityClasses 是核心 @aiao/rx/testing 那一份，不是本包的副本', () => {
     // 元数据槽位的查找、原型链上溯、非对象值、ɵ 槽位跳过这几条判据全部归核心的
     // `src/__tests__/testing/clone-entity-classes.spec.ts`。本包这一侧只剩"是不是同一个函数"——
     // 抄一遍不会红任何断言（两份内容一开始总是一致的），只有引用相等断得出来。

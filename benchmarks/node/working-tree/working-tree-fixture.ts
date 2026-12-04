@@ -39,8 +39,8 @@
 
 import { createHash } from 'node:crypto';
 
-import type { UUID } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';

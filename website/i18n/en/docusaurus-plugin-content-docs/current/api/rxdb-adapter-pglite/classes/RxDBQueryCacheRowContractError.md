@@ -8,7 +8,7 @@ When QueryCache fetch results are persisted, a remote row does not satisfy the l
 
 A dedicated type instead of reusing [RxdbAdapterPGliteError](RxdbAdapterPGliteError.md) lets callers handle **"the remote gave bad data"** separately from the rest of this adapter's failures (connection, SQL, encryption) — the fix for the former lies in the backend or protocol implementation, and retrying any number of times changes nothing.
 
-Its `name` is **character-for-character identical** to the same-named error on the sqlite-core side. Each package has its own class: pglite does not depend on sqlite-core, and moving the class into `@aiao/rxdb` would change the base class of sqlite-core's published exports, so existing `catch (e instanceof RxDBAdapterSqliteError)` would miss it. Cross-backend recognition therefore relies on `name`.
+Its `name` is **character-for-character identical** to the same-named error on the sqlite-core side. Each package has its own class: pglite does not depend on sqlite-core, and moving the class into `@aiao/rx` would change the base class of sqlite-core's published exports, so existing `catch (e instanceof RxDBAdapterSqliteError)` would miss it. Cross-backend recognition therefore relies on `name`.
 
 ## Example
 

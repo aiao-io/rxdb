@@ -18,13 +18,7 @@
  *
  * 不自动改绑：远端地址配错到另一个项目时，自动改绑会把别人的数据拉进来、把本地待推变更推过去。
  */
-import {
-  RxDBError,
-  RxDBIdentityMismatchError,
-  RxDBSync,
-  type IRepository,
-  type RxDBAdapterRemoteBase
-} from '@aiao/rxdb';
+import { RxDBError, RxDBIdentityMismatchError, RxDBSync, type IRepository, type RxDBAdapterRemoteBase } from '@aiao/rx';
 import { removeBucketScopeInTransaction, type BucketScope } from './bucketed-scope-cleanup.js';
 import { RxDBSyncBucketProgress, RxDBSyncIdentityBinding } from './scoped-sync.entity.js';
 import {

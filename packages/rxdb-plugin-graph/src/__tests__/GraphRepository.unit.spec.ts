@@ -1,4 +1,4 @@
-import { createEntitySyncResolver, EntityType, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { createEntitySyncResolver, EntityType, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';

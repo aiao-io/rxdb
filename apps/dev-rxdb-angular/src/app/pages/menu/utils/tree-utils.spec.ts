@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { MenuEntity, MenuNode } from './tree-utils';
 import { collectDescendants, countDescendants, generateBatchMenus } from './tree-utils';

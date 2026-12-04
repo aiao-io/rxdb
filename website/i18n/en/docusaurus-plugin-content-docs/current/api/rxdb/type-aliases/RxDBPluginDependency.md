@@ -4,7 +4,7 @@
 type RxDBPluginDependency = 'adapter:local' | 'adapter:remote' | `plugin:${Uncapitalize<string>}`;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L51)
+Defined in: [packages/rx/src/rxdb-plugin.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L51)
 
 Dependencies that a plugin can declare, a **closed set of values**.
 

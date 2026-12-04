@@ -10,7 +10,7 @@
  *
  * 库里的真实值一律清掉实体缓存后从本地主适配器直接读回，不拿缓存实例当落库证据。
  */
-import { type EntityType, getEntityStatus, type RuleGroup } from '@aiao/rxdb';
+import { type EntityType, getEntityStatus, type RuleGroup } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 

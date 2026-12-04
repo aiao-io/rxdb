@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 现状（`26521c24`）
 
-- **一个实体只有一个同步类型。** [`RepositorySyncType`](../../../packages/rxdb/src/sync-contract/sync-type-utils.ts) 是单值，[`resolveType`](../../../packages/rxdb/src/sync-contract/entity-sync-resolver.ts) 对一个实体只返回一个。同步子集用的是 `filter`，在线浏览用的是 `querycache`，不能同时配在一个实体上。
+- **一个实体只有一个同步类型。** [`RepositorySyncType`](../../../packages/rx/src/sync-contract/sync-type-utils.ts) 是单值，[`resolveType`](../../../packages/rx/src/sync-contract/entity-sync-resolver.ts) 对一个实体只返回一个。同步子集用的是 `filter`，在线浏览用的是 `querycache`，不能同时配在一个实体上。
 - **两条路径写同一张本地表会互相删行。** [US-033](US-033-identity-scoped-read-sync.md) 在规则被改写时删掉「本地不在快照里的行」，浏览时缓存下来的行正好不在快照里。
 - **实体只有一个表名。** 本地表与远端表同名，两个实体不能映射同一张远端表而各用各的本地表。
 - **在线浏览的能力已经有了。** `SyncType.QueryCache` 以调用者身份直接读远端，授权与 RLS 照常生效；anon 也能用，[US-225](../adapter/US-225-supabase-sync-protocol-access-baseline.md) 只收回了日志协议，没有收回业务表的读取。它的约束写在[同步文档](../../../website/docs/collaboration/sync.md)里：同步粒度是整个 `where`，要靠 `where` 收窄，靠 `limit` 收窄会造成拉取放大。

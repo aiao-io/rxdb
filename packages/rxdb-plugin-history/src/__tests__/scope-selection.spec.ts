@@ -1,4 +1,4 @@
-import { type HistoryItem, type HistoryScope, RxDBChange, RxDBError, type UUID } from '@aiao/rxdb';
+import { type HistoryItem, type HistoryScope, RxDBChange, RxDBError, type UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { convertChangesToHistories } from '../history-item-builder.js';
 import {

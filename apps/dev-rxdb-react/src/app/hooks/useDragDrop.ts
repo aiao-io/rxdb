@@ -1,4 +1,4 @@
-import { type ReorderTarget, type RxDBEntityId } from '@aiao/rxdb';
+import { type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
 import { ITreeEntity } from '@aiao/rxdb-plugin-tree';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { DragDropState, DropMode } from './drag-drop-types';

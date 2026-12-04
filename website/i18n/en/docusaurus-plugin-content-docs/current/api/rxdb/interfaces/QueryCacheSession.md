@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheSession⟨T⟩'
 
 # QueryCacheSession`<T>`
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L58)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
 
 One engine session per QueryCache entity.
 
@@ -27,7 +27,7 @@ is **rebuilt on every emission** of the adapter stream, so memory kept on the pr
 clear(): void;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L83)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
 
 Clears the memory.
 
@@ -49,7 +49,7 @@ stay pinned to the event loop until the window runs out on its own).
 createPrimary(localAdapter, remoteAdapter): QueryCachePrimary<T>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache-engine.interface.ts#L73)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
 
 Creates a primary repository.
 

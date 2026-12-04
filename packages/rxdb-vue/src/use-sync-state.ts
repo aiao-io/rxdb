@@ -1,4 +1,4 @@
-import type { SyncConflict, SyncRejection, SyncState, SyncStateHub } from '@aiao/rxdb';
+import type { SyncConflict, SyncRejection, SyncState, SyncStateHub } from '@aiao/rx';
 import type { Subscription } from 'rxjs';
 import { computed, onScopeDispose, shallowRef, watch, type ComputedRef } from 'vue';
 import { useRxDB, useRxDBRef } from './rxdb-vue';

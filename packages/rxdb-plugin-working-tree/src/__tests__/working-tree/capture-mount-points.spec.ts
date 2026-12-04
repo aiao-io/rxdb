@@ -4,7 +4,7 @@
  * @remarks
  * 这张表的内容判据（宿主限定在写原语上、`mergeChanges` 两个重载按形参名序列区分、
  * 序号 4 的两行必须都在、`rawQuery` 不属于这张表）已经全部搬到核心，在
- * `packages/rxdb/src/__tests__/capture/capture-mount-points.spec.ts` 里跑——那边能用
+ * `packages/rx/src/__tests__/capture/capture-mount-points.spec.ts` 里跑——那边能用
  * 同包相对路径 `?raw` 读 `rxdb-adapter.ts`，也能实测装卸往返，因此判据比这里强。
  *
  * 本文件只剩一条本包**独有**的判据：从 `@aiao/rxdb-plugin-working-tree` 读到的这张表，
@@ -17,7 +17,7 @@ import {
   WORKING_TREE_CAPTURE_MOUNT_POINTS as CORE_MOUNT_POINTS,
   WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS as CORE_MOUNT_POINT_METHODS,
   isWorkingTreeCaptureMountPoint as coreIsCaptureMountPoint
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   WORKING_TREE_CAPTURE_MOUNT_POINTS,

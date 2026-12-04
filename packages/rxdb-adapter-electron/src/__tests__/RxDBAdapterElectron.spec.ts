@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import {
   DESKTOP_HOST_TRANSPORT_KEY,
   RxDBAdapterDesktopError,

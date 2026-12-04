@@ -44,7 +44,7 @@ corepack pnpm nx run dev-rxdb-tauri:dev
 适配器名与建库工厂是打包返回的，避免 `provideRxDB` 注册的适配器和 initializer 要连的适配器漂移。
 
 这两个文件都是**应用代码**，不是框架 API：判定只有二十来行，输入（候选、探针）本来就来自应用，
-上移到 `@aiao/rxdb` 换不到复用，只会多一个要长期兼容的公开导出。要在自己的应用里做同样的事，
+上移到 `@aiao/rx` 换不到复用，只会多一个要长期兼容的公开导出。要在自己的应用里做同样的事，
 照抄这两个文件即可。
 
 ## 验证
@@ -118,7 +118,7 @@ demo 的完整路径：
   （常量 `DESKTOP_DEMO_DB_NAME`）。浏览器预览那份叫 `test_6`，**两个后端刻意不同名**：
   它们写的是两份永不互通的数据，同名会让「现在连的是哪个库」无从回答（US-207 E9），
   这条已由 `selectLocalBackend` 的候选表校验强制
-- `@0_1` —— RxDB 给物理库名追加的 `RXDB_DB_NAME_SUFFIX`（`packages/rxdb/src/version.ts`，**已永久冻结**，
+- `@0_1` —— RxDB 给物理库名追加的 `RXDB_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，**已永久冻结**，
   它是用户数据的物理地址，改一个字符等于让既有数据凭空消失）
 - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`（`packages/rxdb-adapter-sqlite-core`）
 

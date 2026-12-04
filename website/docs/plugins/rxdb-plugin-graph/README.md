@@ -19,7 +19,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-plugin-graph
+npm install @aiao/rx @aiao/rxdb-plugin-graph
 ```
 
 ## 什么时候该用它

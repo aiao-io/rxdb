@@ -1,4 +1,4 @@
-import type { SyncRejection } from '@aiao/rxdb';
+import type { SyncRejection } from '@aiao/rx';
 import { useSyncState } from '@aiao/rxdb-react';
 
 /**

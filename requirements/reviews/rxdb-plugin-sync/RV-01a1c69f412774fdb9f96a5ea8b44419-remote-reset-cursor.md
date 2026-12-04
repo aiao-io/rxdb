@@ -10,7 +10,7 @@ anchors:
     'packages/rxdb-plugin-sync/src/pull-batch.ts#pullBatchOnce',
     'packages/rxdb-plugin-sync/src/push-repository.ts#persistPushReceipts',
     'packages/rxdb-plugin-sync/src/branch-materialization-source.ts#createSyncBranchMaterializationSource',
-    'packages/rxdb/src/system/sync.ts#RxDBSync',
+    'packages/rx/src/system/sync.ts#RxDBSync',
     'docker/sql/01-rxdb-system-tables.sql#rxdb_change'
   ]
 affected_projects:
@@ -45,7 +45,7 @@ pr: null
 - `packages/rxdb-plugin-sync/src/pull-repository.ts:543`：`let sinceId = lastPullRemoteChangeId ?? 0;`，
   `packages/rxdb-plugin-sync/src/pull-batch.ts:204` 与 `packages/rxdb-plugin-sync/src/check-repository-updates.ts:121` 同口径；
   `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：`.gt('id', sinceId)`。
-- `packages/rxdb/src/system/sync.ts:174`：同步记录只有游标，没有记下游标属于哪个远端，客户端无从判断游标是否还有效。
+- `packages/rx/src/system/sync.ts:174`：同步记录只有游标，没有记下游标属于哪个远端，客户端无从判断游标是否还有效。
 
 复现：真栈用例 `packages/rxdb-adapter-supabase/src/__tests__/remote-reset.spec.ts`（首版）。共享测试栈不能真的重建，
 把旧客户端的游标抬到远端全部 `id` 之上来拼出重建后的处境，另一个客户端再推一条新变更：
@@ -83,7 +83,7 @@ pr: null
 - 状态：Open → Fixed
 - 结论：owner 选「停止同步并报错，提供显式重绑定」，身份存进 `RxDBSync` 新列，系统 schema 8 → 9。
 - 改动：
-  - 远端契约：`packages/rxdb/src/rxdb-adapter.ts` 的 `RxDBAdapterRemoteBase` 新增抽象方法 `backendId()`；`RxDBAdapterHttp` 抛 `HttpChangelogUnsupportedError`；
+  - 远端契约：`packages/rx/src/rxdb-adapter.ts` 的 `RxDBAdapterRemoteBase` 新增抽象方法 `backendId()`；`RxDBAdapterHttp` 抛 `HttpChangelogUnsupportedError`；
   - Supabase：`docker/sql/01-rxdb-system-tables.sql` 新增单行表 `rxdb_backend`；`02-rxdb-sync-functions.sql` 新增 `rxdb_backend_id()` 与 `TRUNCATE rxdb_change` 时换身份的触发器
     `rxdb_change_rotate_backend_id`；`production/rxdb-change-grants.sql` 收回客户端对 `rxdb_backend` 的写权限；适配器实现 `backendId()`，不缓存；
   - 本地：`RxDBSync.remoteBackendId`（可空），`RXDB_SYSTEM_SCHEMA_VERSION` 8 → 9；sqlite-core 与 PGlite 的 `migrateSystemSchema()` 把补列逻辑泛化成按实体补可空列，给 `rxdb_sync` 补上新列；

@@ -1,4 +1,4 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rxdb';
+import { RxDB, SyncType, type UUID } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';

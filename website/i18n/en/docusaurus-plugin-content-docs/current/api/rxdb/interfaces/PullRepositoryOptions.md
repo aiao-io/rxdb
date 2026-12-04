@@ -1,6 +1,6 @@
 # PullRepositoryOptions
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L392)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L392)
 
 Pull repository options.
 
@@ -12,7 +12,7 @@ Pull repository options.
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L443)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L443)
 
 The conflict resolver used during repository-level pulls.
 
@@ -27,7 +27,7 @@ MERGE and DEFER are to-do items and not yet implemented.
 fetchAll?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L403)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L403)
 
 Whether to issue multiple requests to pull all changes.
 
@@ -45,7 +45,7 @@ false;
 filter?: RuleGroup;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L435)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:435](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L435)
 
 Row-level filter condition (used by SyncType.Filter).
 
@@ -70,7 +70,7 @@ filter: {
 includeRelated?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L419)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:419](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L419)
 
 Whether to include related entities (cascade sync).
 
@@ -99,7 +99,7 @@ true;
 limit?: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:397](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L397)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:397](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L397)
 
 The maximum number of changes pulled per request.
 

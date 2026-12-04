@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB } from '@aiao/rxdb';
+import { type HistoryItem, RxDB } from '@aiao/rx';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';

@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES, type UUID } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, type UUID } from '@aiao/rx';
 import { createGraphQueryResult } from '@aiao/rxdb-plugin-graph';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

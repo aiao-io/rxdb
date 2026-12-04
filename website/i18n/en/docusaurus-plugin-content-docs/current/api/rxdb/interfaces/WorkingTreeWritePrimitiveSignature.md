@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L37)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L37)
 
 The signature identity of a write primitive
 
@@ -28,7 +28,7 @@ like `rawQuery`, must also be askable. The registry side narrows it to [WorkingT
 readonly host: string;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L39)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L39)
 
 The name of the abstract base class declaring the method
 
@@ -40,7 +40,7 @@ The name of the abstract base class declaring the method
 readonly method: string;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L42)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L42)
 
 Method name
 
@@ -52,6 +52,6 @@ Method name
 readonly parameters: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L45)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L45)
 
 Parameter names, in declaration order; optional markers and types are not involved

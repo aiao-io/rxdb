@@ -12,7 +12,7 @@
  * （`RxDBSystemContribution.prepareBranchSwitch`），拆成两个文件只会让那一处要 import 两次。
  */
 
-import { RxDBError, type RxDBBranchSwitchPreconditions, type TransactionExecutor } from '@aiao/rxdb';
+import { RxDBError, type RxDBBranchSwitchPreconditions, type TransactionExecutor } from '@aiao/rx';
 import { assertCommitGraphIntact } from '../commit/commit-graph-guard.js';
 import { BranchNotMaterializedError, classifyBranchMaterialization } from './branch-materialization.js';
 import { readActiveBranchToken, readWorkingTreeStateRow } from './capture-runtime.js';
@@ -27,7 +27,7 @@ import { StaleActiveBranchError } from './write-entry.js';
  * （两个字段的判据都在本插件贡献的表上）。别名让两处**只有一处声明**——`switch-branch-options.spec.ts`
  * 上那条「不多不少就这两个字段」的类型断言因此同时看住了核心那一侧。
  *
- * **不复用**适配器的 `SwitchBranchOptions`（`packages/rxdb/src/rxdb-adapter.ts`）：后者是
+ * **不复用**适配器的 `SwitchBranchOptions`（`packages/rx/src/rxdb-adapter.ts`）：后者是
  * `{ branchId, actions }`，是另一层的入参；漏进公开 API 等于让用户看见适配器的内部形状，
  * 还得自己造一份 `SwitchVersionActions` 才调得动。
  */

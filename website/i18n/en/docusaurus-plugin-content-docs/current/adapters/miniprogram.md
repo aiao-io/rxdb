@@ -37,7 +37,7 @@ See the feasibility matrix for how the platform is detected and the conditions f
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
 ```
 
 ### wasm bundling
@@ -83,7 +83,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramRuntime(wx);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -128,7 +128,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -180,7 +180,7 @@ the same wasm as base64 text                            →  wa-sqlite/wa-sqlite
   `"compileOptions": { "transpile": { "script": { "ignore": ["workers/**"] } } }`, otherwise the IDE swaps a non-working core-js into the Worker.
 - The text copy is for the devtools simulator: it reads bundle files as UTF-8 text and rewrites binaries; the wasm runtime reads `.wasm` first against the locked version's fingerprint,
   falls back to the copy on mismatch, and errors if neither matches.
-- The simulator's logic layer has no `BigInt`; it must wait for `prepareMiniProgramHostRuntime` to fill it in. The RxDB stack (`@aiao/rxdb`, the adapter main entry, rxjs)
+- The simulator's logic layer has no `BigInt`; it must wait for `prepareMiniProgramHostRuntime` to fill it in. The RxDB stack (`@aiao/rx`, the adapter main entry, rxjs)
   must therefore stay in dynamic `import()` chunks evaluated only after bootstrap; bundlers merging them into a common chunk statically `require`d by pages break this
   (Taro's `manualChunks` is exactly that; the lazy-split plugin handles it).
 - The devtools' "real device debugging" runs the logic layer through Boatman (a JS interpreter written in JS), which deviates in two places: `var` inside a labeled statement
@@ -198,7 +198,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();

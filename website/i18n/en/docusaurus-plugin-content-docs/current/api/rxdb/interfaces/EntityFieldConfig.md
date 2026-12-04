@@ -1,6 +1,6 @@
 # ~~Interface: EntityFieldConfig~~
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L57)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L57)
 
 ## Deprecated
 
@@ -15,7 +15,7 @@ so "not declared" and "declared as false" are indistinguishable, and it has no `
 displayName: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L59)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L59)
 
 ---
 
@@ -25,7 +25,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:59](https://github.c
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L65)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L65)
 
 ---
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:65](https://github.c
 field: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L58)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L58)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:58](https://github.c
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L66)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L66)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:66](https://github.c
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L62)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L62)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:62](https://github.c
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L61)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L61)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:61](https://github.c
 relatedEntityName?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L67)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L67)
 
 ---
 
@@ -85,7 +85,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:67](https://github.c
 relatedNamespace?: string;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L68)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L68)
 
 ---
 
@@ -95,7 +95,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:68](https://github.c
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L63)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L63)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:63](https://github.c
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L60)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L60)
 
 ---
 
@@ -115,4 +115,4 @@ Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:60](https://github.c
 unique?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/entity/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/entity/entity-field.utils.ts#L64)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/entity/entity-field.utils.ts#L64)

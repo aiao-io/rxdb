@@ -9,7 +9,7 @@
  * `AdapterFactory` 派生；`wrapRawQuery` 选项用于失败注入与安装窗口探测。
  */
 
-import { getEntityMetadata, RxDB, RxDBMigration } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, RxDBMigration } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { firstValueFrom } from 'rxjs';

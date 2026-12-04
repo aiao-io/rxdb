@@ -6,7 +6,7 @@ import {
   planMutationWrites,
   RxDBMutationsMap,
   toStorageConstraintViolationError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { generate_entity_deletes_sql } from './entity/deletes_sql.js';
 import { generate_entity_inserts_sql, get_insert_column_count } from './entity/inserts_sql.js';
 import { update_sql as generate_entity_update_sql } from './entity/update_sql.js';

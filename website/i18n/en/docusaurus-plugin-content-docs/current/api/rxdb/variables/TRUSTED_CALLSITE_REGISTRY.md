@@ -4,7 +4,7 @@
 const TRUSTED_CALLSITE_REGISTRY: readonly TrustedCallsite[];
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L157)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L157)
 
 The 12 trusted-callsite rows verified against the real code (full-table verification date 2026-09-16)
 

@@ -1,6 +1,6 @@
 # UnclaimedRxDBCapabilityError
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L55)
+Defined in: [packages/rx/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L55)
 
 The database has capability rows, but no plugin in this process claims them.
 
@@ -16,7 +16,7 @@ The database has capability rows, but no plugin in this process claims them.
 new UnclaimedRxDBCapabilityError(claims): UnclaimedRxDBCapabilityError;
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L58)
+Defined in: [packages/rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L58)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly claims: readonly RxDBCapabilityClaim[];
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L58)
+Defined in: [packages/rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L58)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnclaimedRxDBCapabilityError" = 'UnclaimedRxDBCapabilityError';
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L56)
+Defined in: [packages/rx/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L56)
 
 #### Overrides
 

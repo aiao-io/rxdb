@@ -4,7 +4,7 @@ import { modelText, type ModelI18n } from '../../i18n.js';
  * 提供规则值的即时校验功能
  */
 
-import type { OperatorName } from '@aiao/rxdb';
+import type { OperatorName } from '@aiao/rx';
 import type { FieldMetadata, QueryBuilderRule, QueryBuilderRuleGroup, UIRule } from '../models/query-builder-state.js';
 import type {
   ValidationContext,

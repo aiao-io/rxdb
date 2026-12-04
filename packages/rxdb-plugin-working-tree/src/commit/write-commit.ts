@@ -22,8 +22,8 @@
  * 这里分叉成两份实现。字面量由 `sql-literal.ts` 负责转义。
  */
 
-import type { EntityManager, TransactionExecutor } from '@aiao/rxdb';
-import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral, uuid } from '@aiao/rxdb';
+import type { EntityManager, TransactionExecutor } from '@aiao/rx';
+import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral, uuid } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { computeCommitContentFingerprint } from './change-unit.js';

@@ -215,7 +215,7 @@ test('上一个已发布 tag 上读不出版本常量即失败', () => {
 
   assert.deepEqual(errors, [
     'previous release tag v0.0.24 does not declare readable system version constants in ' +
-      'packages/rxdb/src/system/migration.ts / packages/rxdb/src/system/change-codec.ts'
+      'packages/rx/src/system/migration.ts / packages/rx/src/system/change-codec.ts'
   ]);
 });
 
@@ -229,14 +229,14 @@ test('findPreviousReleaseTag 取严格更旧的最高 semver tag', () => {
 });
 
 // 0.0.24 事故的同类形态：清单长期停在陈旧版本而无人察觉。清单版本必须与
-// `packages/rxdb/package.json` 同步推进，不允许只改其中一处。
-test('release.version 必须与 packages/rxdb/package.json 一致', () => {
+// `packages/rx/package.json` 同步推进，不允许只改其中一处。
+test('release.version 必须与 packages/rx/package.json 一致', () => {
   const manifest = bridgeManifest();
 
   assert.deepEqual(validateManifest(manifest, { packageVersion: '0.0.25' }), []);
   assert.ok(
     validateManifest(manifest, { packageVersion: '0.0.24' }).includes(
-      'release.version 0.0.25 does not match packages/rxdb/package.json version 0.0.24'
+      'release.version 0.0.25 does not match packages/rx/package.json version 0.0.24'
     )
   );
 });
@@ -394,7 +394,7 @@ test('bridge tag 上读不出版本常量即失败', () => {
   assert.ok(
     errors.includes(
       'bridge.tag v0.0.26 does not declare readable system version constants in ' +
-        'packages/rxdb/src/system/migration.ts / packages/rxdb/src/system/change-codec.ts'
+        'packages/rx/src/system/migration.ts / packages/rx/src/system/change-codec.ts'
     )
   );
 });
@@ -406,7 +406,7 @@ test('候选发布提交上读不出版本常量即失败', () => {
   assert.ok(
     errors.includes(
       'release does not declare readable system version constants in ' +
-        'packages/rxdb/src/system/migration.ts / packages/rxdb/src/system/change-codec.ts'
+        'packages/rx/src/system/migration.ts / packages/rx/src/system/change-codec.ts'
     )
   );
 });
@@ -538,7 +538,7 @@ test('签入的 migration-release.json 通过结构校验', async () => {
   const manifest = JSON.parse(
     await readFile(new URL('../requirements/migration-release.json', import.meta.url), 'utf8')
   );
-  const { version } = JSON.parse(await readFile(new URL('../packages/rxdb/package.json', import.meta.url), 'utf8'));
+  const { version } = JSON.parse(await readFile(new URL('../packages/rx/package.json', import.meta.url), 'utf8'));
 
   assert.deepEqual(validateManifest(manifest, { ...passingHooks, packageVersion: version }), []);
 });

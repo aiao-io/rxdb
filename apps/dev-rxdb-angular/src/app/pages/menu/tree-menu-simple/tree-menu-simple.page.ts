@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useFindAll } from '@aiao/rxdb-angular';
 import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
 import { AsyncPipe } from '@angular/common';

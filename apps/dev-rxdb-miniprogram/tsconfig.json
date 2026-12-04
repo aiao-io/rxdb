@@ -27,7 +27,7 @@
   "include": ["./src", "./types", "./config", "./verify"],
   "references": [
     {
-      "path": "../../packages/rxdb"
+      "path": "../../packages/rx"
     },
     {
       "path": "../../packages/rxdb-taro"

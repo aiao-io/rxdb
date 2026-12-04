@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB } from '@aiao/rx';
 import { useCount } from '@aiao/rxdb-angular';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

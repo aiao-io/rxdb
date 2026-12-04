@@ -1,4 +1,4 @@
-import type { EntityType, IRepository, RxDBEvent } from '@aiao/rxdb';
+import type { EntityType, IRepository, RxDBEvent } from '@aiao/rx';
 import {
   createEntitySyncResolver,
   Entity,
@@ -13,7 +13,7 @@ import {
   SyncType,
   WorktreeTableSet,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { pushRepository, type PushRepositoryOptions, type PushRepositoryResult } from '../../push-repository.js';

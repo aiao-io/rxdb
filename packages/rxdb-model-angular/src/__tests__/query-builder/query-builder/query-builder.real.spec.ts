@@ -1,4 +1,4 @@
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import type { FieldMetadata, SchemaInfo, ValidationResult } from '@aiao/rxdb-model';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';

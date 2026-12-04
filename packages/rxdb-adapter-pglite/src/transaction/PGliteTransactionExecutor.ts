@@ -9,8 +9,8 @@ import type {
   TransactionExecutor,
   TransactionExecutorState,
   WorktreeTableSet
-} from '@aiao/rxdb';
-import { getEntityMetadata, getEntityMutations } from '@aiao/rxdb';
+} from '@aiao/rx';
+import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
 import type { Results, Transaction } from '@electric-sql/pglite';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import rxdb_adapter_mutations from '../rxdb_adapter_mutations.js';

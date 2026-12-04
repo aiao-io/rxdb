@@ -5,7 +5,7 @@ import {
   type RxDBChange,
   RxDBError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { merge_branch, squash_source_changes } from '../merge-branch.js';
 import { VersionManager } from '../VersionManager.js';

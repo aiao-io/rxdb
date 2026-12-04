@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { StorageBackendError, type StorageBrowserEntry } from '@aiao/rxdb-plugin-storage';
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { TauriService } from '../../services/tauri.service';

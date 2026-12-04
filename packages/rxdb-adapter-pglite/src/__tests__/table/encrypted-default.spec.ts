@@ -8,7 +8,7 @@
  * 真实内存 PGlite：DDL 经 `create_table_sql` 建表，写入走 `insert_sql` / `inserts_sql` 生成的语句；
  * 最后一组再经完整适配器（`save()` / `saveMany()` / 重新水合）走一遍，钉住真实写路径。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { createKeyring, isEnvelope, type KeyringRow } from '@aiao/rxdb-adapter-encrypted';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';

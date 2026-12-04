@@ -6,7 +6,7 @@ import {
   type RelationEntitiesObservable,
   RelationKind,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /*
  * 关系数据演示（US-227）的实体：客户 1—n 订单 1—n 订单项，订单项 n—n 分类，客户 1—1 证件（双向）。

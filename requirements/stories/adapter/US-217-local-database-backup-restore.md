@@ -278,7 +278,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - **不用 `dumpDataDir()` / `loadDataDir`**：两者整份驻留内存（见上）。快照由 `PGliteClient.snapshotDataDir()` 在同时持有
   PGlite 查询锁与事务锁时先 `CHECKPOINT`，再逐文件读 Emscripten 文件系统；运行期文件 `postmaster.pid` / `postmaster.opts` /
   `pg_internal.init` 不入档。Worker / OPFS-AHP / 桌面代理客户端拿不到文件系统，报 `unsupported_combination`。
-- **归档容器**（`@aiao/rxdb` 核心，供阶段 B / C 复用）：8 字节魔数 `RXDBBAK\x01`，其后是 `类型(1) + 长度(4, BE) + 载荷` 的帧序列：
+- **归档容器**（`@aiao/rx` 核心，供阶段 B / C 复用）：8 字节魔数 `RXDBBAK\x01`，其后是 `类型(1) + 长度(4, BE) + 载荷` 的帧序列：
   manifest → 每个条目一个条目头帧加若干数据帧 → 结束标记。数据帧不超过 `RXDB_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；
   读取方拒绝超限帧。结束标记记录条目数、文件字节数，以及此前全部归档字节的 SHA-256。
 - **manifest 与兼容性**：`format` / `formatVersion`、`scope`、adapter（名称、引擎、完整引擎版本、引擎数据兼容键、扩展、源存储）、
@@ -332,7 +332,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   PGlite 探针是一个完整的内存 PGlite 实例，关掉之后 WASM 堆何时还给操作系统取决于 GC 与内核，与操作是否叠在一起不确定，
   所以操作本身在探针被桩掉的 host 上量，探针单独量；最坏情况按两者之和计（备份 1536、恢复 1792）。
 
-- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 RxDB 版本线的组合：system schema / change-codec 版本取 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rxdb/src/backup/backup-manifest.ts) 的 `assertRxDBBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
+- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 RxDB 版本线的组合：system schema / change-codec 版本取 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rx/src/backup/backup-manifest.ts) 的 `assertRxDBBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
 
   | adapter           | 源 / 目标存储                | 运行环境                                   | 引擎 / 必需扩展                                          | 跨 OS                                     |
   | ----------------- | ---------------------------- | ------------------------------------------ | -------------------------------------------------------- | ----------------------------------------- |

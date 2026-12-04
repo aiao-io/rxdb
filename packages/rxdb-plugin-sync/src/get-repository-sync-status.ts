@@ -17,7 +17,7 @@ import {
   type RxDBChangeRuleGroup,
   RxDBSync,
   type RxDBSyncRuleGroup
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { checkRepositoryUpdates } from './check-repository-updates.js';
 import type { SyncManager } from './SyncManager.js';
 // 唯一定义收敛到 `VersionManager.interface.ts`。

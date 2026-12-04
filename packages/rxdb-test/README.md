@@ -18,7 +18,7 @@ import { runCrudSuite, runLifecycleSuite, runTamperSuite } from '@aiao/rxdb-test
 
 ## 依赖方向
 
-本包**只向下依赖** `@aiao/rxdb` 与它所测契约归属的插件包（当前是 `@aiao/rxdb-plugin-tree`，`tree-unique` 套件测的就是它）。
+本包**只向下依赖** `@aiao/rx` 与它所测契约归属的插件包（当前是 `@aiao/rxdb-plugin-tree`，`tree-unique` 套件测的就是它）。
 
 本包**不得依赖**任何 `@aiao/rxdb-adapter-*` 或框架绑定包（`rxdb-angular` / `rxdb-react` / `rxdb-vue` / 三个 `rxdb-model-*`）。理由是方向性的，不是风格偏好：那十六个包的 `devDependencies` 里都写着 `@aiao/rxdb-test`，本包依赖回去即是 back-edge，Nx 图上直接成环、`run-many` 排不出拓扑序。
 
@@ -58,7 +58,7 @@ US-025 把核心拆成 `@aiao/rxdb-plugin-*` 之后，几份小夹具在多个�
 它们**有意**留在各自包里，不往本包搬：
 
 - 本包是**发布**包，公开面由 `scripts/verify-public-contract.mjs` + `public-contract/baseline.json`
-  逐条冻结。把 `private-symbols.ts` 搬进来，等于把 `Symbol.for('@aiao/rxdb/ɵMetadata')`
+  逐条冻结。把 `private-symbols.ts` 搬进来，等于把 `Symbol.for('@aiao/rx/ɵMetadata')`
   这种探核心私有槽位的东西写进 npm 公开 API —— 内部探针从此要按公开面的规矩改。
   `fakeTableRef` 同理：它是一份**故意不像任何真实后端**的替身，不是可复用契约。
 - 放 `modules/` 这种不发布的内部模块也不行：插件包的 `vite.config.mts` 一律没有

@@ -1,4 +1,4 @@
-import { EntityMetadata, PropertyType, transitionMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import { EntityMetadata, PropertyType, transitionMetadata, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import generate_entity_delete_sql from '../../entity/delete_sql.js';
 import generate_entity_deletes_sql from '../../entity/deletes_sql.js';

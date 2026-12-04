@@ -140,7 +140,7 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   — 分叉点表、提交时记下与读回核对
 - `packages/rxdb-plugin-working-tree/src/working-tree/branch-from-commit.ts`、`working-tree/working-tree-facade.ts`、
   `commit/branch-commit-rows.ts` — 判定、门面方法与「HEAD 指向点名提交」那一支
-- `packages/rxdb-plugin-history/src/create-branch.ts` — 在调用方事务里写分支行、远端查重；`packages/rxdb/src/rxdb-plugin-system.ts`
+- `packages/rxdb-plugin-history/src/create-branch.ts` — 在调用方事务里写分支行、远端查重；`packages/rx/src/rxdb-plugin-system.ts`
   — 建分支上下文的 `fromCommitId`
 - `packages/rxdb-plugin-working-tree/src/working-tree/testing/worktree.suite.ts` — 六个后端的从提交建分支用例
 - `packages/rxdb-plugin-working-tree-{angular,react,vue}/` — 三端绑定（`checkBranchFromCommit` / `createBranchFromCommit`）
@@ -148,22 +148,22 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
 - `apps/dev-rxdb-angular/src/app/pages/working-tree/working-tree.worktrees.ts`、`apps/dev-rxdb-react/src/app/pages/working-tree/utils/worktrees.ts`、
   `apps/dev-rxdb-vue/src/pages/working-tree/utils/worktrees.ts`（`currentBranchOf` / `heldElsewhere`），三端工作树页、分支下拉与侧栏分支选择器
   — demo 认当前分支（阶段 C），并把可写检出位绑定到三端工作树页（阶段 C）
-- `packages/rxdb/src/system/worktree-table-set.ts`、`packages/rxdb-adapter-sqlite-core/src/table-name-resolver.ts`、
+- `packages/rx/src/system/worktree-table-set.ts`、`packages/rxdb-adapter-sqlite-core/src/table-name-resolver.ts`、
   `packages/rxdb-adapter-pglite/src/table-name-resolver.ts` — 表集与两个适配器的表名解析器；`scripts/audit/table-name-resolver.mjs` — 门禁
 - `packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts`（`generate_table_set_trigger_sql`）、两个适配器的
   `createWorktreeTableSet` / `dropWorktreeTableSet` 与系统迁移、`version/switch_branch.ts`、`with_triggers_disabled.ts` /
   `execute_switch_actions.ts` — 按表集建表与重建触发器；`packages/rxdb-adapter-sqlite-core/src/__tests__/shared-worktree-table-set.suite.ts`、
   `packages/rxdb-adapter-pglite/src/__tests__/worktree-table-set.spec.ts` — 隔离探针
-- `packages/rxdb/src/RxDB.ts`（`mountWorktreeTableSet` / `worktreeTableSet$`）、`system/worktree-table-set.ts`（`heldBranchWhere`）、
+- `packages/rx/src/RxDB.ts`（`mountWorktreeTableSet` / `worktreeTableSet$`）、`system/worktree-table-set.ts`（`heldBranchWhere`）、
   `system/system-repositories.ts`、`entity/entity-manager.ts`（`resetForWorktreeTableSet`）、两个适配器的 `version/read_current_branch_id.ts`、
   `packages/rxdb-plugin-history/src/HistoryManager.ts` / `undo-redo-apply.ts` — 实例挂可写检出位；挂载用例在上面两份隔离探针里
 - `packages/rxdb-plugin-working-tree/src/checkout/worktree-manager.ts`（`add` / `mount` / `mountMain` / `release` / `remove` / `prune`）、
   `checkout/worktree-writable.ts`、`checkout/worktree.entity.ts`、`checkout/worktree-startup-reclaim.ts`、`plugin.ts`；
   `packages/rxdb-adapter-sqlite-core/src/worktree/worktree-table-set.ts`、`packages/rxdb-adapter-pglite/src/worktree/worktree-table-set.ts`、
-  两个适配器的 `version/switch-result.utils.ts` 与 `table-name-resolver.ts`；`packages/rxdb/src/rxdb-adapter.ts`（可选槽位）、
+  两个适配器的 `version/switch-result.utils.ts` 与 `table-name-resolver.ts`；`packages/rx/src/rxdb-adapter.ts`（可选槽位）、
   `system/worktree-table-set.ts`（`WorktreeTableSetSeed`） — 可写检出位的生命周期；六个后端的用例在 `working-tree/testing/worktree.suite.ts`
-- `packages/rxdb/src/transaction/transaction-executor.interface.ts`（`tableSet`）与两个适配器的事务执行器、
-  `packages/rxdb/src/system/system-repositories.ts`（`resolve_current_branch`）、
+- `packages/rx/src/transaction/transaction-executor.interface.ts`（`tableSet`）与两个适配器的事务执行器、
+  `packages/rx/src/system/system-repositories.ts`（`resolve_current_branch`）、
   `packages/rxdb-plugin-working-tree/src/working-tree/capture-runtime.ts` / `capture-hook.ts`、`checkout/worktree-snapshot.ts`、
   `packages/rxdb-plugin-history/src/VersionManager.ts`、`packages/rxdb-plugin-sync/src/sync-manager.utils.ts`
   （`assertSyncOnMainCheckout`）/ `SyncManager.ts` / `sync-listeners.ts` 与四处写事务 — 当前分支贯穿捕获、历史与同步；
@@ -176,7 +176,7 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   `switch-branch-actions.ts`、`packages/rxdb-plugin-working-tree/src/working-tree/activation-state.ts`（`activationStateIdOf`）/
   `activation-cas.ts` / `materialize-branch.ts`、`checkout/worktree-writable.ts`（登记行跟随、激活态行、名字）/
   `worktree-manager.ts`（`rename`）/ `worktree.entity.ts`、`plugin.ts` — 检出位里切分支、激活版本号按表集、改名（阶段 B）
-- `packages/rxdb/src/rxdb-events.ts`（`tableSetSuffix`）、`system/worktree-table-set.ts`（`accepts` / `ownerSuffixOf` / `eventTagOf`）、
+- `packages/rx/src/rxdb-events.ts`（`tableSetSuffix`）、`system/worktree-table-set.ts`（`accepts` / `ownerSuffixOf` / `eventTagOf`）、
   `RxDB.ts`（挂载信号）、`entity/entity-manager.ts`、`repository/QueryManager.ts`、`system/change.ts`（`tableSetSuffix` 列）、
   `system/migration.ts`（系统 schema 8）；两个适配器的 `handle_rxdb_change.ts`、`version/execute_switch_actions.ts`；`packages/rxdb-plugin-search/src/plugin.ts`；
   `packages/rxdb-adapter-wa-sqlite/src/__tests__/worktree-cross-connection.spec.ts` — 事件按表集路由（阶段 B）
@@ -185,15 +185,15 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   `packages/rxdb-adapter-sqlite-wasm/src/SqliteClient.ts` 与两个包的 `create_sqlite_client.ts` / `RxDBAdapterSqlite.ts`；
   两个包的 `__tests__/shared-client.spec.ts` 与 SharedWorker 夹具 — SharedWorker 共用连接（阶段 B）
 - `packages/rxdb-plugin-workspace/src/workspace-entry.ts`（`workspaceStorageKeyOf` / `splitWorkspaceStorageKey`）、`RxDBPluginWorkspace.ts`；
-  `packages/rxdb/src/system/worktree-table-set.ts`（`WorktreeTableSetMismatchError`）、`entity/entity-status.ts`（`tableSet`）、
+  `packages/rx/src/system/worktree-table-set.ts`（`WorktreeTableSetMismatchError`）、`entity/entity-status.ts`（`tableSet`）、
   `entity/worktree-table-set-guard.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — 草稿缓存按检出位与保存守卫（阶段 B）
-- `packages/rxdb/src/rxdb-plugin.ts`（`WorktreeTableSetHooks`）、`RxDB.ts`（`notifyWorktreeTableSetCreated`）；
+- `packages/rx/src/rxdb-plugin.ts`（`WorktreeTableSetHooks`）、`RxDB.ts`（`notifyWorktreeTableSetCreated`）；
   `packages/rxdb-plugin-working-tree/src/checkout/worktree-manager.ts`；`packages/rxdb-plugin-search/src/plugin.ts`、
   `backend/search-backend.ts`（`bindPlan` / `installForTableSet`）、`backend/fts5-backend.ts`、`core/fts5-runtime.ts`
   （`installFtsForTableSet`）、`core/fts5-installer.ts`、`backend/pg/pg-backend.ts`、`pg-runtime.ts`（`installPgFtsForTableSet`）、
   `pg-fts-contract.ts`；`packages/rxdb-adapter-pglite/src/fts/index.ts`（`getSchemaName`）；`scripts/audit/table-name-resolver.mjs`（R4）；
   `packages/rxdb-plugin-search/src/__tests__/worktree-search.suite.ts` — 全文检索按表集（阶段 B）
-- `packages/rxdb/src/backup/schema-fingerprint-encoding.ts`、`backup/schema-fingerprint.ts`、`system/worktree-table-set.ts`
+- `packages/rx/src/backup/schema-fingerprint-encoding.ts`、`backup/schema-fingerprint.ts`、`system/worktree-table-set.ts`
   （`isSuffix` / `schemaFingerprintOf`）、`rxdb-plugin.ts`（`WorktreeTableSetHooks.fingerprint`）、`RxDB.ts`（`worktreeTableSetFingerprint`）、
   `rxdb-adapter.ts`（`listWorktreeTableSetSuffixes`）；两个适配器的 `table-name-resolver.ts` 与 `worktree/worktree-table-set.ts`（`listTableSetSuffixes`）；
   `packages/rxdb-plugin-working-tree/src/checkout/worktree-manager.ts`（`mount` 重建、`prune` 收孤儿）、`worktree-startup-reclaim.ts`
@@ -202,7 +202,7 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
 - `packages/rxdb-plugin-working-tree/src/checkout/worktree-commands.ts`（六个命令、`readMountedWorktreeTableSet`）、
   `working-tree/testing/use-worktrees-fixtures.ts`（`createWorktreeHookStubs`）；`packages/rxdb-plugin-working-tree-{angular,react,vue}/src/use-worktrees.ts`
   — 三端绑定（阶段 C）
-- `packages/rxdb/src/system/active-branch-guard.ts`（`WorktreeBranchHeldError`）、`system/system-repositories.ts`、
+- `packages/rx/src/system/active-branch-guard.ts`（`WorktreeBranchHeldError`）、`system/system-repositories.ts`、
   两个适配器的 `version/switch_branch.ts` 与系统迁移（sqlite-core `RxDBAdapterSqliteBase.ts`、PGlite `system/migrate_system_schema.ts`）
   — 分支持有模型
 

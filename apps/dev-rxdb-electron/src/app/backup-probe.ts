@@ -21,7 +21,7 @@ import {
   type RxDBBackupResult,
   type RxDBBackupScope,
   type RxDBRestoreResult
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /** 探针在页面全局上的键名；e2e 的 `backup-restore.spec.ts` 写同一份字面量。 */
 export const BACKUP_PROBE_KEY = '__aiaoRxdbBackupProbe__';

@@ -13,7 +13,7 @@ import {
   SyncStateHub,
   SyncType,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { flushQueryCacheOutbox } from '../query-cache-outbox.js';

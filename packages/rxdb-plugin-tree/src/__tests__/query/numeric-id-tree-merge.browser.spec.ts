@@ -18,8 +18,8 @@ import {
   type RxDBEntityLocalCreatedEventData,
   type RxDBEntityLocalRemovedEventData,
   type RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
-import { createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rxdb/testing';
+} from '@aiao/rx';
+import { createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { merge_create as query_merge_create_cache_impl } from '../../query/merge_create.js';

@@ -5,7 +5,7 @@ import {
   SyncBeginEvent,
   SyncCompleteEvent,
   SyncErrorEvent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BulkSyncResult } from '../bulk-sync.js';
 import { pullBatch } from '../pull-batch.js';

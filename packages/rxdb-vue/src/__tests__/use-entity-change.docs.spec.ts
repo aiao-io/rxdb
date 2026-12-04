@@ -19,7 +19,7 @@ import { useEntityChange } from '../use-entity-change';
 
 const rxdbMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
 
-vi.mock('@aiao/rxdb', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
+vi.mock('@aiao/rx', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path: string): string => readFileSync(resolve(PACKAGE_ROOT, path), 'utf8');

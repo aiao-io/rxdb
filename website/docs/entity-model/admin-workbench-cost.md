@@ -37,7 +37,7 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 
 | 包                                                            | 模板中的用途                           |
 | ------------------------------------------------------------- | -------------------------------------- |
-| `@aiao/rxdb`                                                  | 实体、元数据与数据库                   |
+| `@aiao/rx`                                                    | 实体、元数据与数据库                   |
 | `@aiao/rxdb-adapter-sqlite-wasm`                              | 当前本地持久化、搜索和备份使用的适配器 |
 | `@aiao/rxdb-react`                                            | Provider 与响应式查询                  |
 | `@aiao/rxdb-model-react`                                      | 模型驱动实体 UI                        |

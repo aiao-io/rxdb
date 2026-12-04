@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import { RxDBReplayError } from './errors.js';
 import type { ReplayRestoreRejection, ReplayRestoreResult } from './types.js';

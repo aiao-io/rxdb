@@ -1,4 +1,4 @@
-import { RxDB, RxDBIdentityMismatchError, SyncType } from '@aiao/rxdb';
+import { RxDB, RxDBIdentityMismatchError, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { bindScopedIdentity } from '../remote-backend.js';
 import { RxDBSyncIdentityBinding } from '../scoped-sync.entity.js';

@@ -2,8 +2,8 @@
  * @fileoverview 快照里有哪些实体（US-313）：复制哪些表、克隆哪些类、主实例的类对应快照实例的哪个类。
  */
 
-import type { EntityType, RxDB, SyncOptions } from '@aiao/rxdb';
-import { Entity, EntityBase, getEntityMetadata, RxDBBranch, SyncType } from '@aiao/rxdb';
+import type { EntityType, RxDB, SyncOptions } from '@aiao/rx';
+import { Entity, EntityBase, getEntityMetadata, RxDBBranch, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   worktreeCopiedEntities,

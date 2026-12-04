@@ -12,7 +12,7 @@ import {
   PropertyType,
   type RepositoryIdentifier,
   repositoryKey
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildDependencyGraph } from '../dependency-graph.js';
 import { type CycleBatchEntry, planCycleBatches } from '../push-cycle.js';

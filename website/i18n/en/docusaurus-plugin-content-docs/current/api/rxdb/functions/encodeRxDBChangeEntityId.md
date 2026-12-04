@@ -4,7 +4,7 @@
 function encodeRxDBChangeEntityId(id): string;
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L350)
+Defined in: [packages/rx/src/system/change-codec.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L350)
 
 Wraps an `RxDBEntityId` into a string carrying a version number. **All** ids get the envelope — string /
 number / bigint all carry the prefix, the version number and a type tag, and the tag distinguishes them at deserialization time.

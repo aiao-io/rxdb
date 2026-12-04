@@ -1,4 +1,4 @@
-import { PropertyType } from '@aiao/rxdb';
+import { PropertyType } from '@aiao/rx';
 import type { FieldMetadata, QueryBuilderRuleGroup, UIRule, ValidationResult } from '@aiao/rxdb-model';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';

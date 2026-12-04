@@ -7,7 +7,7 @@ It shares the `@aiao/rxdb-adapter-sqlite-core` core with `@aiao/rxdb-adapter-wa-
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
+npm install @aiao/rx @aiao/rxdb-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
 ```
 
 The Vite example below imports the underlying WASM asset directly, so the install command explicitly declares `@subframe7536/sqlite-wasm@1.4.0`, matching the adapter's current pin. After an adapter upgrade, sync it with the version fixed in the adapter's `dependencies`; alternatively use the copy-to-`public` approach described later.
@@ -25,7 +25,7 @@ The Vite example below imports the underlying WASM asset directly, so the instal
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
@@ -123,7 +123,7 @@ rxdb.adapter(
 `@aiao/rxdb-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 

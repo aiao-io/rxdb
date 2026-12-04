@@ -1,6 +1,6 @@
 # MalformedRxDBCapabilityWatermarkError
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L43)
+Defined in: [packages/rx/src/system/capability-watermark.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L43)
 
 A watermark row that has the prefix but cannot be read as a triple.
 
@@ -16,7 +16,7 @@ A watermark row that has the prefix but cannot be read as a triple.
 new MalformedRxDBCapabilityWatermarkError(watermarkName, reason): MalformedRxDBCapabilityWatermarkError;
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L46)
+Defined in: [packages/rx/src/system/capability-watermark.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L46)
 
 #### Parameters
 
@@ -69,7 +69,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "MalformedRxDBCapabilityWatermarkError" = 'MalformedRxDBCapabilityWatermarkError';
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L44)
+Defined in: [packages/rx/src/system/capability-watermark.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L44)
 
 #### Overrides
 
@@ -97,7 +97,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly watermarkName: string;
 ```
 
-Defined in: [packages/rxdb/src/system/capability-watermark.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/capability-watermark.ts#L47)
+Defined in: [packages/rx/src/system/capability-watermark.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L47)
 
 ---
 

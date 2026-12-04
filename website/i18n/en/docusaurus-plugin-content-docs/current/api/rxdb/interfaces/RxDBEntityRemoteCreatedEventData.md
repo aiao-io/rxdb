@@ -4,7 +4,7 @@ sidebar_label: 'RxDBEntityRemoteCreatedEventData⟨T⟩'
 
 # RxDBEntityRemoteCreatedEventData`<T>`
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L292)
+Defined in: [packages/rx/src/rxdb-events.ts:292](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L292)
 
 The payload of [ENTITY\_REMOTE\_CREATE\_EVENT](../variables/ENTITY_REMOTE_CREATE_EVENT.md).
 
@@ -33,7 +33,7 @@ to evolve separately in the future.
 branchId?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L206)
+Defined in: [packages/rx/src/rxdb-events.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L206)
 
 Branch ID (remote events).
 
@@ -49,7 +49,7 @@ Branch ID (remote events).
 data: Readonly<InstanceType<T>>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:295](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L295)
+Defined in: [packages/rx/src/rxdb-events.ts:295](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L295)
 
 ---
 
@@ -59,7 +59,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:295](https://github.com/aiao-io/rx
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L200)
+Defined in: [packages/rx/src/rxdb-events.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L200)
 
 Entity name.
 
@@ -75,7 +75,7 @@ Entity name.
 entityType?: T;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L204)
+Defined in: [packages/rx/src/rxdb-events.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L204)
 
 Entity type.
 
@@ -91,7 +91,7 @@ Entity type.
 id: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L202)
+Defined in: [packages/rx/src/rxdb-events.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L202)
 
 Unique identifier of the entity.
 
@@ -107,7 +107,7 @@ Unique identifier of the entity.
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L198)
+Defined in: [packages/rx/src/rxdb-events.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L198)
 
 Namespace.
 
@@ -123,7 +123,7 @@ Namespace.
 origin?: "cross-tab";
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L210)
+Defined in: [packages/rx/src/rxdb-events.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L210)
 
 Event origin: undefined = the local current tab, 'cross-tab' = received from another tab via BroadcastChannel.
 
@@ -139,7 +139,7 @@ Event origin: undefined = the local current tab, 'cross-tab' = received from ano
 recordAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L208)
+Defined in: [packages/rx/src/rxdb-events.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L208)
 
 When the change was recorded.
 
@@ -155,7 +155,7 @@ When the change was recorded.
 tableSetSuffix?: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L218)
+Defined in: [packages/rx/src/rxdb-events.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L218)
 
 Which writable checkout's shadow tables this row was written to (US-314 B2.3); absent means the primary table set.
 
@@ -177,7 +177,7 @@ event shape in a database without checkouts is word-for-word the same as before.
 type: 'INSERT' | 'UPDATE' | 'DELETE' | 'NEW';
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L196)
+Defined in: [packages/rx/src/rxdb-events.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L196)
 
 #### Inherited from
 

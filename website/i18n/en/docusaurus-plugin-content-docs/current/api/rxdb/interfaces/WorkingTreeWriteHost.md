@@ -1,6 +1,6 @@
 # WorkingTreeWriteHost
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L57)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L57)
 
 The **host** of one write call: the real adapter itself, or the executor facade inside a transaction
 
@@ -22,7 +22,7 @@ and binding to the real adapter would send their queries through the queue — w
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L59)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L59)
 
 Opens (real adapter) or reuses (executor facade) a transaction
 

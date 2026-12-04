@@ -6,7 +6,7 @@
  * 新实体与 `Todo` 同库，名称与表名的约束来自三端 e2e（`entity-model.spec.ts` 断言首个实体是
  * `Account`、用 `/^Todo/` 匹配链接；`working-tree.spec.ts` 按表名筛选）。
  */
-import { getEntityMetadata, isManualOrderEntity, manualOrderGroupFields, SORT_ORDER_FIELD } from '@aiao/rxdb';
+import { getEntityMetadata, isManualOrderEntity, manualOrderGroupFields, SORT_ORDER_FIELD } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { ENTITIES, Task, Todo } from '../../entities/index.js';

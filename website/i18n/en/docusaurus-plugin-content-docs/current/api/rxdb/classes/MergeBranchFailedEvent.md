@@ -1,6 +1,6 @@
 # MergeBranchFailedEvent
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L471)
+Defined in: [packages/rx/src/rxdb-events.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L471)
 
 Branch merge failed event
 
@@ -20,7 +20,7 @@ See [MERGE\_BRANCH\_FAILED](../variables/MERGE_BRANCH_FAILED.md) for the semanti
 new MergeBranchFailedEvent(sourceBranch, targetBranch): MergeBranchFailedEvent;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L447)
+Defined in: [packages/rx/src/rxdb-events.ts:447](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L447)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb/src/rxdb-events.ts:447](https://github.com/aiao-io/rx
 readonly sourceBranch: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L449)
+Defined in: [packages/rx/src/rxdb-events.ts:449](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L449)
 
 Source branch name
 
@@ -61,7 +61,7 @@ Source branch name
 readonly targetBranch: string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L451)
+Defined in: [packages/rx/src/rxdb-events.ts:451](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L451)
 
 Target branch name
 
@@ -77,4 +77,4 @@ Target branch name
 readonly type: "MERGE_BRANCH_FAILED" = MERGE_BRANCH_FAILED;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-events.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-events.ts#L472)
+Defined in: [packages/rx/src/rxdb-events.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-events.ts#L472)

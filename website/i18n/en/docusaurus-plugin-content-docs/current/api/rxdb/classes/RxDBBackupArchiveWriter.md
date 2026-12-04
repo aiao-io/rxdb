@@ -1,6 +1,6 @@
 # RxDBBackupArchiveWriter
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L136)
+Defined in: [packages/rx/src/backup/backup-archive.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L136)
 
 Streaming archive writer.
 
@@ -29,7 +29,7 @@ const trailer = await writer.finish();
 new RxDBBackupArchiveWriter(sink, signal?): RxDBBackupArchiveWriter;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L146)
+Defined in: [packages/rx/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L146)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [packages/rxdb/src/backup/backup-archive.ts:146](https://github.com/
 beginEntry(header): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L171)
+Defined in: [packages/rx/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L171)
 
 Begins an entry. The previous file must have been written to its declared byte count.
 
@@ -72,7 +72,7 @@ Begins an entry. The previous file must have been written to its declared byte c
 finish(): Promise<RxDBBackupTrailer>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L210)
+Defined in: [packages/rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L210)
 
 Writes the end marker. The end marker itself is not included in the digest.
 
@@ -90,7 +90,7 @@ The end marker content
 writeData(bytes): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L193)
+Defined in: [packages/rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L193)
 
 Writes a chunk of data of the current file; input exceeding [RXDB\_BACKUP\_CHUNK\_SIZE](../variables/RXDB_BACKUP_CHUNK_SIZE.md) is split into multiple frames.
 The input buffer is only read, never mutated; the caller may reuse it after return.
@@ -113,7 +113,7 @@ The input buffer is only read, never mutated; the caller may reuse it after retu
 writeManifest(manifest): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-archive.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-archive.ts#L156)
+Defined in: [packages/rx/src/backup/backup-archive.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L156)
 
 Writes the magic number and the manifest. Must be the first call.
 

@@ -1,5 +1,5 @@
-import type { HistoryScopeAPI } from '@aiao/rxdb';
-import { RxDB } from '@aiao/rxdb';
+import type { HistoryScopeAPI } from '@aiao/rx';
+import { RxDB } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';

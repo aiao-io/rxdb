@@ -1,6 +1,6 @@
 # HistoryItem
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L272)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L272)
 
 History record item
 Represents an undoable/redoable unit of operations
@@ -13,7 +13,7 @@ Represents an undoable/redoable unit of operations
 changeId: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L273)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:273](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L273)
 
 ---
 
@@ -23,7 +23,7 @@ Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:273](ht
 changes: RxDBChange[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L312)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L312)
 
 All changes contained in this history item
 
@@ -35,7 +35,7 @@ All changes contained in this history item
 count: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L317)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L317)
 
 Number of changes
 
@@ -47,7 +47,7 @@ Number of changes
 createdAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L322)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L322)
 
 Timestamp of the latest change
 
@@ -59,7 +59,7 @@ Timestamp of the latest change
 description: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L302)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:302](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L302)
 
 Description (for UI display)
 
@@ -78,7 +78,7 @@ Description (for UI display)
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L288)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L288)
 
 Entity name
 
@@ -90,7 +90,7 @@ Entity name
 fingerprint: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L278)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:278](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L278)
 
 Unique fingerprint identifying this history item
 
@@ -102,7 +102,7 @@ Unique fingerprint identifying this history item
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L283)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:283](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L283)
 
 Namespace
 
@@ -114,7 +114,7 @@ Namespace
 redoInvalidated: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L334)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L334)
 
 Whether redo is invalidated
 true means this history item's redo operation has been discarded (true when any one change is discarded)
@@ -127,7 +127,7 @@ true means this history item's redo operation has been discarded (true when any 
 reverted: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L328)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:328](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L328)
 
 Whether it has been undone
 true means this history item has been undone (true when any one change is undone)
@@ -140,7 +140,7 @@ true means this history item has been undone (true when any one change is undone
 transactionId: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L307)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L307)
 
 Transaction ID
 
@@ -152,6 +152,6 @@ Transaction ID
 type: 'INSERT' | 'UPDATE' | 'DELETE' | 'TRANSACTION';
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L293)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L293)
 
 Operation type

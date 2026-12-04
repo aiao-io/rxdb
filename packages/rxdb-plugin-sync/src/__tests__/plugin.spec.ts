@@ -9,7 +9,7 @@
  * `refreshPullableCount` 随实现进了本包，接住 `requestPullableRefresh()` 于是也归本插件。
  */
 
-import { type Plugin, RxDB, SyncType } from '@aiao/rxdb';
+import { type Plugin, RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncManager } from '../SyncManager.js';

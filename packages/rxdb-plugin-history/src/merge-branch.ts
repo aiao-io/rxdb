@@ -9,7 +9,7 @@ import {
   SwitchVersionActions,
   TrustedWriteIntent,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { VersionManager } from './VersionManager.js';
 import { remove_branch } from './remove-branch.js';
 import { get_switch_version_actions, type BranchChangeReader } from './switch-branch-actions.js';

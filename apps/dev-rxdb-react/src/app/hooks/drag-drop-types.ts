@@ -1,7 +1,7 @@
 /**
  * Drag-drop type definitions for menu drag and drop operations
  */
-import type { RxDBEntityId } from '@aiao/rxdb';
+import type { RxDBEntityId } from '@aiao/rx';
 
 /**
  * Drop mode indicating where the item will be dropped

@@ -1,4 +1,4 @@
-import { type EntityMetadataOptions, PropertyType } from '@aiao/rxdb';
+import { type EntityMetadataOptions, PropertyType } from '@aiao/rx';
 import { RxDBClientGenerator, type SourceFile } from '@aiao/rxdb-client-generator';
 import { TreeRepositoryGenerator } from '@aiao/rxdb-plugin-tree/generator';
 

@@ -1,6 +1,6 @@
 # PushResult
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L96)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L96)
 
 Push operation result
 
@@ -12,7 +12,7 @@ Push operation result
 compacted: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L119)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L119)
 
 Number of changes compacted/discarded
 For example: INSERT → DELETE changes are discarded
@@ -25,7 +25,7 @@ For example: INSERT → DELETE changes are discarded
 failed: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L113)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L113)
 
 Number of changes that failed to push
 
@@ -37,7 +37,7 @@ Number of changes that failed to push
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L134)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L134)
 
 All repositories that failed in this push (in repository order); an empty array when none failed
 
@@ -53,7 +53,7 @@ and mixing in repository counts would directly break `originalCount = pushed + f
 originalCount: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L125)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L125)
 
 Original change count before compaction
 Relation: originalCount = pushed + failed + rejected + compacted
@@ -66,7 +66,7 @@ Relation: originalCount = pushed + failed + rejected + compacted
 pushed: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L100)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L100)
 
 Number of changes accepted (applied) by the remote (after compaction)
 
@@ -78,7 +78,7 @@ Number of changes accepted (applied) by the remote (after compaction)
 rejected: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L108)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L108)
 
 Number of changes rejected by the remote and already marked locally (after compaction, same measure as `pushed`)
 

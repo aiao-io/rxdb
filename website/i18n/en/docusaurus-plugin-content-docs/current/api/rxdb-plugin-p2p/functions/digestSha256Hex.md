@@ -21,4 +21,4 @@ Computes the SHA-256 of a byte span and returns 64 lowercase hex characters.
 ## Remarks
 
 Uses the platform's native digest when WebCrypto is available; pages opened over http on a LAN are not secure contexts and have no `crypto.subtle`,
-in which case `@aiao/rxdb`'s synchronous implementation is used — both produce bit-identical results.
+in which case `@aiao/rx`'s synchronous implementation is used — both produce bit-identical results.

@@ -5,7 +5,7 @@
  * - ONE_TO_ONE / MANY_TO_ONE：外键 xxxId 应出现在 InitData 中
  * - ONE_TO_MANY / MANY_TO_MANY：不向 InitData 添加任何字段
  */
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { Project, SourceFile } from '../core/ts-morph-browser.js';

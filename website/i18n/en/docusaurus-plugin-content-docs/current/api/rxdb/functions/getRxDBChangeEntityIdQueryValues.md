@@ -4,7 +4,7 @@
 function getRxDBChangeEntityIdQueryValues(ids): string[];
 ```
 
-Defined in: [packages/rxdb/src/system/change-codec.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change-codec.ts#L370)
+Defined in: [packages/rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L370)
 
 Splits a set of IDs into a string set usable in a SQL `IN (...)` list.
 

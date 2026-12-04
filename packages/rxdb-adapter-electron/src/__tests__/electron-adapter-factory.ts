@@ -11,7 +11,7 @@
  * @module __tests__/electron-adapter-factory
  */
 
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rxdb';
+import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rxdb-adapter-sqlite-core';
 import { DesktopSqliteClient, type DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';

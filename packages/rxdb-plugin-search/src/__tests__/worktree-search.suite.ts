@@ -21,7 +21,7 @@ import {
   WorktreeTableSet,
   type RxDB,
   type TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { Subscription } from 'rxjs';

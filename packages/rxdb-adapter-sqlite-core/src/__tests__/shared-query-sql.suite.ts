@@ -9,7 +9,7 @@ import {
   type RuleGroup,
   type RuleGroupBase,
   type StringRules
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { TypeDemo, type TypeDemoRuleGroup } from '@aiao/rxdb-test/entities';
 import { Category, ENTITIES, Order, OrderItem, Product, User, UserRuleGroup } from '@aiao/rxdb-test/shop';

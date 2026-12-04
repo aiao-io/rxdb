@@ -4,7 +4,7 @@
 function isWorkingTreeCaptureMountPoint(signature): boolean;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:72
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:72
 
 Judges whether a write primitive signature is a capture mount point
 

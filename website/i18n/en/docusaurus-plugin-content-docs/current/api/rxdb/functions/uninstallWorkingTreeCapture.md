@@ -4,7 +4,7 @@
 function uninstallWorkingTreeCapture(target): void;
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-interceptor.ts#L354)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-interceptor.ts#L354)
 
 Uninstalls the capture mount points, restoring the five write primitives to their state before installation.
 

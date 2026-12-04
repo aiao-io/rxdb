@@ -7,7 +7,7 @@
  * 新增桌面错误码而忘了在映射表里安排，`it.each` 的完整性断言会先红。
  */
 
-import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rxdb';
+import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rx';
 import {
   DESKTOP_PGLITE_PROTOCOL_VERSION,
   RxDBAdapterDesktopError,

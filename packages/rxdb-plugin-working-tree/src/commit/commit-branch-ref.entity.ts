@@ -4,7 +4,7 @@
  * 分支 HEAD 指针与 CAS 代际。一分支一行。
  */
 
-import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rxdb';
+import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 分支 ref 的健康状态

@@ -1,4 +1,4 @@
-import { isNetworkError, NetworkOfflineError, type RxDB, type SwitchVersionActions } from '@aiao/rxdb';
+import { isNetworkError, NetworkOfflineError, type RxDB, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';

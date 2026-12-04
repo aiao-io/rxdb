@@ -1,4 +1,4 @@
-import { RxDB, type SwitchVersionActions, type SwitchVersionChange, SyncType } from '@aiao/rxdb';
+import { RxDB, type SwitchVersionActions, type SwitchVersionChange, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 

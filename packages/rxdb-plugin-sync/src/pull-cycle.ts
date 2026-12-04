@@ -12,7 +12,7 @@ import {
   repositoryKey,
   resolvePullIneligibility,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { DependencyCycle, DependencyForeignKey, DependencyGraph } from './dependency-graph.js';
 
 /** {@link closeCycleReferences} 需要的远端与本地读 */

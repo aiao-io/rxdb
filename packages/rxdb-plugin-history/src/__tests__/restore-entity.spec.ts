@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rxdb';
+import { RxDBError } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { restore_entity } from '../restore-entity.js';
 import type { VersionManager } from '../VersionManager.js';

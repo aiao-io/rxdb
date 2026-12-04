@@ -1,4 +1,4 @@
-import { WorktreeTableSet, parseRxDBChangeKey, type SwitchVersionActions, type TransactionExecutor } from '@aiao/rxdb';
+import { WorktreeTableSet, parseRxDBChangeKey, type SwitchVersionActions, type TransactionExecutor } from '@aiao/rx';
 import { expect, it } from 'vitest';
 import { preview_merge } from '../branch-compare.js';
 import { merge_branch } from '../merge-branch.js';

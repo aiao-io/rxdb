@@ -4,7 +4,7 @@
 function getEntityType(metadata): EntityType;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L75)
+Defined in: [packages/rx/src/rxdb-utils.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L75)
 
 Retrieves the entity class from entity metadata.
 

@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rxdb';
+import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { validateEncryptedQuery } from '../validate-encrypted-query.js';
 

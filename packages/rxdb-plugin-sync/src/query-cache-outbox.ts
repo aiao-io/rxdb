@@ -56,7 +56,7 @@ import {
   type SwitchVersionChange,
   SYNC_DISABLED_REASON,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { queryCacheEntityIdentifier } from './query-cache-entity-identifier.js';
 

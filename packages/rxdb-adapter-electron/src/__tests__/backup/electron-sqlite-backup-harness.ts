@@ -7,7 +7,7 @@
  * 备份套件用自己的 host 与工作区，免得和共享适配器套件的库文件、送达失败记录互相串。
  * 强杀用例（AC#11）另起 host 子进程（`electron-sqlite-host-process.ts`），在同一个工作区上恢复、到点被 SIGKILL。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { DEFAULT_DATABASE_SUFFIX, type DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import {

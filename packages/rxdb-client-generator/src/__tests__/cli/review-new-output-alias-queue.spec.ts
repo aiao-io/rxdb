@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import buildClientLibrary from '../../cli/build-client-lib.js';
 import * as fileDiscovery from '../../cli/find-files.js';
 
-const entitySource = (name: string): string => `import { Entity, EntityBase } from '@aiao/rxdb';
+const entitySource = (name: string): string => `import { Entity, EntityBase } from '@aiao/rx';
 @Entity({ name: '${name}', properties: [] }) class ${name} extends EntityBase {}`;
 
 describe('评审：首次输出目录的父软链别名必须共用构建队列', () => {

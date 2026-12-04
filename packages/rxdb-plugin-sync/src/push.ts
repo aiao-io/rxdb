@@ -6,7 +6,7 @@ import {
   SyncBeginEvent,
   SyncCompleteEvent,
   SyncErrorEvent
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { BulkSyncOptions } from './bulk-sync.js';
 import { pushBranch } from './push-branch.js';
 import type { SyncManager } from './SyncManager.js';

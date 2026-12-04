@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { of } from 'rxjs';
@@ -31,8 +31,8 @@ const mocks = vi.hoisted(() => ({
   getEntityMutations: vi.fn((options: unknown) => ({ mutationsOf: options }))
 }));
 
-vi.mock('@aiao/rxdb', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb')>()),
+vi.mock('@aiao/rx', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx')>()),
   getEntityMutations: mocks.getEntityMutations,
   // 替身没有实体状态：失败时退回 parentId 后按剩余差异重算 modified，这里给一份空差异
   getEntityStatus: () => ({ patch: {}, modified: false })

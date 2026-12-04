@@ -15,7 +15,7 @@ import {
   type RemoteChange,
   type RepositoryIdentifier,
   repositoryKey
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { buildDependencyGraph } from '../dependency-graph.js';
 import {

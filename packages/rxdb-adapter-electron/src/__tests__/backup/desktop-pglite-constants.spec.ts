@@ -6,7 +6,7 @@
  * 在这里钉住。块上限跟着归档的 DATA 帧走，一帧对应一条 IPC 消息，两端都不为拼接或二次切分预留缓冲
  * （AC#9、AC#21）；排除清单跟着浏览器侧走，两端对哪些运行态文件不进归档的判断一致。
  */
-import { RXDB_BACKUP_CHUNK_SIZE } from '@aiao/rxdb';
+import { RXDB_BACKUP_CHUNK_SIZE } from '@aiao/rx';
 import { PGLITE_EXCLUDED_FILES } from '@aiao/rxdb-adapter-pglite';
 import {
   DESKTOP_PGLITE_EXCLUDED_FILES,

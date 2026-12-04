@@ -12,8 +12,8 @@
  *   不会有级联删除记进变更日志。
  */
 
-import type { EntityMetadata, EntityType, WorktreeTableSetSeed } from '@aiao/rxdb';
-import { getEntityMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, EntityType, WorktreeTableSetSeed } from '@aiao/rx';
+import { getEntityMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rx';
 import { quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import {

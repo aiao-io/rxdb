@@ -13,7 +13,7 @@ import {
   RxDBGrantSnapshot,
   RxDBGrantState,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';

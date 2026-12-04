@@ -1,4 +1,4 @@
-import { SortOrderError, type ReorderTarget, type RxDBEntityId } from '@aiao/rxdb';
+import { SortOrderError, type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
 import type { ISortableTreeEntity } from '@aiao/rxdb-plugin-tree';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

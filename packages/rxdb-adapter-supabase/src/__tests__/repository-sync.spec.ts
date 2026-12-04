@@ -6,7 +6,7 @@
  *
  * 需要运行: docker/start.sh 启动本地 Supabase
  */
-import { Entity, EntityBase, PropertyType, RxDB, RxDBSync, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, RxDBSync, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

@@ -6,7 +6,7 @@
  * 结构化克隆。数据目录从一次 initdb 得到的模板复制，省掉每个用例一次 initdb。
  */
 
-import { RxDBBackupError } from '@aiao/rxdb';
+import { RxDBBackupError } from '@aiao/rx';
 import type { PGliteDataDirItem } from '@aiao/rxdb-adapter-pglite';
 import {
   DESKTOP_PGLITE_EXCLUDED_FILES,

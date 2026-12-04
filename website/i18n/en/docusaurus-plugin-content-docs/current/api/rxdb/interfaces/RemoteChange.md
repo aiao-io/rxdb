@@ -1,6 +1,6 @@
 # RemoteChange
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L27)
+Defined in: [packages/rx/src/system/system.interface.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L27)
 
 Remote change data interface.
 
@@ -16,7 +16,7 @@ Remote change data interface.
 branchId?: string;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L11)
+Defined in: [packages/rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L11)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:11](https://github.com
 clientId?: string;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L17)
+Defined in: [packages/rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L17)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:17](https://github.com
 createdAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L19)
+Defined in: [packages/rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L19)
 
 The edit moment: when the change was written locally on the originating client. The remote adapter preserves it as-is
 when pushing, and `LWWConflictResolver` compares exactly this.
@@ -61,7 +61,7 @@ when pushing, and `LWWConflictResolver` compares exactly this.
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L9)
+Defined in: [packages/rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L9)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:9](https://github.com/
 entityId: RxDBEntityId;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L10)
+Defined in: [packages/rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L10)
 
 #### Inherited from
 
@@ -89,7 +89,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:10](https://github.com
 id: number;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L28)
+Defined in: [packages/rx/src/system/system.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L28)
 
 #### Overrides
 
@@ -103,7 +103,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:28](https://github.com
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L14)
+Defined in: [packages/rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L14)
 
 #### Inherited from
 
@@ -117,7 +117,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:14](https://github.com
 localId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L16)
+Defined in: [packages/rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L16)
 
 #### Inherited from
 
@@ -131,7 +131,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:16](https://github.com
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L8)
+Defined in: [packages/rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L8)
 
 #### Inherited from
 
@@ -145,7 +145,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:8](https://github.com/
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L13)
+Defined in: [packages/rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L13)
 
 #### Inherited from
 
@@ -159,7 +159,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:13](https://github.com
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L15)
+Defined in: [packages/rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L15)
 
 #### Inherited from
 
@@ -173,7 +173,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:15](https://github.com
 type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L12)
+Defined in: [packages/rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L12)
 
 #### Inherited from
 
@@ -187,7 +187,7 @@ Defined in: [packages/rxdb/src/system/system.interface.ts:12](https://github.com
 updatedAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/system.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/system.interface.ts#L21)
+Defined in: [packages/rx/src/system/system.interface.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/system.interface.ts#L21)
 
 The last-write moment; in the remote log it is the push moment.
 

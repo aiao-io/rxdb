@@ -33,8 +33,8 @@
  *    继承之后「这个值是从哪条分支上捕获的」在数值上分辨不出来，而 CAS 的全部意义就是分辨它。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { ACTIVE_BRANCH_KEY, getEntityMetadata, RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, getEntityMetadata, RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';

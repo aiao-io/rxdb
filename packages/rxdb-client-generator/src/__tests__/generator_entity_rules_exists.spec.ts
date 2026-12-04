@@ -1,4 +1,4 @@
-import { PropertyType, RelationKind, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rxdb';
+import { PropertyType, RelationKind, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rx';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { generateEntityRules } from '../generators/entity-rules.js';

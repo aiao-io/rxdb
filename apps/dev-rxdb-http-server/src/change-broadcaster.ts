@@ -25,7 +25,7 @@ import {
   type EntityLocalRemovedEvent,
   type EntityLocalUpdatedEvent,
   type RxDB
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 import { broadcastChange } from './change-feed.ts';
 import type { ChangeSubscribers } from './change-subscribers.ts';

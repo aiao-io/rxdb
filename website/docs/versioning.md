@@ -37,7 +37,7 @@ Aiao 遵循 [semver 2.0](https://semver.org/lang/zh-CN/)：`主版本.次版本.
 2. 废弃符号至少保留 **一个次版本**（1.0 后为一个主版本周期）再移除。
 3. 移除在破坏性版本中进行，并在[迁移指南](/migration/v1.md)记录。
 
-示例（取自 `@aiao/rxdb` 的真实导出）：
+示例（取自 `@aiao/rx` 的真实导出）：
 
 ```typescript
 /**
@@ -70,7 +70,7 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 
 :::
 
-此外，公开类型另有编译期契约测试（如 `@aiao/rxdb` 的 `public-type-compatibility` 测试与各包 `public-contract` 消费者），从类型与运行时两个维度防止意外破坏。
+此外，公开类型另有编译期契约测试（如 `@aiao/rx` 的 `public-type-compatibility` 测试与各包 `public-contract` 消费者），从类型与运行时两个维度防止意外破坏。
 
 ## 版本级别如何决定
 

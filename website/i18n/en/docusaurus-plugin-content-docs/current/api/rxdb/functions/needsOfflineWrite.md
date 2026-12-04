@@ -4,7 +4,7 @@
 function needsOfflineWrite(metadata, globalSync?): boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/sync-type-utils.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/sync-type-utils.ts#L312)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/sync-type-utils.ts#L312)
 
 Checks whether a repository accepts local writes while the remote is unreachable (and replays them after the connection recovers).
 

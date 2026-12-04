@@ -1,4 +1,4 @@
-import { assertEntityOperationAllowed, type RxDB, type UUID } from '@aiao/rxdb';
+import { assertEntityOperationAllowed, type RxDB, type UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';

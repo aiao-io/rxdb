@@ -8,7 +8,7 @@
  *
  * 系统表（变更日志、分支、迁移）的主键列就叫 `id`，它们的 SQL 不经这里。
  */
-import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rx';
 import { quoteIdentifier } from './pglite.utils.js';
 
 /**

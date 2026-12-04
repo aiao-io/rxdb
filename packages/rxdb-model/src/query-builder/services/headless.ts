@@ -1,5 +1,5 @@
 /** 无展示依赖的查询构建器状态绑定。 */
-import type { RuleGroup } from '@aiao/rxdb';
+import type { RuleGroup } from '@aiao/rx';
 import { onModelI18nChange } from '../../i18n-watch.js';
 import { cloneStructured, structuralEqual } from '../../structural-equal.js';
 import type {

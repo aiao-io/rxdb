@@ -5,7 +5,7 @@
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-model @aiao/rxdb-model-angular
+npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-angular
 ```
 
 Components read `RxDB` through dependency injection; the app must provide the instance with `provideRxDB` first (see [Angular integration](/frameworks/angular.md)). `provideRxDB` resolves the database during app initialization, so pages themselves do not need to inject `RxDB`.

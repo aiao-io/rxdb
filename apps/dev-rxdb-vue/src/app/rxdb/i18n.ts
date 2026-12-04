@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type RxDB } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { I18n, resolveUiLocale, type MessageCatalog, type UiLocale } from '@aiao/rxdb-i18n';
 import { modelEnMessages, modelMessages } from '@aiao/rxdb-model';

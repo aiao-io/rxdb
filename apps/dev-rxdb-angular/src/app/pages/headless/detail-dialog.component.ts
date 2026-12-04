@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { useI18nRuntime } from '@aiao/rxdb-i18n-angular';
 import { injectEntityDetail } from '@aiao/rxdb-model-angular/headless';
 import { type EntityDetailControllerOptions } from '@aiao/rxdb-model/headless';

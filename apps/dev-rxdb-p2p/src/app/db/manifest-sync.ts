@@ -8,7 +8,7 @@
 import { P2P_FILE_MANIFEST_ENTITY } from '@aiao/rxdb-plugin-p2p';
 import { BehaviorSubject } from 'rxjs';
 
-/** 触发拉取的远端事件（`@aiao/rxdb` 的 `ENTITY_REMOTE_*`）。 */
+/** 触发拉取的远端事件（`@aiao/rx` 的 `ENTITY_REMOTE_*`）。 */
 export const REMOTE_EVENT_TYPES = ['ENTITY_REMOTE_CREATE', 'ENTITY_REMOTE_UPDATE', 'ENTITY_REMOTE_REMOVE'] as const;
 
 /** 远端事件里本模块关心的字段。 */

@@ -1,4 +1,4 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { PropertyType, RxDB, SyncType } from '@aiao/rx';
 import type { SqliteTransactionExecutor } from '@aiao/rxdb-adapter-sqlite-core';
 import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';

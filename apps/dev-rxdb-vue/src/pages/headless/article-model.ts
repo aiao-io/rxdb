@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RuleGroup, type RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type RuleGroup, type RxDB } from '@aiao/rx';
 import {
   buildFormFields,
   createSchemaFromEntity,

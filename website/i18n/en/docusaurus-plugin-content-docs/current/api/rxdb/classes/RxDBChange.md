@@ -1,6 +1,6 @@
 # RxDBChange
 
-Defined in: [packages/rxdb/src/system/change.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L140)
+Defined in: [packages/rx/src/system/change.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L140)
 
 Database change record
 
@@ -31,7 +31,7 @@ new RxDBChange(): RxDBChange;
 branch$: RelationEntityObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:720](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L720)
+Defined in: [packages/rx/src/system/change.ts:720](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L720)
 
 The branch it belongs to
 
@@ -43,7 +43,7 @@ The branch it belongs to
 branchId?: string;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L189)
+Defined in: [packages/rx/src/system/change.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L189)
 
 Branch id
 
@@ -59,7 +59,7 @@ Branch id
 createdAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L330)
+Defined in: [packages/rx/src/system/change.ts:330](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L330)
 
 Creation time
 
@@ -81,7 +81,7 @@ new Date();
 entity: string;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L179)
+Defined in: [packages/rx/src/system/change.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L179)
 
 Entity name
 
@@ -97,7 +97,7 @@ Entity name
 entityId: RxDBEntityId;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L184)
+Defined in: [packages/rx/src/system/change.ts:184](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L184)
 
 Entity ID
 
@@ -113,7 +113,7 @@ Entity ID
 id: number;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L146)
+Defined in: [packages/rx/src/system/change.ts:146](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L146)
 
 id
 
@@ -129,7 +129,7 @@ id
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L266)
+Defined in: [packages/rx/src/system/change.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L266)
 
 Reverse patch - old value record used for rollback operations
 
@@ -198,7 +198,7 @@ Records the data state before the operation, used for **undo** operations
 localId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L208)
+Defined in: [packages/rx/src/system/change.ts:208](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L208)
 
 Local change ID (only used by the remote rxdb_change table)
 
@@ -219,7 +219,7 @@ when localId exists, it is used to backfill the remoteId of the local change.
 namespace: string;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L174)
+Defined in: [packages/rx/src/system/change.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L174)
 
 Namespace
 
@@ -235,7 +235,7 @@ Namespace
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L324)
+Defined in: [packages/rx/src/system/change.ts:324](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L324)
 
 Forward patch - new value record used for replaying operations
 
@@ -310,7 +310,7 @@ Records the data state after the operation, used for **redo** operations
 redoInvalidatedAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:715](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L715)
+Defined in: [packages/rx/src/system/change.ts:715](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L715)
 
 Redo invalidation timestamp
 
@@ -460,7 +460,7 @@ RxDBChange.findAll({
 rejectedAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L162)
+Defined in: [packages/rx/src/system/change.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L162)
 
 The time the remote rejected this local change
 
@@ -480,7 +480,7 @@ rejection?:
   | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L170)
+Defined in: [packages/rx/src/system/change.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L170)
 
 The reason the remote rejected this local change, with the same shape as the rejection details in the remote receipt
 
@@ -496,7 +496,7 @@ Written at the same time as [RxDBChange.rejectedAt](#rejectedat), and null at th
 remoteId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L152)
+Defined in: [packages/rx/src/system/change.ts:152](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L152)
 
 Remote change ID
 Indicates that this change was synced from the remote
@@ -509,7 +509,7 @@ Indicates that this change was synced from the remote
 revertChangedAt?: Date | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L424)
+Defined in: [packages/rx/src/system/change.ts:424](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L424)
 
 Undo timestamp
 
@@ -607,7 +607,7 @@ Records the time this change was undone, used for auditing and tracking the comp
 revertChangeId?: number | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L574)
+Defined in: [packages/rx/src/system/change.ts:574](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L574)
 
 The ID that undid this change
 
@@ -767,7 +767,7 @@ const txId = 'a1b2c3d4-...';
 tableSetSuffix?: string | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L192)
+Defined in: [packages/rx/src/system/change.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L192)
 
 The physical table set suffix at write time; `null` for the main table set and old logs, not involved in remote sync.
 
@@ -779,7 +779,7 @@ The physical table set suffix at write time; `null` for the main table set and o
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L198)
+Defined in: [packages/rx/src/system/change.ts:198](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L198)
 
 Transaction ID, used to relate multiple changes within the same transaction
 If an undo/redo operation involves multiple change records, they can be related via the same transactionId
@@ -796,7 +796,7 @@ If an undo/redo operation involves multiple change records, they can be related 
 type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L213)
+Defined in: [packages/rx/src/system/change.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L213)
 
 Change type
 
@@ -812,7 +812,7 @@ Change type
 updatedAt: Date;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L336)
+Defined in: [packages/rx/src/system/change.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L336)
 
 Update time
 
@@ -834,7 +834,7 @@ new Date();
 static [ENTITY_STATIC_TYPES]: RxDBChangeStaticTypes;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L141)
+Defined in: [packages/rx/src/system/change.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L141)
 
 ---
 
@@ -844,7 +844,7 @@ Defined in: [packages/rxdb/src/system/change.ts:141](https://github.com/aiao-io/
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:744](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L744)
+Defined in: [packages/rx/src/system/change.ts:744](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L744)
 
 count query
 
@@ -886,7 +886,7 @@ RxDBChange.count({
 static find: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L761)
+Defined in: [packages/rx/src/system/change.ts:761](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L761)
 
 find query
 
@@ -920,7 +920,7 @@ RxDBChange.find({
 static findAll: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:780](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L780)
+Defined in: [packages/rx/src/system/change.ts:780](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L780)
 
 findAll query
 
@@ -955,7 +955,7 @@ RxDBChange.findAll({
 static findByCursor: (options) => Observable<RxDBChange[]>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:787](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L787)
+Defined in: [packages/rx/src/system/change.ts:787](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L787)
 
 findByCursor query
 
@@ -977,7 +977,7 @@ findByCursor query
 static findOne: (options) => Observable<RxDBChange | null>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:805](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L805)
+Defined in: [packages/rx/src/system/change.ts:805](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L805)
 
 findOne query
 
@@ -1012,7 +1012,7 @@ RxDBChange.findOne({
 static findOneOrFail: (options) => Observable<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:822](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L822)
+Defined in: [packages/rx/src/system/change.ts:822](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L822)
 
 findOneOrFail query
 
@@ -1046,7 +1046,7 @@ RxDBChange.findOneOrFail({
 static get: (options) => Observable<RxDBChange>;
 ```
 
-Defined in: [packages/rxdb/src/system/change.ts:834](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/change.ts#L834)
+Defined in: [packages/rx/src/system/change.ts:834](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change.ts#L834)
 
 get query
 

@@ -1,4 +1,4 @@
-import { EntityType, getEntityId, RxDBEntityId, UpdateDataCache } from '@aiao/rxdb';
+import { EntityType, getEntityId, RxDBEntityId, UpdateDataCache } from '@aiao/rx';
 import { get_tree_parent_id } from './query-tree.utils.js';
 
 /**

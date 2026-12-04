@@ -5,7 +5,7 @@
  * 能在字段增删/类型翻转（string ↔ stringArray）时产出不同签名，配合 `ftsMigrationName`
  * 给出恢复路径指引；插件启动侧以此比对与已存 install migration 的签名，不一致即抛错。
  */
-import type { EntityMetadata } from '@aiao/rxdb';
+import type { EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
 import { computeFtsSchemaSignature, extractFtsPlanFromMetadata, ftsMigrationName } from '../core/fts5-installer.js';

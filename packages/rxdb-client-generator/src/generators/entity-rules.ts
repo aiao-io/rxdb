@@ -13,7 +13,7 @@ import {
   type EntityRelationManyToOneMetadata,
   type EntityRelationMetadata,
   type EntityRelationOneToOneMetadata
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { getEntityPropertyTsType, getKeyValuePreciseType } from '../core/RxDBClientGenerator.utils.js';
 

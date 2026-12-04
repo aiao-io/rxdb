@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { zipSync, type Zippable } from 'fflate';
 import { mapStorageEntry } from './storage-page.helpers';
 import type { StorageBrowserItem } from './utils/storage-utils';

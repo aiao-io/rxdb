@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES } from '@aiao/rx';
 import type { RxDBResource, UseOptions } from '@aiao/rxdb-vue';
 import { Observable, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';

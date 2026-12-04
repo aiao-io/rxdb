@@ -28,7 +28,7 @@ const input = {
   skillTemplate: await readFile(new URL('skill-template.md', fixture), 'utf8'),
   sample: await readFile(new URL('sample.ts', fixture), 'utf8'),
   compilerOptions: { strict: true },
-  install: ['@aiao/rxdb', '@aiao/rxdb-adapter-pglite']
+  install: ['@aiao/rx', '@aiao/rxdb-adapter-pglite']
 };
 const knowledge = () => buildKnowledge(analyzePackageGraph(facts, records), release, input);
 const render = () => renderSkill(knowledge(), input.skillTemplate);
@@ -134,7 +134,7 @@ function releaseScaleKnowledge() {
     ].includes(scenario.id)
   );
   value.sample = {
-    install: 'pnpm add @aiao/rxdb@^0.0.28 @aiao/rxdb-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28',
+    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rxdb-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28',
     devInstall: 'pnpm add -D typescript@~6.0.3 @types/node@^26.0.0 @types/emscripten@^1.41.6',
     compilerOptions: {
       target: 'ES2022',
@@ -145,7 +145,7 @@ function releaseScaleKnowledge() {
       skipLibCheck: false,
       types: ['node', 'emscripten']
     },
-    source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+    source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import assert from 'node:assert/strict';
@@ -381,18 +381,18 @@ test('frontmatter 缺 name 或 description 时报错', () => {
 test('投递快照提取发布标签与已发布版本', () => {
   const snapshot = snapshotFromKnowledgeJson(JSON.parse(renderKnowledge(knowledge(), input.template).json));
   assert.equal(snapshot.tag, 'v1.2.3');
-  assert.ok(snapshot.packages.some(pkg => pkg.name === '@aiao/rxdb' && pkg.version === '1.2.3'));
+  assert.ok(snapshot.packages.some(pkg => pkg.name === '@aiao/rx' && pkg.version === '1.2.3'));
   assert.ok(!snapshot.packages.some(pkg => pkg.name === '@aiao/rxdb-plugin-tree'));
 });
 
 test('快照构造的发布对象：manifest 版本取快照、tag 不一致或包不存在时报错', () => {
   const snapshot = snapshotFromKnowledgeJson(JSON.parse(renderKnowledge(knowledge(), input.template).json));
   const bumped = records.map(record =>
-    record.name === '@aiao/rxdb' ? { ...record, manifest: { ...record.manifest, version: '9.9.9' } } : record
+    record.name === '@aiao/rx' ? { ...record, manifest: { ...record.manifest, version: '9.9.9' } } : record
   );
   const fromSnapshot = releaseFromSnapshot(facts, bumped, snapshot);
   assert.equal(fromSnapshot.version, '1.2.3');
-  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rxdb').manifest.version, '1.2.3');
+  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rx').manifest.version, '1.2.3');
   assert.throws(() => releaseFromSnapshot(facts, records, { ...snapshot, tag: 'v9.9.9' }), /v9\.9\.9.*v1\.2\.3/);
   assert.throws(
     () => releaseFromSnapshot(facts, records, { ...snapshot, packages: [{ name: '@aiao/removed', version: '1.2.3' }] }),
@@ -426,7 +426,7 @@ test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一�
       encoding: 'utf8'
     });
     assert.match(output, /SKILL\.md/);
-    const written = readFileSync(join(root, 'packages/rxdb/skills/aiao-rxdb/SKILL.md'), 'utf8');
+    const written = readFileSync(join(root, 'packages/rx/skills/aiao-rxdb/SKILL.md'), 'utf8');
     const factsInRoot = JSON.parse(readFileSync(join(root, 'requirements/package-graph.json'), 'utf8'));
     const recordsInRoot = scanPackages(join(root, 'packages'));
     const snapshot = snapshotFromKnowledgeJson(

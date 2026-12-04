@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot } from '@aiao/rxdb';
+import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

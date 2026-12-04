@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:16
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:16
 
 A write primitive's signature identity
 
@@ -24,7 +24,7 @@ Formal parameter name drift (someone renames `disableTriggers` to `silent`) is t
 readonly host: string;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:18
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:18
 
 The name of the abstract base class declaring the method
 
@@ -36,7 +36,7 @@ The name of the abstract base class declaring the method
 readonly method: string;
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:20
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:20
 
 The method name
 
@@ -48,6 +48,6 @@ The method name
 readonly parameters: readonly string[];
 ```
 
-Defined in: packages/rxdb/dist/capture/capture-mount-points.d.ts:22
+Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:22
 
 The formal parameter names, in declaration order; optional markers and types do not participate

@@ -4,7 +4,7 @@
 const WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS: readonly (keyof RawWritePrimitives)[];
 ```
 
-Defined in: [packages/rxdb/src/capture/capture-mount-points.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/capture-mount-points.ts#L130)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/capture-mount-points.ts#L130)
 
 Names of the mounted write primitives, in the table order of contract §1.
 

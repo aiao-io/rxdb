@@ -9,7 +9,7 @@ import {
   PropertyType,
   RelationKind,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import {

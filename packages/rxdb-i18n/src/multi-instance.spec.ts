@@ -1,4 +1,4 @@
-import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType } from '@aiao/rxdb';
+import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
 import { mkdtempSync, rmSync } from 'node:fs';

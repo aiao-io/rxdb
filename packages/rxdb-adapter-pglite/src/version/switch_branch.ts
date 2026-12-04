@@ -10,7 +10,7 @@ import {
   SwitchBranchOptions,
   WorktreeBranchHeldError,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
@@ -119,7 +119,7 @@ export const generateBranchTriggerSqlFor = (
  * 「抽完只剩壳」的具体理由）。顺延记录见 `requirements/roadmap.md` 的「epic-006 评审顺延的架构项」。
  *
  * 在合一之前，这两条 UPDATE 的**任何**改动都必须两端同改：`activeKey` 的唯一索引是
- * 「至多一条激活分支」的唯一机械保证（口径见 `packages/rxdb/src/system/branch.ts`），
+ * 「至多一条激活分支」的唯一机械保证（口径见 `packages/rx/src/system/branch.ts`），
  * 而 `RETURNING` 少一条就意味着那一侧翻转过的行不进事件派发。
  */
 export const generateSwitchBranchSql = (adapter: RxDBAdapterPGlite, branchId: string): string => {

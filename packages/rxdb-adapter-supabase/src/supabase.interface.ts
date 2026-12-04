@@ -2,7 +2,7 @@
  * @fileoverview Supabase Adapter 核心类型定义
  */
 
-import type { IRxDBAdapterOptions, RxDBIdentity } from '@aiao/rxdb';
+import type { IRxDBAdapterOptions, RxDBIdentity } from '@aiao/rx';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export interface SupabaseRlsCheckTable {

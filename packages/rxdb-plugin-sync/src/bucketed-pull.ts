@@ -16,7 +16,7 @@ import {
   type RuleGroup,
   type RxDBAdapterLocalBase,
   type RxDBAdapterRemoteBase
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import type { RxDBBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
 import {

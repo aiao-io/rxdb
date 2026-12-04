@@ -1,13 +1,4 @@
-import {
-  Entity,
-  EntityBase,
-  getEntityMetadata,
-  PropertyType,
-  RxDB,
-  SyncType,
-  uuid,
-  WorktreeTableSet
-} from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, uuid, WorktreeTableSet } from '@aiao/rx';
 import { createKeyring, type KeyringRow } from '@aiao/rxdb-adapter-encrypted';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

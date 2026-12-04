@@ -1,4 +1,4 @@
-import { Entity, EntityBase, type IRxDBAdapter, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, type IRxDBAdapter, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { checkRepositoryUpdates } from '../../check-repository-updates.js';
 import type { CheckRepositoryUpdatesResult } from '../../index.js';

@@ -71,7 +71,7 @@ function diagnose(source: string): string[] {
 describe('README 示例按当前公开签名编译', () => {
   it('查询构建器示例通过类型检查', () => {
     const source = [
-      "import type { EntityMetadata } from '@aiao/rxdb';",
+      "import type { EntityMetadata } from '@aiao/rx';",
       'interface MyEntity { title: string }',
       'declare const metadata: EntityMetadata;',
       readmeBlock('createQueryBuilderService'),

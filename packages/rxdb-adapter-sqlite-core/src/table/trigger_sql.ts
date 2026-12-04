@@ -9,7 +9,7 @@ import {
   RxDBChange,
   WorktreeTableSet,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import {
   get_primary_key_column,

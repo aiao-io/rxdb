@@ -40,13 +40,13 @@ describe('RCG-005 输出写入必须是全有或全无', () => {
   };
 
   const GOOD_ENTITY = `
-    import { Entity, EntityBase } from '@aiao/rxdb';
+    import { Entity, EntityBase } from '@aiao/rx';
     @Entity({ name: 'Widget', properties: [] })
     class Widget extends EntityBase {}
   `;
 
   const COLLIDING_ENTITIES = `
-    import { Entity, EntityBase } from '@aiao/rxdb';
+    import { Entity, EntityBase } from '@aiao/rx';
     @Entity({ name: 'Widget', properties: [] })
     class Widget extends EntityBase {}
     @Entity({ name: 'widget', properties: [] })
@@ -87,7 +87,7 @@ describe('RCG-005 输出写入必须是全有或全无', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase } from '@aiao/rxdb';
+        import { Entity, EntityBase } from '@aiao/rx';
         @Entity({ name: 'Widget', properties: [{ name: 'title', type: 'string' }] })
         class Widget extends EntityBase {}
       `,
@@ -118,7 +118,7 @@ describe('RCG-005 输出写入必须是全有或全无', () => {
     await writeFile(
       entityFile,
       `
-        import { Entity, EntityBase } from '@aiao/rxdb';
+        import { Entity, EntityBase } from '@aiao/rx';
         @Entity({ name: 'Gadget', properties: [] })
         class Gadget extends EntityBase {}
       `,

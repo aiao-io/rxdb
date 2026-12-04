@@ -1,6 +1,6 @@
 # TrustedCallsite
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L103)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L103)
 
 One row of the registry.
 
@@ -29,7 +29,7 @@ readonly entrance:
   | "unknown";
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L125)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L125)
 
 This intent's row in the write-entry semantics matrix.
 
@@ -41,7 +41,7 @@ This intent's row in the write-entry semantics matrix.
 readonly file: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L113)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L113)
 
 File **basename**, without directory and without package name.
 
@@ -62,7 +62,7 @@ in a same-name file is reported as a duplicate registration).
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L122)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L122)
 
 The intent self-reported by the call site.
 
@@ -74,7 +74,7 @@ The intent self-reported by the call site.
 readonly symbol: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L116)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L116)
 
 The innermost named function that actually initiated this batch rewrite.
 
@@ -86,7 +86,7 @@ The innermost named function that actually initiated this batch rewrite.
 readonly verifiedAtLine: number;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L128)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L128)
 
 The line number at the time of this verification; **archive only**, not part of the registration key.
 
@@ -98,6 +98,6 @@ The line number at the time of this verification; **archive only**, not part of 
 readonly writePrimitive: TrustedWritePrimitive;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-intent.ts#L119)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-intent.ts#L119)
 
 Which write primitive this row calls.

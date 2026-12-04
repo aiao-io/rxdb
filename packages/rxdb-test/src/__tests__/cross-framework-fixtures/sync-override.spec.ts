@@ -1,7 +1,7 @@
 /**
  * US-026 AC#12 三端夹具的自检：夹具本身必须经真实 core 路由，否则三端断言测的是夹具。
  */
-import { getEntityMetadata, RxDBMissingPluginError } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBMissingPluginError } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {

@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "code-generation",
     "typescript",
     "repository",
@@ -75,6 +75,6 @@
     "ts-morph": "^28.0.0"
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^"
+    "@aiao/rx": "workspace:^"
   }
 }

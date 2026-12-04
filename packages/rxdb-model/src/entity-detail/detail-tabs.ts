@@ -5,7 +5,7 @@ import { localizeEntityMetadata } from '../localized-metadata.js';
  * 根据实体元数据生成详情页标签配置
  * @module entity-detail/detail-tabs
  */
-import { RelationKind, type EntityMetadata } from '@aiao/rxdb';
+import { RelationKind, type EntityMetadata } from '@aiao/rx';
 
 import type { DetailFormTab, DetailTab, DetailTableTab } from './interfaces.js';
 

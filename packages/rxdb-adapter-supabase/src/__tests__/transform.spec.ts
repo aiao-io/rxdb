@@ -11,7 +11,7 @@
  * 纯单元测试，不依赖 Supabase 连接。
  */
 
-import { RxDB, SyncType, getEntityMetadata, type IRxDBAdapter } from '@aiao/rxdb';
+import { RxDB, SyncType, getEntityMetadata, type IRxDBAdapter } from '@aiao/rx';
 import { Todo, TypeDemo } from '@aiao/rxdb-test/entities';
 import { ENTITIES } from '@aiao/rxdb-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';

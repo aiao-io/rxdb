@@ -3,7 +3,7 @@
  * `@aiao/rxdb-plugin-history` —— 历史、撤销重做与分支。
  *
  * @remarks
- * 核心 `@aiao/rxdb` 只保留**原语**：三张系统表（{@link RxDBBranch} / `RxDBChange` /
+ * 核心 `@aiao/rx` 只保留**原语**：三张系统表（{@link RxDBBranch} / `RxDBChange` /
  * `RxDBSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
  * 变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的
  * `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。

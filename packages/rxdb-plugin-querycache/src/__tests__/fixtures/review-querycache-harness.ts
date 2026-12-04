@@ -1,5 +1,5 @@
-import type { EntityUpdateData, IRxDBAdapter, QueryCacheEntityMetadata, RuleGroup } from '@aiao/rxdb';
-import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityUpdateData, IRxDBAdapter, QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
+import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { defer, of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { RxDBQueryCacheEngineFactory } from '../../query-cache-engine.factory.js';

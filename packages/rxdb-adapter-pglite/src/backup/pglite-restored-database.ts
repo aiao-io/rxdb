@@ -1,4 +1,4 @@
-import { RxDBBackupError, type RxDB } from '@aiao/rxdb';
+import { RxDBBackupError, type RxDB } from '@aiao/rx';
 import type { PGlite } from '@electric-sql/pglite';
 
 /**

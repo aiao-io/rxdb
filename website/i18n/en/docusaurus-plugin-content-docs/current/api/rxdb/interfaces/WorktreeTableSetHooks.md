@@ -1,6 +1,6 @@
 # WorktreeTableSetHooks
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L14)
+Defined in: [packages/rx/src/rxdb-plugin.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L14)
 
 A plugin's contribution to the writable checkout table sets (US-314 B2.5).
 
@@ -17,7 +17,7 @@ Called by the table-set creator through [RxDB.notifyWorktreeTableSetCreated](../
 created(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L21)
+Defined in: [packages/rx/src/rxdb-plugin.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L21)
 
 A writable checkout's tables have just been created and seeded, still inside the transaction that created them.
 
@@ -40,7 +40,7 @@ A writable checkout's tables have just been created and seeded, still inside the
 fingerprint(tableSet): string;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-plugin.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-plugin.ts#L32)
+Defined in: [packages/rx/src/rxdb-plugin.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-plugin.ts#L32)
 
 What the auxiliary objects this plugin built on this table set look like (US-314 B2.6), folded into the checkout's fingerprint.
 

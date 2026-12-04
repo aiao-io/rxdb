@@ -11,7 +11,7 @@ type RawWriteContext =
     };
 ```
 
-Defined in: [packages/rxdb/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/capture/raw-write-gate.ts#L45)
+Defined in: [packages/rx/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/capture/raw-write-gate.ts#L45)
 
 The current raw-write judgment context of an adapter instance (adapter-contract.md §2)
 

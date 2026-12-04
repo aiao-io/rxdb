@@ -21,7 +21,7 @@ import {
   type EntityType,
   type FindByCursorOptions,
   type HistoryScopeAPI
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   actionsColumn,
   buildEditableColumns,
@@ -73,7 +73,7 @@ import type { RxDBQueryOutput } from '../query-builder/query-builder/query-build
 
 // 历史 / 撤销重做子系统在开源核心中被拆为 rxdb-plugin-history 插件（US-025）：
 // 其装配期在 RxDB 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     versionManager: VersionManager;
   }

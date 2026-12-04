@@ -13,7 +13,7 @@ import {
   type SwitchVersionActions,
   type SwitchVersionChange,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 /**
  * 一条变更（按命名空间与实体名）落不落在某套表里。

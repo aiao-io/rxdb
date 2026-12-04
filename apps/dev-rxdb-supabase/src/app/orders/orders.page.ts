@@ -1,4 +1,4 @@
-import { RxDB, uuid } from '@aiao/rxdb';
+import { RxDB, uuid } from '@aiao/rx';
 import { useFindAll, useSyncState } from '@aiao/rxdb-angular';
 import { CdkPortal } from '@angular/cdk/portal';
 import { AsyncPipe } from '@angular/common';

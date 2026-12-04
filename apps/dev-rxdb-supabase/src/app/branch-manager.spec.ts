@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch } from '@aiao/rxdb';
+import { RxDB, RxDBBranch } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

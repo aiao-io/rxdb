@@ -4,7 +4,7 @@ sidebar_label: 'FindAllOptions⟨T, U, W⟩'
 
 # FindAllOptions`<T, U, W>`
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L175)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L175)
 
 FindAll query options.
 
@@ -24,7 +24,7 @@ FindAll query options.
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L206)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L206)
 
 Ordering conditions.
 
@@ -44,7 +44,7 @@ orderBy: [
 where: U;
 ````
 
-Defined in: [packages/rxdb/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-options.interface.ts#L195)
+Defined in: [packages/rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-options.interface.ts#L195)
 
 Query conditions.
 Used to filter query results.

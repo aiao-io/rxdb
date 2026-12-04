@@ -1,5 +1,5 @@
 /** 无 VTable 依赖的查询表格状态。 */
-import type { OrderBy } from '@aiao/rxdb';
+import type { OrderBy } from '@aiao/rx';
 import {
   EntityListController,
   type EntityListControllerOptions,

@@ -10,7 +10,7 @@
       "path": "./packages/utils"
     },
     {
-      "path": "./packages/rxdb"
+      "path": "./packages/rx"
     },
     {
       "path": "./packages/rxdb-adapter-pglite"

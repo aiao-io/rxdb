@@ -34,7 +34,7 @@ import type {
   RxDBOptions,
   SwitchVersionActions,
   TransactionExecutor
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   type IRxDBAdapter,
   RxDB,
@@ -43,7 +43,7 @@ import {
   type SwitchBranchOptions,
   SyncType,
   type TransactionFun
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { type Observable, of } from 'rxjs';
 import { type Mock, vi } from 'vitest';

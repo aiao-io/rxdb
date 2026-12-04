@@ -3,7 +3,7 @@ import {
   RelationKind,
   transitionMetadata as createEntityMetadata,
   type EntityMetadataOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
@@ -143,7 +143,7 @@ describe('generator security boundaries', () => {
         generator.getSourceFiles(),
         [
           "import './generated/index.js';",
-          "import type { RxDB } from '@aiao/rxdb';",
+          "import type { RxDB } from '@aiao/rx';",
           'declare const db: RxDB;',
           'db["tenant-west"].User;',
           'db["tenant-west"].Role;'

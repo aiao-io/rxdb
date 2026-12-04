@@ -20,7 +20,7 @@ import type {
   QueryCacheLocalAdapter,
   QueryCacheLocalReader,
   QueryCacheRemoteAdapter
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { firstValueFrom, map, Observable, of } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { QueryCacheEngine } from '../QueryCacheEngine.js';

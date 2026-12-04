@@ -5,7 +5,7 @@
  * 但返回串里保留着 `---STATEMENT_SEPARATOR---` 哨兵，送进 PG 必 42601。
  * 既有 20 条用例全是 `toContain` 字符串快照，一条都没执行过。
  */
-import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rxdb';
+import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { Todo } from '@aiao/rxdb-test/entities';
 import { ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

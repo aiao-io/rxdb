@@ -1,4 +1,4 @@
-import type { RxDBGrant } from '@aiao/rxdb';
+import type { RxDBGrant } from '@aiao/rx';
 
 /** 管理员：能改本租户的商品，也能调整成员的权限（epic-015 六项权限里的 read + edit + manage） */
 export const ADMIN_PERMISSIONS: readonly string[] = ['read', 'edit', 'manage'];

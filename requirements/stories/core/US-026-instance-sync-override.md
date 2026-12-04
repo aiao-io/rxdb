@@ -30,8 +30,8 @@ INVEST 检查清单:
 ## 现状与证据
 
 1. 所有消费者经同一个解析入口取生效配置：
-   [`getSyncConfig()`](../../../packages/rxdb/src/sync-contract/sync-type-utils.ts) 调
-   `toEntitySyncResolver(globalSync).resolve(metadata)`（[`entity-sync-resolver.ts`](../../../packages/rxdb/src/sync-contract/entity-sync-resolver.ts)，
+   [`getSyncConfig()`](../../../packages/rx/src/sync-contract/sync-type-utils.ts) 调
+   `toEntitySyncResolver(globalSync).resolve(metadata)`（[`entity-sync-resolver.ts`](../../../packages/rx/src/sync-contract/entity-sync-resolver.ts)，
    优先级为实例覆盖 > 实体声明 > 库级默认），核心与插件（`rxdb-plugin-sync` 的 `pull-repository.ts` /
    `cleanup-expired.ts` 等）都传入 `rxdb.entitySync`，不自己回读 `metadata.sync`。
    复验：`grep -rnE 'metadata\??\.sync\b' packages/*/src --include='*.ts'`，排除测试后剩下的只有解析器本身、
@@ -143,7 +143,7 @@ INVEST 检查清单:
 
 - 配置字段名 `syncOverrides`（条目 `{ entity, sync }`）、解析入口 `rxdb.entitySync.resolve`、诊断错误 `RxDBSyncOverrideError`
   已冻结。配置优先级、整体替换、无覆盖兼容与实例隔离是本故事的固定约束。
-- 不能只改 Repository：[`EntityManager.init()` 与批量写入口](../../../packages/rxdb/src/entity/entity-manager.ts)
+- 不能只改 Repository：[`EntityManager.init()` 与批量写入口](../../../packages/rx/src/entity/entity-manager.ts)
   也消费数据库默认配置和实体元数据。
 - [US-025](./US-025-core-plugin-extraction.md) 已把同步消费者外移到插件包：生效配置由核心给出单一解析入口，
   插件只调用它，不各自复制优先级规则。
@@ -154,17 +154,17 @@ INVEST 检查清单:
 
 以下为实现落点。
 
-| 路径                                                                                                                                                                                                                                | 职责                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/rxdb/src/rxdb.interface.ts`、`packages/rxdb/src/RxDB.ts`                                                                                                                                                                  | 可选实例配置与配置生命周期                  |
-| `packages/rxdb/src/sync-contract/`（含 `pushable-repository-rules.ts`）、`packages/rxdb/src/entity/`（含 `metadata-transition.ts`）、`packages/rxdb/src/repository/`、`packages/rxdb-plugin-sync/`、`packages/rxdb-plugin-history/` | 生效配置解析、校验与全部读写/同步消费者接入 |
-| `packages/rxdb-plugin-working-tree/`、`packages/rxdb-plugin-search/`、`packages/rxdb-plugin-storage/`、`packages/rxdb-devtools/`、`packages/rxdb-adapter-supabase/`                                                                 | 其余读取同步配置的消费者改走生效配置        |
-| `packages/rxdb-plugin-tree/`                                                                                                                                                                                                        | AC#11 不支持组合的回归夹具                  |
-| `packages/rxdb-plugin-querycache/`                                                                                                                                                                                                  | QueryCache 插件按实例生效配置消费依赖       |
-| `packages/rxdb-angular/`、`packages/rxdb-react/`、`packages/rxdb-vue/`、`packages/rxdb-test/`                                                                                                                                       | 三框架配置类型与共享行为夹具                |
-| `modules/recipes-domain/`、`apps/dev-rxdb-http/`、`apps/dev-rxdb-http-server/`                                                                                                                                                      | 单实体类与前后端配置收敛                    |
-| `packages/rxdb-adapter-http/`、`apps/dev-rxdb-http-e2e/`                                                                                                                                                                            | 协议与真实浏览器回归                        |
-| `requirements/api-baseline/`、`website/docs/`                                                                                                                                                                                       | 增量 API 基线与接入文档                     |
+| 路径                                                                                                                                                                                                                          | 职责                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `packages/rx/src/rxdb.interface.ts`、`packages/rx/src/RxDB.ts`                                                                                                                                                                | 可选实例配置与配置生命周期                  |
+| `packages/rx/src/sync-contract/`（含 `pushable-repository-rules.ts`）、`packages/rx/src/entity/`（含 `metadata-transition.ts`）、`packages/rx/src/repository/`、`packages/rxdb-plugin-sync/`、`packages/rxdb-plugin-history/` | 生效配置解析、校验与全部读写/同步消费者接入 |
+| `packages/rxdb-plugin-working-tree/`、`packages/rxdb-plugin-search/`、`packages/rxdb-plugin-storage/`、`packages/rxdb-devtools/`、`packages/rxdb-adapter-supabase/`                                                           | 其余读取同步配置的消费者改走生效配置        |
+| `packages/rxdb-plugin-tree/`                                                                                                                                                                                                  | AC#11 不支持组合的回归夹具                  |
+| `packages/rxdb-plugin-querycache/`                                                                                                                                                                                            | QueryCache 插件按实例生效配置消费依赖       |
+| `packages/rxdb-angular/`、`packages/rxdb-react/`、`packages/rxdb-vue/`、`packages/rxdb-test/`                                                                                                                                 | 三框架配置类型与共享行为夹具                |
+| `modules/recipes-domain/`、`apps/dev-rxdb-http/`、`apps/dev-rxdb-http-server/`                                                                                                                                                | 单实体类与前后端配置收敛                    |
+| `packages/rxdb-adapter-http/`、`apps/dev-rxdb-http-e2e/`                                                                                                                                                                      | 协议与真实浏览器回归                        |
+| `requirements/api-baseline/`、`website/docs/`                                                                                                                                                                                 | 增量 API 基线与接入文档                     |
 
 ## References
 

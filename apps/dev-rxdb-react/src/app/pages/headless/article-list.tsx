@@ -1,4 +1,4 @@
-import type { OrderBy } from '@aiao/rxdb';
+import type { OrderBy } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import type { EntityListController, EntityListSnapshot } from '@aiao/rxdb-model/headless';
 import { errorMessage, type ArticleRecord } from './article-model';

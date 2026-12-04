@@ -1,4 +1,4 @@
-import { EntityMetadata, EntityMetadataOptions, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rxdb';
+import { EntityMetadata, EntityMetadataOptions, OnDeleteAction, PropertyType, RelationKind } from '@aiao/rx';
 
 /**
  * 根据图实体生成边表实体元数据

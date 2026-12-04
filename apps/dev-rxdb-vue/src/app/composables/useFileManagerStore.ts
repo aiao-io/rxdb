@@ -1,4 +1,4 @@
-import type { RxDB, RxDBEntityId } from '@aiao/rxdb';
+import type { RxDB, RxDBEntityId } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rxdb-i18n-vue';
 import { SortableFileNode } from '@aiao/rxdb-test/entities';
 import { computed, ref, type Ref } from 'vue';

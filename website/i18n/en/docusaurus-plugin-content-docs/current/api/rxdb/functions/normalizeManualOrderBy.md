@@ -4,7 +4,7 @@
 function normalizeManualOrderBy<O>(metadata, options): O;
 ```
 
-Defined in: [packages/rxdb/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sortable/sortable.utils.ts#L77)
+Defined in: [packages/rx/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sortable/sortable.utils.ts#L77)
 
 Adds the default ordering to queries against manually ordered entities.
 

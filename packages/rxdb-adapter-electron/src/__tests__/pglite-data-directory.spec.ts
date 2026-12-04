@@ -10,7 +10,7 @@
  * 这件事在用例之间串味，AC#1 就不再是它自己那条断言了。
  */
 
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import type { DesktopPgliteRequest, DesktopPgliteResponse } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import { Article, Comment, TypeDemo } from '@aiao/rxdb-test/entities';
 import { PGlite } from '@electric-sql/pglite';

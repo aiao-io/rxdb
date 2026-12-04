@@ -1,4 +1,4 @@
-import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rxdb';
+import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rx';
 import { quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';

@@ -25,7 +25,7 @@ Handles in/notIn queries on array fields
 
 The notIn branch must explicitly exclude NULL rows (SQLC-008). Negation operators on scalar columns naturally exclude
 NULL via SQL three-valued logic, and JS incremental matching accordingly classifies notIn into `NULL_EXCLUDED_OPERATORS`, returning false directly
-(see the design contract in `packages/rxdb/src/query/query-matching.utils.ts`). But `json_each()`
+(see the design contract in `packages/rx/src/query/query-matching.utils.ts`). But `json_each()`
 produces no rows for a NULL column, so a bare `NOT EXISTS(...)` is always true — the array column therefore becomes the only exception that keeps NULL rows,
 and the same row concludes differently between the first SQL query and the incremental match after a write, so the reactive query drifts on its own.
 

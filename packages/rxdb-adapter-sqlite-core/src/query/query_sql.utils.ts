@@ -10,7 +10,7 @@ import {
   tryGetEntityMetadata,
   type EntityPropertyMetadata,
   type WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import {
@@ -517,7 +517,7 @@ export const handle_flatmap_contains = (
  * @remarks
  * notIn 分支必须显式排除 NULL 行（SQLC-008）。标量列的取反操作符靠 SQL 三值逻辑天然排除
  * NULL，JS 增量匹配也据此把 notIn 归入 `NULL_EXCLUDED_OPERATORS` 直接返回 false
- * （见 `packages/rxdb/src/query/query-matching.utils.ts` 的设计契约）。但 `json_each()`
+ * （见 `packages/rx/src/query/query-matching.utils.ts` 的设计契约）。但 `json_each()`
  * 对 NULL 列不产生任何行，裸 `NOT EXISTS(...)` 恒为真 —— 数组列因此成为唯一会保留 NULL 行的
  * 例外，同一行在首次 SQL 查询与写入后的增量匹配之间结论相反，响应式查询会自行漂移。
  *

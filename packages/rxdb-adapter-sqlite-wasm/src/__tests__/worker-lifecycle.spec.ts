@@ -11,7 +11,7 @@
  * SWM-002 / SWM-010 的回归断言也保留在本文件，确保生命周期修复落在真实线程上。
  */
 
-import { Entity, ENTITY_LOCAL_CREATE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxdb';
+import { Entity, ENTITY_LOCAL_CREATE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import type { SqliteBlankDatabase, SqliteChangeEvent, SqliteClientLike } from '@aiao/rxdb-adapter-sqlite-core';
 import { releaseComlinkProxy, SQLiteChangeType, wrapWithComlink } from '@aiao/rxdb-adapter-sqlite-core';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';

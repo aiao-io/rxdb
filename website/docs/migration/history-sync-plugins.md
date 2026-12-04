@@ -1,6 +1,6 @@
 # 历史与同步拆包
 
-历史 / 撤销重做 / 分支从 `@aiao/rxdb` 搬进 `@aiao/rxdb-plugin-history`，推拉同步搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：core 不再自动创建 `versionManager`，同步方法也换了挂载点。
+历史 / 撤销重做 / 分支从 `@aiao/rx` 搬进 `@aiao/rxdb-plugin-history`，推拉同步搬进 `@aiao/rxdb-plugin-sync`。**这是破坏性变更**：core 不再自动创建 `versionManager`，同步方法也换了挂载点。
 
 只用本地存储、不碰历史与同步的应用不受影响，升级即可。
 
@@ -22,7 +22,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
+ import { RxDB, SyncType } from '@aiao/rx';
 +import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 +import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 

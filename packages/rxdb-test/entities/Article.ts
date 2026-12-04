@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
  * Article — demo 页面 `/search` 所用实体（与 `@aiao/rxdb-plugin-search`

@@ -6,8 +6,8 @@
  * 分叉点那一段到分叉点为止，往上每一段到下一级分支的分叉点为止，分叉点之后的变更一条都不算。
  */
 
-import type { EntityManager } from '@aiao/rxdb';
-import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rxdb';
+import type { EntityManager } from '@aiao/rx';
+import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
 import {

@@ -9,7 +9,7 @@
  *    网关/浏览器的 URL 长度上限，表现为 `TypeError: Failed to fetch` 或 414。
  */
 
-import type { ReachabilityMonitor } from '@aiao/rxdb';
+import type { ReachabilityMonitor } from '@aiao/rx';
 import { assert_postgrest_ok } from './postgrest-error.js';
 
 /**

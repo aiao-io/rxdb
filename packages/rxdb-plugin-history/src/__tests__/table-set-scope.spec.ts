@@ -7,7 +7,7 @@ import {
   type IRxDBChange,
   type RxDB,
   type SwitchVersionActions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { keep_table_set_actions, table_set_scope } from '../table-set-scope.js';
 

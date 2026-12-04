@@ -11,7 +11,7 @@ import {
   SyncType,
   type TransactionExecutor,
   WorktreeTableSet
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanupExpired } from '../cleanup-expired.js';
 import type { SyncManager } from '../SyncManager.js';

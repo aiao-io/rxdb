@@ -42,7 +42,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramRuntime(wx);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -101,7 +101,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
@@ -134,7 +134,7 @@ When neither can obtain the real global object, the bootstrap fails directly wit
 iOS Douyin has no native `TextEncoder` / `TextDecoder`; the adapter's polyfills are only installed at `prepareMiniProgramHostRuntime`.
 So code bundled into the output **must not construct encoders at module top level**; create them lazily on first use: measured on iOS real devices, a module-top-level `new TextEncoder()`
 makes the page fail to load with `ReferenceError: Can't find variable: TextEncoder`, and after the real-device `require` swallows the error, a secondary
-`... is not a function` shows up. `@aiao/rxdb`, `rxdb-adapter-sqlite-core`, `rxdb-adapter-encrypted`, `rxdb-plugin-storage`,
+`... is not a function` shows up. `@aiao/rx`, `rxdb-adapter-sqlite-core`, `rxdb-adapter-encrypted`, `rxdb-plugin-storage`,
 `rxdb-plugin-working-tree` have all been changed to create on first use, and each package's `module-load-without-encoding.spec.ts` guards every published entry;
 business code bundled into the same output must follow the same rule.
 
@@ -160,7 +160,7 @@ the same wasm as base64 text                            →  wa-sqlite/wa-sqlite
 `"compileOptions": { "transpile": { "script": { "ignore": ["workers/**"] } } }`, otherwise the IDE swaps in a core-js the Worker cannot run. The text copy is for the developer tools simulator: it reads code package files as UTF-8 text, corrupting binaries; the wasm runtime
 first reads `.wasm` and checks it against the pinned-version fingerprint, then falls back to the copy, and throws if neither matches.
 
-The simulator's logic layer has no `BigInt`; it is filled in by `prepareMiniProgramHostRuntime`. So the RxDB stack (`@aiao/rxdb`, the adapter main entry, rxjs)
+The simulator's logic layer has no `BigInt`; it is filled in by `prepareMiniProgramHostRuntime`. So the RxDB stack (`@aiao/rx`, the adapter main entry, rxjs)
 must stay in dynamically `import()`ed chunks that are evaluated only after bootstrap: in an es2018 bundle a module-top-level `BigInt("…")` throws as soon as it evaluates.
 This bites when a bundler splits them into a common chunk that pages statically `require` based on reference counts — Taro's `manualChunks` does exactly that;
 the Taro example uses `config/lazy-chunk-vite-plugin.ts` (ships with the demo, not published with the package) to merge modules reachable only through dynamic `import()` into a separate lazy chunk.
@@ -173,7 +173,7 @@ to re-declare such `var`s at the top of the function when finalizing the bundle 
 
 Boatman has one more deviation: a member assignment `o.x = v` calls the setter and then calls the getter once more, using the getter's return value as the value of the assignment expression.
 Relationship properties on entity classes must be written as `declare parent$: …`, not as `parent$!: …` fields: after being lowered to `this.parent$ = void 0`, construction passes through
-the relationship accessor on the prototype, and Boatman then reads the getter while the entity status is not attached yet, throwing `Target has no entity status`. The system entities of `@aiao/rxdb`
+the relationship accessor on the prototype, and Boatman then reads the getter while the entity status is not attached yet, throwing `Target has no entity status`. The system entities of `@aiao/rx`
 have already been rewritten this way.
 
 ```typescript
@@ -187,7 +187,7 @@ async function createDatabase() {
   await runtime.prepareMiniProgramHostRuntime(host);
 
   const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rxdb'),
+    import('@aiao/rx'),
     import('@aiao/rxdb-adapter-miniprogram')
   ]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();

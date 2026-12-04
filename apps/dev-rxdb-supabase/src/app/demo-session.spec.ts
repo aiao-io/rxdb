@@ -1,4 +1,4 @@
-import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rxdb';
+import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoSession } from './demo-session';

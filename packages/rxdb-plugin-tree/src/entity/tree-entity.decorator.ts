@@ -14,7 +14,7 @@
  * 也就是说，业务方"用 `@Entity` 还是 `@TreeEntity`"决定了仓库能力，不要混淆。
  */
 
-import { Entity, EntityMetadataOptions } from '@aiao/rxdb';
+import { Entity, EntityMetadataOptions } from '@aiao/rx';
 
 /**
  * 树形实体装饰器

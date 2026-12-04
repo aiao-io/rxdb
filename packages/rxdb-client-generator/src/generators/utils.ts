@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/generators/utils
  */
 
-import { EntityMetadata, PropertyType } from '@aiao/rxdb';
+import { EntityMetadata, PropertyType } from '@aiao/rx';
 
 export type IdType = 'UUID' | 'string' | 'number' | 'bigint';
 

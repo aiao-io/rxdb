@@ -6,7 +6,7 @@
  * 核心只负责把仓储声明的 `unsupportedPermissionRules` 翻成违规（核心自测用的是替身仓储），
  * 「图插件**确实**声明了这条限制」只有这里拿得到 `@GraphEntity` 与真实的 `rxDBPluginGraph`。
  */
-import { PropertyType, RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rxdb';
+import { PropertyType, RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';

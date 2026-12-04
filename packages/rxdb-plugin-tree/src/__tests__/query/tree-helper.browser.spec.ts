@@ -1,4 +1,4 @@
-import { UpdateDataCache, type RxDBEntityLocalUpdatedEventData } from '@aiao/rxdb';
+import { UpdateDataCache, type RxDBEntityLocalUpdatedEventData } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { resolveAncestorForCount, TreeHelper } from '../../query/tree-helper.js';
 

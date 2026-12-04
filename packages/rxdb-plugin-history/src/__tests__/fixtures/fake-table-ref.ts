@@ -14,8 +14,8 @@
  * 理由见该包 README 的「什么不搬进来」。
  */
 
-import type { EntityType } from '@aiao/rxdb';
-import { getEntityMetadata, quoteSqlIdentifier } from '@aiao/rxdb';
+import type { EntityType } from '@aiao/rx';
+import { getEntityMetadata, quoteSqlIdentifier } from '@aiao/rx';
 
 /** 把实体的逻辑表名加引号返回，见本文件 `@fileoverview`。 */
 export const fakeTableRef = (EntityType: EntityType): string =>

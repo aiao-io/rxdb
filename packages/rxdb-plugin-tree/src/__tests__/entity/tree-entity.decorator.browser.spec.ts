@@ -1,4 +1,4 @@
-import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid, type IRxDBAdapter } from '@aiao/rxdb';
+import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid, type IRxDBAdapter } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';

@@ -5,7 +5,7 @@
  * 恢复跑在真实的 module Worker 里，走到指定位置后由主线程 `terminate()`——与标签页被关、进程被杀
  * 一样，恢复自己的 catch / finally 一行都不会执行。
  */
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { pgliteStorageLockName, writeRestoreMarker } from '../../backup/pglite-restore-lock.js';
 import { cleanupIncompletePGliteRestore, restorePGliteDatabase } from '../../backup/restore-pglite-database.js';

@@ -1,7 +1,7 @@
 /**
  * Comment 测试 fixture：用于跨 collection 聚合搜索的第二种实体。
  */
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Comment',

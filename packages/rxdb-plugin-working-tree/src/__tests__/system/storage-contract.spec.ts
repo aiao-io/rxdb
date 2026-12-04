@@ -17,7 +17,7 @@
  * 里，也不能出现在 `foreignKeys` 里（data-model.md §2.7：「无外键约束且只用于诊断」）。
  */
 
-import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { WorkingTreeEntry } from '../../working-tree/working-tree-entry.entity.js';

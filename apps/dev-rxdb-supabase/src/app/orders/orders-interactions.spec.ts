@@ -1,4 +1,4 @@
-import { junctionEntityId, type SyncRejection } from '@aiao/rxdb';
+import { junctionEntityId, type SyncRejection } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   attachmentId,

@@ -1,4 +1,4 @@
-import { type EntityType, RxDB } from '@aiao/rxdb';
+import { type EntityType, RxDB } from '@aiao/rx';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rxdb-test';
 import { Article, Comment } from '@aiao/rxdb-test/entities';
 import { inject, Injectable, signal } from '@angular/core';

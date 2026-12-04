@@ -1,5 +1,5 @@
-import type { EntityMetadata, EntityRelationMetadata, KeyValuePropertyMetadata } from '@aiao/rxdb';
-import { PropertyType, RelationKind } from '@aiao/rxdb';
+import type { EntityMetadata, EntityRelationMetadata, KeyValuePropertyMetadata } from '@aiao/rx';
+import { PropertyType, RelationKind } from '@aiao/rx';
 import type { FieldMetadata, PropertyType as QBPropertyType } from '../models/query-builder-state.js';
 
 /**

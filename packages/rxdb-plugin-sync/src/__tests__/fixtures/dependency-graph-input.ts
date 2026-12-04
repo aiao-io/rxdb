@@ -5,7 +5,7 @@
  * （实体级复合外键）。既有用例按「自身 `relations` 数组」手写夹具，这里一次性转成真实元数据的形状，
  * 用例照旧只写关心的字段。
  */
-import type { RelationKind } from '@aiao/rxdb';
+import type { RelationKind } from '@aiao/rx';
 import type { buildDependencyGraph } from '../../dependency-graph.js';
 
 /** 手写夹具里的一条关系，`name` 缺省时按位置补一个 */

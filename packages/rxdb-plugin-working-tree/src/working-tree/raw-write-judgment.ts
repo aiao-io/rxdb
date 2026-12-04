@@ -9,7 +9,7 @@
  * **`rawQuery?()` 是可选方法**（`rxdb-adapter.ts`）。判定因此是**导出的纯函数**而不是基类钩子：
  * 没实现 `rawQuery` 的适配器不因此获得豁免，它的 `upsertMany` / `deleteByIds` 走另一条挂载。
  *
- * **核心那一侧只有分派，判定整段在这里。** `@aiao/rxdb` 的 `gateRawWrite(sql, ctx, execute)`
+ * **核心那一侧只有分派，判定整段在这里。** `@aiao/rx` 的 `gateRawWrite(sql, ctx, execute)`
  * 在能力位为假时直接放行，为真时转交给装在适配器上的捕获运行时——也就是
  * {@link applyRawWriteJudgment}。核心因此不认识域、不认识表名在六种后端上的
  * 物理形态，这两样随捕获规则变的东西整套随本包走。

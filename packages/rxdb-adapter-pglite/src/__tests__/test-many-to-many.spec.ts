@@ -13,7 +13,7 @@ import {
   RelationKind,
   RxDB,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { Category, ENTITIES, Order, OrderItem, User } from '@aiao/rxdb-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

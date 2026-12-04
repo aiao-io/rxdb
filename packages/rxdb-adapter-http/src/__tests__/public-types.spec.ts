@@ -13,10 +13,10 @@ import { describe, expect, it } from 'vitest';
  * `TS2304: Cannot find name` 失败——一个我们自己永远看不见的红。
  *
  * 所以这里把 `lib` 收窄到 `es2025`、`types` 清空，专挑 **TS2304** 一种诊断。
- * 模块解析失败（TS2307，`@aiao/rxdb` 被 `noResolve` 挡在 program 之外）预期之内，
+ * 模块解析失败（TS2307，`@aiao/rx` 被 `noResolve` 挡在 program 之外）预期之内，
  * 不参与断言：它只让跨包类型退化成 `any`，不影响本文件自己的全局名是否可寻。
  *
- * `noResolve` 是**必需**的，不是优化：没有它，`@aiao/rxdb` 会被解析进来，整个 core 包
+ * `noResolve` 是**必需**的，不是优化：没有它，`@aiao/rx` 会被解析进来，整个 core 包
  * （722 个文件）跟着进 program 一起做全量类型检查——本地 2.2s、CI 带覆盖率并发时 >10s，
  * 直接撞穿 `testTimeout`。而这些文件的诊断本来就被下面的 `diagnostic.file` 过滤器全丢掉，
  * 一分钱没换来。挡住之后 program 只剩 lib + 本文件，约 0.1s。

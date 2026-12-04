@@ -10,7 +10,7 @@
  * - 令牌不属于已登录用户时是 `anon`，与 `RxDBOptions.identity.subject` 的未登录口径一致。
  */
 
-import { RXDB_ANONYMOUS_SUBJECT, type RxDB } from '@aiao/rxdb';
+import { RXDB_ANONYMOUS_SUBJECT, type RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

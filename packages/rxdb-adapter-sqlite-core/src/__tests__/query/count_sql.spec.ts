@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type CountOptions, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, type CountOptions, type EntityType } from '@aiao/rx';
 import {
   Attribute,
   AttributeValue,

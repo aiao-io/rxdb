@@ -1,6 +1,6 @@
 # RxDBSyncStaticTypes
 
-Defined in: [packages/rxdb/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L469)
+Defined in: [packages/rx/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L469)
 
 Static types
 
@@ -12,7 +12,7 @@ Static types
 countOptions: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L501)
+Defined in: [packages/rx/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L501)
 
 Query options
 
@@ -24,7 +24,7 @@ Query options
 findAllOptions: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L493)
+Defined in: [packages/rx/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L493)
 
 Query options
 
@@ -36,7 +36,7 @@ Query options
 findByCursorOptions: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L497)
+Defined in: [packages/rx/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L497)
 
 Query options
 
@@ -48,7 +48,7 @@ Query options
 findOneOptions: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L489)
+Defined in: [packages/rx/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L489)
 
 Query options
 
@@ -60,7 +60,7 @@ Query options
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L481)
+Defined in: [packages/rx/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L481)
 
 Query options
 
@@ -72,7 +72,7 @@ Query options
 findOptions: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L485)
+Defined in: [packages/rx/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L485)
 
 Query options
 
@@ -84,7 +84,7 @@ Query options
 getOptions: string;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L477)
+Defined in: [packages/rx/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L477)
 
 Query options
 
@@ -96,6 +96,6 @@ Query options
 idType: string;
 ```
 
-Defined in: [packages/rxdb/src/system/types.ts:473](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/types.ts#L473)
+Defined in: [packages/rx/src/system/types.ts:473](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/types.ts#L473)
 
 id type

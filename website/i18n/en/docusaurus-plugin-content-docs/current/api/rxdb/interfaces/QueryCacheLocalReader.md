@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheLocalReader⟨T⟩'
 
 # QueryCacheLocalReader`<T>`
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L88)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L88)
 
 The local exit on the read side of QueryCache (US-020 D8).
 
@@ -33,7 +33,7 @@ hardest class of failure to diagnose.
 find(options): Promise<T[]>;
 ```
 
-Defined in: [packages/rxdb/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/repository/query-cache.interface.ts#L95)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/repository/query-cache.interface.ts#L95)
 
 Reads local rows by query conditions.
 

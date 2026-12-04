@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { buildFormFields } from '../entity-form/form-fields.js';

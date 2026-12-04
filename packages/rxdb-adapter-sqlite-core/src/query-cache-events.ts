@@ -8,7 +8,7 @@ import {
   RxDBEntityLocalCreatedEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 
 type EntityMetadata = ReturnType<typeof getEntityMetadata>;
 type EntityPatch<T extends EntityType> = Readonly<Partial<InstanceType<T>>>;

@@ -2,7 +2,7 @@
  * Entity Form 类型定义
  * @module entity-form/interfaces
  */
-import type { FieldFormat, FieldOptions } from '@aiao/rxdb';
+import type { FieldFormat, FieldOptions } from '@aiao/rx';
 import type { EntityFieldType, KeyValueSchemaEntry } from '../entity-field.utils.js';
 
 /**

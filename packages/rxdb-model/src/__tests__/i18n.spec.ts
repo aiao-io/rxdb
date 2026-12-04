@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { Entity, EntityBase, getEntityMetadata } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata } from '@aiao/rx';
 import { I18n } from '@aiao/rxdb-i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildDetailTabs } from '../entity-detail/detail-tabs.js';

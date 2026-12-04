@@ -60,7 +60,7 @@ vi.mock('../PGliteClient.js', async importOriginal => ({
   PGliteChangeType: { INSERT: 'INSERT', UPDATE: 'UPDATE', DELETE: 'DELETE' }
 }));
 
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 describe('RxDBAdapterPGlite sequence residual', () => {

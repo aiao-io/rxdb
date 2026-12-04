@@ -8,7 +8,7 @@
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "supabase",
     "realtime",
     "sync",
@@ -51,7 +51,7 @@
     ]
   },
   "peerDependencies": {
-    "@aiao/rxdb": "workspace:^",
+    "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-tree": "workspace:^",
     "@supabase/supabase-js": "^2.119.2",
     "rxjs": "^7.8.2"

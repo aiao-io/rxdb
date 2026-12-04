@@ -1,6 +1,6 @@
 # PullRepositoryResult
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L485)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:485](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L485)
 
 Pull repository result.
 
@@ -16,7 +16,7 @@ Pull repository result.
 applied: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L519)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L519)
 
 The number of changes successfully applied locally (after compaction).
 
@@ -28,7 +28,7 @@ The number of changes successfully applied locally (after compaction).
 compacted: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:514](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L514)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:514](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L514)
 
 The number of changes compacted/discarded.
 
@@ -40,7 +40,7 @@ The number of changes compacted/discarded.
 conflictsDeferred: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L534)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:534](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L534)
 
 The number of conflicts deferred for manual handling.
 
@@ -52,7 +52,7 @@ The number of conflicts deferred for manual handling.
 conflictsResolved: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L529)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:529](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L529)
 
 The number of automatically resolved conflicts.
 
@@ -64,7 +64,7 @@ The number of automatically resolved conflicts.
 error?: Error;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L499)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L499)
 
 The error when the repository sync failed.
 
@@ -76,7 +76,7 @@ The error when the repository sync failed.
 failures: SyncFailure[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L549)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:549](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L549)
 
 All repositories whose sync failed in this call (including the target repository itself), in execution order.
 
@@ -94,7 +94,7 @@ fallback, but "the field is missing" and "nothing failed" are two different thin
 hasMore: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L524)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:524](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L524)
 
 Whether there are more changes to pull.
 
@@ -106,7 +106,7 @@ Whether there are more changes to pull.
 historyInvalidated: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
 Whether remote changes rewrote local entity data.
 
@@ -124,7 +124,7 @@ When true, the undo/redo history boundary is no longer valid and the undo histor
 persistedProgress: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
 Whether any write has been persisted (watermark advance / `remoteId` backfill / change application —
 any one of them).
@@ -143,7 +143,7 @@ When true, part of this sync's results will **not** be rolled back, and a retry 
 pulled: number;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L509)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L509)
 
 The number of changes pulled from the remote (before compaction).
 
@@ -155,7 +155,7 @@ The number of changes pulled from the remote (before compaction).
 relatedResults?: PullRepositoryResult[];
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:539](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L539)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:539](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L539)
 
 Results of the related repositories (when includeRelated=true).
 
@@ -167,7 +167,7 @@ Results of the related repositories (when includeRelated=true).
 repository: RepositoryIdentifier;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L489)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:489](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L489)
 
 Repository identifier.
 
@@ -179,7 +179,7 @@ Repository identifier.
 skipped?: string;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L504)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L504)
 
 The reason the repository was skipped.
 
@@ -191,6 +191,6 @@ The reason the repository was skipped.
 success?: boolean;
 ```
 
-Defined in: [packages/rxdb/src/sync-contract/VersionManager.interface.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/sync-contract/VersionManager.interface.ts#L494)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:494](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/sync-contract/VersionManager.interface.ts#L494)
 
 Whether the repository sync succeeded.

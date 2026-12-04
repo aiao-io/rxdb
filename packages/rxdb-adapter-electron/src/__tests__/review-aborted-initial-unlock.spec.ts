@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import type { RxDB } from '@aiao/rx';
 import type { Keyring } from '@aiao/rxdb-adapter-encrypted';
 import { EncryptedUser, type EncryptedTestAdapter } from '@aiao/rxdb-test/encrypted';
 import { afterAll, describe, expect, it } from 'vitest';

@@ -3,7 +3,7 @@
  * 生成图数据库查询的 SQL 语句（递归 CTE）
  */
 
-import { EntityMetadata, RuleGroup } from '@aiao/rxdb';
+import { EntityMetadata, RuleGroup } from '@aiao/rx';
 import { GenerateSqlResult, ROWID, type RxDBAdapterSqliteBase, buildRuleGroup } from '@aiao/rxdb-adapter-sqlite-core';
 
 import { GRAPH_DEFAULT_RESULT_LIMIT, GRAPH_MAX_PATH_EXPANSIONS } from '../constants.js';

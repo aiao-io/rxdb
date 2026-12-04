@@ -1,4 +1,4 @@
-import { repositoryKey, RxDBError, type RepositoryIdentifier, type RxDBEntityId } from '@aiao/rxdb';
+import { repositoryKey, RxDBError, type RepositoryIdentifier, type RxDBEntityId } from '@aiao/rx';
 
 /**
  * 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）

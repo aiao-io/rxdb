@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rxdb';
+import { type RxDB } from '@aiao/rx';
 import { defineComponent, h, type Component } from 'vue';
 import { provideRxDB, type RxDBInput } from '../rxdb-vue';
 

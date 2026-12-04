@@ -1,4 +1,4 @@
-import type { UUID } from '@aiao/rxdb';
+import type { UUID } from '@aiao/rx';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 
 import { boardT } from '../board-i18n.js';

@@ -29,7 +29,7 @@ import {
   RXDB_CAPABILITY_WATERMARK_PREFIX,
   SyncType,
   UnclaimedRxDBCapabilityError
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import packageJson from '../../package.json' with { type: 'json' };
 import { PACKAGE_SPECIFIER, WORKING_TREE_CAPABILITY } from '../capability-identity.js';

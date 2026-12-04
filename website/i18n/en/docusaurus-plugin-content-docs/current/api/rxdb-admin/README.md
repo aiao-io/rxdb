@@ -3,10 +3,10 @@
 Headless core of the admin shell: a **preferences hub** (declarative schema), themes, layout derivation, tabs, shortcuts, the command palette, extension preference items, screen lock, watermark, and timezones. Independent of routing libraries and UI frameworks, the three bindings `@aiao/rxdb-admin-react` / `-vue` / `-angular` only handle rendering.
 
 ```bash
-npm install @aiao/rxdb @aiao/rxdb-admin
+npm install @aiao/rx @aiao/rxdb-admin
 ```
 
-The shell message catalogs depend on `@aiao/rxdb-i18n` (installed with this package), which has `@aiao/rxdb` as a peer, so install `@aiao/rxdb` as well.
+The shell message catalogs depend on `@aiao/rxdb-i18n` (installed with this package), which has `@aiao/rx` as a peer, so install `@aiao/rx` as well.
 
 ```ts
 import { createAdminShell, pickThemes } from '@aiao/rxdb-admin';

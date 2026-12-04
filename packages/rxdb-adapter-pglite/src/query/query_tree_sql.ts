@@ -1,4 +1,4 @@
-import { assertOptionalNonNegativeSafeInteger, EntityMetadata, EntityRelationManyToOneMetadata } from '@aiao/rxdb';
+import { assertOptionalNonNegativeSafeInteger, EntityMetadata, EntityRelationManyToOneMetadata } from '@aiao/rx';
 import type { FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import type { SetOptional } from 'type-fest';
 import { quoteIdentifier } from '../pglite.utils.js';

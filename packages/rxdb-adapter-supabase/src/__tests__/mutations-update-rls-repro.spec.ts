@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type UUID } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType, type UUID } from '@aiao/rx';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

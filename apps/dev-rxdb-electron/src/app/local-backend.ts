@@ -1,4 +1,4 @@
-import { RxDBError, type RxDB, type RxDBAdapterName } from '@aiao/rxdb';
+import { RxDBError, type RxDB, type RxDBAdapterName } from '@aiao/rx';
 
 /**
  * 一个候选本地后端：注册名、逻辑库名、运行时探针与建库工厂。
@@ -102,7 +102,7 @@ const assertUsableTable = (candidates: readonly LocalBackendCandidate<unknown>[]
  * **顺序即优先级**，因为「可用」经常不止一个：Electron 窗口里 OPFS 一样能用，
  * 桌面候选必须排在 wa-sqlite 前面才选得中。
  *
- * **这段判定刻意留在应用里，没有进 `@aiao/rxdb`。** 它只有二十来行，且全部输入
+ * **这段判定刻意留在应用里，没有进 `@aiao/rx`。** 它只有二十来行，且全部输入
  * （候选表、探针）本来就来自应用；上移到框架层换不到任何复用，只会多一个必须
  * 长期兼容的公开 API。装了包的用户照抄这个文件比调一个框架 API 更直接。
  *

@@ -22,7 +22,7 @@ import {
   type Plugin,
   type RxDB,
   type RxDBSystemContribution
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { filter } from 'rxjs';
 import { PACKAGE_SPECIFIER, WORKING_TREE_CAPABILITY } from './capability-identity.js';
@@ -368,7 +368,7 @@ export class RxDBPluginWorkingTree extends RxDBPluginBase implements IRxDBPlugin
 export const rxDBPluginWorkingTree: Plugin<RxDBPluginWorkingTreeOptions> = (db, options) =>
   new RxDBPluginWorkingTree(db, options);
 
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDB {
     /**
      * 工作树与提交历史的入口；装了本插件即**恒存在**。

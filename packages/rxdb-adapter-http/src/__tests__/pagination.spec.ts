@@ -1,4 +1,4 @@
-import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rxdb';
+import type { QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpHandlerContractError, HttpPaginationError } from '../errors.js';
 import type { FetchMetadataContext, FetchMetadataHandler, FetchMetadataResult } from '../http.interface.js';

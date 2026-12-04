@@ -1,4 +1,4 @@
-import type { EntityType, RemoteChange, RuleGroup, SwitchVersionActions } from '@aiao/rxdb';
+import type { EntityType, RemoteChange, RuleGroup, SwitchVersionActions } from '@aiao/rx';
 import {
   createEntitySyncResolver,
   Entity,
@@ -17,7 +17,7 @@ import {
   WorktreeTableSet,
   type RxDBEvent,
   type SyncOptions
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { pullRepository, type PullRepositoryOptions, type PullRepositoryResult } from '../../pull-repository.js';

@@ -85,14 +85,14 @@ RxDB 的同步冲突方向已经确定：依托现有的分支与工作树，冲
 | 设计记录      | `context/` 意图层：子系统各有 intuition / requirements / spec，`.decisions/` 记录被否决方案，`.delta/` 记录规格与实现的已知差距，`ontology.md` 统一术语                                | `requirements/` 管故事、状态与能力矩阵，评审问题入 `reviews/`；架构取舍散在 TSDoc 与迁移文档                                                              | LiveStore 的取舍与差距更容易追溯                                |
 
 RxDB 侧的复验入口：
-[`LWWConflictResolver`](../packages/rxdb/src/sync-contract/LWWConflictResolver.ts)、
-[`ConflictResolution`](../packages/rxdb/src/sync-contract/conflict.ts)、
-[`SyncState`](../packages/rxdb/src/sync-state.ts)、
+[`LWWConflictResolver`](../packages/rx/src/sync-contract/LWWConflictResolver.ts)、
+[`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts)、
+[`SyncState`](../packages/rx/src/sync-state.ts)、
 [`RepositorySyncStatus`](../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts)、
-[`RxDBTabsGateway`](../packages/rxdb/src/gateway/RxDBTabsGateway.ts)、
+[`RxDBTabsGateway`](../packages/rx/src/gateway/RxDBTabsGateway.ts)、
 [`LeaderElection`](../packages/utils/src/@browser/leader-election.ts)、
 [`RxDBResource`](../packages/rxdb-react/src/hooks.ts)、
-[`MigrationType`](../packages/rxdb/src/rxdb.interface.ts)、
+[`MigrationType`](../packages/rx/src/rxdb.interface.ts)、
 [`createConnectorNegotiation`](../packages/rxdb-devtools/src/v2/negotiation-connector.ts)、
 [`DEVTOOLS_CAPABILITIES`](../packages/rxdb-devtools/src/v2/capability.ts)、
 [`runQueryCacheRowContractSuite`](../packages/rxdb-test/src/query-cache-contract/row-contract.suite.ts)、
@@ -176,7 +176,7 @@ RFC 只是提案通道，接受后并入对应节点；文档站从这棵树派�
 const now = new Date().toISOString();
 ```
 
-服务端 [`rxdb_insert_changes`](../docker/sql/04-rxdb-utils-functions.sql) 原样落库、拉取时原样读回，[`LWWConflictResolver`](../packages/rxdb/src/sync-contract/LWWConflictResolver.ts)
+服务端 [`rxdb_insert_changes`](../docker/sql/04-rxdb-utils-functions.sql) 原样落库、拉取时原样读回，[`LWWConflictResolver`](../packages/rx/src/sync-contract/LWWConflictResolver.ts)
 于是在比较「本机的写入时刻」与「另一台设备的推送时刻」：两个时钟、两种语义。
 
 **推断**（未跑用例）：离线较久的设备推送时，可能凭推送时间覆盖别人更晚的编辑；
@@ -246,9 +246,9 @@ RxDB 已经有分支、工作树、提交图和可写检出位，冲突处理按
 | git                                                          | RxDB 对应                                                                        | 现状                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 远端跟踪分支（`origin/main`）                                | 远端变更流作为一条只读分支                                                       | 缺。拉取直接写进当前工作树，记为 `origin = 'remote_sync'` 的未提交变化，随下一次 `commit()` 一起提交（见[工作树插件说明](../website/docs/plugins/rxdb-plugin-working-tree/README.md)）                                                                     |
-| `git fetch` 总能完成                                         | 拉取游标照常推进，远端变更先落到远端分支                                         | 缺。`MERGE` / `DEFER` 让整轮拉取回滚、游标不推进，[`ConflictResolution`](../packages/rxdb/src/sync-contract/conflict.ts) 注释写明原因是「引擎没有逐实体的挂起冲突存储来接住它」                                                                            |
+| `git fetch` 总能完成                                         | 拉取游标照常推进，远端变更先落到远端分支                                         | 缺。`MERGE` / `DEFER` 让整轮拉取回滚、游标不推进，[`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts) 注释写明原因是「引擎没有逐实体的挂起冲突存储来接住它」                                                                              |
 | `git merge` 以 merge-base 为基线，自动合并不重叠的改动       | 以共同基线做字段级三方合并：两端改不同字段自动合并                               | 部分。分支合并预览已按分叉点标出四类冲突（[`MergePreviewConflict`](../packages/rxdb-plugin-history/src/branch-compare.ts) 的 `overwrite` / `delete_edited` / `update_deleted` / `revive_deleted`）；同步按实体判冲突，`Conflict.base` 已声明但同步拉取不填 |
-| 冲突时进入合并状态，index 保存 base / ours / theirs 三个版本 | 工作树把冲突实体标为未合并，保留基线、本地与远端三份值，用户逐项取一侧或手工编辑 | 缺。`mergeBranch` 是单向覆盖，没有未合并状态；[`ConflictPendingEvent`](../packages/rxdb/src/rxdb-events.ts) 可作为进入合并状态的通知入口                                                                                                                   |
+| 冲突时进入合并状态，index 保存 base / ours / theirs 三个版本 | 工作树把冲突实体标为未合并，保留基线、本地与远端三份值，用户逐项取一侧或手工编辑 | 缺。`mergeBranch` 是单向覆盖，没有未合并状态；[`ConflictPendingEvent`](../packages/rx/src/rxdb-events.ts) 可作为进入合并状态的通知入口                                                                                                                     |
 | 有未合并路径时不能提交，可 `git merge --abort`               | 有未合并实体时 `commit()` 拒绝，未合并实体不推送，可放弃本次合并                 | 缺                                                                                                                                                                                                                                                         |
 | 合并提交有两个父提交                                         | 合并提交，两个父分别指向本地与远端                                               | 预留。[`Commit.parentIds`](../packages/rxdb-plugin-working-tree/src/commit/commit.entity.ts) 的注释写明「merge 可多父」，但 `CommitKind` 只有 `normal` / `baseline` / `branch_baseline`                                                                    |
 | 落后于远端时推送被拒，先拉取合并再推                         | 推送前必须先合入远端；与 LiveStore「先 pull 后 push」的规则一致                  | 需核实：现有推送遇到远端领先时的行为                                                                                                                                                                                                                       |
@@ -293,7 +293,7 @@ LiveStore 的做法相当于每次都自动 rebase、从不停下来。它的 [c
 
 ### P2：先加领域意图，再评估事件原生模式（价值待证）
 
-第一步只给事务附加可选的领域意图：版本化事件名与参数（如 `v1.TaskMovedToColumn`），与 [`RxDBChange`](../packages/rxdb/src/system/change.ts) 的 `transactionId` 关联。
+第一步只给事务附加可选的领域意图：版本化事件名与参数（如 `v1.TaskMovedToColumn`），与 [`RxDBChange`](../packages/rx/src/system/change.ts) 的 `transactionId` 关联。
 它让「把任务移到下一列」与「更新 `columnId`」在日志里可以区分，可用于审计、活动流和 AI agent 的工具调用记录，事实源不变。
 
 出现具名的审计、可重放或协作场景后，再评估候选包 `@aiao/rxdb-plugin-eventlog`，暂不替换实体模型。最小 API 可以围绕以下概念设计：

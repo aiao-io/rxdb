@@ -6,7 +6,7 @@
 function __decorateClass<TTarget>(decorators, target, key?, kind?): TTarget;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L157)
+Defined in: [packages/rx/src/rxdb-utils.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L157)
 
 Applies decorators in order (from last to first) per decorator semantics, returning the final result.
 
@@ -48,7 +48,7 @@ Todo = __decorateClass([Entity({ name: 'Todo', properties: [] })], Todo);
 function __decorateClass(decorators, target, key, kind): PropertyDescriptor | undefined;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L172)
+Defined in: [packages/rx/src/rxdb-utils.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L172)
 
 The member decorator branch: the initial value is the own property descriptor of `key` on `target`.
 
@@ -73,7 +73,7 @@ The decorated property descriptor; `undefined` when `target` has no such member 
 function __decorateClass(decorators, target, key, kind): unknown;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-utils.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-utils.ts#L187)
+Defined in: [packages/rx/src/rxdb-utils.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-utils.ts#L187)
 
 The field decorator branch (`kind` greater than 1): there is no initial value.
 

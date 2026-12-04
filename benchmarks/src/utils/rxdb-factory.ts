@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite, type PGliteClientOptions } from '@aiao/rxdb-adapter-pglite';
 import {
   RxDBAdapterSqlite as RxDBAdapterSqliteOfficial,

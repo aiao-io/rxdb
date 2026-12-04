@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot } from '@aiao/rxdb';
+import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
 import type { CatalogItem } from '@aiao/rxdb-test/entities';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';

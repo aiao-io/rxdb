@@ -6,7 +6,7 @@ module.exports = {
   // ============================================
   entryPoints: [
     // 核心
-    '../packages/rxdb',
+    '../packages/rx',
     // 适配器
     '../packages/rxdb-adapter-wa-sqlite',
     '../packages/rxdb-adapter-pglite',

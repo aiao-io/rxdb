@@ -13,7 +13,7 @@
  * 系统 CRUD 触发器与 FTS 触发器都不在范围——否则每张既有表首次 `init()` 就被报「多余」（AC#16）。
  */
 
-import type { EntityType, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityType, WorktreeTableSet } from '@aiao/rx';
 import {
   assertNoEntityConstraintDrift,
   CHECK_NAME_PREFIX,
@@ -24,7 +24,7 @@ import {
   expectedExclusionConstraintNames,
   getEntityMetadata,
   UNIQUE_INDEX_NAME_PREFIX
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteResult } from '../sqlite-core.interface.js';
 import { get_storage_object_name, get_table_name_by_metadata } from '../table-name-resolver.js';

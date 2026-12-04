@@ -45,7 +45,7 @@ flowchart LR
 ## 状态判断
 
 ```ts
-import { getEntityStatus } from '@aiao/rxdb';
+import { getEntityStatus } from '@aiao/rx';
 
 const status = getEntityStatus(todo);
 

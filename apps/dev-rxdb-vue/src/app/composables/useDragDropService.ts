@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type ReorderTarget } from '@aiao/rxdb';
+import { reorderTargetForDrop, type ReorderTarget } from '@aiao/rx';
 import type { DropMode } from './drag-drop-types';
 
 /**

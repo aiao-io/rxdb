@@ -4,7 +4,7 @@ import {
   ENTITY_LOCAL_UPDATE_EVENT,
   type RxDB,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import {
   createSearchHandle,
   type SearchExecutionError,

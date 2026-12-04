@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { runTypeScriptCompiler } from '../../testing/typescript-compiler.js';
 
 /**
- * 临时工程必须落在本包内部：`@aiao/rxdb` 靠 `node_modules` 逐级上溯解析，
+ * 临时工程必须落在本包内部：`@aiao/rx` 靠 `node_modules` 逐级上溯解析，
  * 只有在包内才能命中工作区软链并拿到**真实**的 `dist/index.d.ts`。
  * `compileGeneratedConsumer` 那套桩件是通用占位类型，验不了运行时元数据的可赋值性。
  */
@@ -54,7 +54,7 @@ export interface GeneratedRuntimeSource {
  * 把生成的运行时产物按 `.ts` 重新落盘，用指定框架档位的编译选项跑真实 `tsc`。
  *
  * @remarks
- * 生成的 `.js` 本身就是合法 TypeScript，改后缀即可让编译器按 `@aiao/rxdb` 的真实声明
+ * 生成的 `.js` 本身就是合法 TypeScript，改后缀即可让编译器按 `@aiao/rx` 的真实声明
  * 检查 `Entity({...})` 里的元数据字面量——`format` 判别对象塌缩成字符串会在这里编译失败。
  * 相对导入保留 `.js` 后缀，`nodenext` 与 `bundler` 都能解析到同名 `.ts`。
  *

@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES, type EntityType, type RxDB } from '@aiao/rxdb';
+import { ENTITY_STATIC_TYPES, type EntityType, type RxDB } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rxdb-test';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable, Subject, map, of, throwError, type Observer, type Subscription } from 'rxjs';
@@ -619,7 +619,7 @@ describe('useInfiniteScroll', () => {
   // RRE-006（三框架同款）：`hasMore` 用 `result.length >= (limit ?? 100)`，
   // 显式 0 让任何结果都满足 `>= 0`，于是永久宣称有下一页 —— 自动触底的消费者会无界重复请求。
   // 核心已冻结契约：`limit: 0` 是合法值、语义是「返回空集」
-  // （`packages/rxdb/src/repository/Repository.ts:173,230`）。
+  // （`packages/rx/src/repository/Repository.ts:173,230`）。
   it('treats an explicit zero limit as no further pages', () => {
     const database = createDatabase();
     database.findByCursor.mockReturnValue(of([]));
@@ -660,7 +660,7 @@ describe('useInfiniteScroll', () => {
   // 必然命中它的宿主对象拒绝分支，带初始游标挂载会在 **setup 阶段**抛 TypeError，
   // `findByCursor` 一次也发不出去。现在游标先按 `orderBy` 字段投影成确定快照。
   describe('初始游标实体（RVU-001）', () => {
-    /** 复刻 `packages/rxdb/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
+    /** 复刻 `packages/rx/src/entity/proxy.ts` 的包装：只有 set 陷阱，getPrototypeOf 透传。 */
     const asProxied = (entity: ScrollEntity): ScrollEntity =>
       new Proxy(entity, { set: (target, key, value) => Reflect.set(target, key, value) });
 

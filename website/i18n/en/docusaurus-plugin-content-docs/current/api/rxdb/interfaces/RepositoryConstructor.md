@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryConstructor⟨RT⟩'
 
 # RepositoryConstructor`<RT>`
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L119)
+Defined in: [packages/rx/src/rxdb-adapter.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L119)
 
 The facade repository's constructor type (registered via `RxDB.repository()`).
 
@@ -34,7 +34,7 @@ adapter instance. The two axes register separately — do not mix them.
 new RepositoryConstructor(...args): RT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L120)
+Defined in: [packages/rx/src/rxdb-adapter.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L120)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/rxdb/src/rxdb-adapter.ts:120](https://github.com/aiao-io/r
 new RepositoryConstructor(rxdb, EntityType): RT;
 ```
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L121)
+Defined in: [packages/rx/src/rxdb-adapter.ts:121](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L121)
 
 #### Parameters
 

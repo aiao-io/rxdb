@@ -11,8 +11,8 @@
  * 拒绝原因也同名，调用方对两条入口写同一套分支。
  */
 
-import type { RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rxdb';
-import { decodeRxDBChangeEntityId } from '@aiao/rxdb';
+import type { RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rx';
+import { decodeRxDBChangeEntityId } from '@aiao/rx';
 import { get_switch_version_actions } from '@aiao/rxdb-plugin-history';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
 import { CommitChangeSet } from '../commit/commit-change-set.entity.js';

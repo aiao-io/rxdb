@@ -1,5 +1,5 @@
 /**
- * @fileoverview RRE-009：真实 `@aiao/rxdb` Entity / Repository 集成夹具 + 浏览器提交时序门禁
+ * @fileoverview RRE-009：真实 `@aiao/rx` Entity / Repository 集成夹具 + 浏览器提交时序门禁
  *
  * 本包原有的 spec 用自写静态 class + `Subject` 冒充 Repository，`EntityManager` 与
  * `Repository` 被整体 mock 掉。99.42% statements 覆盖率下，这几件事在测试里**根本表达不出来**：
@@ -33,7 +33,7 @@ import {
   SyncType,
   type EntityType,
   type UUID
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, useLayoutEffect, useRef, type ReactNode } from 'react';

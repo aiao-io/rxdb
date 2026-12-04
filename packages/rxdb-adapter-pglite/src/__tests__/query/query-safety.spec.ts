@@ -8,7 +8,7 @@ import {
   type RuleGroup,
   RxDB,
   SyncType
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { build_rule_group_join_pg } from '../../query/join_sql.js';

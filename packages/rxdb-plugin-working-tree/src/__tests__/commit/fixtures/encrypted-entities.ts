@@ -12,8 +12,8 @@
  * 的 fileoverview）。手写元数据是本包能表达「这一列是加密列」的唯一形态。
  */
 
-import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rxdb';
-import { PropertyType } from '@aiao/rxdb';
+import type { EntityMetadata, EntityPropertyMetadata } from '@aiao/rx';
+import { PropertyType } from '@aiao/rx';
 import type { CommitEncryptedAtRestRecognizer, CommitPatchCodecContext } from '../../../commit/commit-codec.js';
 
 /** 只应存在于**加密前**那个值里的串；它出现在库里、错误里、日志里都是泄漏。 */

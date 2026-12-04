@@ -9,7 +9,7 @@ import {
   IRepository,
   toStorageConstraintViolationError,
   tryGetEntityStatus
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import generate_entity_delete_sql from '../entity/delete_sql.js';
 import generate_entity_insert_sql from '../entity/insert_sql.js';
 import generate_entity_update_sql from '../entity/update_sql.js';

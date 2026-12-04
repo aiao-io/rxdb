@@ -4,7 +4,7 @@
  * @remarks
  * 全程 mock `client.rpc`，不连远端。服务端的三遍执行由 SQL 回归 `deferred-cycle` 覆盖，真栈由 `fk-cycle-sync.spec.ts` 覆盖。
  */
-import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rxdb';
+import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

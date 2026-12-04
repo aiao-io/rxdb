@@ -1,6 +1,6 @@
 # RxDBCheckViolationError
 
-Defined in: [packages/rxdb/src/RxDBError.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L309)
+Defined in: [packages/rx/src/RxDBError.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L309)
 
 A write violated a CHECK constraint declared by entity metadata (US-030 phase A).
 
@@ -45,7 +45,7 @@ new RxDBCheckViolationError(
 ): RxDBCheckViolationError;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L310)
+Defined in: [packages/rx/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L310)
 
 #### Parameters
 
@@ -72,7 +72,7 @@ Defined in: [packages/rxdb/src/RxDBError.ts:310](https://github.com/aiao-io/rxdb
 readonly cause?: unknown;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L318)
+Defined in: [packages/rx/src/RxDBError.ts:318](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L318)
 
 The original violation error thrown by the adapter (the repository `cause` convention, see [RxDBPartialSyncError](RxDBPartialSyncError.md))
 
@@ -88,7 +88,7 @@ The original violation error thrown by the adapter (the repository `cause` conve
 readonly conflicts: readonly object[];
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L316)
+Defined in: [packages/rx/src/RxDBError.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L316)
 
 The columns referenced by the constraint and the values sent with the row (column names are physical column names)
 
@@ -100,7 +100,7 @@ The columns referenced by the constraint and the values sent with the row (colum
 readonly constraint: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L314)
+Defined in: [packages/rx/src/RxDBError.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L314)
 
 Constraint name (a deterministic name starting with `ck_`)
 
@@ -112,7 +112,7 @@ Constraint name (a deterministic name starting with `ck_`)
 readonly entity: string;
 ```
 
-Defined in: [packages/rxdb/src/RxDBError.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/RxDBError.ts#L312)
+Defined in: [packages/rx/src/RxDBError.ts:312](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/RxDBError.ts#L312)
 
 Name of the entity that violated the constraint (the `name` in metadata)
 

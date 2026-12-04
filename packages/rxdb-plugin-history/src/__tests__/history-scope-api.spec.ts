@@ -9,7 +9,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HistoryItem, HistoryScope } from '@aiao/rxdb';
+import type { HistoryItem, HistoryScope } from '@aiao/rx';
 import { createHistoryScopeApi, type HistoryScopeApiHost } from '../history-scope-api.js';
 
 const createHost = () => {

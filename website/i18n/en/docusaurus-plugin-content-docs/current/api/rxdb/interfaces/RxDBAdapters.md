@@ -1,13 +1,13 @@
 # RxDBAdapters
 
-Defined in: [packages/rxdb/src/rxdb-adapter.ts:1164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/rxdb-adapter.ts#L1164)
+Defined in: [packages/rx/src/rxdb-adapter.ts:1164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/rxdb-adapter.ts#L1164)
 
 Type registry of registered adapters.
 
 ## Remarks
 
 This interface is **intentionally empty**: each adapter package merges its own name and implementation class in
-via `declare module '@aiao/rxdb'` (the `rxdb-adapter-sqlite` / `-sqlite-wasm` / `-wa-sqlite` / `-pglite` /
+via `declare module '@aiao/rx'` (the `rxdb-adapter-sqlite` / `-sqlite-wasm` / `-wa-sqlite` / `-pglite` /
 `-sqliteai` five packages all do this).
 
 It used to carry the `[name: string]: IRxDBAdapter` index signature, which made `keyof RxDBAdapters` always
@@ -19,7 +19,7 @@ and `getAdapter`'s loose overload.
 ## Example
 
 ```ts
-declare module '@aiao/rxdb' {
+declare module '@aiao/rx' {
   interface RxDBAdapters {
     sqlite: RxDBAdapterSqlite;
   }

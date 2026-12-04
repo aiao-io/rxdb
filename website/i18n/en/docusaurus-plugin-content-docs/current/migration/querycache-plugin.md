@@ -1,6 +1,6 @@
 # Query-cache read engine split
 
-The read engine of `SyncType.QueryCache` moved from `@aiao/rxdb` into `@aiao/rxdb-plugin-querycache`, and the offline-write **outbound queue** moved at the same time into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: applications using this sync strategy must install and register all three plugin packages, or `connect()` throws.
+The read engine of `SyncType.QueryCache` moved from `@aiao/rx` into `@aiao/rxdb-plugin-querycache`, and the offline-write **outbound queue** moved at the same time into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: applications using this sync strategy must install and register all three plugin packages, or `connect()` throws.
 
 Applications without `SyncType.QueryCache` entities are unaffected and can upgrade as-is — core sheds roughly 1,500 lines of read path that only a few applications used.
 
@@ -21,7 +21,7 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-quer
 ```
 
 ```diff
- import { RxDB, SyncType } from '@aiao/rxdb';
+ import { RxDB, SyncType } from '@aiao/rx';
 +import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 +import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 +import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
@@ -57,10 +57,10 @@ The error is thrown at startup, not on the first `find()`, and it does **not deg
 
 ### 3. Code that instantiates `QueryCacheRepository` directly
 
-`QueryCacheRepository` was removed from the public surface of `@aiao/rxdb` and renamed to the plugin package's `QueryCacheEngine`:
+`QueryCacheRepository` was removed from the public surface of `@aiao/rx` and renamed to the plugin package's `QueryCacheEngine`:
 
 ```diff
--import { QueryCacheRepository } from '@aiao/rxdb';
+-import { QueryCacheRepository } from '@aiao/rx';
 +import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
 
 -const repo = new QueryCacheRepository('Product', remoteAdapter, localAdapter);
@@ -71,7 +71,7 @@ This entry is marked experimental in the [versioning and API stability policy](/
 
 ## What stays in core
 
-What moved out is the **consumer**, not the contract. The following symbols are still exported from `@aiao/rxdb`; adapter authors and the outbound write-back path keep using them with unchanged import paths:
+What moved out is the **consumer**, not the contract. The following symbols are still exported from `@aiao/rx`; adapter authors and the outbound write-back path keep using them with unchanged import paths:
 
 | Symbol                                                     | Purpose                                |
 | ---------------------------------------------------------- | -------------------------------------- |
@@ -88,7 +88,7 @@ Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core i
 Core gained a **strategy-axis runtime slot** to receive the read engine:
 
 ```typescript
-import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rxdb';
+import type { QueryCacheEngineFactory, QueryCacheSession, QueryCacheSessionContext } from '@aiao/rx';
 
 rxdb.queryCacheEngine(factory, scope); // registered with epoch scope, revoked on disconnect
 rxdb.getQueryCacheEngine(); // reads the slot; undefined when no plugin is installed

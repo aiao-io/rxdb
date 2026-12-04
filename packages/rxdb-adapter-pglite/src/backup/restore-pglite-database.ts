@@ -1,4 +1,4 @@
-import type { RxDB, RxDBRestoreOptions, RxDBRestoreResult } from '@aiao/rxdb';
+import type { RxDB, RxDBRestoreOptions, RxDBRestoreResult } from '@aiao/rx';
 import {
   assertRxDBBackupCompatible,
   classifyBackupIoError,
@@ -10,7 +10,7 @@ import {
   type RxDBBackupHeldLock,
   type RxDBBackupManifest,
   type RxDBBackupTrailer
-} from '@aiao/rxdb';
+} from '@aiao/rx';
 import { PGlite } from '@electric-sql/pglite';
 import { firstValueFrom } from 'rxjs';
 import type { PGliteClientOptions } from '../pglite.interface.js';

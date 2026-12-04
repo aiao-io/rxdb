@@ -1,6 +1,6 @@
 # TrustedWriteDeclaration
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L38)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L38)
 
 The self-reported identity of one trusted write.
 
@@ -23,7 +23,7 @@ missed, nothing would report an error.
 readonly file: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L47)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L47)
 
 The **basename** of the file containing the call site.
 
@@ -31,7 +31,7 @@ The **basename** of the file containing the call site.
 
 Carries neither package name nor directory, matching the `file` column of
 [TRUSTED\_CALLSITE\_REGISTRY](../variables/TRUSTED_CALLSITE_REGISTRY.md). US-025 moved the 9 call sites out of
-`packages/rxdb/src/version/` into `@aiao/rxdb-plugin-history` and `@aiao/rxdb-plugin-sync`; the basename key
+`packages/rx/src/version/` into `@aiao/rxdb-plugin-history` and `@aiao/rxdb-plugin-sync`; the basename key
 exists exactly for this: the move only changed directories, and not one cell of the key moved.
 
 ---
@@ -42,7 +42,7 @@ exists exactly for this: the move only changed directories, and not one cell of 
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L53)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L53)
 
 The intent self-reported by the call site.
 
@@ -54,6 +54,6 @@ The intent self-reported by the call site.
 readonly symbol: string;
 ```
 
-Defined in: [packages/rxdb/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/trusted-write/trusted-write-scope.ts#L50)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/trusted-write/trusted-write-scope.ts#L50)
 
 The innermost named function that initiated this write.

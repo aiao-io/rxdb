@@ -24,8 +24,8 @@
  * 写错的形态（忘了绑 `this`、缺席时补一个恒真的兜底）都不会让上面任何一条变红。
  */
 
-import type { EntityManager, EntityMetadata } from '@aiao/rxdb';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import type { EntityManager, EntityMetadata } from '@aiao/rx';
+import { RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';

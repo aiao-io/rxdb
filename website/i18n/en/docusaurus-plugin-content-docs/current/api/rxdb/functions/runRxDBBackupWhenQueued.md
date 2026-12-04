@@ -4,7 +4,7 @@
 function runRxDBBackupWhenQueued<T>(queue, task, options): Promise<T>;
 ```
 
-Defined in: [packages/rxdb/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/backup/backup-queue.ts#L28)
+Defined in: [packages/rx/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-queue.ts#L28)
 
 Executes a backup task inside the adapter's serial queue; the queueing itself has a time limit and can be cancelled.
 

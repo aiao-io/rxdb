@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rxdb';
+import type { RxDB, UUID } from '@aiao/rx';
 import { sqliteWasmFactory } from '@aiao/rxdb-adapter-sqlite-wasm/testing';
 import {
   rxDBPluginSearch,

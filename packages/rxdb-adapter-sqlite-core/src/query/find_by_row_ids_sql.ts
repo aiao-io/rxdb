@@ -1,4 +1,4 @@
-import type { EntityMetadata, WorktreeTableSet } from '@aiao/rxdb';
+import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import type { RowId } from '../sqlite-core.interface.js';
 import { ROWID } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';

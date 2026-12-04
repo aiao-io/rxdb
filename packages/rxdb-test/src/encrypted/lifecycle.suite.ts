@@ -12,7 +12,7 @@
  * `packages/rxdb-adapter-{wa-sqlite,pglite}/src/__tests__/encrypted-lifecycle.spec.ts`，
  * 用各自的 adapter factory 调用 `runLifecycleSuite`。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 

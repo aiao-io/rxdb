@@ -1,6 +1,6 @@
 # 树结构拆包：核心 → `@aiao/rxdb-plugin-tree`
 
-树形结构（邻接表模型）从 `@aiao/rxdb` 核心抽成了独立插件包，**下一个发布版本起**生效：实体基类、`@TreeEntity` 装饰器、`TreeRepository`、四个树查询 task 类型、以及约 1100 行树专属增量 merge 全部随 `@aiao/rxdb-plugin-tree` 走。三框架的四个树 hook 同时搬进 `@aiao/rxdb-plugin-tree-{angular,react,vue}`。
+树形结构（邻接表模型）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：实体基类、`@TreeEntity` 装饰器、`TreeRepository`、四个树查询 task 类型、以及约 1100 行树专属增量 merge 全部随 `@aiao/rxdb-plugin-tree` 走。三框架的四个树 hook 同时搬进 `@aiao/rxdb-plugin-tree-{angular,react,vue}`。
 
 **不涉及数据迁移。** 表结构、`parentId` 列、已有数据一样都没动——仓储名仍是 `'TreeRepository'`，适配器公开 API 一字未变。需要修改依赖清单、import 来源和 `use()` 注册；此外，本次变更调整了树查询的默认深度，并移除了未生效的 merge 配置入口，迁移步骤见下文。按[版本与 API 稳定性策略](../versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
@@ -25,7 +25,7 @@ npm install @aiao/rxdb-plugin-tree-vue
 ## 2. `use()` 必须排在 `init()` 之前
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
 const db = new RxDB(config);
@@ -44,7 +44,7 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 
 ### 核心包 → 插件包
 
-`@aiao/rxdb` 不再导出下列符号，改从 `@aiao/rxdb-plugin-tree` 取：
+`@aiao/rx` 不再导出下列符号，改从 `@aiao/rxdb-plugin-tree` 取：
 
 | 符号                                                                                            | 说明                         |
 | :---------------------------------------------------------------------------------------------- | :--------------------------- |
@@ -56,13 +56,13 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 | `FindDescendantsQuery` / `FindAncestorsQuery` / `CountDescendantsQuery` / `CountAncestorsQuery` | 四个查询 task 类型           |
 
 ```diff
-- import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb';
+- import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx';
 + import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 ```
 
-**手动排序不在搬家清单里。** `manualOrder`、`Repository.reorder()` 与排序模块在 `@aiao/rxdb` 核心，不随树插件走；树实体声明 `manualOrder: { groupBy: ['parentId'] }` 后，`TreeRepository` 继承自 `Repository` 直接获得 `reorder()`。见[手动排序（manualOrder 与 reorder）](../model-mutation/reorder.md)。
+**手动排序不在搬家清单里。** `manualOrder`、`Repository.reorder()` 与排序模块在 `@aiao/rx` 核心，不随树插件走；树实体声明 `manualOrder: { groupBy: ['parentId'] }` 后，`TreeRepository` 继承自 `Repository` 直接获得 `reorder()`。见[手动排序（manualOrder 与 reorder）](../model-mutation/reorder.md)。
 
-`EntityMetadataFeatures.tree` 由插件通过 `declare module '@aiao/rxdb'` 增广而来：没装插件时写 `features: { tree: ... }` 是**编译错误**，而不是运行期被静默忽略。
+`EntityMetadataFeatures.tree` 由插件通过 `declare module '@aiao/rx'` 增广而来：没装插件时写 `features: { tree: ... }` 是**编译错误**，而不是运行期被静默忽略。
 
 ### 框架包 → 框架插件包
 

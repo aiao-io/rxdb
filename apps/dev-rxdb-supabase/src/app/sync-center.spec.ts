@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB, type RxDBChange } from '@aiao/rxdb';
+import { type HistoryItem, RxDB, type RxDBChange } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';

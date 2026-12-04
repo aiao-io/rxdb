@@ -31,14 +31,14 @@ Not suitable: offline writes, Full / Filter bidirectional sync, branch and worki
 ## Installation
 
 ```bash
-pnpm add @aiao/rxdb @aiao/rxdb-adapter-http
+pnpm add @aiao/rx @aiao/rxdb-adapter-http
 # Local adapter for the row cache (pick one of the two as needed)
 pnpm add @aiao/rxdb-adapter-wa-sqlite
 # The full QueryCache read/write path spans three plugin packages — miss one and connect() throws
 pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
 ```
 
-> peerDependencies: `@aiao/rxdb`, `rxjs` ^7.8. No runtime dependencies; requests go through the global `fetch`.
+> peerDependencies: `@aiao/rx`, `rxjs` ^7.8. No runtime dependencies; requests go through the global `fetch`.
 
 ## Exports
 
@@ -81,7 +81,7 @@ This package **neither holds nor creates** any local storage — no `new` SQLite
 Plugins with `inject: ['adapter:local']` (search, graph queries, etc.) therefore bind to the SQLite you registered, never to this package.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

@@ -1,6 +1,6 @@
 # ReachabilityOptions
 
-Defined in: [packages/rxdb/src/network/reachability.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L41)
+Defined in: [packages/rx/src/network/reachability.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L41)
 
 Construction options of [ReachabilityMonitor](../classes/ReachabilityMonitor.md).
 
@@ -12,7 +12,7 @@ Construction options of [ReachabilityMonitor](../classes/ReachabilityMonitor.md)
 readonly addEventListener?: (type, listener) => void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L57)
+Defined in: [packages/rx/src/network/reachability.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L57)
 
 Registers the `online` / `offline` listeners; when omitted, the global `addEventListener` is auto-detected.
 
@@ -35,7 +35,7 @@ Registers the `online` / `offline` listeners; when omitted, the global `addEvent
 readonly baseDelayMs?: number;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L43)
+Defined in: [packages/rx/src/network/reachability.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L43)
 
 Backoff starting interval; defaults to 1000ms.
 
@@ -47,7 +47,7 @@ Backoff starting interval; defaults to 1000ms.
 readonly maxDelayMs?: number;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L46)
+Defined in: [packages/rx/src/network/reachability.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L46)
 
 Backoff ceiling interval; defaults to 30000ms.
 
@@ -59,7 +59,7 @@ Backoff ceiling interval; defaults to 30000ms.
 readonly navigatorOnLine?: () => boolean;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L54)
+Defined in: [packages/rx/src/network/reachability.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L54)
 
 Reads `navigator.onLine`.
 
@@ -80,7 +80,7 @@ be used for tests and non-browser hosts.
 readonly removeEventListener?: (type, listener) => void;
 ```
 
-Defined in: [packages/rxdb/src/network/reachability.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/network/reachability.ts#L60)
+Defined in: [packages/rx/src/network/reachability.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/network/reachability.ts#L60)
 
 Unregisters the listener; must be provided as a pair with [ReachabilityOptions.addEventListener](#addeventlistener).
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { MAIN_BRANCH_ID } from '@aiao/rxdb';
+import { MAIN_BRANCH_ID } from '@aiao/rx';
 import type { WorkingTreeBranchFromCommitRejection } from '@aiao/rxdb-plugin-working-tree';
 import { GitBranch } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';

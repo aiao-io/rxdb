@@ -7,7 +7,7 @@
  * 权威的跨 adapter 契约是「`instanceof Error` + 稳定 `name` + `code` + 非空 `message`」。
  * 这里不引入 `@aiao/rxdb-adapter-encrypted` 的错误类做具体类断言：
  * `@aiao/rxdb-test` 刻意不依赖具体 adapter 包（见 `types.ts`），把可选加密错误下沉核心会污染
- * `@aiao/rxdb`，由每个 factory 重复注入同一组类也不增加有效覆盖。
+ * `@aiao/rx`，由每个 factory 重复注入同一组类也不增加有效覆盖。
  * `name` 由 `EncryptedError` 基类以 `new.target.name` 写入并被文档标为稳定公开 API，
  * 因而足以作为跨包的 class 身份契约。
  */

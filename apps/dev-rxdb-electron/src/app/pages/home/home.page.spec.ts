@@ -38,7 +38,7 @@ const createFakeRxDB = () => {
  * 按类名取替身的注入器。
  *
  * @remarks
- * 页面的 `@aiao/rxdb` 经应用 tsconfig 的 paths 落到源码，本 spec 不在任何 tsconfig 的 include 里，
+ * 页面的 `@aiao/rx` 经应用 tsconfig 的 paths 落到源码，本 spec 不在任何 tsconfig 的 include 里，
  * 同一个包名会被解析到 dist —— 两份 `RxDB` 类不是同一个令牌。按类名取就与解析路径无关。
  */
 const createInjector = (fakes: Record<string, unknown>): Injector =>

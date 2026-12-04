@@ -8,7 +8,7 @@
  * 原声明不被实例覆盖改写——任何一条回退，都意味着第二个实体类又长了回来。
  */
 
-import { getEntityMetadata, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, SyncType } from '@aiao/rx';
 import * as domain from '@modules/recipes-domain';
 import { Recipe } from '@modules/recipes-domain';
 import { mkdtempSync, rmSync } from 'node:fs';

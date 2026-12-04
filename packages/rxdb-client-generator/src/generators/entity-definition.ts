@@ -5,7 +5,7 @@
  * @module rxdb-client-generator/generators/entity-definition
  */
 
-import { EntityMetadata, RelationKind } from '@aiao/rxdb';
+import { EntityMetadata, RelationKind } from '@aiao/rx';
 import { unionBy } from '@aiao/utils';
 import { validateGeneratedClassMembers } from '../core/generated-symbols.js';
 import { describeMissingGeneratorForRepository } from '../core/known-repository-generators.js';

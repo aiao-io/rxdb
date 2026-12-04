@@ -1,6 +1,6 @@
 # RxDBSystemVersionState
 
-Defined in: [packages/rxdb/src/system/migration.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L117)
+Defined in: [packages/rx/src/system/migration.ts:117](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L117)
 
 The two version numbers read out of the migration records
 
@@ -19,7 +19,7 @@ and both run that whole idempotent `migrateSystemSchema()`.
 codecVersion: number;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L122)
+Defined in: [packages/rx/src/system/migration.ts:122](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L122)
 
 The change codec version; `0` means the database has no watermark row yet
 
@@ -31,6 +31,6 @@ The change codec version; `0` means the database has no watermark row yet
 schemaVersion: number;
 ```
 
-Defined in: [packages/rxdb/src/system/migration.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb/src/system/migration.ts#L119)
+Defined in: [packages/rx/src/system/migration.ts:119](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L119)
 
 The system table schema version; `0` means the database has no watermark row yet

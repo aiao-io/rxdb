@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rxdb-adapter-pglite @electric-sql/pglite
 ```
 
 ## 核心概念
@@ -33,7 +33,7 @@ PGlite 支持多种存储方式：
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -154,7 +154,7 @@ const posts = await firstValueFrom(
 PGlite 支持完整的 ACID 事务（正确入口是适配器的 `transaction()`，见[事务](/model-mutation/transaction.md)）：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -254,7 +254,7 @@ console.log('查询计划:', result);
 使用事务批量执行操作：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -406,7 +406,7 @@ await sqliteRxdb.disconnect('wa-sqlite');
 ## 完整示例
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
