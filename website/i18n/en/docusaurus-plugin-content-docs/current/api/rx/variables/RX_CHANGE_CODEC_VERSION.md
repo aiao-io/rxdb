@@ -8,4 +8,4 @@ Defined in: [packages/rx/src/system/change-codec.ts:33](https://github.com/aiao-
 
 Current version number of the encoding/decoding protocol.
 
-Every externally serialized structure (`{codecVersion, schemaVersion, type, value}`) carries both versions; when either mismatches RXDB\_CHANGE\_CODEC\_VERSION it is always treated as incompatible and throws [UnsupportedRxDBChangeVersionError](../classes/UnsupportedRxDBChangeVersionError.md).
+Every externally serialized structure (`{codecVersion, schemaVersion, type, value}`) carries both versions; when either mismatches RX\_CHANGE\_CODEC\_VERSION it is always treated as incompatible and throws [UnsupportedRxDBChangeVersionError](../classes/UnsupportedRxDBChangeVersionError.md).

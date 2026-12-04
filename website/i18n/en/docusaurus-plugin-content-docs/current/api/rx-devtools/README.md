@@ -323,8 +323,8 @@ Therefore, when adding a new message type, `types.ts` and this file must be upda
 | [DEVTOOLS\_V2\_MESSAGE\_DIRECTIONS](variables/DEVTOOLS_V2_MESSAGE_DIRECTIONS.md)                       | Directions allowed for each message; `'both'` means bidirectional.                                                                    |
 | [DEVTOOLS\_V2\_MESSAGE\_TYPES](variables/DEVTOOLS_V2_MESSAGE_TYPES.md)                                 | v2 message types.                                                                                                                     |
 | [DEVTOOLS\_WIRE\_VERSION](variables/DEVTOOLS_WIRE_VERSION.md)                                          | Version of the DevTools wire value contract.                                                                                          |
-| [RXDB\_DEVTOOLS\_MESSAGE](variables/RX_DEVTOOLS_MESSAGE.md)                                            | Source identifier of RxDB DevTools messages.                                                                                          |
-| [RXDB\_EVENT\_TYPES](variables/RX_EVENT_TYPES.md)                                                      | The event types actually subscribed to (keys whose value is `true` in RXDB\_EVENT\_SUBSCRIPTIONS).                                    |
+| [RX\_DEVTOOLS\_MESSAGE](variables/RX_DEVTOOLS_MESSAGE.md)                                              | Source identifier of RxDB DevTools messages.                                                                                          |
+| [RX\_EVENT\_TYPES](variables/RX_EVENT_TYPES.md)                                                        | The event types actually subscribed to (keys whose value is `true` in RX\_EVENT\_SUBSCRIPTIONS).                                      |
 
 ## Functions
 

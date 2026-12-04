@@ -77,7 +77,7 @@ syncOverrides: [
 ];
 ```
 
-Remote queries use the existing local-first and offline-cache options. When the network is unreachable and the remote cache is empty, the empty catalog lets the bundled catalog remain in effect; resumed queries are driven by the host `reachability` monitor, with no new timers or cross-tab channels. Business errors follow the existing QueryCache semantics; destroying the runtime releases the query and monitor resources. See the `?i18n=1` page of `apps/dev-rxdb-http` for complete integration and remote update / delete examples.
+Remote queries use the existing local-first and offline-cache options. When the network is unreachable and the remote cache is empty, the empty catalog lets the bundled catalog remain in effect; resumed queries are driven by the host `reachability` monitor, with no new timers or cross-tab channels. Business errors follow the existing QueryCache semantics; destroying the runtime releases the query and monitor resources. See the `?i18n=1` page of `apps/dev-rx-http` for complete integration and remote update / delete examples.
 
 ## rxdb-model and diagnostics
 

@@ -122,7 +122,7 @@ All errors are `RxDBBackupError`; branch on `error.code` (`isRxDBBackupError()` 
 
 ## Full example
 
-See the integration example in [dev-rxdb-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-angular).
+See the integration example in [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular).
 
 `@aiao/rx-adapter-pglite` — RxDB adapter (PGlite / WebAssembly PostgreSQL backend).
 

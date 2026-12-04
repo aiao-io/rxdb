@@ -220,7 +220,7 @@ An archive restores only into the **same adapter**: a `sqlite-tauri` archive can
 
 ## Full example
 
-See [dev-rxdb-tauri](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-tauri): `src-tauri/src/lib.rs` (Rust-side wiring, the snippet above) and `src/app/setup_rxdb_desktop.ts` (WebView-side wiring). The host implementation and the cross-process conformance suite live in this package's `rust/` and `conformance/`.
+See [dev-rx-tauri](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-tauri): `src-tauri/src/lib.rs` (Rust-side wiring, the snippet above) and `src/app/setup_rx_desktop.ts` (WebView-side wiring). The host implementation and the cross-process conformance suite live in this package's `rust/` and `conformance/`.
 
 Entry point of `@aiao/rx-adapter-tauri`.
 

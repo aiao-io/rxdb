@@ -166,6 +166,6 @@ When `enabled === false` or in a non-browser environment (`window === undefined`
 without registering any listeners. Under an opaque origin without [DevToolsOptions.allowOpaqueOrigin](../interfaces/DevToolsOptions.md#allowopaqueorigin),
 logs a warning once and demotes the connector to disabled — see [DevToolsOptions.allowOpaqueOrigin](../interfaces/DevToolsOptions.md#allowopaqueorigin) for details.
 
-Side effects: registers the `window` message listener, subscribes to all [RXDB\_EVENT\_TYPES](../variables/RX_EVENT_TYPES.md) events,
+Side effects: registers the `window` message listener, subscribes to all [RX\_EVENT\_TYPES](../variables/RX_EVENT_TYPES.md) events,
 mounts the disconnect helper on `window.__AIAO_RX_DEVTOOLS__`, and immediately sends one handshake.
 All of it is reversed by [disconnect](#disconnect).

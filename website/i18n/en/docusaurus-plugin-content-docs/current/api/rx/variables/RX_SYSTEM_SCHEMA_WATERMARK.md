@@ -10,4 +10,4 @@ Full name of the watermark row for the current system table structure; written b
 
 ## Remarks
 
-Assembled by template from the prefix and [RXDB\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md), so bumping the version number carries it along automatically — which is also why "a constant stuck at an old value fails to compile nowhere"; see the notes on [RXDB\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md).
+Assembled by template from the prefix and [RX\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md), so bumping the version number carries it along automatically — which is also why "a constant stuck at an old value fails to compile nowhere"; see the notes on [RX\_SYSTEM\_SCHEMA\_VERSION](RX_SYSTEM_SCHEMA_VERSION.md).

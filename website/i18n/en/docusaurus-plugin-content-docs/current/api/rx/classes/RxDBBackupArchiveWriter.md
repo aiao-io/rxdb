@@ -92,7 +92,7 @@ writeData(bytes): Promise<void>;
 
 Defined in: [packages/rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L193)
 
-Writes a chunk of data of the current file; input exceeding [RXDB\_BACKUP\_CHUNK\_SIZE](../variables/RX_BACKUP_CHUNK_SIZE.md) is split into multiple frames.
+Writes a chunk of data of the current file; input exceeding [RX\_BACKUP\_CHUNK\_SIZE](../variables/RX_BACKUP_CHUNK_SIZE.md) is split into multiple frames.
 The input buffer is only read, never mutated; the caller may reuse it after return.
 
 #### Parameters

@@ -234,7 +234,7 @@ The time-window logic (`withTimeWindows`) and the persistence core (`PersistedSt
 
 ## Complete example
 
-`apps/dev-rxdb-vue` in the repository shows the full integration.
+`apps/dev-rx-vue` in the repository shows the full integration.
 
 ## Fileoverview
 

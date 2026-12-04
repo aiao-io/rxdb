@@ -393,7 +393,7 @@ Key points:
 
 ## Complete examples
 
-See [dev-rxdb-electron](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-electron):
+See [dev-rx-electron](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-electron):
 
 - **SQLite**: `src-electron/desktop-sqlite-bridge.ts` (main-process wiring and window ownership)
 - **PGlite**: `src-electron/desktop-pglite-bridge.ts` + `src-electron/desktop-pglite-worker.ts` — **the whole host, WASM included, runs in a worker thread**; the bridge only does ownership bookkeeping and forwarding

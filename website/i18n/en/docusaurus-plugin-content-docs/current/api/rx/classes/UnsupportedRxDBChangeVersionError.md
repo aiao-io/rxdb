@@ -2,8 +2,8 @@
 
 Defined in: [packages/rx/src/system/change-codec.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/change-codec.ts#L96)
 
-Thrown when the version number encountered during decoding does not match [RXDB\_CHANGE\_CODEC\_VERSION](../variables/RX_CHANGE_CODEC_VERSION.md) /
-[RXDB\_CHANGE\_SCHEMA\_VERSION](../variables/RX_CHANGE_SCHEMA_VERSION.md).
+Thrown when the version number encountered during decoding does not match [RX\_CHANGE\_CODEC\_VERSION](../variables/RX_CHANGE_CODEC_VERSION.md) /
+[RX\_CHANGE\_SCHEMA\_VERSION](../variables/RX_CHANGE_SCHEMA_VERSION.md).
 
 - `codecVersion`: changes when the encoding/decoding protocol is upgraded;
 - `schemaVersion`: changes when the semantics of the `patch` field are upgraded.

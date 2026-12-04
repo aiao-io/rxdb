@@ -119,7 +119,7 @@ The combinations in the table are only delivered on main-thread connections: whe
 
 ## Full example
 
-See the integration examples in [dev-rxdb-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-angular).
+See the integration examples in [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular).
 
 ## Fileoverview
 

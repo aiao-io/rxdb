@@ -187,7 +187,7 @@ Time window decisions (`withTimeWindows`) live in `@aiao/utils` and are shared b
 
 ## Full example
 
-See the full integration example in [dev-rxdb-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-angular).
+See the full integration example in [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular).
 
 The RxDB Angular integration package — reactive database support for RxDB in the Angular framework
 Provides Angular-specific reactive state management and change detection integration

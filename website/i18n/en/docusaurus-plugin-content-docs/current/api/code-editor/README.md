@@ -67,9 +67,9 @@ For a real JSON5 editing experience, implement `CodeEditorLanguageDescription` y
 
 ## Full examples
 
-- [Angular example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-angular)
-- [React example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-react)
-- [Vue example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-vue)
+- [Angular example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular)
+- [React example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-react)
+- [Vue example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-vue)
 
 ## Interfaces
 

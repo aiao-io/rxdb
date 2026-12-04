@@ -300,7 +300,7 @@ so callers do not have to repeat [registerAbstractMetadata](#registerabstractmet
 
 Duplicate names are always rejected, never silently replaced. The check must live here, not only in the CLI loading path
 (`registerRepositoryGenerators` in `cli/repository-generators.ts`): programmatic callers that
-`new RxDBClientGenerator()` and register manually (for example `generator.page.ts` in `apps/dev-rxdb-angular`) never reach the CLI layer, and a plugin with the same name as an already-registered generator (say another
+`new RxDBClientGenerator()` and register manually (for example `generator.page.ts` in `apps/dev-rx-angular`) never reach the CLI layer, and a plugin with the same name as an already-registered generator (say another
 `Repository`) would silently replace it, swapping the method set of entities using that name without any error.
 
 #### Parameters

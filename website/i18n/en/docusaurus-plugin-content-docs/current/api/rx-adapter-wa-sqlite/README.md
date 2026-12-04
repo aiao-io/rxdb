@@ -126,7 +126,7 @@ The precompiled wasm of the npm `wa-sqlite` is not built with FTS5, so there are
 
 ## Full example
 
-See the integration example in [dev-rxdb-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-angular).
+See the integration example in [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular).
 
 ## Fileoverview
 

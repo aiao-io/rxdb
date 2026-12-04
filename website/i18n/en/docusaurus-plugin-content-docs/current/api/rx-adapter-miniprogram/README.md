@@ -141,7 +141,7 @@ If the platform changes any undocumented behavior, the bootstrap throws `AlipayU
 The code package must contain three things. Taro (Vite) projects should emit them with
 `miniProgramVitePlugins('alipay', appRoot)` from [`@aiao/rx-taro/vite`](../rx-taro/README.md),
 which also registers the real global object in the simulator. Other bundlers copy them manually per the table below;
-the esbuild approach in the repo at `apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs`
+the esbuild approach in the repo at `apps/dev-rx-miniprogram-alipay-probe/scripts/build.mjs`
 is only a reference implementation and is not published with any package:
 
 ```text

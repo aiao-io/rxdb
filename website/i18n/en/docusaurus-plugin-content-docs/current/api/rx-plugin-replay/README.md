@@ -129,7 +129,7 @@ REPLAY_BENCH=1 pnpm nx test rxdb-plugin-replay -- store.bench   # write benchmar
 
 ### Manual verification in the demo
 
-1. `pnpm nx serve dev-rxdb-angular`, open `http://localhost:4200/replay`, turn on the recording switch (the page reloads).
+1. `pnpm nx serve dev-rx-angular`, open `http://localhost:4200/replay`, turn on the recording switch (the page reloads).
 2. Create two Todos in `/todo`, commit each once, return to `/replay` and stop recording.
 3. Click "Replay" in the session list: the timeline can be dragged, and the two commit markers are ordered by commit time.
 4. Click the first marker: replay jumps to the moment of the first commit, the status area shows `Restored …`, and the working tree on `/working-tree` becomes dirty.
@@ -139,10 +139,10 @@ REPLAY_BENCH=1 pnpm nx test rxdb-plugin-replay -- store.bench   # write benchmar
 ### Demo e2e
 
 ```bash
-pnpm nx e2e dev-rxdb-angular-e2e -- replay.spec
+pnpm nx e2e dev-rx-angular-e2e -- replay.spec
 ```
 
-`apps/dev-rxdb-angular-e2e/src/replay.spec.ts` covers: continuing the same session after refresh, recording not entering the application database, commit markers and restore, input masking and block placeholder.
+`apps/dev-rx-angular-e2e/src/replay.spec.ts` covers: continuing the same session after refresh, recording not entering the application database, commit markers and restore, input masking and block placeholder.
 
 ### Relation to e2e failure artifacts
 
@@ -153,8 +153,8 @@ Angular e2e does not turn recording on by default, so the artifacts left by a fa
 | Playwright trace (`trace.zip`)                   | Kept on failed cases, not kept on passing cases                                            | `npx playwright show-trace <trace.zip>`, or click Trace in the HTML report |
 | Data archive (attachment `rxdb-failure-archive`) | Exported automatically when a case fails; `failure-archive.spec.ts` exports it proactively | Import on the demo's `/failure-archive` page                               |
 
-Both live under `apps/dev-rxdb-angular-e2e/test-output/playwright/`: traces in `output/<case>/`, attachments in `report/data/*.bin` (starting with `RXDBBAK`). Open the report with
-`npx playwright show-report apps/dev-rxdb-angular-e2e/test-output/playwright/report` to see which case each attachment belongs to. Every e2e run overwrites this directory.
+Both live under `apps/dev-rx-angular-e2e/test-output/playwright/`: traces in `output/<case>/`, attachments in `report/data/*.bin` (starting with `RXDBBAK`). Open the report with
+`npx playwright show-report apps/dev-rx-angular-e2e/test-output/playwright/report` to see which case each attachment belongs to. Every e2e run overwrites this directory.
 
 Verification on the import page (`http://localhost:4200/failure-archive`; the `data-phase` of the page root node reflects the state):
 
