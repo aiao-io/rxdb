@@ -47,6 +47,8 @@ apps/（nx 项目名与目录）：
 | DevTools 扩展 | `rxdb-devtools-extension`（-e2e）                                                                                                    | `rx-devtools-extension*` | 2    |
 | 不动          | `aiao-vscode`、`aiao-vscode-e2e`                                                                                                     | 仅改内部 imports         | 2    |
 
+**补漏（目录级）**：`modules/rxdb-devtools-panel` → `modules/rx-devtools-panel`——内部共享模块目录，此前 91 目标清单未含 modules/，目录级改名目标实为 **92 个**。
+
 **API 不动**：Rx 前缀的类名、方法、导出保持原样——这是选 rx 的最大收益，否则换成任何其他名字都要面对"产品改名 + 全 API 改名"双重成本。
 
 ## 3. 替换方法（关键防坑）
@@ -54,7 +56,7 @@ apps/（nx 项目名与目录）：
 1. **白名单脚本化替换，禁止裸全局 `s/rxdb/rx/`**。`rx` 是高频子串（`rxjs`、残留 `rxdb`、regex），裸替换误伤面大。做法：从目录列举生成 old→new 映射 → `git mv` 目录 → 对每个包按**最长名优先**（`rxdb-plugin-working-tree-angular` 先于 `rxdb`）逐条替换。
 2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。**持久化标识符一律不改**：`rxdb_migration` 系统表名、数据库名、storage 命名空间等写入磁盘的常量保持原值，否则存量库数据不可达、迁移记录被隐藏；它们列入验收 grep 的豁免清单（§7）。
 3. **package.json 注意双 name 字段**：实测 `packages/rxdb-adapter-electron/package.json` 顶层是 `"name": "@aiao/…"`，第 66 行还有一个嵌套的 `"name": "rxdb-adapter-electron"`。替换脚本对 package.json 按"文件内所有 rxdb 字面量统一替换"处理，不要只改顶层。
-4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、CI workflow 名、README 徽章。
+4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、根 `nx.json`（插件 exclude 的 `apps/dev-rxdb-*/**` 路径）、`.github/dependabot.yml` 目录、`scripts/commit-lint.mjs` / `scripts/commitizen.mjs` 的允许 scope 白名单、Electron appId（`com.aiao.dev-rxdb-electron`，electron-builder.json 与 .dir.json 两处）与 productName、Tauri identifier（`io.aiao.dev-rxdb-tauri`）与 productName、CI workflow 名、README 徽章。
 5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。一个功能一个 PR。
 
 ## 4. 分阶段执行
@@ -65,6 +67,8 @@ apps/（nx 项目名与目录）：
 - [x] 拍板完成（2026-12-04，见 §6）
 - [ ] 跑一次 `pnpm test-all` 记录基线（已知旧失败单独留档，验收时对比）
 - [x] 上游已拍板冻结 merge、正式分线：阶段 0 做最后一次 origin/main 大同步，之后上游只按需 cherry-pick
+- [ ] 盘点在途 PR（#202、admin-template 等）与各 worktree 的在途工作，约定改名执行窗口，避免执行中撞车
+- [ ] 开工前打基线 tag（如 `v0.0.28-rename-base`）并留回滚路径：任何阶段可整体回退到该 tag
 
 ### 阶段 A：packages/ 重命名（依赖顺序，每族一提交一门禁）
 
@@ -91,7 +95,7 @@ apps/（nx 项目名与目录）：
 
 ### 阶段 C：仓库级收尾
 
-- requirements/ 需求文档（含历史文档术语全量替换，纯措辞不改语义）、CHANGELOG.md（历史条目术语替换）、scripts/audit、CI workflows、README、CLAUDE.md / AGENTS.md
+- requirements/ 需求文档（含历史文档术语全量替换，纯措辞不改语义）、CHANGELOG.md（历史条目术语替换）、scripts/ 全量（62 个 .mjs 含引用：audit、commit-lint 与 commitizen 的 scope 白名单、check-externals、check-doc-code、release 脚本等）、.github/ 全量（workflows、actions、prompts、skills、ISSUE_TEMPLATE、copilot-instructions、dependabot）、docker/、benchmarks/、README、CLAUDE.md / AGENTS.md
 - **release 脚本硬编码路径**：`scripts/release-preflight.mjs` 的 `RXDB_PACKAGE`（`packages/rxdb/package.json`）与 `scripts/check-migration-release-gate.mjs` 的 `SYSTEM_SCHEMA_VERSION_SOURCE` / `CHANGE_CODEC_VERSION_SOURCE` / RxDB.ts 路径同步更新，否则 release 校验在改名后读不到文件
 - **api-baseline 文件名级改名**：`requirements/api-baseline/rxdb*.json` 这类文件名含 rxdb 的文件一并纳入改名清单，旧文件删除/改名后再跑基线计数审计
 - 数字生成物重算：`requirements --update`、`package-graph --update`（三份生成物一起提交）。package-graph 注意：v0.0.28 的旧名发布条目先保留为 retired 注册，等 release 字段切到含新名的 tag 后再退役，否则 `--update` 会因已发布旧包未注册而失败
@@ -99,7 +103,8 @@ apps/（nx 项目名与目录）：
 
 ### 阶段 D：文档站点与域名
 
-- website/ 引用与 api-docs 生成物（先跑 website:api-docs；check-doc-code 扫的是生成物）
+- website/ 引用与 api-docs 生成物（先跑 website:api-docs；check-doc-code 扫的是生成物；i18n 语言树按 Docusaurus 规则重建，注意 relink/flatten 坑）
+- **Cloudflare Pages 项目**：部署脚本 `--project-name=rxdb`（website.yml / website-preview-cleanup.yml，pr-*.rxdb.pages.dev）→ 新建 `rx` 项目并在面板绑定域名，旧项目保留至切换稳定后归档
 - 域名 `rxdb.aiao.io` → `rx.aiao.io`（DNS + 部署 + 旧域名 301 长期保留）
 - 所有包 `homepage` / `bugs` / `repository` 字段更新
 
@@ -133,6 +138,7 @@ apps/（nx 项目名与目录）：
 5. **历史文档**：requirements/ 历史 rxdb 措辞**全部替换**（纯术语替换不改语义；git 历史保留原始措辞）
 6. **品牌写法**：对外统一全小写 `rx`；API 类名 Rx* 不动
 7. **上游同步**：冻结 merge、正式分线；最后一次大同步在阶段 0 完成
+8. **改名分支基线与双线收敛（新增，待拍板）**：改名分支从哪条线切出——main（发布线）还是 012-web-desktop-product（产品线，领先 main 313 个提交）？规模统计采集自产品分支，而发布与仓库改名拍板落在 main 线。建议：改名在 main 线推进（发布线干净、无在途产品工作），完成后产品分支一次性合并解决改名冲突；或反之。执行前必须定。
 
 ## 7. 验收标准
 
