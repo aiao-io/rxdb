@@ -1,5 +1,5 @@
 import { DialogBackdrop, DialogContent, Dialog as SdkDialog } from '@ui-sdk/react/dialog';
-import { createContext, useContext, useMemo, useRef, type JSX, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type JSX, type ReactNode, type RefObject } from 'react';
 import './dialog.css';
 
 /**
@@ -58,13 +58,15 @@ export function Dialog({
   className
 }: DialogProps): JSX.Element {
   const paneRef = useRef<HTMLDivElement>(null);
-  const context = useMemo<DialogContextValue>(() => ({ paneRef, close: onClose }), [onClose]);
+  // 关闭结果始终显式转发：宿主的 `onClose` 看到的是 `(result)` 而不是无参调用，没有结果时 `result` 为 `undefined`
+  const close = useCallback((result?: unknown): void => onClose(result), [onClose]);
+  const context = useMemo<DialogContextValue>(() => ({ paneRef, close }), [close]);
 
   return (
     <SdkDialog
       open={open}
       onOpenChange={next => {
-        if (!next) onClose();
+        if (!next) close();
       }}
     >
       <DialogBackdrop className='rxdb-dialog-backdrop' />
