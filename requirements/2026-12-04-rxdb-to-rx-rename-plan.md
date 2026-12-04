@@ -56,7 +56,7 @@ apps/（nx 项目名与目录）：
 ## 3. 替换方法（关键防坑）
 
 1. **白名单脚本化替换，禁止裸全局 `s/rxdb/rx/`**。`rx` 是高频子串（`rxjs`、残留 `rxdb`、regex），裸替换误伤面大。做法：从目录列举生成 old→new 映射 → `git mv` 目录 → 对每个包按**最长名优先**（`rxdb-plugin-working-tree-angular` 先于 `rxdb`）逐条替换。
-2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。**持久化标识符一律不改**：`rxdb_migration` 系统表名、数据库名、storage 命名空间等写入磁盘的常量保持原值，否则存量库数据不可达、迁移记录被隐藏；它们列入验收 grep 的豁免清单（§7）。
+2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。**持久化标识符一律不改**：`rxdb_migration` 系统表名、数据库名、storage 命名空间等写入磁盘的常量保持原值，否则存量库数据不可达、迁移记录被隐藏；它们列入验收 grep 的豁免清单（§7）。**全大写常量已拍板随品牌改**：`RXDB_*` → `RX_*`（词边界替换；env 契约名如 `RXDB_BACKUP_EXPORT_DIR` / `RXDB_BACKUP_IMPORT_DIR` 与 workflow↔spec 双侧同提交，见 §8-29a/32）；改前 grep 确认目标名无冲突。
 3. **package.json 注意双 name 字段**：实测 `packages/rxdb-adapter-electron/package.json` 顶层是 `"name": "@aiao/…"`，第 66 行还有一个嵌套的 `"name": "rxdb-adapter-electron"`。替换脚本对 package.json 按"文件内所有 rxdb 字面量统一替换"处理，不要只改顶层。
 4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、根 `nx.json`（插件 exclude 的 `apps/dev-rxdb-*/**` 路径）、`.github/dependabot.yml` 目录、`scripts/commit-lint.mjs` / `scripts/commitizen.mjs` 的允许 scope 白名单、Electron appId（`com.aiao.dev-rxdb-electron`，electron-builder.json 与 .dir.json 两处）与 productName、Tauri identifier（`io.aiao.dev-rxdb-tauri`）与 productName、CI workflow 名、README 徽章。
 5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。一个功能一个 PR。
@@ -66,7 +66,7 @@ apps/（nx 项目名与目录）：
 ### 阶段 0：预备
 
 - [x] 独立分支推进：`rx-rename` 分支与 worktree（基于 origin/main 21fb4dff4），走 PR 合并（main 受保护，必过 ci/gate）
-- [ ] 拍板收尾：§6 中 #2 / #8 / #9 待重拍，对应阶段执行前必须定
+- [x] 拍板收尾（2026-12-04）：#2 改名+迁移合并发布、#8 main 线推进、#9 按处置表执行；审计 29a 已拍：全大写 RXDB_* 随品牌改 RX_*
 - [x] 基线（2026-12-04 起跑）：`test-all` 是 affected 型（`--base=main`），改名前基线须用 `nx run-many -t lint typecheck test test-memory test-browser build audit-lazy-backend --all` 全量跑；e2e 留给 CI；已知旧失败单独留档，验收时对比
 - [x] 上游已拍板冻结 merge、正式分线：阶段 0 做最后一次 origin/main 大同步，之后上游只按需 cherry-pick
 - [x] 已实测盘点 7 支未合并 remote 分支（下方分支处置表）；执行窗口与 merge 顺序待拍板 #9 拍定
@@ -140,7 +140,7 @@ apps/（nx 项目名与目录）：
 2. **rx 子串噪声**：全局 grep "rx" 永远淹没在 rxjs 里，替换必须走白名单脚本。
 3. **dist 依赖链**：改核心/套件后必须 `--skip-nx-cache` 带依赖跑，model → 绑定 → 后端测试逐层先 build。
 4. **api-baseline 自更新**：首跑红是正常现象，基线 diff 随提交。
-5. **版本号策略与 release 门禁**：已发布 `@aiao/rxdb@0.0.28`（schema 7）；源码 schema 已到 **9**（8→9 来自 livestore 加列）。`check-migration-release-gate` 的 `collectPreviousReleaseErrors` 会拒绝非迁移发布在 schema 常量变化时的候选——「0.0.29 只含改名」的 normal 发布过不了 preflight，必须声明 kind=migration 并带 bridge.tag。因此拍板 #2 需按此约束重拍：改名首发要么与 7→9 迁移发布合并，要么先由执行者调整 gate（不推荐回退 schema 常量）。
+5. **版本号策略与 release 门禁**：已发布 `@aiao/rxdb@0.0.28`（schema 7）；源码 schema 已到 **9**（8→9 来自 livestore 加列）。`check-migration-release-gate` 的 `collectPreviousReleaseErrors` 会拒绝非迁移发布在 schema 常量变化时的候选——**已拍（拍板 #2，2026-12-04）：改名首发与 7→9 迁移合并发布**，声明 kind=migration 并带 bridge.tag，不调整 gate。
 6. **nx 缓存键含 env**：worktree 内 nx 命令记得设 `NX_WORKSPACE_ROOT_PATH`、`NX_DAEMON=false`。
 7. **npm 发布 2FA** 与发布核对流程照旧。
 8. **旧包废弃与下游锁定**：下游产品锁在 `@aiao/rxdb` 的依赖不会自动迁移，需逐一升级（阶段 E 末尾）。
@@ -150,14 +150,14 @@ apps/（nx 项目名与目录）：
 ## 6. 拍板记录（2026-12-04，北京时间；review 时间戳为 UTC，相差 8 小时）
 
 1. **GitHub 仓库名**：一并改名为 `aiao-io/rx`（已实测空闲；GitHub 自动 301 旧链接；`bugs` / `repository` 字段同步更新）
-2. **首发版本号**：`@aiao/rx@0.0.29`，只含改名；schema 7→8 迁移随后单独发 1.0.0 ⚠️ **待重拍**：review 指出源码 schema 已是 9（非 8），且非迁移发布会被 release 门禁拒绝（见 §5-5）——「只含改名」与门禁冲突，需重定为「改名 + 迁移合并发布」或调整门禁
+2. **首发版本号（已拍，2026-12-04）**：`@aiao/rx@0.0.29` 为「改名 + 迁移合并发布」——声明 kind=migration 并带 bridge.tag，改名与 7→9 迁移一并走 release 门禁，不调整 gate
 3. **旧包 deprecation**：新包发布验证后立即打，文案指向 `@aiao/rx`
 4. **旧域名**：rxdb.aiao.io → rx.aiao.io，301 **长期保留**
 5. **历史文档**：requirements/ 历史 rxdb 措辞**全部替换**（纯术语替换不改语义；git 历史保留原始措辞）
 6. **品牌写法**：对外统一全小写 `rx`；API 类名 Rx* 不动
 7. **上游同步**：冻结 merge、正式分线；最后一次大同步在阶段 0 完成
-8. **改名分支基线与双线收敛（新增，待拍板）**：改名分支从哪条线切出——main（发布线）还是 012-web-desktop-product（产品线，领先 main 325 个提交，2026-12-04 实测）？规模统计采集自产品分支，而发布与仓库改名拍板落在 main 线。建议：改名在 main 线推进（发布线干净、无在途产品工作），完成后产品分支一次性合并解决改名冲突；或反之。执行前必须定。
-9. **未合并分支处置（新增，待拍板）**：实测 7 支未合并 remote 分支（清单与逐支处置见 §4 阶段 0 分支处置表）。原则：改名窗口期冻结各分支开发；`rx-rename-plan` 与 `admin-template` 优先在改名开工前合入 main；其余分支待改名合 main 后逐一 `git merge main` 解决冲突（后合冲突面与分支触及改名路径成正比）。`peng/*` 分支需与作者协调窗口。
+8. **改名分支基线（已拍，2026-12-04）**：在 **main 线推进**——`rx-rename` 分支基于 origin/main 21fb4dff4；改名合 main 后，产品分支（012-web-desktop-product）一次性 `git merge main` 解决改名冲突。
+9. **未合并分支处置（已拍，2026-12-04）**：**按处置表执行**——`rx-rename-plan` 与 `admin-template` 优先在改名开工前合入 main；`peng/*` 两支与作者协调执行窗口；其余（012-web-desktop-product、claude/bom-related-work-77235b、codex/aiao-media-incubation）冻结到改名完成后逐一 `git merge main` 收敛。
 
 ## 7. 验收标准
 
@@ -241,15 +241,17 @@ apps/（nx 项目名与目录）：
 
 28. **豁免清单扩充**（现三类 → 分类条目）：持久化标识符（含实体命名空间前缀 rxdb:RxDBBranch、rxdb_migration 等逐条枚举）、上游第三方引用、git 历史路径引用、运行时协议标识符、证据区捕获日志、旧包名清单、已拍板不改的基名/文件名清单、代码局部标识符类。
 
-29. **验收 grep 三层口径**：小写 `git grep rxdb` + 大小写不敏感 `git grep -i rxdb`（实测 238 个文件只含大写 RxDB 无小写 rxdb，313 个文件含大写 RXDB_ 标识符——大小写敏感 grep 完全看不到）+ 白名单脚本 diff 判定。补两条裁决：(a) 全大写常量/环境变量（RXDB_SYSTEM_SCHEMA_VERSION、RXDB_EVENT_TYPES、RXDB_PGLITE_NODE_TEST、RXDB_CHANGE_CODEC_VERSION、RXDB_VERSION 等，requirements 内 78+ 处 + 代码 313 个文件）是否随品牌改 RX_* 需一条统一规则（改则代码与文档同拍，不改则整体豁免）；(b) requirements/client-i18n-demo-inventory.json 的 3 处 "value": "rxdb-demo"（历史文案快照，非生成物）随 demo 文案重捕获更新或作为历史快照豁免。另补证据区 token 分类：reviews/ 与 evidence 中的验证命令（pnpm nx run rxdb:test 等）随包名替换；真栈错误消息原文（'rxdb: branch sql-owner-legacy-logged has no owner'）与代码标识符（rxdb.schemaManager.getEntityMetadata）保留原文。
+29. **验收 grep 三层口径**：小写 `git grep rxdb` + 大小写不敏感 `git grep -i rxdb`（实测 238 个文件只含大写 RxDB 无小写 rxdb，313 个文件含大写 RXDB_ 标识符——大小写敏感 grep 完全看不到）+ 白名单脚本 diff 判定。补两条裁决：(a) 全大写常量/环境变量（RXDB_SYSTEM_SCHEMA_VERSION、RXDB_EVENT_TYPES、RXDB_PGLITE_NODE_TEST、RXDB_CHANGE_CODEC_VERSION、RXDB_VERSION 等，requirements 内 78+ 处 + 代码 313 个文件）——**已拍板（2026-12-04）：随品牌改 RX\_\***，代码与文档同拍，env 契约名与 workflow↔spec 双侧同提交（联动条目 32）；(b) requirements/client-i18n-demo-inventory.json 的 3 处 "value": "rxdb-demo"（历史文案快照，非生成物）随 demo 文案重捕获更新或作为历史快照豁免。另补证据区 token 分类：reviews/ 与 evidence 中的验证命令（pnpm nx run rxdb:test 等）随包名替换；真栈错误消息原文（'rxdb: branch sql-owner-legacy-logged has no owner'）与代码标识符（rxdb.schemaManager.getEntityMetadata）保留原文。
 
 30. **「上游第三方 RxDB 引用」豁免类**：website/docs/getting-started/compare.md（:1 标题「# 与 rxdb.info 的区别」、:3「npm 上的 rxdb…没有任何关系」、:6 表格列 `rxdb`（rxdb.info）必须保留原文——词边界替换会把对比文档改成语义错误）、requirements/domain-research/task-board.md:10「RxDB 上游经典 demo 原型」（本仓 rx 不是该 demo 上游，替换违反拍板 5）、requirements/data-i18n-research.md:182 与 livestore-research.md:276 的 rxdb.info 外部域名链接（§3-2 的「文档链接中的 rxdb」未区分本仓链接与上游链接）。
 
 31. **「已移除旧包名 @aiao/rxdb-adapter-desktop」豁免类**：desktop-split.md 等 15+ 处 + website/scripts/generate-llms.test.mjs:45/118 测试 fixture——该包已拆分、packages/ 无此目录，§3-1 从目录列举生成映射必然漏掉；补显式映射或豁免。
 
+32. **运行时协议标识符族（审计补漏）**：跨进程/跨文件契约，改名须双侧同拍或整体豁免，逐项列出同步点：(a) devtools 全局标记 `__AIAO_RXDB_DEVTOOLS__`（devtools 包源码定义 ↔ aiao-desktop smoke.mjs:45 正则与 shell.mjs:46 断言——随 29a 改 `__AIAO_RX_DEVTOOLS__`，三处同拍，否则防「生产包混入 devtools」检查静默假绿）；(b) Web Locks 前缀 'rxdb-sqlite-storage:'（packages/rxdb-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:80 ↔ aiao-desktop apps/e2e/src/groups/storage-faults.mjs:201，改名同一提交同步否则测试红）；(c) tauri/electron devtools 窗口标签 "rxdb-devtools"（devtools_config.rs:252/398/400、capabilities/devtools.json:6 windows: ["rxdb-devtools"]、electron argv --rxdb-devtools-capability=）；(d) env 契约 `RXDB_BACKUP_EXPORT_DIR` / `RXDB_BACKUP_IMPORT_DIR`（.github/workflows/release-desktop.yml:185/317/392 ↔ apps/dev-rxdb-electron-e2e/src/backup-restore.spec.ts:28/31、apps/dev-rxdb-tauri-e2e/src/desktop-backup-restore.spec.ts:50/53）——随 29a 改 RX_* 时四侧同提交。
+
 ### 8.7 盲区（执行前置检查）
 
-- [ ] **大写残留清单**：238 个文件只含大写 RxDB、313 个文件含 RXDB_* 常量/env——大小写不敏感验收或大写残留清单须拍板（条目 29）
+- [x] **大写残留清单**：RXDB_* 常量/env 已拍板随品牌改 RX_*（条目 29a/32，含 env 契约同拍）；238 个只含大写 RxDB 的文件按条目 14/29 三层口径处理
 - [ ] **二进制/静态资产**：51 个已跟踪 png/ico/svg/jpg 路径含 rxdb（全在 apps/dev-rxdb-*/public 下，目录 mv 可覆盖路径），但 git grep 不扫二进制内容——图标/图片内部含 rxdb 字样的需人工/图像层盘点
 - [ ] **外部仓库**：aiao-model-design、aiao-pool、rxdb-todo-react/vue/angular 等外部仓库锁 @aiao/rxdb 的依赖与文案（阶段 E 只「各自验证」，其引用规模本仓扫描看不到）
 - [ ] **改名后新合入内容**：012-web-desktop-product、admin-template 等分支 merge main 时带进的旧名内容需要二次验收——§5-10 只排了合并冲突顺序，没排「改名后新合入内容的验收时机」
