@@ -621,13 +621,14 @@ test.describe('后台外壳：页签栏', () => {
     await expect(tabs).toHaveText(['搜索']);
     const link = tabs.getByRole('link', { name: '搜索', exact: true });
     await expect(link).toHaveAttribute('aria-current', 'page');
-    // 品牌指向工作台首页：D-25 之后工作台在站点根，本机数据在 /local 子树里
+    // 品牌指向工作台首页：D-25 之后工作台在站点根（React 停在 `/`，Angular 与 Vue 把根重定向到 `/entities`），本机数据在 /local 子树里
+    const workbenchHome = /:\d+\/(entities)?$/;
     await page.getByRole('link', { name: '工作台', exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(workbenchHome);
     await expect(link).not.toHaveAttribute('aria-current');
     await page.keyboard.press('Alt+KeyW');
     await expect(tabs).toHaveText(['搜索']);
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(workbenchHome);
   });
 
   test('访问页面生成页签；点击切换、关闭按钮、右键菜单关闭其他', async ({ page }) => {

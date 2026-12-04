@@ -234,9 +234,25 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
       expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
     });
 
+    it('本机数据首页与备份页不连库、不准备：恢复只支持未连接的空库，外壳不能抢先连上', async () => {
+      await mountAt('/local');
+      await flush();
+      expect(mocks.database.connect).not.toHaveBeenCalled();
+      await goto('/local/backup');
+      await flush();
+      expect(mocks.database.connect).not.toHaveBeenCalled();
+      expect(mocks.prepareOfflineShell).not.toHaveBeenCalled();
+
+      // 进入需要库的页面时才连并准备
+      await goto('/local/entities/assets/Asset');
+      await flush();
+      expect(mocks.database.connect).toHaveBeenCalledExactlyOnceWith('sqlite-wasm');
+      expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
+    });
+
     it('从工作台进入本机数据子树时才连库并准备', async () => {
       await mountAt('/changes');
-      await goto('/local/backup');
+      await goto('/local/entities/assets/Asset');
       await flush();
       expect(mocks.database.connect).toHaveBeenCalledExactlyOnceWith('sqlite-wasm');
       expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
@@ -251,7 +267,7 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
       const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       try {
         mocks.prepareOfflineShell.mockRejectedValue(new Error('缓存不可用'));
-        await mountAt('/local');
+        await mountAt('/local/dashboard');
         await flush();
         expect(log).toHaveBeenCalledWith('离线外壳准备失败', expect.any(Error));
         expect(layout()).not.toBeNull();

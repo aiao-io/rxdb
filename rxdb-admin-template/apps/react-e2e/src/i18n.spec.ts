@@ -181,6 +181,10 @@ test.describe('工作台完整国际化', () => {
     await expect(page.locator('[role="treeitem"][data-rxdb-field="name"]')).toContainText('Category name');
     await page.locator('[role="treeitem"][data-rxdb-field="name"]').click();
     await page.keyboard.press('Escape');
+    // 筛选弹层打开时整页是 inert：选择器关掉之后，弹层本身也要关掉才能点导航
+    const filterDialog = page.getByRole('dialog', { name: 'Filter', exact: true });
+    if (await filterDialog.isVisible()) await page.keyboard.press('Escape');
+    await expect(filterDialog).toBeHidden();
 
     await page.getByTestId('search-nav-link').click();
     await page.getByTestId('search-input').fill('办公设备');
