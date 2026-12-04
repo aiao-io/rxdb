@@ -25,6 +25,7 @@ import {
   TeamTasks,
   type ExchangeDownload,
   type RemoteTask,
+  type SpaceCoordinator,
   type UpdateApplyOptions
 } from './team-tasks.js';
 import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
@@ -51,15 +52,18 @@ async function workspace(schema: SchemaManifest = assetSchema, appId = 'assets')
   await act(admin, { type: 'policy', stages: [], expectedVersion: 1 });
   return { space, act, download: memoryDownload(space) };
 }
-/** 一台设备：自己的账本与团队库（PGlite 内存库），以 admin 登录。 */
+/** 一台设备：自己的账本与团队库（PGlite 内存库），以 admin 登录；给了 `coordinate` 时带空间锁（像一个标签页）。 */
 async function device(
   entities: readonly EntityType[] = assetEntities,
   storage = memoryStorage(),
   directory?: string,
-  factory = pgliteTeamFactory(entities, directory)
+  factory = pgliteTeamFactory(entities, directory),
+  coordinate?: SpaceCoordinator
 ) {
-  const tasks = new TeamTasks(new TaskLedger(storage), scope =>
-    openTeamDatabase(factory, scope, teamIdentity(scope), grantsSession(scope).session)
+  const tasks = new TeamTasks(
+    new TaskLedger(storage),
+    scope => openTeamDatabase(factory, scope, teamIdentity(scope), grantsSession(scope).session),
+    coordinate
   );
   opened.push(tasks);
   await tasks.login(admin.id);
@@ -2053,6 +2057,9 @@ describe('轻修复「搬到新分支」（ADMIN-US-236 步骤二）', { timeout
     await again.enterSpace(scope, download);
     expect(await again.locate(scope)).toMatchObject({ name: '调价', saved: 1 });
     expect(await repairs.get(scope)).toBeUndefined();
+    // 续做完了：误写条目已解决（控制器据此撤下落盘的条目），读一次即清
+    expect(again.takeSettledMirrorMove(scope)).toBe(true);
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
     const rescued = again.ledger.list(admin.id).filter(entry => entry.name === '找回');
     expect(rescued).toHaveLength(1);
     expect(await again.openLocal(rescued[0]!.context)).toMatchObject({ saved: 3 });
@@ -2122,17 +2129,22 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     expect(mirrorIds(database)).toEqual([]);
   });
 
-  it('主干镜像已干净时（上次的搬动已做完）：按 stale 拒绝、写明主干镜像上已没有要搬的修改，不建新分支、不留修复包', async () => {
-    const { database, repairs, tasks } = await stubbed();
+  it('主干镜像已干净时（上次的搬动已做完）：按 stale 拒绝、写明主干镜像上已没有要搬的修改，不建新分支、不留修复包，库停回原来的位置', async () => {
+    const { database, repairs, tasks, branch } = await stubbed();
     await tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
     const before = tasks.ledger.list(admin.id).map(entry => entry.context.taskId);
+    const again = () => tasks.moveMirror(scope, { schema: assetSchema, name: '再找回', verified: true });
     // 误写条目据这条拒绝的错误码与原文认出自己已过时（`sync-workbench.ts` 的 `mirrorCleanRefusal`）
-    await expect(
-      tasks.moveMirror(scope, { schema: assetSchema, name: '再找回', verified: true })
-    ).rejects.toMatchObject({ code: 'stale', message: '主干镜像上已没有要搬的修改' });
+    await expect(again()).rejects.toMatchObject({ code: 'stale', message: '主干镜像上已没有要搬的修改' });
+    // 切到主干镜像看过之后切回来：不把人留在镜像上（控制器随后重新定位置，回到的仍是这条分支）
+    expect(await database.currentBranch()).toBe(branch.branchId);
     expect(tasks.ledger.list(admin.id).map(entry => entry.context.taskId)).toEqual(before);
     expect(mirrorIds(database)).toEqual([]);
     expect(await repairs.get(scope)).toBeUndefined();
+    // 本来就停在主干镜像上（遮罩已过时）：照样拒绝，位置不动
+    await database.switchBranch(sharedBranchId);
+    await expect(again()).rejects.toMatchObject({ code: 'stale' });
+    expect(await database.currentBranch()).toBe(sharedBranchId);
   });
 
   it('期间主干镜像上又有写入（捕获之后、放弃之前）：撤掉新分支与它的记录，零变化，按其他页面改动过拒绝', async () => {
@@ -2180,6 +2192,8 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     expect(await database.branchIds()).not.toContain(pending.branchId);
     expect(again.ledger.list(admin.id).some(entry => entry.name === '找回')).toBe(false);
     expect(await repairs.get(scope)).toBeUndefined();
+    // 撤回不是续做完：误写条目照旧成立
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
   });
 
   /** 搬到一半被打断：新分支已写入、修复包记到 `written`，放弃主干镜像这一步永远不结束；交回重开同一工作台的办法。 */
@@ -2208,6 +2222,52 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     return { ...setup, pending, mirror: database.branches.get(sharedBranchId)!, reopen };
   }
 
+  it('进入时续做完中断的搬动（主干镜像放弃干净）：记下误写条目已解决，只对这个工作台、读一次即清，之后的定位不再记', async () => {
+    const { database, branch, reopen } = await interrupted();
+    const again = await reopen();
+    expect(await again.locate(scope)).toMatchObject({ branchId: branch.branchId });
+    expect(mirrorIds(database)).toEqual([]);
+    expect(again.takeSettledMirrorMove({ ...scope, appId: 'other' })).toBe(false);
+    expect(again.takeSettledMirrorMove(scope)).toBe(true);
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
+    // 再定位置（跟随、重开）：没有修复包要续做，不再记
+    await again.locate(scope);
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
+  });
+
+  it('续做完之后这次定位置又出错：记下的不丢，下一次定位置之后照样读到', async () => {
+    const { reopen } = await interrupted();
+    const again = await reopen();
+    // 续做之后的一步（撤回中断的恢复）读本机记录出错
+    vi.spyOn(again.ledger, 'restoring').mockImplementationOnce(() => {
+      throw new Error('本机记录读不出');
+    });
+    await expect(again.locate(scope)).rejects.toThrow('本机记录读不出');
+    await again.locate(scope);
+    expect(again.takeSettledMirrorMove(scope)).toBe(true);
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
+  });
+
+  it('进入时没续做成（读修复包出错）、随后「搬到新分支」自己续做完：主干镜像已干净按 stale 拒绝，同样记下误写条目已解决，读一次即清', async () => {
+    const { database, repairs, branch, reopen } = await interrupted();
+    const again = await reopen();
+    vi.spyOn(repairs, 'get').mockRejectedValueOnce(new Error('读不到修复包'));
+    await expect(again.locate(scope)).rejects.toThrow('读不到修复包');
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
+    await expect(
+      again.moveMirror(scope, { schema: assetSchema, name: '再找回', verified: true })
+    ).rejects.toMatchObject({
+      code: 'stale',
+      message: '主干镜像上已没有要搬的修改'
+    });
+    expect(mirrorIds(database)).toEqual([]);
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(await database.currentBranch()).toBe(branch.branchId);
+    // 控制器随这条拒绝重新定位置，据此登记已解决（遮罩上的「搬到新分支」不经内核撤下条目的那条路）
+    expect(again.takeSettledMirrorMove(scope)).toBe(true);
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
+  });
+
   it('续做时主干镜像又有了别的写入、修复包的修改仍都在镜像上（没放弃过）：撤回新分支，修改都留在镜像上交给遮罩，不重复', async () => {
     const { database, repairs, pending, mirror, reopen } = await interrupted();
     mirror.entries.push({ ...mirror.entries[0]!, entityId: 'c', unitId: uuidv7() });
@@ -2218,6 +2278,8 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     expect(await database.branchIds()).not.toContain(pending.branchId);
     expect(again.ledger.list(admin.id).some(entry => entry.name === '找回')).toBe(false);
     expect(await repairs.get(scope)).toBeUndefined();
+    // 撤回不是续做完：误写条目照旧成立
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
   });
 
   it('续做时主干镜像已放弃过、之后又写进一条：留下新分支（修改都在上面），停在镜像上交给遮罩，拉取前的位置留着', async () => {
@@ -2232,6 +2294,8 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     const rescued = again.ledger.list(admin.id).find(entry => entry.name === '找回')!;
     expect(rescued.branchId).toBe(pending.branchId);
     expect(database.branches.get(pending.branchId)!.entries.map(entry => entry.entityId)).toEqual(['a', 'b']);
+    // 镜像上仍有本机修改：误写条目照旧成立，不记已解决
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
   });
 
   it('续做时主干镜像已放弃过、之后同样两条记录又被写了一次：按捕获时的条目认出放弃过，留下新分支，不因记录相同撤掉它', async () => {
@@ -2254,6 +2318,8 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
       ['a', '甲'],
       ['b', '乙']
     ]);
+    // 镜像上仍有本机修改：误写条目照旧成立，不记已解决
+    expect(again.takeSettledMirrorMove(scope)).toBe(false);
   });
 
   it('刷新后进入时被位置自检拦下（本会话没打开过「调价」）：身份联网确认过时搬完回到「调价」；离线进入时不停上去，停到「主干」位置', async () => {
@@ -2350,7 +2416,14 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
    * 主干上先有「办公」与「仓储」（另一台设备合并进来）。此设备在本机主干头建分支「调价」（用户起名），把办公的说明改成「我的说明」、
    * 新增「新增的」；之后另一台设备把办公的说明改成「主干的说明」、新增「主干新增」并合并，此设备拉取（分支落后 1）。
    */
-  async function behindBranch(options: { readonly pushed?: boolean; readonly mainDescription?: string } = {}) {
+  async function behindBranch(
+    options: {
+      readonly pushed?: boolean;
+      readonly mainDescription?: string;
+      /** 此设备带空间锁（像一个标签页） */
+      readonly coordinate?: SpaceCoordinator;
+    } = {}
+  ) {
     const { space, act, download } = await workspace();
     const other = await device();
     await other.prepare(contextOf('seed'), await task(space, act, 'seed'), download);
@@ -2358,7 +2431,7 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
     const store = await create(other, 'AssetCategory', { name: '仓储', description: '旧仓储' });
     await sync(other, contextOf('seed'), act, '种子');
     await merge(space, act, 'seed');
-    const tasks = await device();
+    const tasks = await device(undefined, undefined, undefined, undefined, options.coordinate);
     await tasks.enterSpace(scope, download);
     await tasks.locate(scope);
     const branch = (await tasks.createLocal(scope, '调价', 'user')).context;
@@ -2503,26 +2576,74 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
   });
 
   it('新分支已写入、记录尚未改指时被打断：下次进入删掉新分支，修改都还在原分支上', async () => {
-    const { tasks, branch } = await behindBranch();
+    const { download, tasks, branch } = await behindBranch();
     const entry = tasks.ledger.read(branch)!;
     const before = await rows(tasks, 'AssetCategory', ['name', 'description']);
-    // 被打断时的现场：进行中标记已记下，新分支建在本机主干头、写了一条，库停在新分支上
     const database = tasks.database!;
-    const orphan = `task/${branch.taskId}/orphan01`;
-    tasks.ledger.write(branch, current => ({ ...current!, updating: { branchId: orphan } }));
-    tasks.ledger.setPullOrigin(scope, entry.branchId);
-    await database.switchBranch(sharedBranchId);
-    const created = await database.tree.createBranchFromCommit(orphan, tasks.ledger.mainHead(scope)!);
-    expect(created.ok).toBe(true);
-    await database.switchBranch(orphan);
-    await create(tasks, 'AssetCategory', { name: '写到一半' });
-    const view = await tasks.locate(scope);
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    // 注入点停在「新分支已写入、记录尚未改指」（update-written）：这个会话停在那里不再动库，像页面被关掉一样
+    const reached = new Promise<void>(resolve => {
+      Reflect.set(globalThis, testPointsKey, {
+        'update-written': () => {
+          resolve();
+          return new Promise(() => undefined);
+        }
+      });
+    });
+    try {
+      const applying = tasks.applyUpdate(branch, plan, {
+        schema: assetSchema,
+        resolutions: [{ key: plan.conflicts[0]!.key, choice: 'source' }]
+      });
+      await Promise.race([
+        reached,
+        applying.then(() => {
+          throw new Error('更新分支没有停在 update-written');
+        })
+      ]);
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    // 被打断时的现场：进行中标记已记下，新分支建在本机主干头、已写入，库停在新分支上，记录仍指原分支
+    const marker = tasks.ledger.read(branch)?.updating;
+    expect(marker).toBeDefined();
+    expect(tasks.ledger.read(branch)?.branchId).toBe(entry.branchId);
+    expect(await database.currentBranch()).toBe(marker!.branchId);
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    // 重新打开同一空间：同一份本机记录与本机库
+    const again = new TeamTasks(tasks.ledger, async () => database);
+    opened.push(again);
+    await again.login(admin.id);
+    await again.enterSpace(scope, download);
+    const view = await again.locate(scope);
     expect(view.context).toEqual(branch);
-    expect(await database.branchIds()).not.toContain(orphan);
+    expect(await database.branchIds()).not.toContain(marker!.branchId);
     expect(await database.currentBranch()).toBe(entry.branchId);
+    expect(again.ledger.read(branch)?.updating).toBeUndefined();
+    expect(again.ledger.pullOrigin(scope)).toBeNull();
+    expect(await rows(again, 'AssetCategory', ['name', 'description'])).toEqual(before);
+  });
+
+  it('新分支已写入之后出错（注入点 update-written 抛错）：删掉新分支、回到原分支，分支、本机记录与列表都不变，错误原样交回', async () => {
+    const { tasks, branch } = await behindBranch();
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const before = await snapshot(tasks, branch);
+    const failure = new CollaborationError('internal', '本机写入失败');
+    Reflect.set(globalThis, testPointsKey, { 'update-written': () => Promise.reject(failure) });
+    try {
+      await expect(
+        tasks.applyUpdate(branch, plan, {
+          schema: assetSchema,
+          resolutions: [{ key: plan.conflicts[0]!.key, choice: 'source' }]
+        })
+      ).rejects.toBe(failure);
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    expect(await snapshot(tasks, branch)).toEqual(before);
     expect(tasks.ledger.read(branch)?.updating).toBeUndefined();
     expect(tasks.ledger.pullOrigin(scope)).toBeNull();
-    expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(before);
   });
 
   it('接替被接受、接替分支的条目已写下而原分支条目还没删时被打断：下次进入删掉原条目，停在接替分支上，不切回原分支', async () => {
@@ -2557,6 +2678,39 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
       resolutions: [{ key: plan.conflicts[0]!.key, choice: 'target' }]
     });
     expect(reset).toHaveBeenCalled();
+  });
+
+  it('更新分支的两段、确认结果与放弃都在独占段里，动作是「更新分支」（update）：其他标签页的遮罩与拒绝写明正在更新分支', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const { tasks, branch } = await behindBranch({
+      coordinate: space =>
+        new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), 'a', locks, hub.open())
+    });
+    // 同一空间里的另一个标签页：只听 begin
+    const begun: string[] = [];
+    hub.open().addEventListener('message', ({ data }) => data.type === 'begin' && begun.push(data.operation));
+    const events: string[] = [];
+    tasks.onSpace(event => events.push(event.type === 'busy' ? `busy:${event.operation}` : event.type));
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    await tasks.applyUpdate(branch, plan, {
+      schema: assetSchema,
+      resolutions: [{ key: plan.conflicts[0]!.key, choice: 'target' }]
+    });
+    // 待确认的接替登记已不在（幂等键对不上）时什么都不做，但同样先占「更新分支」
+    expect(await tasks.adoptSuccession(branch, { operationId: 'gone', head: plan.newBase })).toBeNull();
+    await tasks.dropSuccession(branch, 'gone');
+    expect(events).toEqual([
+      'busy:update',
+      'idle',
+      'busy:update',
+      'idle',
+      'busy:update',
+      'idle',
+      'busy:update',
+      'idle'
+    ]);
+    expect(begun).toEqual(['update', 'update', 'update', 'update']);
   });
 
   it('已推送分支的更新：重放后存成一个版本、作者是我，接替被接受后本机记录改指接替分支并停在它上面，原平台分支保留', async () => {
@@ -2950,5 +3104,65 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
     expect(await tasks.database!.branchIds()).not.toContain(marker.branchId);
     expect(await tasks.database!.currentBranch()).toBe(entry.branchId);
     expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(before);
+  });
+});
+
+describe('本页的独占段与遮罩（ADMIN-US-250 AC#3，内存团队库）', () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /** 一个带空间锁的标签页（内存团队库），已进入空间、确定了位置；同一空间里另一个只旁听、不回执的通道记下收到的消息类型。 */
+  async function tab() {
+    const database = new MemoryTeamDatabase(scope);
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const name = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    const tasks = new TeamTasks(
+      new TaskLedger(memoryStorage()),
+      async () => database,
+      space => new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), 'a', locks, hub.open())
+    );
+    opened.push(tasks);
+    await tasks.login(admin.id);
+    await tasks.enterSpace(scope, async () => ({ head: database.branch().head, more: false, commits: [] }));
+    await tasks.locate(scope);
+    const order: string[] = [];
+    hub.open().addEventListener('message', ({ data }) => order.push(data.type));
+    tasks.onSpace(event => order.push(event.type === 'busy' ? `busy:${event.operation}` : event.type));
+    return { database, locks, hub, name, tasks, order };
+  }
+
+  it('拿到锁就通知本页起遮罩（busy），不等在场标签页的回执：busy 在 begin 发出之前，idle 在 end 之后', async () => {
+    const { tasks, order } = await tab();
+    // 旁听的通道不回执：本页的 begin 要等满回执上限，遮罩在等之前已经起了；end 的回执同样等满，遮罩等放了锁才撤
+    await tasks.trunk(scope);
+    expect(order).toEqual(['busy:switch', 'begin', 'end', 'idle']);
+  });
+
+  it('撤遮罩在放锁之后：只有本页、end 的回执要等满上限时，遮罩一撤就能再起一个独占段，不按「另一个标签页正在…」拒绝', async () => {
+    const { tasks, order } = await tab();
+    let again: Promise<unknown> | undefined;
+    tasks.onSpace(event => {
+      if (event.type === 'idle' && !again) again = tasks.trunk(scope);
+    });
+    await tasks.trunk(scope);
+    await again;
+    expect(order).toEqual(['busy:switch', 'begin', 'end', 'idle', 'busy:switch', 'begin', 'end', 'idle']);
+  });
+
+  it('遮罩在每条路上都撤下：独占段里出错时照样 idle；拿不到锁（另一个标签页占着）时不起遮罩，按 running 拒绝', async () => {
+    const { database, locks, hub, name, tasks, order } = await tab();
+    vi.spyOn(database, 'branchIds').mockRejectedValueOnce(new Error('读不到分支'));
+    await expect(tasks.trunk(scope)).rejects.toThrow('读不到分支');
+    expect(order).toEqual(['busy:switch', 'begin', 'end', 'idle']);
+    // 另一个标签页正在拉取：本页拿不到锁，不起遮罩、不发 begin
+    const other = new SpaceLock(name, 'b', locks, hub.open());
+    let release: () => void = () => undefined;
+    const pulling = other.exclusive('pull', () => new Promise<void>(resolve => (release = resolve)));
+    await vi.waitFor(() => expect(order).toContain('remote'));
+    order.length = 0;
+    await expect(tasks.trunk(scope)).rejects.toMatchObject({ code: 'running', message: '另一个标签页正在拉取' });
+    expect(order).toEqual([]);
+    release();
+    await pulling;
+    other.close();
   });
 });

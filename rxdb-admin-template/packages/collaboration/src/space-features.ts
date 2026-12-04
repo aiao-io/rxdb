@@ -27,6 +27,7 @@ export type SpaceFeatureKey =
   | 'create-branch'
   | 'push'
   | 'create-change-request'
+  | 'update-branch'
   | 'merge-to-main'
   | 'refresh-preview'
   | 'manage-change-request'
@@ -61,7 +62,9 @@ export type SpaceLayer = 'menu' | 'route' | 'header' | 'page';
  * - `preview-stale`：只凭审核权刷新合并预览时（不是有编辑权的作者，也没有合并权），预览须已待刷新，且不带冲突选择（ADMIN-US-262）
  * - `protection-none`：主干保护为无需审核，即零个审批阶段（`protection.ts` 的 `protectionOf()`）：一键合并到主干只在这一档出现
  *   （ADMIN-US-262 步骤四，C12），服务端按事务内读到的策略裁决
- * - `not-excluded`：不在 C05 修订第 ① 项的排除名单内（由 ADMIN-US-263 接入）
+ * - `not-excluded`：不在 C05 修订第 ① 项的排除名单内（按整条分支上未合并的变更请求判定，ADMIN-US-263）：服务端 `dismiss()` 对这条分支上
+ *   每一条未合并的变更请求按它的当前预览判定，在任一条的名单上都以 forbidden 拒绝；变更请求页只按这一条判定（同一分支另一条上的第四类
+ *   见故事的已知遗留）
  * - `member-subset`：被调整成员的权限是操作者权限的子集，之后仍有六项俱全的有效成员（ADMIN-US-241）
  */
 export type SpaceObjectCondition =
@@ -229,6 +232,17 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['my-changes-main-action', 'branch-main-action', 'change-request-submit']
   },
   {
+    // 更新分支（ADMIN-US-256，C08）：分支菜单里的「更新分支」；接替登记经 editTask() 核对编辑权与分支所有者
+    key: 'update-branch',
+    requires: [r('edit')],
+    objects: ['branch-owner'],
+    denied: hidden,
+    commands: ['succeed'],
+    reads: [],
+    layers: ['header'],
+    entries: ['branch-update']
+  },
+  {
     // 合并到主干（ADMIN-US-262 步骤四，C12「主干保护与一键合并」）：主干保护为无需审核时，同时持有 edit 与 merge 的分支所有者对自己已推送的
     // 分支一键合并，入口是「我的修改」页与分支菜单里的主动作；没有合并权的成员看到的是上一行的「请求合并」。`merge_branch` 在事务内重新授权，
     // 按事务内读到的主干保护裁决
@@ -321,7 +335,7 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['pr-approve', 'pr-request-changes', 'pr-review-ineligible']
   },
   {
-    // 撤销阻塞意见
+    // 撤销阻塞意见：不在 C05 修订第 ① 项的排除名单内（按整条分支上未合并的变更请求判定，ADMIN-US-263）
     key: 'dismiss-blocker',
     requires: [r('manage', 'review')],
     objects: ['not-excluded'],

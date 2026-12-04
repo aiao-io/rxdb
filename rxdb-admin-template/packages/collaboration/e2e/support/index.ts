@@ -3,6 +3,7 @@
  * 负例断言、扣下实时通知（页面「还没检查到」云端的变化），以及协作页与模型驱动编辑区的操作。协作用例与外壳用例（`e2e/shell/`）都从这里取，三端只差 Playwright 项目的 baseURL。
  */
 export * from './api.js';
+export * from './branch-update.js';
 export * from './collaboration.js';
 export * from './conflict.js';
 export * from './editor.js';

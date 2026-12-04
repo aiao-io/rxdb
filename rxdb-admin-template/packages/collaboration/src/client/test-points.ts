@@ -12,8 +12,10 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `first-load-page`：首次载入读到一页版本之后、导入之前（ADMIN-US-239：停住以观察进度，或抛出存储空间不足以注入本机写入失败）。
  * - `restore-switched`：恢复到主干上的某个版本（ADMIN-US-258）时，新分支已在本机主干头建好并切过去、尚未恢复也尚未登记进本机记录
  *   （AC#10：停住再关页面，模拟中途被打断；AC#6：抛错以注入恢复写入本机时失败）。
+ * - `update-written`：更新分支（ADMIN-US-256）的第二段里，重放已写到新分支并核对过条数、本机记录尚未改指（已推送的分支也还没存成
+ *   版本、没发接替登记）：停住再关页面，模拟中途被打断（下次进入撤回）；抛错以注入写入之后的失败（回退、零变化）。
  */
-export type TestPoint = 'carry-written' | 'pull-landing' | 'first-load-page' | 'restore-switched';
+export type TestPoint = 'carry-written' | 'pull-landing' | 'first-load-page' | 'restore-switched' | 'update-written';
 
 /**
  * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。

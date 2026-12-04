@@ -97,6 +97,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'create-branch',
       'push',
       'create-change-request',
+      'update-branch',
       'refresh-preview',
       'manage-change-request',
       'restore-version',
@@ -189,6 +190,25 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       reason: 'missing-permission'
     });
     expect(spaceFeatureState('create-change-request', preset('editor')).state).toBe('available');
+  });
+
+  it('更新分支（ADMIN-US-256，C08）：要编辑权且是分支所有者，入口是分支菜单里的「更新分支」，命令是接替登记；无权与授权未知时不出现', () => {
+    expect(spaceFeature('update-branch')).toMatchObject({
+      requires: [['read', 'edit']],
+      objects: ['branch-owner'],
+      denied: { kind: 'hidden' },
+      commands: ['succeed'],
+      reads: [],
+      layers: ['header'],
+      entries: ['branch-update']
+    });
+    expect(spaceFeatureState('update-branch', preset('editor')).state).toBe('available');
+    for (const role of ['viewer', 'reviewer'] as const)
+      expect(spaceFeatureState('update-branch', preset(role))).toEqual({
+        state: 'hidden',
+        reason: 'missing-permission'
+      });
+    expect(spaceFeatureState('update-branch', unknown)).toEqual({ state: 'hidden', reason: 'grants-unknown' });
   });
 
   it('几组所需权限任一组满足即可：标为必须处理要评论权加审核权或合并权', () => {

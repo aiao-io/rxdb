@@ -137,10 +137,10 @@ const succeedReplayPending = '更新分支的结果还没确认：先点「确�
 /** 离线时云端命令被拦下的说法：不发出请求，也不留待确认记录。 */
 const offlineBlocked = '当前离线：联网后再试，离线时不会发出请求';
 /**
- * 「更新分支」经功能权限表判定的那一行（ADMIN-US-256，C08：需要 edit，且是该分支的所有者——本机记录里的分支都是我的）。权限表还没有
- * `update-branch` 一行（入口标识与绕过界面的探针随它一起登记，见故事的交接），在那之前按同样只要 edit 的「推送」行判定。
+ * 「更新分支」经功能权限表判定的那一行（ADMIN-US-256，C08）：`update-branch`，需要 edit，且是该分支的所有者——本机记录里的分支都是我的，
+ * 对象级条件天然满足；无权时入口不出现。入口标识 `branch-update` 与绕过界面的探针 `update-branch › succeed` 随这一行登记。
  */
-export const updateFeature: SpaceFeatureKey = 'push';
+export const updateFeature: SpaceFeatureKey = 'update-branch';
 /** 受邀人发出的命令：发起人还不是成员，读不到回执，也没有工作台要刷新。 */
 const inviteeCommands = ['accept_invite', 'decline_invite'];
 /** 本人的合并（合并到主干、一键合并到主干）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外）。 */
@@ -1226,8 +1226,9 @@ export class CollaborationController extends EventTarget {
     await this.current(this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace)), epoch);
     this.workspace = workspace;
     this.changed();
+    // 续做完中断的「搬到新分支」时同样登记误写条目已解决（ADMIN-US-236）：恢复联网只重读团队页、不再定位置，这里不取就要等到下次定位置
     this.showTask(
-      await this.current(this.tasks.locate({ userId: user.id, ...pick(space) }, { verified: false }), epoch)
+      await this.current(this.locateResolvingMirror({ userId: user.id, ...pick(space) }, { verified: false }), epoch)
     );
     if (this.online) await this.refresh();
   }
@@ -2820,7 +2821,7 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 确定位置；位置自检发现主干镜像上有本机修改时（ADMIN-US-250 AC#7）起 `mirror-dirty` 遮罩、不停到任何分支上，登记误写条目，
-   * 出路是「搬到新分支」（ADMIN-US-236）与本机数据。
+   * 出路是「搬到新分支」（ADMIN-US-236）与本机数据。定位置续做完了中断的「搬到新分支」时登记误写条目已解决（{@link resolveSettledMirror}）。
    */
   private async locateOrGate(
     scope: { userId: string; teamId: string; appId: string },
@@ -2832,7 +2833,7 @@ export class CollaborationController extends EventTarget {
     // 云端我名下的分支：找回的是升级前的任务分支时据它记为已登记、名称取云端（ADMIN-US-251）
     const remote = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === scope.userId);
     try {
-      return await this.tasks.locate(scope, { ...options, remote });
+      return await this.locateResolvingMirror(scope, { ...options, remote });
     } catch (error) {
       if (error instanceof CollaborationError && error.code === 'mirror-dirty')
         await this.strandOnMirror('mirror-write');
@@ -2852,12 +2853,36 @@ export class CollaborationController extends EventTarget {
    */
   private async locateOrStrand(scope: SpaceScope, editable: boolean): Promise<TaskView | null> {
     try {
-      return await this.tasks.locate(scope, { editable });
+      return await this.locateResolvingMirror(scope, { editable });
     } catch (error) {
       if (!(error instanceof CollaborationError && error.code === 'mirror-dirty')) throw error;
       await this.strandOnMirror('mirror-write');
       return null;
     }
+  }
+  /**
+   * 定位置（`TeamTasks.locate`）的唯一入口：进入、离线进入、跟随与重新定位置都经它。定位置成功与出错之后都取走续做完中断轻修复的记号
+   * （{@link resolveSettledMirror}）——出错时先于调用方随后起的遮罩，「搬到新分支」开头续做完、随即按主干镜像已干净拒绝的那一次也由它在
+   * 随后的重新定位置里取走。
+   */
+  private async locateResolvingMirror(
+    scope: SpaceScope,
+    options: Parameters<TeamTasks['locate']>[1]
+  ): Promise<TaskView> {
+    try {
+      return await this.tasks.locate(scope, options);
+    } finally {
+      this.resolveSettledMirror(scope);
+    }
+  }
+  /**
+   * 定位置续做完了中断的轻修复时（ADMIN-US-236，`TeamTasks.takeSettledMirrorMove`）登记误写条目已解决：修改已在新分支上、主干镜像已放弃
+   * 干净，落盘的条目由内核撤下、拉取随之恢复。定位置成功与出错之后都调用（{@link locateResolvingMirror}）；出错时先于遮罩的登记，同一条目
+   * 随后的「发现」覆盖它。期间本页换了工作台时不取（登记会排到那个工作台上），留给下次进入这个工作台的定位置。
+   */
+  private resolveSettledMirror(scope: SpaceScope): void {
+    if (this.localCopyScope() !== JSON.stringify([scope.userId, scope.teamId, scope.appId])) return;
+    if (this.tasks.takeSettledMirrorMove(scope)) this.queueLocalCopy({ type: 'resolved', id: 'local-copy:mirror' });
   }
   /**
    * 本页没有打开着的分支（被位置自检拦在主干镜像上，或本页的修复没做完）时重新定位置（ADMIN-US-236 AC#8）：关库重开、重新定位置，

@@ -3,7 +3,13 @@ import { taskCommit } from '../commit.testing.js';
 import { CollaborationError, type Command, type Identity, type Permission, type Records } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
-import { satisfiesSpaceRequirement, spaceFeatures, spaceFeatureState, type SpaceFeature } from '../space-features.js';
+import {
+  satisfiesSpaceRequirement,
+  spaceFeature,
+  spaceFeatures,
+  spaceFeatureState,
+  type SpaceFeature
+} from '../space-features.js';
 import { reviewRevision } from './governance.js';
 import { MemoryWorkspace } from './memory.testing.js';
 
@@ -459,21 +465,15 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
   });
 
   it('「更新分支」一行（ADMIN-US-256，C08：需要 edit 且是分支所有者）：32 种权限组合里接替登记判为可用当且仅当服务端放行；没有编辑权的以 forbidden 拒绝', async () => {
-    // 这一行随客户端的入口（`branch-update`）与绕过界面的负例一起并入功能权限表（表里每一行都要求两者已在），此前按同一张表的写法单独比对
-    const updateBranch = {
-      key: 'update-branch',
+    // 功能权限表里的这一行（入口 `branch-update`，绕过界面的负例 `update-branch › succeed`）：只比对这一行，按判定纯函数
+    const updateBranch = spaceFeature('update-branch');
+    expect(updateBranch).toMatchObject({
       requires: [['read', 'edit']],
       objects: ['branch-owner'],
-      denied: { kind: 'hidden' },
-      commands: ['succeed'],
-      reads: [],
-      layers: ['header'],
-      entries: ['branch-update']
-    } as unknown as SpaceFeature;
+      commands: ['succeed']
+    });
     expect(unprobed([updateBranch])).toEqual([]);
-    expect(
-      await matrix([updateBranch], combinations, (feature, held) => satisfiesSpaceRequirement(feature.requires, held))
-    ).toEqual([]);
+    expect(await matrix([updateBranch], combinations, judgedByTable)).toEqual([]);
   }, 120_000);
 
   it('负例：入口比命令宽（把合并到主干放宽成只要评论权）时矩阵指出那一项与权限组合', async () => {
@@ -484,5 +484,43 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
     expect(
       await matrix(merge, [['read', 'comment']], (feature, held) => satisfiesSpaceRequirement(feature.requires, held))
     ).toEqual(['[read,comment] merge › merge: 界面 true，服务端 false']);
+  });
+
+  it('负例：持有 manage 与 review 的作者撤销自己变更请求上的阻塞意见——工作台级判为可用，对象级条件「不在排除名单内」不满足，服务端以 forbidden 拒绝，审核记录不变（ADMIN-US-263 AC#7）', async () => {
+    // 「第四类调用批准并合并」那组负例随 `approve_merge` 命令（ADMIN-US-263 第 3 步）加上
+    const held: Permission[] = ['read', 'manage', 'review'];
+    const probeWorld = await world(held);
+    const row = spaceFeature('dismiss-blocker');
+    // 判定纯函数只看权限组合：判为可用；是不是作者交给对象级条件，由变更请求页叠加判断（不渲染 `pr-dismiss`）
+    expect(judgedByTable(row, held)).toBe(true);
+    expect(row.objects).toEqual(['not-excluded']);
+    // 审核者在受测成员自己的变更请求 `actor-pr` 上给出退回修改
+    const pr = state(probeWorld).prs['actor-pr'];
+    await probeWorld.act(critic, {
+      type: 'review',
+      prId: pr.id,
+      candidateId: pr.candidateId,
+      expectedSource: state(probeWorld).tasks[pr.taskId].head,
+      decision: 'request_changes',
+      reason: 'probe',
+      expectedRevision: reviewRevision(state(probeWorld), pr.id, critic.id)
+    });
+    const untouched = () =>
+      structuredClone({ reviews: state(probeWorld).reviews, revision: state(probeWorld).revision });
+    const before = untouched();
+    await expect(
+      probeWorld.act(actor, {
+        type: 'dismiss',
+        prId: pr.id,
+        reviewerId: critic.id,
+        reason: 'probe',
+        expectedRevision: reviewRevision(state(probeWorld), pr.id, critic.id)
+      })
+    ).rejects.toMatchObject({ code: 'forbidden', message: '不能撤销自己变更请求上的阻塞意见' });
+    expect(untouched()).toEqual(before);
+    // 同一组权限撤销别人变更请求上的阻塞意见照常成功：拒绝来自对象级条件，不是权限组合
+    await expect(probeWorld.act(actor, await probes['dismiss-blocker › dismiss'](probeWorld))).resolves.toMatchObject({
+      reviewId: expect.any(String)
+    });
   });
 });

@@ -129,6 +129,19 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
       task => task.id === scene.branchId
     )!.head
   }),
+  // 更新分支（ADMIN-US-256）：对编辑者那条已推送的分支发接替登记（版本链为空，新起点是此刻的主干头）；服务端先经 editTask() 核对编辑权与
+  // 分支所有者（在核对分支上有进行中的变更请求之前），没有编辑权的角色都以无权限拒绝
+  'update-branch › succeed': async (scene, side) => {
+    const current = await state(side.page, scene.fixture, scene.fixture.workbench);
+    return {
+      type: 'succeed',
+      id: `bypass-${randomUUID()}`,
+      taskId: scene.branchId,
+      expectedHead: current.tasks.find(task => task.id === scene.branchId)!.head,
+      base: current.head,
+      commits: []
+    };
+  },
   // 刷新合并预览（ADMIN-US-262）：不带冲突选择；只有查看权的成员既不是作者、也没有审核权与合并权
   'refresh-preview › candidate': async (scene, side) => ({
     type: 'candidate',

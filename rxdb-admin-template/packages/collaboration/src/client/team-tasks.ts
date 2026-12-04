@@ -213,6 +213,8 @@ export class TeamTasks {
   /** 当前空间的锁与通道（ADMIN-US-250）：换空间时换一把；没有协调能力时为 undefined。 */
   private space?: { readonly key: string; readonly lock: SpaceLock; readonly unsubscribe: () => void };
   private readonly spaceListeners = new Set<(event: SpaceEvent) => void>();
+  /** 定位置或「搬到新分支」时续做完了中断的轻修复、还没被取走的工作台（ADMIN-US-236，{@link TeamTasks.takeSettledMirrorMove}），键是 身份 × 团队 × 应用。 */
+  private readonly settledMirror = new Set<string>();
   /** 会话纪元：登录、退出与释放都会推进它，迟到的结果据此丢弃。 */
   get epoch() {
     return this.generation;
@@ -453,7 +455,7 @@ export class TeamTasks {
       'enter',
       async () => {
         const database = await this.attach(scope);
-        // 轻修复在中途被打断（ADMIN-US-236）：先做完或撤回，再照常定位置
+        // 轻修复在中途被打断（ADMIN-US-236）：先做完或撤回，再照常定位置；做完了就记下（之后这次定位置出错也不丢），由控制器取走
         await this.settleMirrorMove(database, scope, verified);
         const existing = new Set(await database.branchIds());
         for (const entry of this.entriesOf(scope))
@@ -485,6 +487,17 @@ export class TeamTasks {
       },
       true
     );
+  }
+  /**
+   * 定位置（{@link TeamTasks.locate}）或「搬到新分支」（{@link TeamTasks.moveMirror}，开头先续做）续做完了这个工作台一次中断的轻修复
+   * （ADMIN-US-236）：修改已在新分支上、主干镜像已放弃干净，误写条目已解决。读一次即清；撤回的（新分支没写完，或修改都还在镜像上）与续做
+   * 之后镜像上仍有别的写入的不算。续做之后这次定位置出错、或「搬到新分支」随即按主干镜像已干净拒绝时照样记着，下次读到；只在内存里，
+   * 刷新即失（条目留到需要处理条目上再点「搬到新分支」时按主干镜像已干净的拒绝撤下）。
+   * @param scope - 工作台（身份 × 团队 × 应用）
+   * @returns 续做完过、还没被取走
+   */
+  takeSettledMirrorMove(scope: TeamScope): boolean {
+    return this.settledMirror.delete(JSON.stringify([scope.userId, scope.teamId, scope.appId]));
   }
   /**
    * 在本机主干头新建一条本机分支并切过去（ADMIN-US-249）：不登记，第一次推送才登记；原分支的修改留在原分支。
@@ -939,9 +952,13 @@ export class TeamTasks {
         'forbidden',
         moveForbiddenReason
       );
+      // 上次中断的搬动先续做（做完了同样记下，由控制器随下面的拒绝重新定位置时取走，见 {@link takeSettledMirrorMove}）
       await this.settleMirrorMove(database, scope, options.verified);
-      if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+      const position = await database.currentBranch();
+      if (position !== sharedBranchId) await database.switchBranch(sharedBranchId);
       const status = await database.tree.status();
+      // 主干镜像已干净时拒绝之前切回原位置（零变化）：不把人留在镜像上，控制器随后重新定位置回到的仍是原来的分支
+      if (!status.entryCount && position !== sharedBranchId) await database.switchBranch(position);
       demand(status.entryCount > 0, 'stale', '主干镜像上已没有要搬的修改');
       const captured = await this.captureMirror(database, scope, status, options);
       await repairs.put(scope, captured);
@@ -1030,7 +1047,7 @@ export class TeamTasks {
     this.assert(context);
     const scope = scopeOf(context);
     // 只读：不清撤销会话，取消即零变化（撤销边界在第二段）
-    return this.inspected(scope, 'switch', async () => {
+    return this.inspected(scope, 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
       this.assertUpdatable(entry);
@@ -1100,7 +1117,7 @@ export class TeamTasks {
   applyUpdate(context: Context, plan: UpdatePlan, options: UpdateApplyOptions): Promise<UpdateApplied> {
     this.assert(context);
     const scope = scopeOf(context);
-    return this.guarded(scope, 'switch', async () => {
+    return this.guarded(scope, 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
       this.assertUpdatable(entry);
@@ -1139,6 +1156,7 @@ export class TeamTasks {
           'internal',
           '没能把修改完整写到新分支'
         );
+        await reachTestPoint('update-written');
         if (!successor) return { view: await this.finishLocalUpdate(database, context, plan, merge), merge };
         const marker = await this.markSuccession(database, context, plan, { taskId: successor, branchId, merge });
         return { view: await this.sendSuccession(database, context, marker, plan, options), merge };
@@ -1170,7 +1188,7 @@ export class TeamTasks {
     receipt: { readonly operationId: string; readonly head: string }
   ): Promise<TaskView | null> {
     this.assert(context);
-    return this.guarded(scopeOf(context), 'switch', async () => {
+    return this.guarded(scopeOf(context), 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.ledger.read(context);
       const marker = entry?.succession;
@@ -1201,7 +1219,7 @@ export class TeamTasks {
    */
   dropSuccession(context: Context, operationId: string): Promise<void> {
     this.assert(context);
-    return this.guarded(scopeOf(context), 'switch', async () => {
+    return this.guarded(scopeOf(context), 'update', async () => {
       const database = this.databaseOf(context);
       const entry = this.ledger.read(context);
       const marker = entry?.succession;
@@ -1323,16 +1341,20 @@ export class TeamTasks {
    * 镜像没放弃过）撤回到误写之前；`written` 先核对新分支上的修改齐全（可重入地补写），再按主干镜像的现场处理——已干净或期间没有别的写入
    * 就放弃并回到原位置；有别的写入时看捕获时的条目是否都原样还在镜像上（按单元标识，{@link stillOnMirror}）：都在说明没放弃过，撤回新
    * 分支（不重复），否则留下新分支、停在镜像上交给位置自检（不丢；分不清时宁可两边都有）。
+   *
+   * 续做完了一个 `written` 修复包、主干镜像已放弃干净（误写条目已解决）时记下，由 {@link takeSettledMirrorMove} 取走；收尾删掉修复包之后
+   * 才记，没删成的下次续做再记。没有修复包、撤回了，或镜像上仍有别的写入时不记。定位置与「搬到新分支」都先调它，记号只在这里记。
    */
   private async settleMirrorMove(database: TeamDatabase, scope: TeamScope, verified: boolean): Promise<void> {
     const pack = await this.repairs?.get(scope);
     if (pack?.kind !== 'mirror') return;
     if (pack.step === 'captured') return this.abandonMirrorMove(database, scope, pack);
-    if (!(await this.discardMirror(database, pack)) && (await this.stillOnMirror(database, pack)))
-      return this.abandonMirrorMove(database, scope, pack);
+    const discarded = await this.discardMirror(database, pack);
+    if (!discarded && (await this.stillOnMirror(database, pack))) return this.abandonMirrorMove(database, scope, pack);
     await this.copyMirror(database, scope, pack);
     if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
     await this.finishMirrorMove(database, scope, pack, verified);
+    if (discarded) this.settledMirror.add(JSON.stringify([scope.userId, scope.teamId, scope.appId]));
   }
   /**
    * 捕获时的每一个条目都还原样在主干镜像的工作树里（按实体、记录与单元标识）：镜像没被放弃过。只比记录不够：放弃之后又保存了同一条
@@ -1855,7 +1877,13 @@ export class TeamTasks {
   private inspected<T>(scope: TeamScope, operation: SpaceOperation, work: () => Promise<T>): Promise<T> {
     return this.sectioned(scope, operation, () => this.exclusive(work));
   }
-  /** 跨标签页的锁套在 `section` 外面，本页进出时通知订阅方起、撤遮罩（{@link TeamTasks.guarded} 与 {@link TeamTasks.inspected} 共用）。 */
+  /**
+   * 跨标签页的锁套在 `section` 外面，本页进出时通知订阅方起、撤遮罩（{@link TeamTasks.guarded} 与 {@link TeamTasks.inspected} 共用）。
+   * 起遮罩在拿到锁的那一刻（锁的 `entered`），不等 `begin` 的回执（ADMIN-US-250 AC#3）：没有在场的标签页时回执要等满上限，其间本页的
+   * 控件不能还点得到——点了就撞上本页自己占着的锁、或在段已开始后接受了输入。撤遮罩同理在放锁之后（`end` 的回执同样可能等满上限，
+   * 其间撤了遮罩，下一个动作就撞上本页自己还占着的锁、被按「另一个标签页正在…」拒绝），成功、失败与取消都撤。拿不到锁时不起遮罩，
+   * 也不发 `idle`：控制器收到 `idle` 会清掉任何遮罩，包括另一个标签页正在做的那一层。
+   */
   private sectioned<T>(
     scope: TeamScope,
     operation: SpaceOperation,
@@ -1866,15 +1894,18 @@ export class TeamTasks {
     const lock = this.lockFor(scope);
     if (!lock) return section();
     const position = async () => (this.current ? this.current.currentBranch() : null);
-    const announced = async () => {
+    let raised = false;
+    const entered = () => {
+      raised = true;
       this.emit({ type: 'busy', operation });
-      try {
-        return await section();
-      } finally {
-        this.emit({ type: 'idle' });
-      }
     };
-    return queue ? lock.queued(operation, announced, position, onWait) : lock.exclusive(operation, announced, position);
+    const held =
+      queue ?
+        lock.queued(operation, section, position, onWait, entered)
+      : lock.exclusive(operation, section, position, entered);
+    return held.finally(() => {
+      if (raised) this.emit({ type: 'idle' });
+    });
   }
   private emit(event: SpaceEvent): void {
     for (const listener of [...this.spaceListeners]) listener(event);

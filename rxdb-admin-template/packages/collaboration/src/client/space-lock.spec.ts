@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lockName, spaceKey, SpaceLock, whenSpaceClosed, type SpaceMessage } from './space-lock.js';
+import { ackTimeoutMs, lockName, spaceKey, SpaceLock, whenSpaceClosed, type SpaceMessage } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 
 /** 同一浏览器里的两个标签页：共用锁，各开一个通道。 */
@@ -25,6 +25,55 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     expect(held).toBe(true);
     await vi.waitFor(() => expect(seen).toEqual(['begin', 'end']));
     expect(locks.heldExclusive(lockName('space-db'))).toBe(false);
+  });
+
+  it('拿到锁就调用 entered（本页的遮罩立即挡住），之后才发 begin、等回执、执行；拿不到锁时不调用，排队的轮到时才调用（ADMIN-US-250 AC#3）', async () => {
+    const { a, b } = tabs();
+    let release: () => void = () => undefined;
+    const pulling = a.exclusive('pull', () => new Promise<void>(resolve => (release = resolve)));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const refused = vi.fn();
+    await expect(b.exclusive('switch', async () => undefined, undefined, refused)).rejects.toMatchObject({
+      code: 'running'
+    });
+    expect(refused).not.toHaveBeenCalled();
+    const turn = vi.fn();
+    const entering = b.queued('enter', async () => 'entered', undefined, undefined, turn);
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(turn).not.toHaveBeenCalled();
+    release();
+    await pulling;
+    await expect(entering).resolves.toBe('entered');
+    expect(turn).toHaveBeenCalledOnce();
+    // 只有一页：begin 没有回执、要等满上限，entered 在等之前就已调用；work 失败时 entered 也只调用一次
+    vi.useFakeTimers();
+    const alone = new SpaceLock('other-db', 'tab-c', new MemoryLocks(), new MemoryChannelHub().open());
+    const order: string[] = [];
+    const done = alone.exclusive(
+      'pull',
+      async () => void order.push('work'),
+      undefined,
+      () => order.push('entered')
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    expect(order).toEqual(['entered']);
+    await vi.advanceTimersByTimeAsync(ackTimeoutMs);
+    expect(order).toEqual(['entered', 'work']);
+    await vi.advanceTimersByTimeAsync(ackTimeoutMs);
+    await done;
+    const failing = alone.exclusive(
+      'pull',
+      async () => {
+        order.push('failed');
+        throw new Error('落地失败');
+      },
+      undefined,
+      () => order.push('entered')
+    );
+    const settled = expect(failing).rejects.toThrow('落地失败');
+    await vi.advanceTimersByTimeAsync(ackTimeoutMs * 2);
+    await settled;
+    expect(order).toEqual(['entered', 'work', 'entered', 'failed']);
   });
 
   it('另一页在独占段里时，本页的独占段与推送都不排队，按正在做什么拒绝（running）', async () => {
@@ -112,6 +161,28 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     });
     release();
     await repairing;
+    await expect(b.exclusive('pull', async () => 'ok')).resolves.toBe('ok');
+  });
+
+  it('独占段动作 update 写明另一个标签页正在更新分支', async () => {
+    const { a, b } = tabs();
+    const begun: string[] = [];
+    b.subscribe(message => message.type === 'begin' && begun.push(message.operation));
+    let release: () => void = () => undefined;
+    const updating = a.exclusive('update', () => new Promise<void>(resolve => (release = resolve)));
+    await vi.waitFor(() => expect(begun).toEqual(['update']));
+    // 更新分支（ADMIN-US-256）的两段都占「更新分支」：期间另一页的独占段与推送都按它拒绝，不排队
+    await expect(b.exclusive('switch', async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在更新分支',
+      details: { operation: 'update' }
+    });
+    await expect(b.push(async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在更新分支'
+    });
+    release();
+    await updating;
     await expect(b.exclusive('pull', async () => 'ok')).resolves.toBe('ok');
   });
 

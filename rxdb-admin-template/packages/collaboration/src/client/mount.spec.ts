@@ -1122,6 +1122,22 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     page.controller.changed();
     await settle();
   });
+  it('busy：另一个标签页在更新分支时，遮罩的动作名取占用表的「更新分支」（ADMIN-US-256）', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.gate = { reason: 'busy', operation: 'update', remote: true, startedAt: Date.now() };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.dataset['reason']).toBe('busy');
+    expect(gate.textContent).toContain('另一个标签页正在更新分支，结束后自动恢复');
+    page.controller.gate = null;
+    page.controller.changed();
+    await settle();
+  });
   it('遮罩打开期间登记为 UI SDK 的常驻层、撤掉时注销：实体表单这类模态层不把遮罩里的按下当外部按下吞掉点击（ADMIN-US-250 AC#2）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');

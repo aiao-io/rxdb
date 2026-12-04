@@ -106,6 +106,8 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
   enter: '进入工作台',
   // 本机副本修复（ADMIN-US-236）：其他标签页在轻修复的独占段里时遮罩写明它
   repair: '本机副本修复',
+  // 更新分支（ADMIN-US-256）：两段与接替登记的确认、放弃都占它
+  update: '更新分支',
   push: '推送'
 };
 

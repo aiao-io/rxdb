@@ -534,6 +534,8 @@ export const collaborationEnglish: Record<string, string> = {
   // 本机副本修复占独占段（ADMIN-US-236）：拿不到锁时的说法与遮罩上的动作名
   另一个标签页正在修复本机副本: 'Another tab is repairing the local copy',
   本机副本修复: 'Repair the local copy',
+  // 更新分支占独占段（ADMIN-US-256）：拿不到锁时的说法；遮罩上的动作名「更新分支」与分支菜单入口同一词条
+  另一个标签页正在更新分支: 'Another tab is updating a branch',
   '另一个标签页已切换到分支：{v0}': 'Another tab switched to branch: {v0}',
   知道了: 'Got it',
   另一个标签页: 'Another tab',

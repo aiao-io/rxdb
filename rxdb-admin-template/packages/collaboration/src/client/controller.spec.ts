@@ -3307,6 +3307,24 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
+  it('本页的独占段一拿到锁就起本页的遮罩，不等在场标签页的回执：遮罩在 begin 发出之前（AC#3；合并之后的落地同样走独占段）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const { controller } = await setup(
+      scope => new SpaceLock(JSON.stringify([scope.userId, scope.teamId, scope.appId]), 'tab-a', locks, hub.open())
+    );
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    // 同一空间里另一个只旁听、不回执的通道：本页的 begin 要等满回执上限
+    const order: string[] = [];
+    hub.open().addEventListener('message', ({ data }) => data.type === 'begin' && order.push('begin'));
+    controller.addEventListener('change', () => {
+      if (controller.gate?.reason === 'busy' && !controller.gate.remote && !order.includes('gate')) order.push('gate');
+    });
+    await controller.switchBranch(null, 0);
+    expect(controller.task?.nameSource).toBe('unnamed');
+    expect(order).toEqual(['gate', 'begin']);
+    expect(controller.gate).toBeNull();
+  });
   it('首次载入期间不叠遮罩：载入页已挡住页面并写明正在载入，本页的进入与另一个标签页的进入都不起遮罩（ADMIN-US-250 AC#14）', async () => {
     const locks = new MemoryLocks();
     const hub = new MemoryChannelHub();
@@ -4203,6 +4221,115 @@ describe('本机副本自检与修复（ADMIN-US-236）', () => {
     expect(fresh.tasks.ledger.list('alice').map(entry => entry.name)).toEqual(expect.arrayContaining(['Task', '找回']));
   });
 
+  /**
+   * 「搬到新分支」在刷新前被打断：进入时被位置自检拦下的页面点了搬动，新分支已写入、修复包记到 `written`，放弃主干镜像这一步永远不结束
+   * （像页面被关掉一样）。交回在同一份本机记录、本机库与修复包上重开页面的办法。
+   */
+  async function interruptedMove() {
+    const { controller, space, storage, databases, ledger, database } = await setup();
+    ledger.markSpaceLoaded(scope);
+    await controller.loadSchema();
+    ledger.setPullOrigin(scope, controller.task!.branchId);
+    await writeOnMirror(database, false);
+    controllers.splice(controllers.indexOf(controller), 1);
+    controller.dispose();
+    const repairs = memoryRepairStore();
+    const workbench = { teamId: 'team', appId: 'assets', name: 'Team' };
+    const page = async () => {
+      const fresh = new CollaborationController(
+        '/test',
+        databases.open,
+        new TaskLedger(storage),
+        undefined,
+        undefined,
+        repairs
+      );
+      controllers.push(fresh);
+      fresh.user = alice;
+      fresh.snapshot = teamSummary(space.state, alice);
+      await fresh.tasks.login('alice');
+      vi.spyOn(fresh.reader, 'team').mockResolvedValue(teamPageOf(fresh.snapshot));
+      vi.spyOn(fresh.reader, 'schema').mockResolvedValue(assetSchema);
+      return fresh;
+    };
+    const first = await page();
+    await expect(first.selectWorkspace(workbench)).rejects.toMatchObject({ code: 'mirror-dirty' });
+    expect(first.takeLocalCopyReports()).toMatchObject([{ type: 'found', item: { id: 'local-copy:mirror' } }]);
+    const discard = vi.spyOn(database.tree, 'discard').mockReturnValue(new Promise(() => undefined));
+    void first.moveMirror('找回');
+    await vi.waitFor(() => expect(discard).toHaveBeenCalled());
+    discard.mockRestore();
+    expect(await repairs.get(scope)).toMatchObject({ kind: 'mirror', step: 'written' });
+    controllers.splice(controllers.indexOf(first), 1);
+    first.dispose();
+    return { page, repairs, database, workbench };
+  }
+
+  it('「搬到新分支」在刷新前被打断、进入时续做完：误写条目已解决的登记排上，回到拉取前的分支；再进入不再登记', async () => {
+    const { page, repairs, database, workbench } = await interruptedMove();
+    const second = await page();
+    await second.selectWorkspace(workbench);
+    expect(second.gate).toBeNull();
+    expect(second.task?.context.taskId).toBe('task');
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(database.branches.get(sharedBranchId)!.entries).toEqual([]);
+    // 内核据此撤下落盘的误写条目，拉取随之恢复（`sync-workbench.ts` 的 `#attendLocalCopy` 之外的另一条路）
+    expect(second.takeLocalCopyReports()).toEqual([{ type: 'resolved', id: 'local-copy:mirror' }]);
+    await second.selectWorkspace(workbench);
+    expect(second.takeLocalCopyReports()).toEqual([]);
+  });
+
+  it('续做完之后这次定位置又出错：误写条目已解决的登记照样排上，不丢', async () => {
+    const { page, workbench } = await interruptedMove();
+    const second = await page();
+    vi.spyOn(second.tasks.ledger, 'restoring').mockImplementationOnce(() => {
+      throw new Error('本机记录读不出');
+    });
+    await expect(second.selectWorkspace(workbench)).rejects.toThrow('本机记录读不出');
+    expect(second.takeLocalCopyReports()).toEqual([{ type: 'resolved', id: 'local-copy:mirror' }]);
+  });
+
+  it('续做完时本页已换到别的工作台：登记不排到那个工作台上，留到下次进入这个工作台', async () => {
+    const { page, workbench } = await interruptedMove();
+    const second = await page();
+    const locate = second.tasks.locate.bind(second.tasks);
+    vi.spyOn(second.tasks, 'locate').mockImplementationOnce(async (...args) => {
+      const view = await locate(...args);
+      second.workspace = { teamId: 'elsewhere', appId: 'assets', name: 'Elsewhere' };
+      return view;
+    });
+    await second.selectWorkspace(workbench).catch(() => undefined);
+    expect(second.takeLocalCopyReports()).toEqual([]);
+    expect(second.tasks.takeSettledMirrorMove(scope)).toBe(true);
+  });
+
+  it('进入时没续做成（读修复包出错）、随后「搬到新分支」自己续做完而按主干镜像已干净拒绝：重新定位置回到拉取前的分支，误写条目已解决的登记排上', async () => {
+    const { page, repairs, database, workbench } = await interruptedMove();
+    const second = await page();
+    vi.spyOn(repairs, 'get').mockRejectedValueOnce(new Error('读不到修复包'));
+    await expect(second.selectWorkspace(workbench)).rejects.toThrow('读不到修复包');
+    expect(second.takeLocalCopyReports()).toEqual([]);
+    await expect(second.moveMirror('找回')).rejects.toMatchObject({
+      code: 'stale',
+      message: '主干镜像上已没有要搬的修改'
+    });
+    expect(second.task?.context.taskId).toBe('task');
+    expect(database.branches.get(sharedBranchId)!.entries).toEqual([]);
+    // 直接调控制器（遮罩上的「搬到新分支」也是这样）不经内核，内核只在需要处理条目上的这条拒绝时撤下条目：由控制器登记
+    expect(second.takeLocalCopyReports()).toEqual([{ type: 'resolved', id: 'local-copy:mirror' }]);
+  });
+
+  it('离线进入时续做完中断的搬动、随后定位置出错（停到的「找回」离线打不开）：误写条目已解决的登记照样排上，不等之后联网进入或重新定位置', async () => {
+    const { page, repairs, database, workbench } = await interruptedMove();
+    vi.stubGlobal('navigator', { onLine: false });
+    const second = await page();
+    // 身份没联网确认过：拉取前的「Task」本会话没打开过、这里也没有「主干」位置，续做停到新分支「找回」，离线打不开
+    await expect(second.enterSpaceOffline(workbench)).rejects.toMatchObject({ code: 'locked' });
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(database.branches.get(sharedBranchId)!.entries).toEqual([]);
+    expect(second.takeLocalCopyReports()).toEqual([{ type: 'resolved', id: 'local-copy:mirror' }]);
+  });
+
   it('搬到新分支全程不下载：联网与离线各搬一次，都不读下发接口', async () => {
     const { controller, database, exchange } = await setup();
     await controller.loadSchema();
@@ -4275,6 +4402,20 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     controller.online = true;
     await controller.prepareUpdate();
     expect(prepare.mock.calls[1][1].download).toEqual(expect.any(Function));
+  });
+
+  it('入口经功能权限表的「更新分支」一行判定（C08）：没有编辑权时两段都以 forbidden 拒绝，不进独占段（AC#8）', async () => {
+    const { controller, database } = await setup();
+    const feature = vi.spyOn(controller, 'feature');
+    const prepare = vi.spyOn(controller.tasks, 'prepareUpdate').mockResolvedValue(plan('pushed'));
+    const apply = vi.spyOn(controller.tasks, 'applyUpdate');
+    database.grants = ['read', 'comment', 'review'];
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(controller.applyUpdate(plan('pushed'), [])).rejects.toMatchObject({ code: 'forbidden' });
+    expect(feature).toHaveBeenCalledWith('update-branch');
+    expect(feature).not.toHaveBeenCalledWith('push');
+    expect(prepare).not.toHaveBeenCalled();
+    expect(apply).not.toHaveBeenCalled();
   });
 
   it('接替登记经命令队列发出：先按原幂等键查回执；被接受交回接替分支的头；结果不确定时待确认记录只存幂等键、新分支标识与版本范围；明确拒绝不留记录（AC#5）', async () => {

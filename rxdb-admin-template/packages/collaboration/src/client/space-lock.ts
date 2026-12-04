@@ -5,8 +5,11 @@ import { CollaborationError } from '../model.js';
  * 在独占段里执行，推送在推送段里执行。锁用 Web Locks，通道用 BroadcastChannel，名字都由空间库名派生。
  */
 
-/** 独占段里的动作（遮罩写明是哪个动作在进行）；`repair` 是本机副本修复（ADMIN-US-236 的轻修复「搬到新分支」）。 */
-export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'repair';
+/**
+ * 独占段里的动作（遮罩写明是哪个动作在进行）；`repair` 是本机副本修复（ADMIN-US-236 的轻修复「搬到新分支」），`update` 是更新分支
+ * （ADMIN-US-256 的两段与接替登记的确认、放弃）。
+ */
+export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'repair' | 'update';
 
 /** 通道消息：只传位置与信号，不传业务内容。 */
 export type SpaceMessage =
@@ -63,6 +66,7 @@ const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
   switch: '另一个标签页正在切换分支',
   enter: '另一个标签页正在进入工作台',
   repair: '另一个标签页正在修复本机副本',
+  update: '另一个标签页正在更新分支',
   push: '另一个标签页正在推送'
 };
 
@@ -102,39 +106,48 @@ export class SpaceLock {
   }
 
   /**
-   * 独占段：拿不到锁就按另一个标签页正在做什么拒绝（`running`，不排队）；拿到后发 `begin`、等在场的标签页回执（有上限），
-   * 执行 `work`，无论成败都发带新位置的 `end`、等回执再放锁。
+   * 独占段：拿不到锁就按另一个标签页正在做什么拒绝（`running`，不排队）；拿到后先调用 `entered`，再发 `begin`、等在场的标签页回执
+   * （有上限），执行 `work`，无论成败都发带新位置的 `end`、等回执再放锁。
    * @param position - 结束时读本页所在的平台分支（读不出来按 null）
+   * @param entered - 拿到锁时立即调用一次（本页起遮罩，ADMIN-US-250 AC#3）：不等回执——没有在场的标签页时回执要等满
+   * {@link ackTimeoutMs}，其间本页的控件不能还点得到。拿不到锁时不调用；调用过就一定会执行 `work`（中间只有等回执，它只按回执或超时
+   * 结束、不会失败）。撤遮罩放在这次调用结束之后（锁已放开）、且只在调用过 `entered` 时撤：`end` 的回执同样可能等满上限，在 `work`
+   * 的 finally 里撤的话，其间本页的下一个动作会撞上自己还占着的锁
    */
   async exclusive<T>(
     operation: SpaceOperation,
     work: () => Promise<T>,
-    position: () => Promise<string | null> = async () => null
+    position: () => Promise<string | null> = async () => null,
+    entered?: () => void
   ): Promise<T> {
-    return this.#hold(lockName(this.name), 'exclusive', operation, () => this.#section(operation, work, position));
+    return this.#hold(lockName(this.name), 'exclusive', operation, () =>
+      this.#section(operation, work, position, entered)
+    );
   }
 
   /**
    * 排队的独占段（进入空间，ADMIN-US-250 AC#14）：另一页在独占段或推送段里时不按 `running` 拒绝，排队等它结束再执行——
    * 两个标签页同时进入时首次载入只做一次、只建一条工作分支。其余同 {@link SpaceLock.exclusive}。
    * @param onWait - 锁此刻被另一页占着、要排队时调用一次（ADMIN-US-239：等过的标签页不自己续传另一页中断的首次载入）
+   * @param entered - 轮到本页、拿到锁时立即调用一次（同 {@link SpaceLock.exclusive}）：排队期间不调用
    */
   async queued<T>(
     operation: SpaceOperation,
     work: () => Promise<T>,
     position: () => Promise<string | null> = async () => null,
-    onWait?: () => void
+    onWait?: () => void,
+    entered?: () => void
   ): Promise<T> {
     const taken = { taken: true } as const;
     const now = await this.locks.request<T | typeof taken>(
       lockName(this.name),
       { mode: 'exclusive', ifAvailable: true },
-      lock => (lock ? this.#section(operation, work, position) : taken)
+      lock => (lock ? this.#section(operation, work, position, entered) : taken)
     );
     if (now !== taken) return now as T;
     onWait?.();
     return this.locks.request(lockName(this.name), { mode: 'exclusive' }, () =>
-      this.#section(operation, work, position)
+      this.#section(operation, work, position, entered)
     );
   }
 
@@ -196,12 +209,14 @@ export class SpaceLock {
     this.#listeners.clear();
   }
 
-  /** 持有主锁之后的独占段：发 `begin`、执行，无论成败都发带新位置的 `end`。 */
+  /** 持有主锁之后的独占段：先通知本页（`entered`），再发 `begin`、执行，无论成败都发带新位置的 `end`。 */
   async #section<T>(
     operation: SpaceOperation,
     work: () => Promise<T>,
-    position: () => Promise<string | null>
+    position: () => Promise<string | null>,
+    entered?: () => void
   ): Promise<T> {
+    entered?.();
     await this.#broadcast({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
     try {
       return await work();
@@ -236,7 +251,10 @@ export class SpaceLock {
     return result as T;
   }
 
-  /** 发 `begin` 或独占段的 `end`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。 */
+  /**
+   * 发 `begin` 或独占段的 `end`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。只按回执或超时结束（通道关了
+   * 直接结束），不会失败：独占段的 `entered` 与 `work` 之间只有这一步。
+   */
   #broadcast(message: SpaceMessage): Promise<void> {
     if (this.#closed) return Promise.resolve();
     return new Promise(resolve => {
