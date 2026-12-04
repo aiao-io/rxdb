@@ -52,6 +52,7 @@ export {
 export { hintIds, type FirstPushNext, type HintId, type SyncHint } from './client/hints.js';
 export { mainActionLabels, mountMainAction, runMainAction, type MainActionOptions } from './client/main-action.js';
 export type { SubmitOutcome } from './client/submit-command.js';
+export type { BranchUpdateResult, UpdatePlan, UpdateProblem } from './client/branch-update.js';
 export {
   SyncWorkbench,
   defaultSyncWorkbench,
