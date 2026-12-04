@@ -8,8 +8,8 @@
 | -------------- | ---: |
 | ✅ Done        |   32 |
 | 🚧 In Progress |   21 |
-| 👀 In Review   |    3 |
-| 📝 Backlog     |   20 |
+| 👀 In Review   |    4 |
+| 📝 Backlog     |   19 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
@@ -37,8 +37,9 @@
 - [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)：服务端写入、主干判定、读面与客户端追溯已实现；三端全栈用例 18 条通过（2026-12-04），AC#1～AC#5、AC#8、AC#9 通过；AC#6、AC#7 只有服务端层证据
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入
 
-## 待评审（3 条）
+## 待评审（4 条）
 
+- [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)：三端全栈用例 18 条通过（2026-12-04），AC#1～AC#7 通过；停在待评审是因为硬依赖 ADMIN-US-229、230、249 尚未 Done
 - [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)：三步都已实现：首次载入的进度页、续传与存储写不下；离线浏览（预取懒加载路由、按应用版本分代的离线缓存与就绪标记、清单落盘、需要联网的说明）；D-28 移除「从本机数据导入…」，导入验收（AC#5～AC#8）改为三端共用的移除回归 `local-import-removed.spec.ts`。AC#9、AC#10 有单测与集成证据，其余三端用例已在全栈入口运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#13 通过
 - [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)：「还不是成员」页的说明、工作台实体页的空态（三端；D-28 后没有导入入口）与首次保存、首次推送、首次拉取三条说明已实现并有单测；三端浏览器用例 `e2e/shell/first-use.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#8 通过。
 - [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)：补上两处缺口（升级后首次载入切回原来激活的分支；找回的旧任务分支在云端我名下时记为已登记、名称取云端），内核与控制器两层单测（`src/client/upgrade.spec.ts`）与 README 升级说明已完成；三端浏览器用例 `e2e/shell/upgrade-existing.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#5 通过
@@ -138,7 +139,7 @@
 - ⬜ [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)
 - 🚧 [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - 🚫 [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（Blocked：ADMIN-US-226 V10 不通过，产品负责人已确认本轮不交付）
-- ⬜ [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
+- 👀 [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
 - ⬜ [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（价值待证，出现需要保留未推送修改的真实用户时解锁）
 
 ### ADMIN-EPIC-009 主干保护与审核精简
