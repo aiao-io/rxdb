@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -48,6 +48,20 @@ describe('patchShell', () => {
 
   it('不带参数的 cd 回到 HOME', () => {
     expect(run(shell, 'cd; pwd', dir)).toBe(`${realpathSync(dir)}\n`);
+  });
+
+  it('cd 到不存在的目录报 no such file or directory 并带目录名', () => {
+    const result = spawnSync(process.execPath, [shell, '-c', 'cd /no/such/dir; echo after'], {
+      cwd: tmpdir(),
+      encoding: 'utf8'
+    });
+    expect(result.stderr).toBe('cd: no such file or directory: /no/such/dir\n');
+    expect(result.stdout).toBe('after\n');
+    // `;` 后继续执行，整个脚本的退出码是最后一条命令的。
+    expect(result.status).toBe(0);
+
+    const alone = spawnSync(process.execPath, [shell, '-c', 'cd /no/such/dir'], { cwd: tmpdir(), encoding: 'utf8' });
+    expect(alone.status).toBe(1);
   });
 
   it('重定向的目标也展开 ~', () => {

@@ -35,7 +35,8 @@ const UNQUOTED = String.raw`    if (c === '~' && !has && (i + 1 === s.length || 
 /**
  * 对 Vivari 自带 `/bin/sh.js` 的最小补丁，让终端更像真系统：
  * 开头的 `~` 与 `$NAME`、`${NAME}` 会展开（单引号里不展开），不带参数的 `cd` 回到 HOME，
- * 提示符在主目录时显示 `~`。每一处都必须恰好命中一次，否则说明 @vivari/core 变了，直接报错。
+ * `cd` 到不存在的目录时按 BSD 风格报错（带目录名），提示符在主目录时显示 `~`。
+ * 每一处都必须恰好命中一次，否则说明 @vivari/core 变了，直接报错。
  */
 const PATCHES: readonly Patch[] = [
   { name: 'variable expansion helper', find: 'function lex(s) {', replace: EXPAND_HELPER },
@@ -49,6 +50,12 @@ const PATCHES: readonly Patch[] = [
     name: 'cd goes home',
     find: "process.chdir(args[0] || '/')",
     replace: "process.chdir(args[0] || process.env.HOME || '/')"
+  },
+  {
+    name: 'cd reports missing directory',
+    find: "catch (e) { process.stderr.write('cd: ' + (e.code || e.message) + '\\n'); return Promise.resolve(1); }",
+    replace:
+      "catch (e) { process.stderr.write('cd: ' + (e.code === 'ENOENT' ? 'no such file or directory: ' + (args[0] || process.env.HOME || '/') : (e.code || e.message)) + '\\n'); return Promise.resolve(1); }"
   },
   {
     name: 'prompt shows ~ at home',
