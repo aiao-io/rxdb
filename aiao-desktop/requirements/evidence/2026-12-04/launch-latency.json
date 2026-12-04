@@ -13,5 +13,6 @@
   "p95Ms": { "cold": 2988, "warm": 59 },
   "coldLimitMs": 3000,
   "coldPass": true,
+  "environmentNotes": "采样期间无其他回归任务并发执行（--parallel=1 独占执行）。",
   "command": "pnpm nx run aiao-desktop-e2e:measure-launch-latency --parallel=1 -- --brotli"
 }
