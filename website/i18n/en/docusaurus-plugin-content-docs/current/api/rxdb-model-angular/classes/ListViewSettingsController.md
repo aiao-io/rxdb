@@ -1,6 +1,6 @@
 # ListViewSettingsController
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:9
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:9
 
 Popover positioning, pointer dragging, and keyboard reordering for the list settings shared across the three frameworks.
 
@@ -12,7 +12,7 @@ Popover positioning, pointer dragging, and keyboard reordering for the list sett
 new ListViewSettingsController(root, options): ListViewSettingsController;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:11
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:11
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:11
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:13
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:13
 
 Releases the popover and drag listeners, canceling any drag not yet committed.
 

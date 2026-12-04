@@ -4,7 +4,7 @@
  * @module __tests__/encrypted-bigint-binary
  */
 
-import { runBigIntBinaryEncryptedSuite } from '@aiao/rxdb-test/encrypted';
+import { runBigIntBinaryEncryptedSuite } from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   electronEncryptedAdapterFactory,

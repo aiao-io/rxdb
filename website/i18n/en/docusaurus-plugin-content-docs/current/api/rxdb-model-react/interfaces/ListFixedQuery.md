@@ -1,6 +1,6 @@
 # ListFixedQuery
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:6
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:6
 
 Fixed query for the list (passed in from the relationship tab on the detail page); the structure matches a rule group of the query builder
 
@@ -12,7 +12,7 @@ Fixed query for the list (passed in from the relationship tab on the detail page
 readonly combinator: "and" | "or";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:8
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:8
 
 How the rules are combined
 
@@ -24,6 +24,6 @@ How the rules are combined
 readonly rules: readonly unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:10
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:10
 
 Rules; nested rule groups are considered unable to pin a single ordering domain

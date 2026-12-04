@@ -4,7 +4,7 @@
 function createEntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:53
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:53
 
 Creates a controller that shares the form draft and detail lifecycle.
 

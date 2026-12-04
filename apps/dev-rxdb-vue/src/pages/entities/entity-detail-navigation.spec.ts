@@ -13,7 +13,7 @@ const stubs = vi.hoisted(() => ({ detail: null as unknown as Component }));
 
 vi.mock('@aiao/rxdb-vue', () => ({ injectRxDB: () => ({}) }));
 
-vi.mock('@aiao/rxdb-model-vue', async () => {
+vi.mock('@aiao/rx-model-vue', async () => {
   const { defineComponent: define } = await import('vue');
   stubs.detail = define({
     name: 'EntityDetail',

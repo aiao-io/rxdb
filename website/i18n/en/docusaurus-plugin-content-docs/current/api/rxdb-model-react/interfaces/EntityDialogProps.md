@@ -1,6 +1,6 @@
 # EntityDialogProps
 
-Defined in: [packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx#L24)
+Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L24)
 
 Props of [EntityDialog](../functions/EntityDialog.md).
 
@@ -12,7 +12,7 @@ Props of [EntityDialog](../functions/EntityDialog.md).
 children?: ReactNode;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx#L28)
+Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L28)
 
 Projected content.
 
@@ -24,7 +24,7 @@ Projected content.
 onCloseRequested?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx#L30)
+Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L30)
 
 Close request (triggered by the title bar close button; mask clicks / Escape close the dialog directly and do not go through here — consistent with CDK).
 
@@ -40,6 +40,6 @@ Close request (triggered by the title bar close button; mask clicks / Escape clo
 title: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx#L26)
+Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L26)
 
 Dialog title.

@@ -59,7 +59,7 @@ export default defineConfig(() => ({
         '@aiao/rx',
         '@aiao/rxdb-adapter-sqlite-core',
         '@aiao/rxdb-adapter-wa-sqlite',
-        '@aiao/rxdb-client-generator',
+        '@aiao/rx-client-generator',
         'rxjs'
       ],
       input: {
@@ -86,8 +86,8 @@ export default defineConfig(() => ({
     // 否则测试运行中途发现新依赖会触发 reload，打断测试文件的动态 import
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
-      '@aiao/rxdb-test',
-      '@aiao/rxdb-test/entities',
+      '@aiao/rx-test',
+      '@aiao/rx-test/entities',
       '@aiao/rx',
       '@aiao/utils',
       '@aiao/rxdb-adapter-wa-sqlite',

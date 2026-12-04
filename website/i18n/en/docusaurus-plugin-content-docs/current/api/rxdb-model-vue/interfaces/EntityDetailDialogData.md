@@ -1,6 +1,6 @@
 # EntityDetailDialogData
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L9)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L9)
 
 Data structure passed into the detail dialog (aligned with `EntityDetailDialogData` of the Angular CDK Dialog).
 
@@ -14,7 +14,7 @@ In Vue, the dialog host spreads these fields into the props of [EntityDetail](..
 creationChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L29)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L29)
 
 Entity types in the creation chain (namespace:name), used to block circular creation
 
@@ -26,7 +26,7 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L27)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L27)
 
 Delegated save: do not create a draft entity; only emit formSubmitted and let the caller handle it
 
@@ -38,7 +38,7 @@ Delegated save: do not create a draft entity; only emit formSubmitted and let th
 editChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L21)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L21)
 
 Stack of record ids of already-open detail dialogs (including the current record); the relation tab list uses it to block infinite nesting
 
@@ -50,7 +50,7 @@ Stack of record ids of already-open detail dialogs (including the current record
 entityId?: string;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L19)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L19)
 
 Edit mode: loads the entity instance from the Repository by id; when absent, the form data is passed through as-is
 
@@ -62,7 +62,7 @@ Edit mode: loads the entity instance from the Repository by id; when absent, the
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L25)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L25)
 
 Pre-filled foreign key data (not editable), used for cascading creation scenarios
 
@@ -74,7 +74,7 @@ Pre-filled foreign key data (not editable), used for cascading creation scenario
 formData: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L15)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L15)
 
 Form data
 
@@ -86,7 +86,7 @@ Form data
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L13)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L13)
 
 Form field configuration
 
@@ -98,7 +98,7 @@ Form field configuration
 formMode: FormMode;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L17)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L17)
 
 Form mode
 
@@ -110,7 +110,7 @@ Form mode
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L11)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L11)
 
 Entity metadata
 
@@ -122,6 +122,6 @@ Entity metadata
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/entity-detail/entity-detail-types.ts#L23)
+Defined in: [packages/rx-model-vue/src/entity-detail/entity-detail-types.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/entity-detail/entity-detail-types.ts#L23)
 
 Provider of related entity candidates

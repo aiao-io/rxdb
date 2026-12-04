@@ -53,7 +53,7 @@
       "path": "../../packages/rxdb-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-workspace/tsconfig.lib.json"
@@ -83,10 +83,10 @@
       "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-model-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-i18n-vue/tsconfig.lib.json"
@@ -98,7 +98,7 @@
       "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-client-generator/tsconfig.lib.json"
+      "path": "../../packages/rx-client-generator/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"

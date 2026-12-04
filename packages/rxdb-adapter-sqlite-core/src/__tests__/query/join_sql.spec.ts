@@ -21,7 +21,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
 import type { JoinContext, RelationPair } from '../../index.js';
 import {

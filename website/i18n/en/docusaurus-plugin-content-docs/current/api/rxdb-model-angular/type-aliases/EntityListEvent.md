@@ -47,7 +47,7 @@ type EntityListEvent<T> =
     };
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:21
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:21
 
 Event emitted when a list action happens or the data source advances state.
 

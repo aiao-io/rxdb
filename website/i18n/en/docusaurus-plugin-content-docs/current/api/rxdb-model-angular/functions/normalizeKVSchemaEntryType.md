@@ -4,7 +4,7 @@
 function normalizeKVSchemaEntryType(type): 'string' | 'number' | 'boolean' | 'date' | 'integer' | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:40
 
 Normalizes an entity property type to a keyValue Schema value type
 

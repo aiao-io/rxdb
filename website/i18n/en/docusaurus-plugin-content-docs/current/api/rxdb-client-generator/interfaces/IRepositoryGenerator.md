@@ -1,6 +1,6 @@
 # IRepositoryGenerator
 
-Defined in: [generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L125)
+Defined in: [generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L125)
 
 Repository generator interface
 
@@ -58,7 +58,7 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 readonly abstractEntityMetadata?: ReadonlyMap<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L149)
+Defined in: [generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L149)
 
 Metadata of the abstract entity base classes this generator is responsible for, keyed by base class name, with values ordered "self → ancestors".
 
@@ -81,7 +81,7 @@ without the package name matching can only be done by class name, and a user-wri
 readonly entityBaseModuleSpecifier?: string;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
+Defined in: [generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
 
 Source module of the entity runtime base classes; @aiao/rx is used when unset.
 
@@ -93,7 +93,7 @@ Source module of the entity runtime base classes; @aiao/rx is used when unset.
 readonly name: string;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L131)
+Defined in: [generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L131)
 
 Generator name
 Must match the EntityMetadata.repository field
@@ -112,7 +112,7 @@ Must match the EntityMetadata.repository field
 declareSymbols ? metadata : RepositoryGeneratorSymbols;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
+Defined in: [generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
 
 Self-reports the symbols this generator will write, used for the pre-generation conflict check and entity declarations.
 
@@ -142,7 +142,7 @@ do not participate in the pre-check, and conflicts only surface in the member va
 generate(context): void;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L168)
+Defined in: [generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L168)
 
 Generates the properties and methods specific to the Repository
 

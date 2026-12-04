@@ -1,6 +1,6 @@
 # FieldTreeNode
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:10
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:10
 
 Field tree node (used by CascadeSelect)
 
@@ -17,7 +17,7 @@ so that the CascadeSelect component can display nested fields in cascades.
 children?: FieldTreeNode[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:22
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:22
 
 Child nodes
 
@@ -29,7 +29,7 @@ Child nodes
 description?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:24
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:24
 
 Field description
 
@@ -41,7 +41,7 @@ Field description
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:16
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:16
 
 Display name
 
@@ -53,7 +53,7 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:28
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:28
 
 Enum values
 
@@ -65,7 +65,7 @@ Enum values
 isExistsOption?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:32
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:32
 
 Whether this is an existence check option (used to solve the duplicate key problem)
 
@@ -77,7 +77,7 @@ Whether this is an existence check option (used to solve the duplicate key probl
 isNullCheckOption?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:34
 
 Whether this is a null check option (whole-value null query of keyValue fields)
 
@@ -89,7 +89,7 @@ Whether this is a null check option (whole-value null query of keyValue fields)
 isRelation: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:20
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:20
 
 Whether this is a relation field
 
@@ -101,7 +101,7 @@ Whether this is a relation field
 label: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:12
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:12
 
 Field name at the current level
 
@@ -113,7 +113,7 @@ Field name at the current level
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:30
 
 List of fields of the relation target entity (used for EXISTS subqueries)
 
@@ -125,7 +125,7 @@ List of fields of the relation target entity (used for EXISTS subqueries)
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:26
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:26
 
 Whether the field is required
 
@@ -137,7 +137,7 @@ Whether the field is required
 type: PropertyType;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:18
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:18
 
 Field type
 
@@ -149,6 +149,6 @@ Field type
 value: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:14
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:14
 
 Full path (used as the selected value)

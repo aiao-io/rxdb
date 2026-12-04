@@ -2,7 +2,7 @@
  * @fileoverview US-029 阶段 A — 作用域声明与规则形式的声明、继承与注册期校验（AC#1～3）。
  *
  * 1. AC#1 没声明 `access` 与规则的实体（含与 `IdCard` / `Order` 同形、带业务 `ownerId` 外键的实体）元数据形状与现状一致；
- *    真实的 `IdCard` / `Order` 由 PGlite 集成层的同名 spec 覆盖（核心包的测试不引 `@aiao/rxdb-test`）；
+ *    真实的 `IdCard` / `Order` 由 PGlite 集成层的同名 spec 覆盖（核心包的测试不引 `@aiao/rx-test`）；
  * 2. AC#2 作用域属性与规则形式的每一种配置错误都在 `RxDB.init()` 报出实体、键与原因；任意非空权限名不报「未注册」；
  * 3. AC#3 规则按操作就近继承，`access` 随继承；
  * 4. 规则形式还要求本地主端、且仓储没有声明不支持规则（图插件的 `GraphRepository` 由插件包自测）。

@@ -4,7 +4,7 @@
 function formDataToEntityChanges(original, formData, fields): Record<string, unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-data.d.ts:19
+Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:19
 
 Computes the change set of the form data relative to the original entity object
 

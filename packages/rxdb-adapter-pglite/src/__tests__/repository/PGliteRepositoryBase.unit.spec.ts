@@ -9,7 +9,7 @@ import {
   RxDBChange,
   SyncType
 } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { PGliteRepositoryBase } from '../../repository/PGliteRepositoryBase.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

@@ -9,9 +9,9 @@ import {
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 

@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { type ManualOrderSuiteFactory, runManualOrderSuite } from '@aiao/rxdb-test/sortable';
+import { type ManualOrderSuiteFactory, runManualOrderSuite } from '@aiao/rx-test/sortable';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
 

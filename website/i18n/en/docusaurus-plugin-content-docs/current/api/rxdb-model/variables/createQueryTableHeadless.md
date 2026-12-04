@@ -4,7 +4,7 @@
 const createQueryTableHeadless: <T>(options) => QueryTableController<T> = createQueryTableController;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L40)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L40)
 
 Headless alias of the query table controller factory.
 

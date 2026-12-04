@@ -4,7 +4,7 @@
 function extractRelationTargetFields(metadata, config?): FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:122
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:122
 
 Extracts fields of the relation target entity (for EXISTS subqueries)
 

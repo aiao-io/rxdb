@@ -4,7 +4,7 @@
 function parseCommaSeparatedInput(text, fieldType): unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/value-input.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:30
 
 Parses a comma-separated string into an array.
 Returns a number array when fieldType is 'number', otherwise a string array.

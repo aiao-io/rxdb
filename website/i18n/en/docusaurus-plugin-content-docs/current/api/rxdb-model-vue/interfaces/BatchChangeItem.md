@@ -1,6 +1,6 @@
 # BatchChangeItem
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:34
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:34
 
 Batch change item
 
@@ -12,7 +12,7 @@ Batch change item
 changes: Record<string, unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:38
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:38
 
 Mapping of field names to new values
 
@@ -24,6 +24,6 @@ Mapping of field names to new values
 recordId: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:36
 
 ID of the target record

@@ -1,6 +1,6 @@
+import { modelEnMessages, modelMessages } from '@aiao/rx-model';
 import { adminMessages } from '@aiao/rxdb-admin';
 import { I18n, resolveUiLocale, type MessageCatalog } from '@aiao/rxdb-i18n';
-import { modelEnMessages, modelMessages } from '@aiao/rxdb-model';
 import { appConfig, type AppConfig } from '../app-config';
 import { domainEnMessages, domainModelEnMessages, domainModelZhMessages, domainZhMessages } from './domain-messages';
 import { pageEnMessages, pageZhMessages } from './page-messages';

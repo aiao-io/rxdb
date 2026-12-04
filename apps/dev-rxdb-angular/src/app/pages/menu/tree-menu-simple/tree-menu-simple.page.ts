@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
+import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { useFindAll } from '@aiao/rxdb-angular';
-import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';

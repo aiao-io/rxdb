@@ -26,7 +26,7 @@
   "include": ["src/**/*.ts"],
   "nx": {
     "sync": {
-      "ignoredDependencies": ["rxdb-test"]
+      "ignoredDependencies": ["rx-test"]
     }
   },
   "references": [
@@ -37,7 +37,7 @@
       "path": "../rxdb-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     },
     {
       "path": "../rxdb-plugin-working-tree/tsconfig.lib.json"

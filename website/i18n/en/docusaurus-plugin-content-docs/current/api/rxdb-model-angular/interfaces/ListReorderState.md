@@ -1,6 +1,6 @@
 # ListReorderState
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:15
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:15
 
 The list state used when deciding whether the list can be drag-reordered
 
@@ -12,7 +12,7 @@ The list state used when deciding whether the list can be drag-reordered
 readonly fixedQuery: ListFixedQuery | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:25
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:25
 
 The fixed query passed in externally
 
@@ -24,7 +24,7 @@ The fixed query passed in externally
 readonly fullyLoaded: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:27
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:27
 
 The ordering domain is fully loaded: no next page and not loading
 
@@ -36,7 +36,7 @@ The ordering domain is fully loaded: no next page and not loading
 readonly hasDrafts: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:31
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:31
 
 There are draft rows that have not been persisted
 
@@ -48,7 +48,7 @@ There are draft rows that have not been persisted
 readonly hasPendingEdits: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:33
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:33
 
 There are unfinished cell edit writes
 
@@ -60,7 +60,7 @@ There are unfinished cell edit writes
 readonly hasReadonlyRows: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:29
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:29
 
 There are readonly rows (no edit permission)
 
@@ -72,7 +72,7 @@ There are readonly rows (no edit permission)
 readonly hasUserFilter: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:21
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:21
 
 The user added conditions in the filter box
 
@@ -86,7 +86,7 @@ readonly metadata:
   | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:17
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:17
 
 The current entity metadata; `undefined` for unregistered entities
 
@@ -98,7 +98,7 @@ The current entity metadata; `undefined` for unregistered entities
 readonly reorderPending: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:35
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:35
 
 The reorder of the previous drag has not settled yet
 
@@ -110,7 +110,7 @@ The reorder of the previous drag has not settled yet
 readonly selectMode: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:23
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:23
 
 The list is in relation selection mode
 
@@ -122,6 +122,6 @@ The list is in relation selection mode
 readonly sortOrder: "desc" | "normal" | "asc";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:19
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:19
 
 Header sort state; only `normal` (not sorted by a column) shows the manual order

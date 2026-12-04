@@ -1,6 +1,6 @@
 # BuildEditableColumnsOptions
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:13
 
 Options for building editable columns
 
@@ -12,7 +12,7 @@ Options for building editable columns
 actionsTitle?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:19
 
 Action column title (defaults to "Actions")
 
@@ -24,7 +24,7 @@ Action column title (defaults to "Actions")
 createdAtTitle?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:25
 
 Created-at column title (defaults to "Created At")
 
@@ -36,7 +36,7 @@ Created-at column title (defaults to "Created At")
 deleteLabel?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:21
 
 Delete button text (defaults to "Delete")
 
@@ -48,7 +48,7 @@ Delete button text (defaults to "Delete")
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:15
 
 Component translation and formatting runtime.
 
@@ -60,7 +60,7 @@ Component translation and formatting runtime.
 readOnly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:29
 
 The instance the entity lives in is read-only (`rxdb.readOnly`): no column is editable and only the view action remains
 
@@ -72,7 +72,7 @@ The instance the entity lives in is read-only (`rxdb.readOnly`): no column is ed
 relatedItemsProviderFactory?: RelatedItemsProviderFactory;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:17
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:17
 
 Factory for related-entity candidate providers (returns a provider from the foreign-key field and the related entity name)
 
@@ -84,7 +84,7 @@ Factory for related-entity candidate providers (returns a provider from the fore
 updatedAtTitle?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:27
 
 Updated-at column title (defaults to "Updated At")
 
@@ -96,6 +96,6 @@ Updated-at column title (defaults to "Updated At")
 viewLabel?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:23
 
 View button text (defaults to "View")

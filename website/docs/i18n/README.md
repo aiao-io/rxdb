@@ -75,7 +75,7 @@ await runtime.setMessages({ locale: 'en', namespace: 'app', messages: { greeting
 
 ## 实体 UI 与诊断
 
-`@aiao/rxdb-model` 导出的 `modelMessages` 提供默认中文，英文通过 `modelEnMessages` 显式加入目录。把同一运行时传给框架 provider 后，实体组件会随语言与目录变化更新。只覆盖部分英文 key 时，剩余内容回退中文；已有组件 options 文案优先。
+`@aiao/rx-model` 导出的 `modelMessages` 提供默认中文，英文通过 `modelEnMessages` 显式加入目录。把同一运行时传给框架 provider 后，实体组件会随语言与目录变化更新。只覆盖部分英文 key 时，剩余内容回退中文；已有组件 options 文案优先。
 
 `inspect()` 返回可序列化的语言、目录与缺失诊断；`flushDiagnostics()` 等待诊断落库，`clearMissingMessages()` 清除缺失记录。后台错误通过 `errors$` 提供。将运行时传给 DevTools 连接器的 `{ i18n: runtime }` 选项，即可使用 [I18n 检视面板](../devtools/README.md)。
 

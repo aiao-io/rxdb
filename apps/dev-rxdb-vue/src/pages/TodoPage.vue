@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityStaticType, reorderTargetForMove, type HistoryItem, type UUID } from '@aiao/rx';
-import { Task } from '@aiao/rxdb-test/entities';
+import { Task } from '@aiao/rx-test/entities';
 import { injectRxDB, useFindAll } from '@aiao/rxdb-vue';
 import { FixedRowDrag, type FixedRowDragState, type FixedRowDrop } from '@aiao/utils';
 import { useVirtualizer } from '@tanstack/vue-virtual';

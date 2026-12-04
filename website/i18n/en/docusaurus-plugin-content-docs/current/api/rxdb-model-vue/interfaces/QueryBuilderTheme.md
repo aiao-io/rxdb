@@ -1,6 +1,6 @@
 # QueryBuilderTheme
 
-Defined in: [packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts#L11)
+Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L11)
 
 QueryBuilder theme interface (aligned with `QueryBuilderTheme` on the Angular side).
 
@@ -18,7 +18,7 @@ Theme components must follow these conventions:
 fieldSelector: Component;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts#L13)
+Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L13)
 
 Field selector component
 
@@ -30,7 +30,7 @@ Field selector component
 operatorSelector: Component;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts#L15)
+Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L15)
 
 Operator selector component
 
@@ -42,6 +42,6 @@ Operator selector component
 valueInput: Component;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts#L17)
+Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L17)
 
 Value input component

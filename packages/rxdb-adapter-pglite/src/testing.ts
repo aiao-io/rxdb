@@ -24,7 +24,7 @@ export const generateDbName = (): string => `db_${Date.now()}_${Math.random().to
  * 共享套件所约定的查询返回形状：按语句分组的列名 + 行数组。
  *
  * @remarks
- * 刻意**不**从 `@aiao/rxdb-test` 引进 `EncryptedTestAdapter`：那是 devDependency，
+ * 刻意**不**从 `@aiao/rx-test` 引进 `EncryptedTestAdapter`：那是 devDependency，
  * 而本文件是发布入口，引进去会让下游装包时少一个类型来源。这里按结构复述一遍，
  * 契约由 {@link wrapEncryptedQueryShape} 的使用方在自己那侧断言。
  *

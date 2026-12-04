@@ -177,11 +177,11 @@ try {
 
 ## 三框架入口派生
 
-实体管理界面的入口显隐统一由 `@aiao/rxdb-model` 的 `deriveEntityCapabilities()` 从元数据派生：
+实体管理界面的入口显隐统一由 `@aiao/rx-model` 的 `deriveEntityCapabilities()` 从元数据派生：
 
 ```ts
 import { getEntityMetadata } from '@aiao/rx';
-import { deriveEntityCapabilities } from '@aiao/rxdb-model';
+import { deriveEntityCapabilities } from '@aiao/rx-model';
 
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
   readOnly: rxdb.readOnly,
@@ -201,9 +201,9 @@ const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMeta
 
 三框架的 `EntityList` 走同一条派生路径：
 
-- Angular：`@aiao/rxdb-model-angular` 的 `rxdb-entity-list` 组件
-- React：`@aiao/rxdb-model-react` 的 `EntityList` 组件
-- Vue：`@aiao/rxdb-model-vue` 的 `EntityList` 组件
+- Angular：`@aiao/rx-model-angular` 的 `rxdb-entity-list` 组件
+- React：`@aiao/rx-model-react` 的 `EntityList` 组件
+- Vue：`@aiao/rx-model-vue` 的 `EntityList` 组件
 
 详情对话框的关系 Tab 内嵌的就是 `EntityList`，被关联实体走同一派生，不需要为关系 Tab 单独配置。
 
@@ -327,7 +327,7 @@ rxdb.grants.snapshot$.subscribe(render); // 订阅时先交出当前值，之后
 自己拼界面时用同一套派生：
 
 ```ts
-import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rxdb-model';
+import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rx-model';
 
 const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
 const { canEdit, canDelete, editReason } = deriveRowCapabilities(metadata, row, context);

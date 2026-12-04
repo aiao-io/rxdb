@@ -1,6 +1,6 @@
 # EntityTableRecord
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:8
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:8
 
 Base interface for generic entity table records
 
@@ -23,7 +23,7 @@ Record field values (field name → value)
 _isAddRow?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:14
 
 New-row template
 
@@ -35,7 +35,7 @@ New-row template
 _readonly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:12
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:12
 
 Read-only row (not editable, not draggable, not deletable)
 
@@ -47,7 +47,7 @@ Read-only row (not editable, not draggable, not deletable)
 children?: EntityTableRecord[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:16
 
 Child nodes of the tree structure
 
@@ -59,6 +59,6 @@ Child nodes of the tree structure
 hierarchyState?: "expand" | "collapse";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:18
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:18
 
 VTable tree node expand state

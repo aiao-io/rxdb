@@ -4,7 +4,7 @@
 function handleTableKeydown(ctx, e): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:36
 
 Table container keydown event handling — clipboard shortcuts + boolean toggling + delete.
 While editing, clipboard shortcuts and the delete key are not intercepted.

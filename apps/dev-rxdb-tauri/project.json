@@ -10,7 +10,7 @@
       "defaultConfiguration": "production",
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
-      "//dependsOn": "^build 不是装饰：tsconfig.base.json 把 @aiao/rxdb-test/entities、/shop 映射到 packages/rxdb-test/dist（其余包都映射 src），dist 不进 git。tauri build 的 beforeBuildCommand 会起一个**独立** nx 进程跑本 target，没有 ^build 那层就没人先建 rxdb-test —— 干净 runner 上打包必炸（electron 的 build 有同样的 ^build，见其项目注释）。 build-devtools 在前，因为它的产物是本 target 的一条 asset 输入（dist/devtools/dev-rxdb-tauri → browser/devtools/）；两者产物不再共用一棵树，先后顺序因此是纯粹的输入依赖，不会重演「被缓存恢复抹掉」那条竞态，见 build-devtools 的注释。",
+      "//dependsOn": "^build 不是装饰：tsconfig.base.json 把 @aiao/rx-test/entities、/shop 映射到 packages/rx-test/dist（其余包都映射 src），dist 不进 git。tauri build 的 beforeBuildCommand 会起一个**独立** nx 进程跑本 target，没有 ^build 那层就没人先建 rxdb-test —— 干净 runner 上打包必炸（electron 的 build 有同样的 ^build，见其项目注释）。 build-devtools 在前，因为它的产物是本 target 的一条 asset 输入（dist/devtools/dev-rxdb-tauri → browser/devtools/）；两者产物不再共用一棵树，先后顺序因此是纯粹的输入依赖，不会重演「被缓存恢复抹掉」那条竞态，见 build-devtools 的注释。",
       "dependsOn": ["^build", "build-devtools"],
       "options": {
         "assets": [
@@ -238,7 +238,7 @@
     "build-devtools": {
       "// 产物为什么不落在 build 的 outputs 里": "本 target 曾直接写 dist/apps/dev-rxdb-tauri/browser/devtools/，即 build 的 outputs（dist/apps/dev-rxdb-tauri）的**子目录**。两个 target 共用一棵树就有一条竞态：build 命中 nx 缓存时整个父目录被换掉，devtools/ 连带消失，而 build-devtools 也命中缓存被跳过、没人再写回去；表征是调试窗口拿不到面板而构建全程报绿。当时的修法是把依赖反过来（build-devtools dependsOn build）让面板最后落盘 —— 但那只按住了顺序，没拆掉共用。现在产物落在 dist/devtools/dev-rxdb-tauri，由 build 的 assets 拷进 browser/devtools/：只有 build 写那棵树，缓存恢复的是它自己的完整产物，竞态从根上没有了。附带解决 `tauri dev`：dev server 只服务 build 的产物与 assets，面板经 assets 进来才轮得到它服务，见 build-config.spec.ts。",
       "// outputs 与 cache": "必须显式声明 outputs，缓存命中时 nx 才知道要把面板产物恢复回来；不声明的话它是一个「跑过就算数、产物无人管」的 target，而下游 build 的 asset 输入正指着它。",
-      "// dependsOn": "^build 与 build 同理：面板入口经 tsconfig 路径映射引到 packages/rxdb-test/dist。原先靠 dependsOn build 间接带上，现在直接点名。",
+      "// dependsOn": "^build 与 build 同理：面板入口经 tsconfig 路径映射引到 packages/rx-test/dist。原先靠 dependsOn build 间接带上，现在直接点名。",
       "executor": "nx:run-commands",
       "dependsOn": ["^build"],
       "cache": true,

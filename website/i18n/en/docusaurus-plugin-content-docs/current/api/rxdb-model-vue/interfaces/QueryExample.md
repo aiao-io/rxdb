@@ -1,6 +1,6 @@
 # QueryExample
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:19
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:19
 
 Query example interface
 
@@ -12,7 +12,7 @@ Query example interface
 description: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:23
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:23
 
 Description of the example
 
@@ -24,7 +24,7 @@ Description of the example
 modelName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:25
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:25
 
 Name of the model the example corresponds to
 
@@ -36,7 +36,7 @@ Name of the model the example corresponds to
 name: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:21
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:21
 
 Name of the example
 
@@ -48,6 +48,6 @@ Name of the example
 query: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:27
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:27
 
 Content of the example query (its structure is determined by the specific model)

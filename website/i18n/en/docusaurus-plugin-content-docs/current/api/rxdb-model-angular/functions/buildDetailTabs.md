@@ -4,7 +4,7 @@
 function buildDetailTabs(metadata, i18n?): DetailTab[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/detail-tabs.d.ts:10
+Defined in: packages/rx-model/dist/entity-detail/detail-tabs.d.ts:10
 
 Builds the detail page tab list from the entity metadata
 

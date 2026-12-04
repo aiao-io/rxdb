@@ -4,7 +4,7 @@
 const deriveEntityCapabilities: (metadata, context?) => EntityCapabilities;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:37
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:37
 
 Derives interface capabilities from entity metadata
 

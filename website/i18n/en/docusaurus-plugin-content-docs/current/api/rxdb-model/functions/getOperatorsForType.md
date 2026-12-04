@@ -4,7 +4,7 @@
 function getOperatorsForType(type, operators?): OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/operator.interface.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/operator.interface.ts#L210)
+Defined in: [packages/rx-model/src/query-builder/models/operator.interface.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/operator.interface.ts#L210)
 
 Gets the operators applicable to a field type.
 

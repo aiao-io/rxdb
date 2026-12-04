@@ -8,7 +8,7 @@
  * 演示实体 `TenantNote`（声明了 `access.scope`）的列表上方出授权快照演示面板（US-029）。
  */
 import { useRxDB } from '@aiao/rxdb-vue';
-import { EntityList } from '@aiao/rxdb-model-vue';
+import { EntityList } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { findGrantDemoTarget } from './grant-demo';

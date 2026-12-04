@@ -4,7 +4,7 @@
 function sortFormFields(fields): FormFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-fields.d.ts:18
+Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:18
 
 Sorts by the fields' order ascending
 

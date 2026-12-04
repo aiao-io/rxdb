@@ -81,7 +81,7 @@ Remote queries use the existing local-first and offline-cache options. When the 
 
 ## rxdb-model and diagnostics
 
-Add `modelMessages` from `@aiao/rxdb-model` to the construction catalogs and components use the same runtime through the binding packages' provider. `modelMessages` only registers the default Chinese; the English catalog is registered explicitly via the exported `modelEnMessages`. When an application only overrides some English keys, the remaining keys fall back to Chinese; existing component options copy still takes precedence. Without a configured provider, model components keep their original numeric and date-time output; once a runtime is provided explicitly, date columns are formatted by locale and keep hours, minutes and seconds.
+Add `modelMessages` from `@aiao/rx-model` to the construction catalogs and components use the same runtime through the binding packages' provider. `modelMessages` only registers the default Chinese; the English catalog is registered explicitly via the exported `modelEnMessages`. When an application only overrides some English keys, the remaining keys fall back to Chinese; existing component options copy still takes precedence. Without a configured provider, model components keep their original numeric and date-time output; once a runtime is provided explicitly, date columns are formatted by locale and keep hours, minutes and seconds.
 
 Missing keys in persistence mode are written to `MissingMessageEntry`; `flushDiagnostics()` waits for the queued writes, and `clearMissingMessages()` empties the diagnostics. Background write or external catalog validation errors are surfaced via `errors$`.
 

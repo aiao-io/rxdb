@@ -4,7 +4,7 @@
 function buildRules(entityRules, rxdbNamedImports, siblingNamedImports?): string[];
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L57)
+Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L57)
 
 Renders rule data into rule type literals, and registers the required named imports along the way.
 

@@ -1,4 +1,4 @@
-import { runChangeLogSuite } from '@aiao/rxdb-test/encrypted';
+import { runChangeLogSuite } from '@aiao/rx-test/encrypted';
 
 import { readWaSqliteDatabaseFile } from './wa-sqlite-db-dump.js';
 import { waSqlitePersistentEncryptedFactory } from './wa-sqlite-factory.js';

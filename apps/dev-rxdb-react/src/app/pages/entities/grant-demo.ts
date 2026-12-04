@@ -1,7 +1,7 @@
 /**
  * @fileoverview 授权快照演示（US-029）：`TenantNote` 列表页上方演示面板用到的逻辑
  *
- * `TenantNote`（`@aiao/rxdb-test`）按 `tenant:` + `tenantId` 声明作用域，三个写操作都要 `edit`。
+ * `TenantNote`（`@aiao/rx-test`）按 `tenant:` + `tenantId` 声明作用域，三个写操作都要 `edit`。
  * 没有远端时，授权快照只能由应用设入（`rxdb.grants.set()`）。面板给三个动作：
  * 用系统写落 a、b 两行（相当于同步从服务端拉下来的数据），设「a 可编辑、b 只读」，再收回 a 的 edit；
  * 列表随快照即时收紧或放开，不用刷新。

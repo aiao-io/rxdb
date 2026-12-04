@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/nx/schemas/project-schema.json",
   "// implicitDependencies": "headless-consumer 读这四个包的构建产物，根 package.json 却不依赖它们：缺了这条边，只改模型包的 PR 不会让根项目进 affected，CI extras 也就不跑这道门禁。target 的 inputs 只管缓存哈希，不参与 affected 判定。",
-  "implicitDependencies": ["rxdb-model", "rxdb-model-angular", "rxdb-model-react", "rxdb-model-vue"],
+  "implicitDependencies": ["rx-model", "rx-model-angular", "rx-model-react", "rx-model-vue"],
   "name": "@aiao/source",
   "targets": {
     "local-registry": {
@@ -83,7 +83,7 @@
             "rxdb-plugin-history",
             "rxdb-plugin-querycache",
             "rxdb-plugin-sync",
-            "rxdb-client-generator",
+            "rx-client-generator",
             "rxdb-plugin-graph",
             "rxdb-angular",
             "rxdb-react",
@@ -115,7 +115,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb-model", "rxdb-model-angular", "rxdb-model-react", "rxdb-model-vue"]
+          "projects": ["rx-model", "rx-model-angular", "rx-model-react", "rx-model-vue"]
         }
       ],
       "options": {
@@ -137,7 +137,7 @@
         "{workspaceRoot}/scripts/audit/i18n-catalogs.mjs",
         "{workspaceRoot}/modules/demo-i18n/*.ts",
         "{workspaceRoot}/packages/rxdb-admin/src/i18n/**/*",
-        "{workspaceRoot}/packages/rxdb-model/src/messages.ts",
+        "{workspaceRoot}/packages/rx-model/src/messages.ts",
         "{workspaceRoot}/apps/rxdb-admin-template-*/src/app/i18n/**/*",
         "{workspaceRoot}/benchmarks/src/i18n/messages.ts",
         "{workspaceRoot}/modules/rxdb-devtools-panel/src/i18n/messages.ts",

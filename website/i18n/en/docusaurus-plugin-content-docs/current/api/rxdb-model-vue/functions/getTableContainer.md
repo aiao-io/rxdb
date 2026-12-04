@@ -4,7 +4,7 @@
 function getTableContainer(table): HTMLElement | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/vtable-compat.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:29
 
 Gets the table's DOM container element
 

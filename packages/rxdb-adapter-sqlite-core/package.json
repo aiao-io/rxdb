@@ -71,7 +71,7 @@
   "devDependencies": {
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-plugin-tree": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*",
+    "@aiao/rx-test": "workspace:*",
     "@sqlite.org/sqlite-wasm": "3.54.1-build1",
     "ms": "^2.1.3",
     "vitest": "4.1.11"
@@ -80,7 +80,7 @@
     "@aiao/rx": "workspace:^",
     "@aiao/rxdb-plugin-history": "workspace:^",
     "@aiao/rxdb-plugin-tree": "workspace:^",
-    "@aiao/rxdb-test": "workspace:^",
+    "@aiao/rx-test": "workspace:^",
     "vitest": "4.1.11"
   },
   "peerDependenciesMeta": {
@@ -90,7 +90,7 @@
     "@aiao/rxdb-plugin-tree": {
       "optional": true
     },
-    "@aiao/rxdb-test": {
+    "@aiao/rx-test": {
       "optional": true
     },
     "vitest": {

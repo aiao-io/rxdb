@@ -1,4 +1,4 @@
-import type { EntityFormController } from '@aiao/rxdb-model/headless';
+import type { EntityFormController } from '@aiao/rx-model/headless';
 import { onBeforeUnmount, reactive } from 'vue';
 
 /** 控件 id：前缀与区块标题的 id 分开命名，避免字段名恰好叫 `title` 时与标题元素撞 id。 */

@@ -1,4 +1,4 @@
-import type { SortableFileNode } from '@aiao/rxdb-test/entities';
+import type { SortableFileNode } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { getSortComparator, SortMode } from './file-sorters';
 

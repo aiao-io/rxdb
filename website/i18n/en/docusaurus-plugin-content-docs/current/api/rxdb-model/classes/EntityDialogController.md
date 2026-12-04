@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 
 # EntityDialogController`<TResult, TData>`
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L20)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L20)
 
 Connects the consumer's dialog shell with open, close, and result state.
 
@@ -23,7 +23,7 @@ Connects the consumer's dialog shell with open, close, and result state.
 new EntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L34)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L34)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:34](https://githu
 get snapshot(): EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L30)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L30)
 
 Reads the current dialog lifecycle state.
 
@@ -61,7 +61,7 @@ Reads the current dialog lifecycle state.
 close(result?): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L54)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L54)
 
 Closes the dialog, optionally with a close result.
 
@@ -83,7 +83,7 @@ Closes the dialog, optionally with a close result.
 dispose(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L78)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L78)
 
 Cleans up all listeners and rejects subsequent lifecycle actions.
 
@@ -99,7 +99,7 @@ Cleans up all listeners and rejects subsequent lifecycle actions.
 open(data?): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L46)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L46)
 
 Opens the dialog and clears the previous result.
 
@@ -121,7 +121,7 @@ Opens the dialog and clears the previous result.
 resolve(result): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L61)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L61)
 
 Commits the result and closes the dialog.
 
@@ -143,7 +143,7 @@ Commits the result and closes the dialog.
 setData(data): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L71)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L71)
 
 Replaces the data used by the consumer's dialog; does nothing when it is structurally the same as the most recent data.
 
@@ -169,7 +169,7 @@ Compared with `structuralEqual` (functions by reference), so bindings that rebui
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L40)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L40)
 
 Subscribes to open, close, data, and result events.
 

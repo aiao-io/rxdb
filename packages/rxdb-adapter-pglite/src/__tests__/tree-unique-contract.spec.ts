@@ -1,6 +1,6 @@
 import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { runTreeSiblingUniqueSuite, type TreeUniqueSuiteFactory } from '@aiao/rx-test/tree-unique';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { runTreeSiblingUniqueSuite, type TreeUniqueSuiteFactory } from '@aiao/rxdb-test/tree-unique';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 

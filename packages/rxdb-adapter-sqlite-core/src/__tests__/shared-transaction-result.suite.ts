@@ -1,5 +1,5 @@
 import { getEntityStatus, type UUID } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase, SqliteSuccessResult } from '../index.js';
 import { remove_entity_ids_from_cache, transaction_sqlite_result, update_entity_from_sqlite_result } from '../index.js';

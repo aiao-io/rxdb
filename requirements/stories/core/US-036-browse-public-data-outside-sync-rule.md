@@ -100,7 +100,7 @@ AC#5 验证浏览实体与分区同步的实体同时工作，以 [US-033](US-03
 - `docker/sql/03-business-tables.sql` — 测试夹具：分区商品表 `catalog_items`（按区 RLS、anon 不可读成本列）与公开视图 `catalog_items_public`（`security_invoker`）
 - `docker/sql/04-rxdb-utils-functions.sql` — `rxdb_check_rls` 认视图
 - `docker/sql/production/rxdb-change-grants.sql` — 分支表与远端身份表开 RLS、只建读取策略（`throw` 模式的自检能通过）
-- `packages/rxdb-test/entities/` — `CatalogItem`（分区同步）与 `PublicCatalogItem`（只读浏览）
+- `packages/rx-test/entities/` — `CatalogItem`（分区同步）与 `PublicCatalogItem`（只读浏览）
 - `packages/rxdb-adapter-supabase/` — 连接自检只查经远端同步的表、认视图；真栈契约测试
 - `apps/dev-rxdb-supabase/` — 商品目录演示（`/catalog`）与演示 SQL `supabase/catalog-demo.sql`
 - `website/docs/` — 公开数据的同步子集与在线浏览

@@ -1,4 +1,4 @@
-import { runBigIntBinaryEncryptedSuite } from '@aiao/rxdb-test/encrypted';
+import { runBigIntBinaryEncryptedSuite } from '@aiao/rx-test/encrypted';
 
 import { pgliteFactory } from './encrypted-test-fixture.js';
 

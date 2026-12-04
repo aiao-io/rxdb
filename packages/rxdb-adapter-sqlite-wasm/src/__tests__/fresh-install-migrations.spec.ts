@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';

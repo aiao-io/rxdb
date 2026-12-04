@@ -5,8 +5,8 @@
  */
 
 import { RxDB, SyncType } from '@aiao/rx';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

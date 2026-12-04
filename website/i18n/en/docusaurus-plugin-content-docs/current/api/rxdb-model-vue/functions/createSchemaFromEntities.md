@@ -4,7 +4,7 @@
 function createSchemaFromEntities(metadataMap, options?): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/schema-factory.d.ts:59
+Defined in: packages/rx-model/dist/query-builder/utils/schema-factory.d.ts:59
 
 Batch-creates field metadata from multiple EntityMetadata
 

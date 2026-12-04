@@ -38,7 +38,7 @@ const CUSTOM_ID = {
 } as const;
 
 /**
- * 内联测试实体拿不到 `@aiao/rxdb-client-generator` 的产物，`StringKey<T>` 只认类上真实声明的键，
+ * 内联测试实体拿不到 `@aiao/rx-client-generator` 的产物，`StringKey<T>` 只认类上真实声明的键，
  * 关系路径（`book.title`）与 EXISTS 字段会被类型挡在门外。这里按 rxdb 系统实体
  * （`packages/rx/src/system/types.ts`）的手写惯例，只补本套件用到的那几条规则。
  */

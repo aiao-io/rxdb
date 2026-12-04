@@ -1,6 +1,6 @@
 # ~~Class: IconListEditor~~
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:26
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:26
 
 Single-select list editor with icon + text
 
@@ -24,7 +24,7 @@ Each item contains a lucide SVG icon and a localized label.
 new IconListEditor(config): IconListEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:37
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:37
 
 Creates an icon list editor
 
@@ -51,7 +51,7 @@ Creates an icon list editor
 protected container: HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
 
 #### Inherited from
 
@@ -65,7 +65,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected editCol: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
 
 #### Inherited from
 
@@ -79,7 +79,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 readonly editorType: "icon-list" = "icon-list";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:31
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:31
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -95,7 +95,7 @@ VTable editor type identifier (the editor name registered with VTable)
 protected editRow: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
 
 #### Inherited from
 
@@ -109,7 +109,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
 
 #### Inherited from
 
@@ -127,7 +127,7 @@ protected table:
   | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
 
 #### Inherited from
 
@@ -143,7 +143,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get protected focusedIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
 
 ##### Returns
 
@@ -163,7 +163,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:28
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:28
 
 ##### Returns
 
@@ -183,7 +183,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 get protected itemCount(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:29
 
 ##### Returns
 
@@ -201,7 +201,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
 
 Repositions the overlay panel according to the new cell rectangle
 
@@ -227,7 +227,7 @@ Repositions the overlay panel according to the new cell rectangle
 protected buildRows(panel): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:45
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:45
 
 #### Parameters
 
@@ -251,7 +251,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 protected close(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
 
 #### Returns
 
@@ -269,7 +269,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 getValue(): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:43
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:43
 
 Returns the currently selected item value
 
@@ -289,7 +289,7 @@ Returns the currently selected item value
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
 
 Determines whether the target element belongs to the overlay panel
 
@@ -315,7 +315,7 @@ Determines whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:44
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:44
 
 #### Returns
 
@@ -333,7 +333,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:83
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:83
 
 Closes the overlay: removes the panel and unregisters global mouse/keyboard listeners
 
@@ -353,7 +353,7 @@ Closes the overlay: removes the panel and unregisters global mouse/keyboard list
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:47
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:47
 
 #### Parameters
 
@@ -378,7 +378,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 protected onRowClick(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:46
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:46
 
 #### Parameters
 
@@ -402,7 +402,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:41
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:41
 
 Initializes editing: parses the current value; falls back to the cell origin value when it is not in the candidate list
 
@@ -428,7 +428,7 @@ Initializes editing: parses the current value; falls back to the cell origin val
 protected refocusTable(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
 
 #### Returns
 
@@ -446,7 +446,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
 
 #### Parameters
 
@@ -470,7 +470,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected setFocused(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
 
 #### Parameters
 

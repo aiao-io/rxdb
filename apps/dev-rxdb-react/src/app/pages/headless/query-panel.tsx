@@ -1,6 +1,5 @@
 import type { RuleGroup } from '@aiao/rx';
-import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
-import { useQueryBuilder } from '@aiao/rxdb-model-react/headless';
+import { useQueryBuilder } from '@aiao/rx-model-react/headless';
 import {
   getInputType,
   isRuleGroup,
@@ -8,7 +7,8 @@ import {
   type QueryBuilderController,
   type QueryBuilderRule,
   type QueryBuilderRuleGroup
-} from '@aiao/rxdb-model/headless';
+} from '@aiao/rx-model/headless';
+import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
 import { defaultRuleValue, operatorLabel, operatorsFor, queryFields, ruleValueFromText } from './article-model';
 
 function RuleRow({

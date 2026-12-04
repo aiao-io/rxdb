@@ -4,7 +4,7 @@
 function isTableEditing(table): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/vtable-compat.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:36
 
 Checks whether the table is currently editing
 

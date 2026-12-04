@@ -15,8 +15,8 @@
  */
 
 import { RxDB, SyncType, type UUID } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';

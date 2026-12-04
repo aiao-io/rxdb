@@ -12,7 +12,7 @@ const sourceConditions = ['@aiao/source', ...defaultClientConditions];
 export default defineConfig(() => {
   const workspaceRoot = path.resolve(import.meta.dirname, '../..');
   const coverageReportsDirectory = path.resolve(workspaceRoot, 'coverage/packages/rxdb-adapter-pglite');
-  const rxdbTestRoot = path.resolve(workspaceRoot, 'packages/rxdb-test');
+  const rxdbTestRoot = path.resolve(workspaceRoot, 'packages/rx-test');
   const nodeTestMode = process.env.RXDB_PGLITE_NODE_TEST === 'true' || process.argv.includes('--browser.enabled=false');
   const testInclude =
     process.env.RXDB_PGLITE_TEST_FILE === undefined ?
@@ -31,7 +31,7 @@ export default defineConfig(() => {
         '@aiao/rxdb-adapter-encrypted': path.resolve(workspaceRoot, 'packages/rxdb-adapter-encrypted/src/index.ts'),
         // `./testing` 必须排在裸 `@aiao/rx` 之前：alias 按 `/` 边界前缀匹配，
         // 反过来 `@aiao/rx/testing` 会被改写成 `.../src/index.ts/testing`（`Not a directory`）。
-        // 同下方 `@aiao/rxdb-plugin-working-tree` 与 `@aiao/rxdb-test` 两处的排序理由。
+        // 同下方 `@aiao/rxdb-plugin-working-tree` 与 `@aiao/rx-test` 两处的排序理由。
         '@aiao/rx/testing': path.resolve(workspaceRoot, 'packages/rx/src/testing.ts'),
         '@aiao/rx': path.resolve(workspaceRoot, 'packages/rx/src/index.ts'),
         // 插件包的两条都必须显式指向源码，缺一条就是**同一份代码被装载两次**。
@@ -43,42 +43,39 @@ export default defineConfig(() => {
         // WorkingTreeCaptureRuntime` 为假、`toBeInstanceOf(BranchNotMaterializableError)` 为假、
         // 以及实体类两份导致 `instantiate()` 抛 `need init rxdb`。
         // 子路径必须排在裸说明符之前：alias 按 `/` 边界前缀匹配，反过来会被改写成
-        // `.../src/index.ts/testing`（同下方 `@aiao/rxdb-test` 那条兜底注释）。
+        // `.../src/index.ts/testing`（同下方 `@aiao/rx-test` 那条兜底注释）。
         '@aiao/rxdb-plugin-working-tree/testing': path.resolve(
           workspaceRoot,
           'packages/rxdb-plugin-working-tree/src/working-tree/testing/index.ts'
         ),
         '@aiao/rxdb-plugin-working-tree': path.resolve(workspaceRoot, 'packages/rxdb-plugin-working-tree/src/index.ts'),
         '@aiao/utils': path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
-        '@aiao/rxdb-test/encrypted': path.resolve(workspaceRoot, 'packages/rxdb-test/src/encrypted/index.ts'),
-        '@aiao/rxdb-test/check-constraint': path.resolve(
+        '@aiao/rx-test/encrypted': path.resolve(workspaceRoot, 'packages/rx-test/src/encrypted/index.ts'),
+        '@aiao/rx-test/check-constraint': path.resolve(workspaceRoot, 'packages/rx-test/src/check-constraint/index.ts'),
+        '@aiao/rx-test/entities': path.resolve(workspaceRoot, 'packages/rx-test/entities/index.ts'),
+        '@aiao/rx-test/graph': path.resolve(workspaceRoot, 'packages/rx-test/graph/index.ts'),
+        '@aiao/rx-test/query-cache-contract': path.resolve(
           workspaceRoot,
-          'packages/rxdb-test/src/check-constraint/index.ts'
+          'packages/rx-test/src/query-cache-contract/index.ts'
         ),
-        '@aiao/rxdb-test/entities': path.resolve(workspaceRoot, 'packages/rxdb-test/entities/index.ts'),
-        '@aiao/rxdb-test/graph': path.resolve(workspaceRoot, 'packages/rxdb-test/graph/index.ts'),
-        '@aiao/rxdb-test/query-cache-contract': path.resolve(
-          workspaceRoot,
-          'packages/rxdb-test/src/query-cache-contract/index.ts'
-        ),
-        '@aiao/rxdb-test/shop': path.resolve(workspaceRoot, 'packages/rxdb-test/shop/index.ts'),
-        '@aiao/rxdb-test/sortable': path.resolve(workspaceRoot, 'packages/rxdb-test/src/sortable/index.ts'),
-        '@aiao/rxdb-test/system': path.resolve(workspaceRoot, 'packages/rxdb-test/system/index.ts'),
-        '@aiao/rxdb-test/transaction': path.resolve(workspaceRoot, 'packages/rxdb-test/src/transaction/index.ts'),
-        '@aiao/rxdb-test/tree-unique': path.resolve(workspaceRoot, 'packages/rxdb-test/src/tree-unique/index.ts'),
+        '@aiao/rx-test/shop': path.resolve(workspaceRoot, 'packages/rx-test/shop/index.ts'),
+        '@aiao/rx-test/sortable': path.resolve(workspaceRoot, 'packages/rx-test/src/sortable/index.ts'),
+        '@aiao/rx-test/system': path.resolve(workspaceRoot, 'packages/rx-test/system/index.ts'),
+        '@aiao/rx-test/transaction': path.resolve(workspaceRoot, 'packages/rx-test/src/transaction/index.ts'),
+        '@aiao/rx-test/tree-unique': path.resolve(workspaceRoot, 'packages/rx-test/src/tree-unique/index.ts'),
         // 兜底项必须排在所有子路径之后：alias 是前缀匹配，放前面会把
-        // `@aiao/rxdb-test/transaction` 改写成 `.../src/index.ts/transaction`
-        '@aiao/rxdb-test': path.resolve(workspaceRoot, 'packages/rxdb-test/src/index.ts')
+        // `@aiao/rx-test/transaction` 改写成 `.../src/index.ts/transaction`
+        '@aiao/rx-test': path.resolve(workspaceRoot, 'packages/rx-test/src/index.ts')
       }
     },
     // PGlite 使用 WASM，需要排除优化避免打包问题
     optimizeDeps: {
       include: ['fastest-levenshtein', 'ms', 'uuid'],
       exclude: [
-        '@aiao/rxdb-test',
-        '@aiao/rxdb-test/check-constraint',
-        '@aiao/rxdb-test/entities',
-        '@aiao/rxdb-test/shop',
+        '@aiao/rx-test',
+        '@aiao/rx-test/check-constraint',
+        '@aiao/rx-test/entities',
+        '@aiao/rx-test/shop',
         '@aiao/rx',
         '@aiao/utils',
         '@electric-sql/pglite',

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { Todo, type TodoStaticTypes } from '@aiao/rxdb-test/entities';
+import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import { injectRxDB, useInfiniteScroll } from '@aiao/rxdb-vue';
 import { useVirtualizer, type Virtualizer } from '@tanstack/vue-virtual';
 import { ArrowDown, ArrowUp, Pen, Plus, X } from '@lucide/vue';

@@ -243,7 +243,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - `scripts/audit/working-tree-suite-callsites.mjs` — 调用点门禁从 6 × 2 扩到 6 × 3
 - `packages/rxdb-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
 - `packages/rx/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
-- `packages/rxdb-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
+- `packages/rx-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
 - 三端 demo 不提供只读入口（见设计决定 8），worktree 界面随 [US-314](US-314-writable-worktrees.md)
 - `website/docs/plugins/rxdb-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
 

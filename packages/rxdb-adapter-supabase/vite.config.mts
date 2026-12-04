@@ -72,8 +72,8 @@ export default defineConfig(() => ({
   optimizeDeps: {
     include: ['fastest-levenshtein', 'ms', 'object-hash'],
     exclude: [
-      '@aiao/rxdb-test',
-      '@aiao/rxdb-test/entities',
+      '@aiao/rx-test',
+      '@aiao/rx-test/entities',
       '@aiao/rx',
       '@aiao/rxdb-adapter-wa-sqlite',
       '@aiao/rxdb-plugin-querycache',

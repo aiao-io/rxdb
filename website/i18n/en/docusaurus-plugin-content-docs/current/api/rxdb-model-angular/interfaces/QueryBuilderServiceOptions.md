@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderServiceOptions⟨T⟩'
 
 # QueryBuilderServiceOptions`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:13
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:13
 
 QueryBuilderService options
 
@@ -26,7 +26,7 @@ QueryBuilderService options
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:31
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:31
 
 Configuration options
 
@@ -38,7 +38,7 @@ Configuration options
 fields?: FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:27
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:27
 
 Field metadata
 
@@ -50,7 +50,7 @@ Field metadata
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:15
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:15
 
 Copy runtime.
 
@@ -62,7 +62,7 @@ Copy runtime.
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:23
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:23
 
 Initial RxDB Query
 
@@ -74,7 +74,7 @@ Initial RxDB Query
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:19
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:19
 
 Initial query state
 
@@ -86,7 +86,7 @@ Initial query state
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:35
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:35
 
 Custom operator registry
 
@@ -98,7 +98,7 @@ Custom operator registry
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:43
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:43
 
 Custom converter
 
@@ -110,6 +110,6 @@ Custom converter
 validationService?: ValidationService;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:39
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:39
 
 Custom validation service

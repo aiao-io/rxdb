@@ -20,7 +20,7 @@ type QueryBuilderEvent<T> =
     };
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:15
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:15
 
 Change event for query state, field metadata or validation results.
 

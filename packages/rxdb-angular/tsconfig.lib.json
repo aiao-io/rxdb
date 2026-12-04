@@ -12,7 +12,7 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../rxdb-test/tsconfig.lib.json"
+      "path": "../rx-test/tsconfig.lib.json"
     },
     {
       "path": "../utils/tsconfig.lib.json"
@@ -21,7 +21,7 @@
       "path": "../rxdb-plugin-graph/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

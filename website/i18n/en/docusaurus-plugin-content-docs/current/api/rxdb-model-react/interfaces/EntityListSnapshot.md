@@ -4,7 +4,7 @@ sidebar_label: 'EntityListSnapshot⟨T⟩'
 
 # EntityListSnapshot`<T>`
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:5
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:5
 
 List snapshot of the current query, pagination, selection, records, and capability constraints.
 
@@ -26,7 +26,7 @@ List snapshot of the current query, pagination, selection, records, and capabili
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:18
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:18
 readonly error: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:17
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:17
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:14
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:14
 
 Whether there is a next page; empty when the data source does not provide a total.
 
@@ -58,7 +58,7 @@ Whether there is a next page; empty when the data source does not provide a tota
 readonly loading: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:16
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:16
 readonly page: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:8
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:8
 readonly pageSize: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:9
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
 
 ---
 
@@ -88,7 +88,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:9
 readonly query: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:6
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:6
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:6
 readonly records: readonly T[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:10
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:10
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:15
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
 
 ---
 
@@ -118,7 +118,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:15
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:7
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
 
 ---
 
@@ -128,6 +128,6 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:7
 readonly total: number | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:12
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:12
 
 The known total; empty when the data source does not provide one.

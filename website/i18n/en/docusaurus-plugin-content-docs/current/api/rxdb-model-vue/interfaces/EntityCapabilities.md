@@ -1,6 +1,6 @@
 # EntityCapabilities
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:5
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:5
 
 UI operations allowed for the entity on the public write entry points
 
@@ -12,7 +12,7 @@ UI operations allowed for the entity on the public write entry points
 readonly canCreate: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:7
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:7
 
 Can create: `create` is `'both'`
 
@@ -24,7 +24,7 @@ Can create: `create` is `'both'`
 readonly canDelete: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:11
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:11
 
 Existing rows can be deleted: `delete` is `'both'`
 
@@ -36,6 +36,6 @@ Existing rows can be deleted: `delete` is `'both'`
 readonly canEdit: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:9
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:9
 
 Existing rows can be edited: `update` is `'both'`; otherwise rows are read-only and the detail opens in view mode

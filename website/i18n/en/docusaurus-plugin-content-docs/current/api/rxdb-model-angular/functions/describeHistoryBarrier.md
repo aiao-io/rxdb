@@ -4,7 +4,7 @@
 function describeHistoryBarrier(operation, barrier, i18n?): string | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/history-barrier.d.ts:15
+Defined in: packages/rx-model/dist/entity-list/history-barrier.d.ts:15
 
 The explanation shown when the undo / redo buttons are disabled.
 

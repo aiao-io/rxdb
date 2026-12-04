@@ -4,7 +4,7 @@
 function findOptionLabel(options, selected, placeholder): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/popover-position.d.ts:32
+Defined in: packages/rx-model/dist/query-builder/utils/popover-position.d.ts:32
 
 Finds the matching item's label in the popover option list.
 

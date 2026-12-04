@@ -8,10 +8,10 @@
  * 适配器订阅之后，另一台设备推送当前分支的变更，本端可拉取计数增加，拉取后数据一致。
  */
 import { RxDB, SyncType } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

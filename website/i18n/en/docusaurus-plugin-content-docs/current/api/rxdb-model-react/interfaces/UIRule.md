@@ -1,6 +1,6 @@
 # UIRule
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:9
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:9
 
 UI rule (loose type, used inside the query builder components)
 
@@ -17,7 +17,7 @@ This type provides loose field types to make it easy for UI components to operat
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:17
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:17
 
 Field name
 
@@ -29,7 +29,7 @@ Field name
 id: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:13
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:13
 
 Unique identifier of the rule
 
@@ -41,7 +41,7 @@ Unique identifier of the rule
 operator: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:21
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:21
 
 Operator
 
@@ -53,7 +53,7 @@ Operator
 value?: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:25
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:25
 
 Rule value (optional)
 
@@ -65,6 +65,6 @@ Rule value (optional)
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:29
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:29
 
 Subquery condition of the EXISTS/NOT EXISTS operators

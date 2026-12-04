@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import { RxDB } from '@aiao/rx';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useFindAll } from '@aiao/rxdb-angular';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';

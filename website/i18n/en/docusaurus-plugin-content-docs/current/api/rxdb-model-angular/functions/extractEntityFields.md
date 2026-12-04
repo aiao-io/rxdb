@@ -4,7 +4,7 @@
 function extractEntityFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:69
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:69
 
 Extracts all business field configurations from the entity metadata
 

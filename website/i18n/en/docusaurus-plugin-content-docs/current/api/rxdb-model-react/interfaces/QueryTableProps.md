@@ -1,6 +1,6 @@
 # QueryTableProps
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L23)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L23)
 
 Props of [QueryTable](../variables/QueryTable.md).
 
@@ -12,7 +12,7 @@ Props of [QueryTable](../variables/QueryTable.md).
 cellClearable?: (record, field) => boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L39)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L39)
 
 Business-layer callback to decide whether a cell can be cleared.
 
@@ -35,7 +35,7 @@ Business-layer callback to decide whether a cell can be cleared.
 cellErrorDetector?: (record, field) => string | null;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L35)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L35)
 
 Cell error detector.
 
@@ -58,7 +58,7 @@ Cell error detector.
 columns: ColumnsDefine;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L27)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L27)
 
 Column definitions.
 
@@ -70,7 +70,7 @@ Column definitions.
 emptyState?: ReactNode;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L55)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L55)
 
 Empty-state slot (corresponds to Angular's `[emptyState]` content projection).
 
@@ -82,7 +82,7 @@ Empty-state slot (corresponds to Angular's `[emptyState]` content projection).
 filterBar?: ReactNode;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L53)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L53)
 
 Filter bar slot (corresponds to Angular's `[filterBar]` content projection).
 
@@ -94,7 +94,7 @@ Filter bar slot (corresponds to Angular's `[filterBar]` content projection).
 filteredCount?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L45)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L45)
 
 Number of results after filtering.
 
@@ -106,7 +106,7 @@ Number of results after filtering.
 idField?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L29)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L29)
 
 Primary key field name, defaults to `'id'`.
 
@@ -118,7 +118,7 @@ Primary key field name, defaults to `'id'`.
 isDarkMode?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L37)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L37)
 
 Dark mode; when absent, it is detected automatically.
 
@@ -130,7 +130,7 @@ Dark mode; when absent, it is detected automatically.
 loading?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L47)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L47)
 
 Whether to show the loading state.
 
@@ -142,7 +142,7 @@ Whether to show the loading state.
 loadingMore?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L49)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L49)
 
 Loading more in progress.
 
@@ -154,7 +154,7 @@ Loading more in progress.
 loadMore?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L51)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L51)
 
 Callback to load more data when the bottom is reached, passed through to EntityTable.
 
@@ -170,7 +170,7 @@ Callback to load more data when the bottom is reached, passed through to EntityT
 nonClearableFields?: ReadonlySet<string>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L31)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L31)
 
 Set of fields that cannot be cleared.
 
@@ -182,7 +182,7 @@ Set of fields that cannot be cleared.
 onBatchUpdated?: (mutations) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L63)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L63)
 
 Batch change.
 
@@ -204,7 +204,7 @@ Batch change.
 onCellChanged?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L57)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L57)
 
 Cell changed.
 
@@ -226,7 +226,7 @@ Cell changed.
 onIconClicked?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L61)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L61)
 
 Non-delete icon click.
 
@@ -250,7 +250,7 @@ Non-delete icon click.
 onRowDeleted?: (record) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L59)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L59)
 
 Row deleted.
 
@@ -272,7 +272,7 @@ Row deleted.
 onRowMoved?: (move) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L69)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L69)
 
 Single-row drag and drop: the dragged row and its neighbors around the drop point.
 
@@ -294,7 +294,7 @@ Single-row drag and drop: the dragged row and its neighbors around the drop poin
 onRowReordered?: (orderedIds) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L65)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L65)
 
 Rows reordered.
 
@@ -316,7 +316,7 @@ Rows reordered.
 onScrollNearBottom?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L71)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L71)
 
 Emitted when the bottom is reached and no loadMore is provided.
 
@@ -332,7 +332,7 @@ Emitted when the bottom is reached and no loadMore is provided.
 onSortClicked?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L73)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L73)
 
 Column header sort click.
 
@@ -356,7 +356,7 @@ Column header sort click.
 queryActive?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L41)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L41)
 
 Whether the query condition is active (shows the filter status badge).
 
@@ -368,7 +368,7 @@ Whether the query condition is active (shows the filter status badge).
 records: EntityTableRecord[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L25)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L25)
 
 Table records.
 
@@ -380,7 +380,7 @@ Table records.
 rowDragEnabled?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L67)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L67)
 
 Whether to show the row drag handle, defaults to `true`.
 
@@ -392,7 +392,7 @@ Whether to show the row drag handle, defaults to `true`.
 tableOptions?: Partial<ListTableConstructorOptions>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L33)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L33)
 
 Additional table options passed through to VTable.
 
@@ -404,6 +404,6 @@ Additional table options passed through to VTable.
 totalCount?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-table/query-table.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-table/query-table.tsx#L43)
+Defined in: [packages/rx-model-react/src/entity-table/query-table.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-table/query-table.tsx#L43)
 
 Total number of results (shown in the filter status bar).

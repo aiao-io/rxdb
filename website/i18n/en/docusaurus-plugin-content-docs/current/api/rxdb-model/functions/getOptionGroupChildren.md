@@ -4,7 +4,7 @@
 function getOptionGroupChildren(maxDepth?): string[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L359)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L359)
 
 Gets the optionGroupChildren configuration for CascadeSelect.
 

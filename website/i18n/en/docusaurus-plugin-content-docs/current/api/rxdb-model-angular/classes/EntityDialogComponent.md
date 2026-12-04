@@ -1,6 +1,6 @@
 # EntityDialogComponent
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L27)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L27)
 
 Dialog shell component (used inside CDK Dialog): supports dragging (CdkDrag), 8-way resizing, and fullscreen toggle.
 
@@ -16,7 +16,7 @@ Dialog shell component (used inside CDK Dialog): supports dragging (CdkDrag), 8-
 new EntityDialogComponent(): EntityDialogComponent;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L52)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L52)
 
 #### Returns
 
@@ -30,7 +30,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 readonly closeRequested: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L40)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L40)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 readonly isFullscreen: WritableSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L42)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L42)
 
 ---
 
@@ -50,7 +50,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 readonly isInDialog: boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L43)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L43)
 
 ---
 
@@ -60,7 +60,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 readonly title: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L39)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L39)
 
 ## Accessors
 
@@ -72,7 +72,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L48)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L48)
 
 ##### Returns
 
@@ -88,7 +88,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L45)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L45)
 
 ##### Returns
 
@@ -102,7 +102,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 close(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L68)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L68)
 
 #### Returns
 
@@ -116,7 +116,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 ngAfterViewInit(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L63)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L63)
 
 A callback method that is invoked immediately after
 Angular has completed initialization of a component's view.
@@ -138,7 +138,7 @@ It is invoked only once when the view is instantiated.
 startResize(e, dir): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L107)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L107)
 
 #### Parameters
 
@@ -159,7 +159,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.compone
 toggleFullscreen(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-dialog/entity-dialog.component.ts#L73)
+Defined in: [packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L73)
 
 #### Returns
 

@@ -1,4 +1,4 @@
-import { runTamperSuite } from '@aiao/rxdb-test/encrypted';
+import { runTamperSuite } from '@aiao/rx-test/encrypted';
 
 import { pgliteFactory, readPGliteDatabaseFile } from './encrypted-test-fixture.js';
 

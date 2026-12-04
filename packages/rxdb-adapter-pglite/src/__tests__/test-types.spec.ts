@@ -1,5 +1,5 @@
 import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
-import { TypeDemo } from '@aiao/rxdb-test/entities';
+import { TypeDemo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

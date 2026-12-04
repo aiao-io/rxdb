@@ -4,7 +4,7 @@
  * 测试 RxDBAdapterSupabase 的 pullChanges 和 pushChanges 方法
  */
 import { RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';

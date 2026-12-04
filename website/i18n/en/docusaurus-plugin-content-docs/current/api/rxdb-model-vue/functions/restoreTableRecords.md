@@ -4,7 +4,7 @@
 function restoreTableRecords(table, records, committed): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:87
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:87
 
 Restores the table rows to the order of the most recent commit
 

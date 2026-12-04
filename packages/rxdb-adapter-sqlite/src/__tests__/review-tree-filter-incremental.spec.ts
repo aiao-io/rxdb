@@ -1,10 +1,10 @@
+import { MenuSimple } from '@aiao/rx-test/entities';
 import {
   rxDBPluginTree,
   type FindTreeOptions,
   type ITreeRepository,
   type TreeRepository
 } from '@aiao/rxdb-plugin-tree';
-import { MenuSimple } from '@aiao/rxdb-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqlite } from '../RxDBAdapterSqliteOfficial.js';
 import { sqliteOfficialFactory } from './sqlite-official-factory.js';

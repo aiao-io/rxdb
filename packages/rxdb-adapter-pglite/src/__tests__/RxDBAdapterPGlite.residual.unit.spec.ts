@@ -1,5 +1,5 @@
 import { Entity, EntityBase, getEntityMetadata, getEntityStatus, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

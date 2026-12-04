@@ -4,7 +4,7 @@
 function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-validation.d.ts:18
+Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:18
 
 Validates the entire form data
 

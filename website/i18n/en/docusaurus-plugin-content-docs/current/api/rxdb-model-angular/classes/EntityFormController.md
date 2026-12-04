@@ -1,6 +1,6 @@
 # EntityFormController
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:85
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:85
 
 Shared state and actions for the form.
 
@@ -16,7 +16,7 @@ Instances can be used in any framework and Node environment; after `dispose` is 
 new EntityFormController(options): EntityFormController;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:89
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:89
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:89
 get snapshot(): EntityFormSnapshot;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:88
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:88
 
 The current immutable snapshot; every read returns a new data object.
 
@@ -54,7 +54,7 @@ The current immutable snapshot; every read returns a new data object.
 cancel(): EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:131
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:131
 
 Restores the input of the most recent setData / setEntity and emits the cancel event.
 
@@ -70,7 +70,7 @@ Restores the input of the most recent setData / setEntity and emits the cancel e
 discardInput(fieldName): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:127
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:127
 
 Discards the field's input that has not passed parsing, keeping the most recent valid value.
 
@@ -97,7 +97,7 @@ do not call it from controls that keep the original input, where the parse error
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:133
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:133
 
 Removes subscriptions and blocks notifications from subsequent actions.
 
@@ -115,7 +115,7 @@ getFieldState(fieldName):
   | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:91
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:91
 
 Reads the render state of a single field.
 
@@ -138,7 +138,7 @@ Reads the render state of a single field.
 setData(data): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:95
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:95
 
 Replaces the host data and clears old input and errors.
 
@@ -160,7 +160,7 @@ Replaces the host data and clears old input and errors.
 setEntity(entity): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:97
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:97
 
 Converts the entity into form data and replaces the host data.
 
@@ -190,7 +190,7 @@ setField(fieldName, rawValue):
 };
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:109
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:109
 
 Parses and writes a field.
 
@@ -223,7 +223,7 @@ read `snapshot.errors` for the full errors.
 setFields(fields): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:99
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:99
 
 Updates the field metadata and cleans up errors that cannot be mapped to the new fields.
 
@@ -245,7 +245,7 @@ Updates the field metadata and cleans up errors that cannot be mapped to the new
 setMode(mode): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:103
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:103
 
 Switches the mode; view mode blocks all field writes and submission.
 
@@ -267,7 +267,7 @@ Switches the mode; view mode blocks all field writes and submission.
 setRelatedEntityProvider(provider): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:101
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:101
 
 Updates the relation candidate provider and refreshes the read-only display values.
 
@@ -289,7 +289,7 @@ Updates the relation candidate provider and refreshes the read-only display valu
 submit(): EntityFormSubmitResult;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:129
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:129
 
 Validates and returns the data plus the change set relative to the initial entity; uncorrected parse errors also make the submission fail.
 
@@ -305,7 +305,7 @@ Validates and returns the data plus the change set relative to the initial entit
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:93
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:93
 
 Subscribes to state and action events, returning a cleanup function safe to call repeatedly.
 
@@ -327,7 +327,7 @@ Subscribes to state and action events, returning a cleanup function safe to call
 validate(): FormValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:121
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:121
 
 Validates the current data without submission side effects.
 

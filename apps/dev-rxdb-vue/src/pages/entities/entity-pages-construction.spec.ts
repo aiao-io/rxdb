@@ -1,5 +1,5 @@
 import { Entity, EntityBase } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, type Component } from 'vue';
@@ -51,7 +51,7 @@ vi.mock('vue-router', async () => {
   };
 });
 
-vi.mock('@aiao/rxdb-model-vue', async () => {
+vi.mock('@aiao/rx-model-vue', async () => {
   const { defineComponent } = await import('vue');
   // eslint-disable-next-line vue/one-component-per-file -- 测试桩：EntityList 就地桩化
   stubs.EntityListStub = defineComponent({

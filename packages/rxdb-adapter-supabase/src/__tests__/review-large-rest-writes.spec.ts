@@ -1,5 +1,5 @@
 import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { createClient } from '@supabase/supabase-js';
 import { afterAll, describe, expect, it } from 'vitest';
 import { chunk_values } from '../pagination.js';

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { type RxDB } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { Todo, type TodoStaticTypes } from '@aiao/rxdb-test/entities';
+import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import { useCount, useFind, useRxDB } from '@aiao/rxdb-vue';
 import { firstValueFrom } from 'rxjs';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';

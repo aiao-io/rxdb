@@ -1,6 +1,6 @@
 # ValidationRule
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L8)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L8)
 
 A validation rule.
 
@@ -12,7 +12,7 @@ A validation rule.
 appliesTo?: PropertyType[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L17)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L17)
 
 The field types this rule applies to (optional; undefined means it applies to all types).
 
@@ -24,7 +24,7 @@ The field types this rule applies to (optional; undefined means it applies to al
 message: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L22)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L22)
 
 The error message.
 
@@ -36,7 +36,7 @@ The error message.
 messageKey?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L25)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L25)
 
 Key in the built-in copy catalog.
 
@@ -48,7 +48,7 @@ Key in the built-in copy catalog.
 name: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L12)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L12)
 
 The name of the rule.
 
@@ -60,7 +60,7 @@ The name of the rule.
 validate: context => boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L31)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
 
 The validation function.
 

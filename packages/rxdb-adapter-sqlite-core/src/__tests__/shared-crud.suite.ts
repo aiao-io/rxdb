@@ -9,7 +9,7 @@ import {
   uuid,
   WorktreeTableSet
 } from '@aiao/rx';
-import { Todo, type TodoStaticTypes, TypeDemo } from '@aiao/rxdb-test/entities';
+import { Todo, type TodoStaticTypes, TypeDemo } from '@aiao/rx-test/entities';
 import {
   Attribute,
   AttributeValue,
@@ -22,7 +22,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {

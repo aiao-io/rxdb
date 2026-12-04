@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryBuilderResult⟨T⟩'
 
 # UseQueryBuilderResult`<T>`
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L45)
+Defined in: [packages/rx-model-vue/src/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L45)
 
 The controller and reactive snapshot of UseQueryBuilderResult.
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of UseQueryBuilderResult.
 readonly controller: QueryBuilderController<T>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L46)
+Defined in: [packages/rx-model-vue/src/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L46)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rxdb-model-vue/src/headless.ts:46](https://github.com/aiao
 readonly snapshot: ShallowRef<QueryBuilderSnapshot<T>>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L47)
+Defined in: [packages/rx-model-vue/src/headless.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L47)

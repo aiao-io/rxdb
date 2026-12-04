@@ -1,6 +1,6 @@
 # RelatedEntityProvider()
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:99
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:99
 
 Related entity data provider
 
@@ -12,7 +12,7 @@ Returns the list of selectable related entities by entity name (and optional nam
 RelatedEntityProvider(entityName, namespace?): RelatedEntityItem[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:101
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:101
 
 Gets the selectable related entity items by entity name (and optional namespace)
 

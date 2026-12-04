@@ -18,7 +18,7 @@
       "path": "../rxdb-angular/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

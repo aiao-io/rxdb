@@ -1,6 +1,6 @@
 # EntityFormProps
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L27)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L27)
 
 Props of [EntityForm](../functions/EntityForm.md).
 
@@ -12,7 +12,7 @@ Props of [EntityForm](../functions/EntityForm.md).
 data: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L31)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L31)
 
 Form data (field name → value).
 
@@ -24,7 +24,7 @@ Form data (field name → value).
 fields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L29)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L29)
 
 Form field configuration.
 
@@ -36,7 +36,7 @@ Form field configuration.
 mode?: FormMode;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L33)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L33)
 
 Form mode (view / edit / create), defaults to `view`.
 
@@ -48,7 +48,7 @@ Form mode (view / edit / create), defaults to `view`.
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L44)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L44)
 
 Field value changed.
 
@@ -70,7 +70,7 @@ Field value changed.
 onFormCancelled?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L48)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L48)
 
 Cancelled (local data resets to the most recent input).
 
@@ -86,7 +86,7 @@ Cancelled (local data resets to the most recent input).
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L46)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L46)
 
 Submitted after validation passes.
 
@@ -108,7 +108,7 @@ Submitted after validation passes.
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L50)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L50)
 
 Validation failed (parse failure or submit validation failure).
 
@@ -130,7 +130,7 @@ Validation failed (parse failure or submit validation failure).
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L40)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L40)
 
 Related-entity candidate provider (data source of the relation-field dropdown).
 
@@ -147,6 +147,6 @@ Candidates are cached per provider instance: pass in a new provider to recompute
 showActions?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-form/entity-form.tsx#L42)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-form/entity-form.tsx#L42)
 
 Whether to render the save / cancel buttons, defaults to `true`.

@@ -1,11 +1,11 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import {
   getInputType,
   type FieldMetadata,
   type OperatorDefinition,
   type QueryBuilderController,
   type QueryBuilderRule
-} from '@aiao/rxdb-model/headless';
+} from '@aiao/rx-model/headless';
+import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { defaultRuleValue, operatorLabel, operatorsFor, ruleValueFromText } from './article-model';

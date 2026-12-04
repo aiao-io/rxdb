@@ -1,6 +1,6 @@
 import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
 import { PGliteTreeRepository } from '../../repository/PGliteTreeRepository.js';

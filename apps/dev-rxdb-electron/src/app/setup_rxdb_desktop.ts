@@ -1,4 +1,5 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
 import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import type { DevToolsCapability, DevToolsMutationPolicy } from '@aiao/rxdb-devtools';
@@ -20,7 +21,6 @@ import {
   type DevToolsStorageSnapshotPorts
 } from '@aiao/rxdb-plugin-storage/devtools-desktop-snapshot';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rxdb-test/entities';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_DEMO_DB_NAME } from './db-names';
 import { DesktopLaunch } from './desktop-launch.entity';

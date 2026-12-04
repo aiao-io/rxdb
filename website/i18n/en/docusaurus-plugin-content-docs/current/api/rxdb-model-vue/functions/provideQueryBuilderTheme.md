@@ -4,7 +4,7 @@
 function provideQueryBuilderTheme(theme): void;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/query-builder/theme/query-builder-theme.ts#L41)
+Defined in: [packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L41)
 
 Provides a custom query builder theme (must be called during the component's `setup` phase).
 

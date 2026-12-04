@@ -9,9 +9,9 @@
  * 商品声明了按租户的成员写权限（US-234 阶段 B）：脚本化远端不报告授权，快照由应用设入本租户的 `edit`。
  */
 import { type RemoteChange, RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

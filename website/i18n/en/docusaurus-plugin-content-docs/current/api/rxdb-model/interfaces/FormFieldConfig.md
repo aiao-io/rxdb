@@ -1,6 +1,6 @@
 # FormFieldConfig
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L16)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L16)
 
 Form field configuration
 
@@ -12,7 +12,7 @@ Form field configuration
 displayName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L20)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L20)
 
 Display name
 
@@ -24,7 +24,7 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L44)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L44)
 
 Whether it is an encrypted column
 
@@ -36,7 +36,7 @@ Whether it is an encrypted column
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L32)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L32)
 
 Allowed values of the enum type
 
@@ -48,7 +48,7 @@ Allowed values of the enum type
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L18)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L18)
 
 Field name
 
@@ -60,7 +60,7 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L40)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L40)
 
 Field semantic annotation (affects only display and control selection, not the runtime value type)
 
@@ -72,7 +72,7 @@ Field semantic annotation (affects only display and control selection, not the r
 helpText?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L52)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L52)
 
 Help text
 
@@ -84,7 +84,7 @@ Help text
 hidden?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L46)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L46)
 
 Whether it is hidden
 
@@ -96,7 +96,7 @@ Whether it is hidden
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L34)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L34)
 
 Schema for key-value type fields
 
@@ -108,7 +108,7 @@ Schema for key-value type fields
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L26)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L26)
 
 Whether it can be null
 
@@ -120,7 +120,7 @@ Whether it can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L42)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L42)
 
 Display metadata for enum/multi-select values (label / color / disabled)
 
@@ -132,7 +132,7 @@ Display metadata for enum/multi-select values (label / color / disabled)
 order?: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L48)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L48)
 
 Ordering weight
 
@@ -144,7 +144,7 @@ Ordering weight
 placeholder?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L50)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L50)
 
 Placeholder
 
@@ -156,7 +156,7 @@ Placeholder
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L24)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L24)
 
 Whether it is read-only
 
@@ -168,7 +168,7 @@ Whether it is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L36)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L36)
 
 Name of the entity the relation field refers to
 
@@ -180,7 +180,7 @@ Name of the entity the relation field refers to
 relatedNamespace?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L38)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L38)
 
 Namespace of the entity the relation field refers to
 
@@ -192,7 +192,7 @@ Namespace of the entity the relation field refers to
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L28)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L28)
 
 Whether it is required
 
@@ -204,7 +204,7 @@ Whether it is required
 span?: 1 | 2;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L54)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L54)
 
 Number of grid columns it spans (1 or 2)
 
@@ -216,7 +216,7 @@ Number of grid columns it spans (1 or 2)
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L22)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L22)
 
 Field type
 
@@ -228,6 +228,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L30)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L30)
 
 Whether it is unique

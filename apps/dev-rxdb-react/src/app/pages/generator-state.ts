@@ -1,5 +1,5 @@
 import { type EntityMetadataOptions, PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator, type SourceFile } from '@aiao/rxdb-client-generator';
+import { RxDBClientGenerator, type SourceFile } from '@aiao/rx-client-generator';
 import { TreeRepositoryGenerator } from '@aiao/rxdb-plugin-tree/generator';
 
 /** 当前输入的生成结果：失败时没有产物，错误交给页面展示。 */

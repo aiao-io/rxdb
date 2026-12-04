@@ -4,7 +4,7 @@
 function createQueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:176
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:176
 
 Factory function that creates a QueryBuilderService instance
 

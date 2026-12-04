@@ -1,11 +1,11 @@
 # React usage
 
-`@aiao/rxdb-model-react` provides the entity list, detail, form, dialog, table, and query builder React components. Naming and behavior are functionally equivalent to the Angular / Vue sides.
+`@aiao/rx-model-react` provides the entity list, detail, form, dialog, table, and query builder React components. Naming and behavior are functionally equivalent to the Angular / Vue sides.
 
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-react
+npm install @aiao/rx @aiao/rx-model @aiao/rx-model-react
 ```
 
 Components read the database through `@aiao/rxdb-react`; the app must provide the instance with `RxDBProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useRxDB()`: it only reads the nearest Provider and performs no initialization.
@@ -15,7 +15,7 @@ Components read the database through `@aiao/rxdb-react`; the app must provide th
 `EntityList`: infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
 
 ```tsx
-import { EntityList } from '@aiao/rxdb-model-react';
+import { EntityList } from '@aiao/rx-model-react';
 import { useParams } from 'react-router-dom';
 
 export default function EntityListPage(): React.JSX.Element {
@@ -46,7 +46,7 @@ Main props:
 `EntityDetail`: tabbed detail with a basic form plus relation tables. In create mode, when `metadata` is passed (dialog / direct input channel), a draft entity is generated in memory first and persisted only on save; with route inputs only (`namespace` + `name`) no draft is created and the save is handed to the caller through `onFormSubmitted`.
 
 ```tsx
-import { EntityDetail, type EntityFormData } from '@aiao/rxdb-model-react';
+import { EntityDetail, type EntityFormData } from '@aiao/rx-model-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 export default function EntityDetailPage(): React.JSX.Element {
@@ -76,12 +76,7 @@ Without an `RxDBProvider` in the component tree, the form runs standalone: both 
 `EntityForm`: renders input controls for all field types by mode — create / edit / view, with all fields read-only in view mode.
 
 ```tsx
-import {
-  EntityForm,
-  type EntityFormData,
-  type FormFieldConfig,
-  type FormValidationResult
-} from '@aiao/rxdb-model-react';
+import { EntityForm, type EntityFormData, type FormFieldConfig, type FormValidationResult } from '@aiao/rx-model-react';
 
 function EditForm({ fields, initial }: { fields: FormFieldConfig[]; initial: EntityFormData }): React.JSX.Element {
   const [formData, setFormData] = React.useState(initial);
@@ -107,7 +102,7 @@ Props: `fields` (`FormFieldConfig[]`, usually produced by `buildFormFields(metad
 `EntityDialog`: draggable title bar, eight-direction resizing, fullscreen. Use it as a panel inside the app's dialog context; used standalone (no dialog context) it renders only `children` (consistent with Angular's "only the projected content renders outside a DIALOG context").
 
 ```tsx
-import { EntityDialog } from '@aiao/rxdb-model-react';
+import { EntityDialog } from '@aiao/rx-model-react';
 
 <EntityDialog title="Add Todo" onCloseRequested={close}>
   <EntityForm data={formData} fields={fields} mode="create" />
@@ -119,7 +114,7 @@ import { EntityDialog } from '@aiao/rxdb-model-react';
 `QueryBuilder`: AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
 
 ```tsx
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rxdb-model-react';
+import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-react';
 
 function FilterPanel({ fields }: { fields: FieldMetadata[] }): React.JSX.Element {
   return (

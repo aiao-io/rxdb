@@ -35,7 +35,7 @@ tags: [search, plugin]
 - 三端绑定：`@aiao/rxdb-plugin-search-angular | -react | -vue` — 统一导出 `useSearch()`
 - Schema mismatch 自动检测；adapter 缺失 FTS5 能力时构造期 fail-fast 抛 `SearchUnsupportedAdapterError`（带可判别 reason），不挂载 `.search`、不返回降级 handle
 - 反应式管线：debounced query (300 ms) + `switchMap` 取消 + retry/clear/分页/scope filter
-- 跨框架 parity 测试：`packages/rxdb-test/src/cross-framework-fixtures/search-parity.ts` 提供共享种子数据
+- 跨框架 parity 测试：`packages/rx-test/src/cross-framework-fixtures/search-parity.ts` 提供共享种子数据
 - Performance gate：`pnpm nx search-ci benchmarks` 在 CI 里跑浏览器内搜索基准，阈值写在 `benchmarks/src/suites/rxdb-plugin-search.bench.ts`（`INSERT_REQUERY_P90_BUDGET_MS` / `BATCH_REQUERY_P95_BUDGET_MS`），超限即红；报告 `benchmarks/reports/rxdb-plugin-search-latest.json` 是每次运行的产物（已 gitignore），不入库
 - Accessibility：三端 `/search` demo 由各 e2e 项目的 `search.a11y.spec.ts`（axe）守住
 

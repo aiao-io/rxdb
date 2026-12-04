@@ -4,7 +4,7 @@
 function EntityDialog(__namedParameters): Element;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-dialog/entity-dialog.tsx#L41)
+Defined in: [packages/rx-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L41)
 
 Dialog shell component: title bar (drag / fullscreen / close) + eight-direction resizing + content projection.
 

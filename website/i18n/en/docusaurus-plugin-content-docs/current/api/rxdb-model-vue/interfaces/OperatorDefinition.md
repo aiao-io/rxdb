@@ -1,6 +1,6 @@
 # OperatorDefinition
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:7
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:7
 
 Operator definition
 Contains the operator's metadata and constraints
@@ -13,7 +13,7 @@ Contains the operator's metadata and constraints
 applicableTypes: PropertyType[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:30
 
 Field types the operator applies to
 
@@ -25,7 +25,7 @@ Field types the operator applies to
 key: OperatorName;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:11
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:11
 
 Operator key (uses RxDB's OperatorName)
 
@@ -37,7 +37,7 @@ Operator key (uses RxDB's OperatorName)
 label: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:15
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:15
 
 Display label (supports internationalization)
 
@@ -49,7 +49,7 @@ Display label (supports internationalization)
 labelKey?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:17
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:17
 
 Key in the built-in label catalog; a custom label always takes precedence.
 
@@ -61,7 +61,7 @@ Key in the built-in label catalog; a custom label always takes precedence.
 valueType: 'array' | 'single' | 'range' | 'none' | 'subquery';
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/operator.interface.d.ts:26
+Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:26
 
 Value type
 

@@ -1,6 +1,6 @@
 # SchemaParserOptions
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L31)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L31)
 
 The parser configuration options.
 
@@ -12,7 +12,7 @@ The parser configuration options.
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L64)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L64)
 
 A custom display name generator
 
@@ -36,7 +36,7 @@ A custom display name generator
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L54)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L54)
 
 The entity metadata map (used to resolve the target entity's fields for relation fields).
 Keys are entity names, values are entity metadata.
@@ -49,7 +49,7 @@ Keys are entity names, values are entity metadata.
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L59)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L59)
 
 A custom field filter
 
@@ -71,7 +71,7 @@ A custom field filter
 includeComputedProperties?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L42)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L42)
 
 Whether computed properties are included
 
@@ -89,7 +89,7 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L36)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L36)
 
 Whether foreign key fields are included
 
@@ -107,7 +107,7 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L48)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L48)
 
 Whether relation fields are included (used for the EXISTS operator)
 

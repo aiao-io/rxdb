@@ -4,7 +4,7 @@
 function applySystemText(table, text, columns?): PendingWrite[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:58
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:58
 
 Collects pending write operations from system clipboard text (TSV).
 Boolean columns automatically convert text to booleans (true/1/yes → true, false/0/no/empty → false),

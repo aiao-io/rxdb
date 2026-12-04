@@ -1,6 +1,6 @@
 # CellTooltipManager
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts#L30)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L30)
 
 Cell error tooltip lifecycle management
 
@@ -24,7 +24,7 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts#L65)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L65)
 
 Cleans up the timer on destroy
 
@@ -40,7 +40,7 @@ Cleans up the timer on destroy
 hide(setTooltip): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts#L55)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L55)
 
 Hides the tooltip
 
@@ -69,7 +69,7 @@ showError(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts#L35)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L35)
 
 Shows the error tooltip after a delay
 

@@ -4,7 +4,7 @@
 const getCellRecord: (args) => ColumnRecord | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:140
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:140
 
 Safely gets the current row record from VTable callback arguments
 

@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

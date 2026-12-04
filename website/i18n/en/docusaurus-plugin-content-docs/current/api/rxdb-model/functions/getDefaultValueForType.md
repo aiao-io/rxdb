@@ -4,7 +4,7 @@
 function getDefaultValueForType(type): unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/value-input.ts#L65)
+Defined in: [packages/rx-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/value-input.ts#L65)
 
 Returns the default value for the given input control type.
 

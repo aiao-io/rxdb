@@ -1,4 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { RxDBAdapterPGlite, type PGliteClientOptions } from '@aiao/rxdb-adapter-pglite';
 import {
   RxDBAdapterSqlite as RxDBAdapterSqliteOfficial,
@@ -10,7 +11,6 @@ import {
 } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rxdb-adapter-sqliteai';
 import { RxDBAdapterWaSqlite, type WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import sqliteWasmAsync from '@subframe7536/sqlite-wasm/wasm-async?url';
 import sqliteWasmSync from '@subframe7536/sqlite-wasm/wasm?url';

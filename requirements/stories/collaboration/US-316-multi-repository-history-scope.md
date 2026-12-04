@@ -101,7 +101,7 @@ INVEST 检查清单:
 - `packages/rxdb-plugin-history/src/VersionManager.ts`、`HistoryManager.ts` — `history([...])` 重载
 - `packages/rxdb-plugin-history/src/scope-selection.ts`、`history-filters.ts` — 作用域判定、裁切与缓存键
 - `packages/rxdb-plugin-history/src/__tests__/` — 单测
-- `requirements/api-baseline/rxdb.json`、`requirements/api-baseline/rxdb-plugin-history.json` — 基线
+- `requirements/api-baseline/rx.json`、`requirements/api-baseline/rxdb-plugin-history.json` — 基线
 
 ## References
 

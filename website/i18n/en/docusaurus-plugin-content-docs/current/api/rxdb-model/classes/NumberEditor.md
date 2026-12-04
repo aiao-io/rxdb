@@ -1,6 +1,6 @@
 # NumberEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L31)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L31)
 
 Number input editor
 
@@ -20,7 +20,7 @@ Supports integer / decimal / bigint modes, and can constrain the value range wit
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L55)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L55)
 
 Creates a number editor
 
@@ -43,7 +43,7 @@ Creates a number editor
 readonly editorType: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L47)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L47)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -55,7 +55,7 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L218)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L218)
 
 Repositions the input box and the error hint overlay to the new cell rectangle
 
@@ -81,7 +81,7 @@ Repositions the input box and the error hint overlay to the new cell rectangle
 getValue(): number | bigint | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L201)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L201)
 
 Returns the current numeric value (bigint in bigint mode); null for an empty value
 
@@ -101,7 +101,7 @@ Returns the current numeric value (bigint in bigint mode); null for an empty val
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L212)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L212)
 
 Checks whether the target element belongs to this editor (the input box or the error hint overlay)
 
@@ -127,7 +127,7 @@ Checks whether the target element belongs to this editor (the input box or the e
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L206)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L206)
 
 Removes the input box and the hint overlay, unbinding the global click events
 
@@ -147,7 +147,7 @@ Removes the input box and the hint overlay, unbinding the global click events
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/number-editor.ts#L68)
+Defined in: [packages/rx-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/number-editor.ts#L68)
 
 Creates and shows the input box and the error hint overlay, binding input validation and commit logic
 

@@ -1,6 +1,6 @@
 # QueryDragDropHandler
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L51)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L51)
 
 Drag state manager (same class as the Angular side; signal → subscription model, consumed on the React side via useSyncExternalStore).
 
@@ -18,7 +18,7 @@ so `moveItemFn` becomes an optional constructor parameter plus late binding via 
 new QueryDragDropHandler(moveItemFn?): QueryDragDropHandler;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L56)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L56)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ drop(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L96)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L96)
 
 Drops: calls moveItemFn and resets; resets silently when moveItemFn throws (e.g. cyclic nesting rejected by the service layer).
 
@@ -66,7 +66,7 @@ Drops: calls moveItemFn and resets; resets silently when moveItemFn throws (e.g.
 end(): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L106)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L106)
 
 Ends the drag (resets state).
 
@@ -82,7 +82,7 @@ Ends the drag (resets state).
 getState(): QueryDragDropState;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L66)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L66)
 
 Current state snapshot.
 
@@ -98,7 +98,7 @@ Current state snapshot.
 leave(): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L91)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L91)
 
 Clears the target but keeps the dragged item.
 
@@ -119,7 +119,7 @@ over(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L84)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L84)
 
 Records the target and drop mode (a deeper over wins: shallow events do not overwrite a deeper target).
 
@@ -144,7 +144,7 @@ Records the target and drop mode (a deeper over wins: shallow events do not over
 reset(): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L110)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L110)
 
 #### Returns
 
@@ -158,7 +158,7 @@ Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group
 setMoveItemFn(moveItemFn): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L61)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L61)
 
 Binds / replaces the moveItem implementation.
 
@@ -180,7 +180,7 @@ Binds / replaces the moveItem implementation.
 start(itemId): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L79)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L79)
 
 Records the dragged item.
 
@@ -202,7 +202,7 @@ Records the dragged item.
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L71)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L71)
 
 Subscribes to state changes (useSyncExternalStore's subscribe).
 

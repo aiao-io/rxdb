@@ -13,6 +13,6 @@ type EntityFormSubmitResult =
     };
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:63
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:63
 
 Form submit result.

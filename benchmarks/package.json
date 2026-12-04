@@ -26,7 +26,7 @@
     "@aiao/rxdb-plugin-search": "workspace:*",
     "@aiao/rxdb-plugin-sync": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*",
+    "@aiao/rx-test": "workspace:*",
     "@aiao/utils": "workspace:*",
     "@modules/orbit": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",

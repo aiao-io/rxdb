@@ -12,11 +12,11 @@
  */
 
 import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
 import type { TransactionFun } from '@aiao/rxdb-adapter-sqlite-core';
 import { DesktopSqliteClient, type DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rxdb-test/encrypted';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -182,7 +182,7 @@ export const electronAdapterFactory: AdapterFactory = {
   }
 };
 
-/** 驱动 `@aiao/rxdb-test/encrypted` 五套加密契约套件的桌面适配器工厂。 */
+/** 驱动 `@aiao/rx-test/encrypted` 五套加密契约套件的桌面适配器工厂。 */
 export const electronEncryptedAdapterFactory: EncryptedAdapterFactory = {
   name: ADAPTER_NAME,
   getQueryCount: queryCountOf,

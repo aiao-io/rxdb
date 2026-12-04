@@ -4,7 +4,7 @@
 function localizeEntityMetadata(metadata, i18n?): EntityMetadata;
 ```
 
-Defined in: [packages/rxdb-model/src/localized-metadata.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/localized-metadata.ts#L29)
+Defined in: [packages/rx-model/src/localized-metadata.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/localized-metadata.ts#L29)
 
 Clones the display metadata and resolves the entity, property, and relation copy, keeping the original entity declaration and storage contract unchanged.
 

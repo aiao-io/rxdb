@@ -1,6 +1,6 @@
 # FormFieldChangeEvent
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:53
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:53
 
 Form field value change event
 
@@ -12,7 +12,7 @@ Form field value change event
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:55
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:55
 
 Field name
 
@@ -24,7 +24,7 @@ Field name
 previousValue: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:61
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:61
 
 Value before the change
 
@@ -36,7 +36,7 @@ Value before the change
 type: EntityFieldType;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:57
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:57
 
 Field type
 
@@ -48,6 +48,6 @@ Field type
 value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:59
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:59
 
 Value after the change

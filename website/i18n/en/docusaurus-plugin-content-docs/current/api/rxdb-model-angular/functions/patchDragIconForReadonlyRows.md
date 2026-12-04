@@ -4,7 +4,7 @@
 function patchDragIconForReadonlyRows(table): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:13
 
 HACK: VTable does not provide an API to disable drag on specific rows, so this monkey-patches internal properties.
 

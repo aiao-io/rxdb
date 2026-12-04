@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderState⟨T⟩'
 
 # QueryBuilderState`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:90
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:90
 
 Query builder state (simplified version, containing only the necessary fields)
 
@@ -22,6 +22,6 @@ Query builder state (simplified version, containing only the necessary fields)
 rootGroup: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:94
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:94
 
 Root rule group

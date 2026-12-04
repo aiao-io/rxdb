@@ -59,16 +59,16 @@
       "path": "../../packages/rxdb-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-client-generator/tsconfig.lib.json"
+      "path": "../../packages/rx-client-generator/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-model-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-board-angular/tsconfig.lib.json"
@@ -104,7 +104,7 @@
       "path": "../../packages/rxdb-plugin-workspace/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

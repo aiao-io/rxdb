@@ -1,6 +1,6 @@
 # MultiSelectEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:20
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:20
 
 VTable custom multi-select editor
 
@@ -24,7 +24,7 @@ new MultiSelectEditor(
 ): MultiSelectEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:33
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:33
 
 Creates a multi-select editor
 
@@ -52,7 +52,7 @@ Creates a multi-select editor
 protected container: HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
 
 #### Inherited from
 
@@ -66,7 +66,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected editCol: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 readonly editorType: "multiselect-editor" = "multiselect-editor";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:25
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -96,7 +96,7 @@ VTable editor type identifier (the editor name registered with VTable)
 protected editRow: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ protected table:
   | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
 
 #### Inherited from
 
@@ -144,7 +144,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get protected focusedIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
 
 ##### Returns
 
@@ -164,7 +164,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:22
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:22
 
 ##### Returns
 
@@ -184,7 +184,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.t
 get protected itemCount(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:23
 
 ##### Returns
 
@@ -202,7 +202,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.t
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
 
 Repositions the overlay panel to the new cell rectangle
 
@@ -228,7 +228,7 @@ Repositions the overlay panel to the new cell rectangle
 protected buildRows(panel): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:40
 
 #### Parameters
 
@@ -252,7 +252,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.t
 protected close(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
 
 #### Returns
 
@@ -270,7 +270,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 getValue(): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:39
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:39
 
 Returns the ids of the currently selected options, joined with comma + space (storage value format, not display names)
 
@@ -290,7 +290,7 @@ Returns the ids of the currently selected options, joined with comma + space (st
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
 
 Determines whether the target element belongs to the overlay panel
 
@@ -316,7 +316,7 @@ Determines whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:95
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95
 
 #### Returns
 
@@ -334,7 +334,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:37
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:37
 
 Fires the commit callback with the currently selected ID list when editing ends
 
@@ -354,7 +354,7 @@ Fires the commit callback with the currently selected ID list when editing ends
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:42
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:42
 
 #### Parameters
 
@@ -379,7 +379,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.t
 protected onRowClick(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:41
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:41
 
 #### Parameters
 
@@ -403,7 +403,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.t
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:35
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:35
 
 Opens the overlay: when there is no explicit initial selection, parses the selected ids from the cell's origin value
 
@@ -429,7 +429,7 @@ Opens the overlay: when there is no explicit initial selection, parses the selec
 protected refocusTable(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
 
 #### Returns
 
@@ -447,7 +447,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
 
 #### Parameters
 
@@ -471,7 +471,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected setFocused(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # MultiSelectOption
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts#L5)
+Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L5)
 
 Multi-select option: id + display name + optional color dot / disabled
 
@@ -12,7 +12,7 @@ Multi-select option: id + display name + optional color dot / disabled
 color?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts#L11)
+Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L11)
 
 Color dot color (optional, shown to the left of the checkbox)
 
@@ -24,7 +24,7 @@ Color dot color (optional, shown to the left of the checkbox)
 disabled?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts#L13)
+Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L13)
 
 Whether it is disabled (affects only display and selection, not validity)
 
@@ -36,7 +36,7 @@ Whether it is disabled (affects only display and selection, not validity)
 id: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts#L7)
+Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L7)
 
 Unique identifier of the option (also the stored value)
 
@@ -48,6 +48,6 @@ Unique identifier of the option (also the stored value)
 name: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/multiselect-editor.ts#L9)
+Defined in: [packages/rx-model/src/entity-table/editors/multiselect-editor.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/multiselect-editor.ts#L9)
 
 Display name of the option

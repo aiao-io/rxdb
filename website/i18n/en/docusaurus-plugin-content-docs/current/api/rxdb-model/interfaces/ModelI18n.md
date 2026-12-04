@@ -1,6 +1,6 @@
 # ModelI18n
 
-Defined in: [packages/rxdb-model/src/i18n.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L6)
+Defined in: [packages/rx-model/src/i18n.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L6)
 
 Translation runtime consumed by the components.
 
@@ -12,7 +12,7 @@ Translation runtime consumed by the components.
 readonly changes$?: Observable<unknown>;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L12)
+Defined in: [packages/rx-model/src/i18n.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L12)
 
 Catalog and language change notifications.
 
@@ -24,7 +24,7 @@ Catalog and language change notifications.
 formatDate?(value, options?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L14)
+Defined in: [packages/rx-model/src/i18n.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L14)
 
 Format a date using the current language.
 
@@ -47,7 +47,7 @@ Format a date using the current language.
 formatNumber?(value, options?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L16)
+Defined in: [packages/rx-model/src/i18n.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L16)
 
 Format a number using the current language.
 
@@ -70,7 +70,7 @@ Format a number using the current language.
 resolve?(key, namespace?): object;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L10)
+Defined in: [packages/rx-model/src/i18n.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L10)
 
 Check whether a message exists in the catalog without recording missing-entry diagnostics.
 
@@ -103,7 +103,7 @@ t(
 ): string;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L8)
+Defined in: [packages/rx-model/src/i18n.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L8)
 
 Resolve a message in the namespace.
 

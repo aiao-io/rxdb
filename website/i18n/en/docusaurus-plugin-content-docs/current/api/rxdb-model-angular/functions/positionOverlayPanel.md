@@ -4,7 +4,7 @@
 function positionOverlayPanel(panel, rect, container, estimatedHeight, options?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:37
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:37
 
 Positions the floating panel below the cell (flipping above when there is not enough space)
 

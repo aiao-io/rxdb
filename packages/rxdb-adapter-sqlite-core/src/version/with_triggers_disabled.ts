@@ -78,7 +78,7 @@ export function readCurrentBranchId(tx: SqlExecutor, tableSet: WorktreeTableSet)
  * （重建本身失败），会按 `no-unsafe-finally` 描述的语义吞掉 `try` 块的完成状态，
  * `body` 的原始错误就此彻底消失、无迹可寻。这里改用「先捕获 `body` 的结果，再无条件跑一遍
  * 收尾，最后按两者结果决定抛什么」的写法：与
- * `packages/rxdb-test/src/encrypted/temporary-value.ts` 的 `withTemporaryValue` 同构
+ * `packages/rx-test/src/encrypted/temporary-value.ts` 的 `withTemporaryValue` 同构
  * ——该函数解决的是结构相同的问题（跑主操作 → 无条件跑一个「必须执行」的收尾 →
  * 两个都失败时用 `AggregateError` 保留两边），这里直接沿用同一套形状与措辞风格。
  *

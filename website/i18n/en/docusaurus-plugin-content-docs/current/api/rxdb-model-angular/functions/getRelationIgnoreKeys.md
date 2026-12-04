@@ -4,7 +4,7 @@
 function getRelationIgnoreKeys(relation): string[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:68
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:68
 
 Gets the keys that a relation needs to ignore (to avoid circular references)
 

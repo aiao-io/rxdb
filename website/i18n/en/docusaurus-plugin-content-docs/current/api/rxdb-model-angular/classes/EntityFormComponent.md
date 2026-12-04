@@ -1,9 +1,9 @@
 # EntityFormComponent
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L259)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L259)
 
 Metadata-driven form component: renders the matching input control by field type, supports create / edit / view modes;
-parsing, formatting, and validation are all delegated to @aiao/rxdb-model.
+parsing, formatting, and validation are all delegated to @aiao/rx-model.
 
 ## Constructors
 
@@ -25,7 +25,7 @@ new EntityFormComponent(): EntityFormComponent;
 readonly data: InputSignal<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L264)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L264)
 
 ---
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly displayValueMap: Signal<Map<string, string>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L309)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L309)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly editableFields: Signal<FormFieldConfig[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:290](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L290)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:290](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L290)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly fieldChanged: OutputEmitterRef<FormFieldChangeEvent>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L269)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L269)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly fields: InputSignal<FormFieldConfig[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L263)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L263)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly formBinding: InjectEntityFormReturn;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:275](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L275)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:275](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L275)
 
 Input signals can only be read after component instantiation, so an empty controller is created first and the real inputs are synced by an effect.
 
@@ -87,7 +87,7 @@ Input signals can only be read after component instantiation, so an empty contro
 readonly formCancelled: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L271)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:271](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L271)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly formData: Signal<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L288)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:288](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L288)
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly formInputSync: EffectRef;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L276)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L276)
 
 ---
 
@@ -117,7 +117,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly formSubmitted: OutputEmitterRef<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L270)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L270)
 
 ---
 
@@ -127,7 +127,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly initialData: Signal<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:287](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L287)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:287](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L287)
 
 ---
 
@@ -137,7 +137,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly isReadonly: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:294](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L294)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:294](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L294)
 
 ---
 
@@ -147,7 +147,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly mode: InputSignal<FormMode>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L265)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:265](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L265)
 
 ---
 
@@ -159,7 +159,7 @@ readonly relatedEntityProvider: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L266)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:266](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L266)
 
 ---
 
@@ -169,7 +169,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly relatedItemsMap: Signal<Map<string, RelatedEntityItem[]>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L296)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:296](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L296)
 
 ---
 
@@ -179,7 +179,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly showActions: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L267)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L267)
 
 ---
 
@@ -189,7 +189,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 readonly validationErrors: OutputEmitterRef<FormValidationResult>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L272)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L272)
 
 ## Accessors
 
@@ -201,7 +201,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L319)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L319)
 
 ##### Returns
 
@@ -215,7 +215,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 binaryToHex(value): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L457)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:457](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L457)
 
 Echoes a byte sequence as a hex string
 
@@ -237,7 +237,7 @@ Echoes a byte sequence as a hex string
 colorValue(field): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L445)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:445](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L445)
 
 Color picker echo value: falls back to black for invalid or empty values
 
@@ -259,7 +259,7 @@ Color picker echo value: falls back to black for invalid or empty values
 dateInputType(field): "time" | "date" | "datetime-local";
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:367](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L367)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:367](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L367)
 
 Maps the display mode of the dateTime format to the native input type
 
@@ -281,7 +281,7 @@ Maps the display mode of the dateTime format to the native input type
 datePipeFormat(field): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L377)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:377](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L377)
 
 Maps the display mode of the dateTime format to a DatePipe format
 
@@ -303,7 +303,7 @@ Maps the display mode of the dateTime format to a DatePipe format
 enumOptionDisabled(field, value): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L426)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L426)
 
 Values declared as disabled in options cannot be selected
 
@@ -326,7 +326,7 @@ Values declared as disabled in options cannot be selected
 enumOptionLabel(field, value): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:421](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L421)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:421](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L421)
 
 Display label for enum / multi-select values (falls back to the original value when there are no options)
 
@@ -349,7 +349,7 @@ Display label for enum / multi-select values (falls back to the original value w
 isFieldReadonly(field): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L345)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:345](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L345)
 
 #### Parameters
 
@@ -369,7 +369,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 isTextareaFormat(field): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:361](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L361)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:361](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L361)
 
 Multiline text formats: renders a textarea
 
@@ -391,7 +391,7 @@ Multiline text formats: renders a textarea
 isWideField(field): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L350)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:350](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L350)
 
 Fields occupying two grid columns: json / keyValue / binary / multiline text formats / explicit span
 
@@ -413,7 +413,7 @@ Fields occupying two grid columns: json / keyValue / binary / multiline text for
 multiSelected(field, value): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:462](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L462)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:462](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L462)
 
 Current selected state of the checkbox group (supports both array and comma-string storage forms)
 
@@ -436,7 +436,7 @@ Current selected state of the checkbox group (supports both array and comma-stri
 numericBounds(field): object;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L387)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L387)
 
 Value range constraints of numeric formats (min / max / step)
 
@@ -476,7 +476,7 @@ step?: number;
 numericUnitLabel(field): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L407)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L407)
 
 Unit annotation of numeric formats (currency code / percent sign / duration unit)
 
@@ -498,7 +498,7 @@ Unit annotation of numeric formats (currency code / percent sign / duration unit
 onCancel(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L340)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L340)
 
 #### Returns
 
@@ -512,7 +512,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 onFieldChange(field, rawValue): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:323](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L323)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:323](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L323)
 
 Input that fails to parse is discarded immediately: errors are reported only via validationErrors, and submission still validates against the most recent valid value (published semantics).
 
@@ -539,7 +539,7 @@ onMultiSelectChange(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:474](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L474)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:474](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L474)
 
 Checkbox group toggle: merges a new array and goes through the unified parsing pipeline
 
@@ -563,7 +563,7 @@ Checkbox group toggle: merges a new array and goes through the unified parsing p
 onSubmit(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L334)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L334)
 
 #### Returns
 
@@ -577,7 +577,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angula
 textInputType(field): string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L431)
+Defined in: [packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-form/rxdb-entity-form-angular.ts#L431)
 
 Maps string formats to native input types
 

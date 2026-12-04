@@ -1,6 +1,6 @@
 # TreeItemDirective
 
-Defined in: [packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
+Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
 
 Tree node highlight directive (the React equivalent of the Angular side's `TreeItemDirective`).
 
@@ -31,7 +31,7 @@ new TreeItemDirective(): TreeItemDirective;
 get isActive(): boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
+Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
 
 Whether the current node is in the active (highlighted) state.
 
@@ -47,7 +47,7 @@ Whether the current node is in the active (highlighted) state.
 setActiveStyles(): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
+Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
 
 Sets the active styles (when keyboard navigation hits it).
 
@@ -63,7 +63,7 @@ Sets the active styles (when keyboard navigation hits it).
 setInactiveStyles(): void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
+Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
 
 Clears the active styles.
 

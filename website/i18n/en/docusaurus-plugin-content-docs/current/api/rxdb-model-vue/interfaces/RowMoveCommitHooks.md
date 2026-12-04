@@ -1,6 +1,6 @@
 # RowMoveCommitHooks
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:68
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:68
 
 Hooks that interact with the UI when a row drag and drop is committed to storage
 
@@ -12,7 +12,7 @@ Hooks that interact with the UI when a row drag and drop is committed to storage
 readonly enabled: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:70
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:70
 
 Whether the list allows drag-and-drop reordering at the moment of the drop (the conclusion of [canReorderEntityList](../functions/canReorderEntityList.md))
 
@@ -24,7 +24,7 @@ Whether the list allows drag-and-drop reordering at the moment of the drop (the 
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:72
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:72
 
 Commits the reorder to storage, usually `repository.reorder(move.id, { prevId, nextId })`
 
@@ -46,7 +46,7 @@ Commits the reorder to storage, usually `repository.reorder(move.id, { prevId, n
 restore(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:74
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:74
 
 Restores the table rows to the most recently committed order
 
@@ -62,7 +62,7 @@ Restores the table rows to the most recently committed order
 setError(error): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:78
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:78
 
 Shows (or clears with `null`) the commit error
 
@@ -84,7 +84,7 @@ Shows (or clears with `null`) the commit error
 setPending(pending): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:76
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:76
 
 Reports the change of the in-progress reorder state
 

@@ -6,11 +6,11 @@
  * 每轮用带 runId 的分类与租户，远端行经 service_role 直写准备与清理，不碰其他用例与演示数据。
  */
 import { PermissionDeniedError, RxDB, SyncType, type RuleGroup } from '@aiao/rx';
+import { CatalogItem, PublicCatalogItem } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { CatalogItem, PublicCatalogItem } from '@aiao/rxdb-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

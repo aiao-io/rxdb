@@ -1,8 +1,8 @@
 import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
 import type { TransactionFun } from '@aiao/rxdb-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rxdb-test/encrypted';
 import { createSqliteClient } from '../create_sqlite_client.js';
 import { RxDBAdapterSqliteai } from '../RxDBAdapterSqliteai.js';
 import type { SqliteaiOptions } from '../sqliteai.interface.js';

@@ -68,7 +68,7 @@ createBootstrapScript({ storageKey: 'aiao.workbench.preferences' });
 
 主题名来自 daisyUI 目录；外壳把选择换算成根节点的 `data-theme`、`color-scheme` 与 CSS 变量（主色、圆角、字号）。`system` 跟随系统明暗，在亮 / 暗两个主题间解析。主色会自动选择对比度足够的前景色；半深色侧栏 / 顶栏使用可选主题里的深色主题。
 
-模型表格（VTable）画在 canvas 上，不读 CSS 变量：`@aiao/rxdb-model` 系列通过 `isDocumentDarkMode()` 读取根节点计算后的 `color-scheme`，并用 `observeDocumentTheme()` 在主题变化时通知三端表格重绘，所以任何 daisyUI 深色主题下表格都不会停留在白底。
+模型表格（VTable）画在 canvas 上，不读 CSS 变量：`@aiao/rx-model` 系列通过 `isDocumentDarkMode()` 读取根节点计算后的 `color-scheme`，并用 `observeDocumentTheme()` 在主题变化时通知三端表格重绘，所以任何 daisyUI 深色主题下表格都不会停留在白底。
 
 ## 扩展偏好项
 

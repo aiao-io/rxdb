@@ -4,7 +4,7 @@
  * @module __tests__/encrypted-tamper
  */
 
-import { runTamperSuite } from '@aiao/rxdb-test/encrypted';
+import { runTamperSuite } from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   electronEncryptedAdapterFactory,

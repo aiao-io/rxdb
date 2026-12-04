@@ -61,7 +61,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
       'adapter-pglite',
       ...frameworks,
       ...frameworks.map(name => `i18n-${name}`)
-    ].map(name => `packages/rxdb-${name}/README.md`),
+    ].map(name => (name === 'model' ? 'packages/rx-model/README.md' : `packages/rxdb-${name}/README.md`)),
     `${guides}/getting-started/install.md`,
     `${guides}/i18n/README.md`,
     `${guides}/plugins/authoring.md`,

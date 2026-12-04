@@ -70,7 +70,7 @@ test('纯值（常量、函数）改成 type-only 转出记为 type：语句级�
 test('核心新增导出不是 Commit* / WorkingTree* 前缀时拦下来', () => {
   // 名字故意挑一个只犯前缀这一条的：用 `IndexHint` 的话它同时撞上 `Index*` 禁用前缀，
   // 两条规则一起红，这条断言就分不清自己验的是哪一条了。
-  const problems = auditNaming({ pkg: 'rxdb', currentNames: ['BranchSwitchHint'], addedNames: ['BranchSwitchHint'] });
+  const problems = auditNaming({ pkg: 'rx', currentNames: ['BranchSwitchHint'], addedNames: ['BranchSwitchHint'] });
 
   assert.equal(problems.length, 1);
   assert.match(problems[0], /BranchSwitchHint/);
@@ -79,17 +79,17 @@ test('核心新增导出不是 Commit* / WorkingTree* 前缀时拦下来', () =>
 test('核心新增导出是 Commit* / WorkingTree* 前缀时放行', () => {
   const added = ['CommitResult', 'WorkingTreeStatus'];
 
-  assert.deepEqual(auditNaming({ pkg: 'rxdb', currentNames: added, addedNames: added }), []);
+  assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 });
 
 test('三个 RxDBBranch* 扩展点类型是**逐名登记**的例外，不是放宽前缀', () => {
   // 例外列成名单而不是加一条 `RxDBBranch` 前缀：加前缀之后，第四个同前缀的名字会静默通过，
   // 而这三个是插件系统扩展点（与既有 `RxDBBranchCreationContext` 同族），不是工作树契约。
   const added = ['RxDBBranchSwitchContext', 'RxDBBranchSwitchPreconditions', 'RxDBBranchRemovalContext'];
-  assert.deepEqual(auditNaming({ pkg: 'rxdb', currentNames: added, addedNames: added }), []);
+  assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 
   const problems = auditNaming({
-    pkg: 'rxdb',
+    pkg: 'rx',
     currentNames: ['RxDBBranchMergeContext'],
     addedNames: ['RxDBBranchMergeContext']
   });
@@ -100,9 +100,9 @@ test('`@aiao/rx/testing` 的测试台符号逐名放行，主入口同名照样�
   // 这个子路径依赖 vitest（可选 peer），不进生产主入口，本就不在「核心共享契约」的射程内；
   // 但正向规则读的是整个 diff，所以只能逐名登记。第七个测试台符号得自己再走一遍这段理由。
   const added = ['collectEmissions', 'createHarnessQueryTask', 'EntityCache', 'METADATA'];
-  assert.deepEqual(auditNaming({ pkg: 'rxdb', currentNames: added, addedNames: added }), []);
+  assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 
-  const problems = auditNaming({ pkg: 'rxdb', currentNames: ['HarnessEntityMap'], addedNames: ['HarnessEntityMap'] });
+  const problems = auditNaming({ pkg: 'rx', currentNames: ['HarnessEntityMap'], addedNames: ['HarnessEntityMap'] });
   assert.equal(problems.length, 1);
 });
 
@@ -111,14 +111,14 @@ test('US-217 备份契约的核心导出全部逐名登记——基线与导出�
   // 门禁运行时 `added` 已经是空的。所以这里把基线里的备份族当成「新增」重判一次，
   // 第 N+1 个没登记理由的备份导出会在这里红，而不是悄悄进表面。
   const baseline = JSON.parse(
-    readFileSync(new URL('../../requirements/api-baseline/rxdb.json', import.meta.url), 'utf8')
+    readFileSync(new URL('../../requirements/api-baseline/rx.json', import.meta.url), 'utf8')
   );
   const added = baseline.entries['.']
     .map(entry => entry.name)
     .filter(name => /backup|^RxDBRestore|SchemaFingerprint$|^createSha256$|^Sha256Hasher$/i.test(name));
 
   assert.equal(added.length, 34);
-  assert.deepEqual(auditNaming({ pkg: 'rxdb', currentNames: added, addedNames: added }), []);
+  assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 });
 
 test('前缀规则只管核心；插件包的新增导出不受它约束', () => {
@@ -150,7 +150,7 @@ test('workspace 插件自己那四个 Workspace* 与核心的 SwitchBranchOption
     }),
     []
   );
-  assert.deepEqual(auditNaming({ pkg: 'rxdb', currentNames: ['SwitchBranchOptions'], addedNames: [] }), []);
+  assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: ['SwitchBranchOptions'], addedNames: [] }), []);
 });
 
 test('复活 staging 词汇的导出在任何包里都拦', () => {

@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import type { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
 import {
   afterNextRender,
   ChangeDetectionStrategy,

@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@aiao/rxdb-model-react/tailwind.css';
+@import '@aiao/rx-model-react/tailwind.css';
 @import '@aiao/rxdb-admin-react/tailwind.css';
 @import '@aiao/rxdb-admin/admin.css';
 

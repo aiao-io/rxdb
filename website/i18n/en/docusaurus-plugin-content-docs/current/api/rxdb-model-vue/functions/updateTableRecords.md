@@ -4,7 +4,7 @@
 function updateTableRecords(table, records, prevColumns, newColumns): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:60
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:60
 
 Updates the table data and restores column widths (matched by field name, tolerating added/removed columns)
 

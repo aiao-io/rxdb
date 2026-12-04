@@ -2,10 +2,10 @@
 
 ## Headless bindings
 
-When there is no default presentation layer, inject the shared controllers from `@aiao/rxdb-model-angular/headless`:
+When there is no default presentation layer, inject the shared controllers from `@aiao/rx-model-angular/headless`:
 
 ```ts
-import { injectEntityForm } from '@aiao/rxdb-model-angular/headless';
+import { injectEntityForm } from '@aiao/rx-model-angular/headless';
 
 const { controller, snapshot } = injectEntityForm(() => ({ fields: fields(), data: data(), mode: 'edit' }));
 controller.setField('title', value);
@@ -13,7 +13,7 @@ controller.setField('title', value);
 
 `snapshot()` is a read-only Angular signal; options may be a plain object, a signal, or a getter. Pass a signal/getter when the value needs to follow the host signal, and updates to inputs and field/mode changes with identical content will not overwrite an unsubmitted draft; subscriptions are cleaned up automatically when the `DestroyRef` is destroyed. Using only the headless entry points does not require VTable or Tailwind.
 
-The Angular component set for RxDB Model: entity-metadata-driven list, detail, form, dialog, editable table, and visual query builder. All domain logic comes from the framework-agnostic core package [`@aiao/rxdb-model`](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-model); this package only carries the Angular component shells and the CDK/browser integrations.
+The Angular component set for RxDB Model: entity-metadata-driven list, detail, form, dialog, editable table, and visual query builder. All domain logic comes from the framework-agnostic core package [`@aiao/rx-model`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-model); this package only carries the Angular component shells and the CDK/browser integrations.
 
 ## Component overview
 
@@ -51,7 +51,7 @@ Consumer integration (requires your own Tailwind pipeline):
 ```css
 @import 'tailwindcss';
 @plugin 'daisyui';
-@import '@aiao/rxdb-model-angular/tailwind.css';
+@import '@aiao/rx-model-angular/tailwind.css';
 ```
 
 Projects without a Tailwind pipeline render the components unstyled — this is documented behavior.
@@ -59,7 +59,7 @@ Projects without a Tailwind pipeline render the components unstyled — this is 
 ## Usage
 
 ```ts
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { EntityListComponent } from '@aiao/rx-model-angular';
 
 @Component({
   imports: [EntityListComponent],
@@ -90,7 +90,7 @@ Provides Angular components for entity detail, dialog, form, list, table, and mo
 | [EntityDetailController](classes/EntityDetailController.md)         | Tab, draft, save, and cancel state for the detail page.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | [EntityDialogComponent](classes/EntityDialogComponent.md)           | Dialog shell component (used inside CDK Dialog): supports dragging (CdkDrag), 8-way resizing, and fullscreen toggle.                                                                                                                                                                                                                                                                                                                                                                            |
 | [EntityDialogController](classes/EntityDialogController.md)         | Connects the consuming dialog shell's open, close, and result state.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| [EntityFormComponent](classes/EntityFormComponent.md)               | Metadata-driven form component: renders the matching input control by field type, supports create / edit / view modes; parsing, formatting, and validation are all delegated to @aiao/rxdb-model.                                                                                                                                                                                                                                                                                               |
+| [EntityFormComponent](classes/EntityFormComponent.md)               | Metadata-driven form component: renders the matching input control by field type, supports create / edit / view modes; parsing, formatting, and validation are all delegated to @aiao/rx-model.                                                                                                                                                                                                                                                                                                 |
 | [EntityFormController](classes/EntityFormController.md)             | Shared state and actions for the form.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [EntityListComponent](classes/EntityListComponent.md)               | Entity list component                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [EntityListController](classes/EntityListController.md)             | Shared controller for list filtering, pagination, selection, and data state.                                                                                                                                                                                                                                                                                                                                                                                                                    |

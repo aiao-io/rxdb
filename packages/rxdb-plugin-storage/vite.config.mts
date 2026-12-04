@@ -82,8 +82,8 @@ export default defineConfig(() => ({
   },
   optimizeDeps: {
     exclude: [
-      '@aiao/rxdb-test',
-      '@aiao/rxdb-test/entities',
+      '@aiao/rx-test',
+      '@aiao/rx-test/entities',
       '@aiao/rx',
       '@aiao/utils',
       '@aiao/rxdb-adapter-wa-sqlite',

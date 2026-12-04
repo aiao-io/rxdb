@@ -4,10 +4,10 @@ The headless entry points provide state, actions, and events without creating DO
 
 ## Framework-agnostic form state
 
-Import `createEntityFormController` from `@aiao/rxdb-model/headless`. Use this subpath when you need to isolate display dependencies; the root entry also exports the default table facilities.
+Import `createEntityFormController` from `@aiao/rx-model/headless`. Use this subpath when you need to isolate display dependencies; the root entry also exports the default table facilities.
 
 ```ts
-import { createEntityFormController } from '@aiao/rxdb-model/headless';
+import { createEntityFormController } from '@aiao/rx-model/headless';
 
 const form = createEntityFormController({ fields, data: { title: 'Initial value', count: 0 }, mode: 'edit' });
 const stop = form.subscribe((snapshot, event) => {
@@ -30,7 +30,7 @@ form.dispose();
 ## React
 
 ```tsx
-import { useEntityForm } from '@aiao/rxdb-model-react/headless';
+import { useEntityForm } from '@aiao/rx-model-react/headless';
 
 function Form({ fields, data }: Props): React.JSX.Element {
   const { controller, snapshot } = useEntityForm({ fields, data, mode: 'edit' });
@@ -49,7 +49,7 @@ Each `use*` hook returns `{ controller, snapshot }`; subscriptions are set up an
 
 ```ts
 import { signal } from '@angular/core';
-import { injectEntityForm, injectEntityList } from '@aiao/rxdb-model-angular/headless';
+import { injectEntityForm, injectEntityList } from '@aiao/rx-model-angular/headless';
 
 const source = signal({ fields, data, mode: 'edit' as const });
 const form = injectEntityForm(source);
@@ -63,7 +63,7 @@ Call `injectEntityForm`, `injectQueryBuilder`, `injectEntityList`, `injectEntity
 
 ```ts
 import { reactive } from 'vue';
-import { useEntityForm } from '@aiao/rxdb-model-vue/headless';
+import { useEntityForm } from '@aiao/rx-model-vue/headless';
 
 const options = reactive({ fields, data, mode: 'edit' as const });
 const form = useEntityForm(options);
@@ -93,7 +93,7 @@ Each of the three demo apps has a sample page `/headless` driven only through th
 Fields, operators, and input types all come from `/headless`; there is no need to import the root entry for them:
 
 ```ts
-import { createSchemaFromEntity, getDefaultOperatorRegistry, getInputType, modelText } from '@aiao/rxdb-model/headless';
+import { createSchemaFromEntity, getDefaultOperatorRegistry, getInputType, modelText } from '@aiao/rx-model/headless';
 
 const fields = createSchemaFromEntity(getEntityMetadata(Article), {
   fieldFilter: field => ['title', 'viewCount'].includes(field.name)
@@ -120,7 +120,7 @@ Alternatively, persist only the `changes` returned by `submit()`: untouched fiel
 The controllers do not read the app's translation runtime automatically: the form, detail, and query builder `i18n` option defaults to built-in Chinese. Pass the app's runtime in (each framework's `useI18nRuntime()` from `@aiao/rxdb-i18n-{react,vue,angular}`) so validation copy follows the app language; display text for built-in operators is translated with `modelText(operator.labelKey, undefined, i18n)`. The published catalogs carry only Chinese; to display English, register the English catalog in the app's runtime — both catalogs come from `/headless`:
 
 ```ts
-import { modelEnMessages, modelMessages } from '@aiao/rxdb-model/headless';
+import { modelEnMessages, modelMessages } from '@aiao/rx-model/headless';
 
 const catalogs = [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }];
 ```

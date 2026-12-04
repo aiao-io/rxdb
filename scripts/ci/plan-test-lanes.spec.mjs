@@ -218,7 +218,7 @@ test('CLI：--memory-projects 产出内存 lane', () => {
 
 test('CLI：--lanes 非正整数直接失败，不产出空 matrix', () => {
   for (const bad of ['abc', '0', '-1', '2.5', '']) {
-    const result = runCli('--projects=rxdb', `--lanes=${bad}`);
+    const result = runCli('--projects=rx', `--lanes=${bad}`);
 
     assert.equal(result.status, 1, `--lanes=${bad} 应该以 1 退出`);
     assert.equal(result.stdout, '', `--lanes=${bad} 不应该产出 matrix`);

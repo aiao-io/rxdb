@@ -4,7 +4,7 @@
 function localizeEntityFormFields(metadata, fields, i18n?): FormFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/localized-metadata.d.ts:19
+Defined in: packages/rx-model/dist/localized-metadata.d.ts:19
 
 Updates the display labels in an already-open form, keeping the field configuration and the caller's data state intact.
 

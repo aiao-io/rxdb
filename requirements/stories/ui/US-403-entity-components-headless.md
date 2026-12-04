@@ -19,13 +19,13 @@ tags: [ui, headless, rxdb-model, cross-framework, customization]
 
 ## 当前问题与证据
 
-当前已公开的逻辑与默认展示需要分别看待：`@aiao/rxdb-model` 根入口已有表单纯函数、`createQueryBuilderService()` 和列表视图设置能力；本故事补齐公开消费边界及默认组件复用，不重做这些逻辑。消费方替换控件或布局时仍有以下缺口：
+当前已公开的逻辑与默认展示需要分别看待：`@aiao/rx-model` 根入口已有表单纯函数、`createQueryBuilderService()` 和列表视图设置能力；本故事补齐公开消费边界及默认组件复用，不重做这些逻辑。消费方替换控件或布局时仍有以下缺口：
 
-- [Angular 样式约定](../../../packages/rxdb-model-angular/README.md#样式约定重要)明确要求消费方提供 Tailwind CSS + daisyUI 管线；组件模板中的类名参与布局和控件外观。
-- [`EntityForm`](../../../packages/rxdb-model-react/src/entity-form/entity-form.tsx)在同一组件内维护表单数据、解析输入、校验和提交，同时固定渲染网格、fieldset、输入控件与操作按钮；公开的 `EntityFormProps` 没有字段渲染器或布局插槽。消费方要换成自己的表单控件，需要重新编排这部分状态和行为。
-- [`QueryBuilderTheme`](../../../packages/rxdb-model-react/src/query-builder/theme/query-builder-theme.tsx)只提供 `fieldSelector`、`operatorSelector`、`valueInput` 三个替换点；根布局、分组和规则行的展示不在该主题接口内。
-- [`createListTable`](../../../packages/rxdb-model/src/entity-table/vtable/table-factory.ts)和 [`createTheme`](../../../packages/rxdb-model/src/entity-table/vtable/table-theme.ts)分别绑定 VTable 渲染与 daisyUI CSS 变量；[`rxdb-model` 根入口](../../../packages/rxdb-model/src/index.ts)同时值导出展示设施与逻辑入口，包 manifest 把 VTable 和编辑器列为必装 peer。只消费表单纯函数也无法从安装合同中排除表格依赖。
-- [`list-view.ts`](../../../packages/rxdb-model/src/entity-list/list-view.ts)与 [`list-view-settings.ts`](../../../packages/rxdb-model/src/entity-list/list-view-settings.ts)已经由根入口导出。列表视图、列设置及其持久化是当前兼容基线，阶段 C 须复用并隔离其中的展示依赖，不能以 headless 改造重新定义已发布的视图语义。
+- [Angular 样式约定](../../../packages/rx-model-angular/README.md#样式约定重要)明确要求消费方提供 Tailwind CSS + daisyUI 管线；组件模板中的类名参与布局和控件外观。
+- [`EntityForm`](../../../packages/rx-model-react/src/entity-form/entity-form.tsx)在同一组件内维护表单数据、解析输入、校验和提交，同时固定渲染网格、fieldset、输入控件与操作按钮；公开的 `EntityFormProps` 没有字段渲染器或布局插槽。消费方要换成自己的表单控件，需要重新编排这部分状态和行为。
+- [`QueryBuilderTheme`](../../../packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx)只提供 `fieldSelector`、`operatorSelector`、`valueInput` 三个替换点；根布局、分组和规则行的展示不在该主题接口内。
+- [`createListTable`](../../../packages/rx-model/src/entity-table/vtable/table-factory.ts)和 [`createTheme`](../../../packages/rx-model/src/entity-table/vtable/table-theme.ts)分别绑定 VTable 渲染与 daisyUI CSS 变量；[`rxdb-model` 根入口](../../../packages/rx-model/src/index.ts)同时值导出展示设施与逻辑入口，包 manifest 把 VTable 和编辑器列为必装 peer。只消费表单纯函数也无法从安装合同中排除表格依赖。
+- [`list-view.ts`](../../../packages/rx-model/src/entity-list/list-view.ts)与 [`list-view-settings.ts`](../../../packages/rx-model/src/entity-list/list-view-settings.ts)已经由根入口导出。列表视图、列设置及其持久化是当前兼容基线，阶段 C 须复用并隔离其中的展示依赖，不能以 headless 改造重新定义已发布的视图语义。
 
 复验方式：检查上述符号及其公开接口，沿表单输入到提交的调用链、查询构建器主题接口和表格创建链路核对。这里描述源码边界，不声称已有具名消费方的接入故障。
 
@@ -56,7 +56,7 @@ tags: [ui, headless, rxdb-model, cross-framework, customization]
 
 ### In Scope
 
-- `packages/rxdb-model` 与 `packages/rxdb-model-{angular,react,vue}` 的实体组件能力。
+- `packages/rx-model` 与 `packages/rxdb-model-{angular,react,vue}` 的实体组件能力。
 - EntityForm 的字段状态、模式、输入解析、校验、提交、取消及输入数据重置。
 - QueryBuilder 的查询状态、分组与规则操作、字段和操作符选择、值变更、校验及查询输出。
 - EntityList 的查询、排序、分页、选择和已有增删改动作；已有能力约束、撤销/重做及手动排序行为随逻辑一起保留。
@@ -120,7 +120,7 @@ tags: [ui, headless, rxdb-model, cross-framework, customization]
 
 ## 技术笔记
 
-- 优先复用已公开的 `createQueryBuilderService()` 与 [`buildFormFields`](../../../packages/rxdb-model/src/entity-form/form-fields.ts)、[`validateForm`](../../../packages/rxdb-model/src/entity-form/form-validation.ts)、[`QueryBuilderService`](../../../packages/rxdb-model/src/query-builder/services/query-builder.service.ts) 等框架无关逻辑；不再创建第二套解析、校验或查询引擎。
+- 优先复用已公开的 `createQueryBuilderService()` 与 [`buildFormFields`](../../../packages/rx-model/src/entity-form/form-fields.ts)、[`validateForm`](../../../packages/rx-model/src/entity-form/form-validation.ts)、[`QueryBuilderService`](../../../packages/rx-model/src/query-builder/services/query-builder.service.ts) 等框架无关逻辑；不再创建第二套解析、校验或查询引擎。
 - headless 入口必须能够被独立消费。新增子路径、可选 peer 或拆分展示适配的具体方式在实现计划中确定，以安装隔离和构建依赖图验证 AC#13，不能只依靠 tree shaking 推断依赖已隔离。
 - 三框架共享状态与动作契约，各自采用惯用的响应性和销毁机制；具体 hook、composable、注入函数或指令名称在 API 设计时确定。
 - 默认组件作为同一逻辑的消费方；通用交互所需的 DOM 绑定放在适当的框架/展示层，框架无关核心保持无 DOM。自定义第三方控件按文档对接自己的键盘和焦点实现。
@@ -133,10 +133,10 @@ tags: [ui, headless, rxdb-model, cross-framework, customization]
 
 | 阶段 | 路径                                                | 预计职责                                       |
 | ---- | --------------------------------------------------- | ---------------------------------------------- |
-| A～C | `packages/rxdb-model/`                              | 共享 headless 契约与领域状态转换、展示依赖边界 |
-| A～C | `packages/rxdb-model-angular/`                      | Angular 绑定及默认组件复用                     |
-| A～C | `packages/rxdb-model-react/`                        | React 绑定及默认组件复用                       |
-| A～C | `packages/rxdb-model-vue/`                          | Vue 绑定及默认组件复用                         |
+| A～C | `packages/rx-model/`                                | 共享 headless 契约与领域状态转换、展示依赖边界 |
+| A～C | `packages/rx-model-angular/`                        | Angular 绑定及默认组件复用                     |
+| A～C | `packages/rx-model-react/`                          | React 绑定及默认组件复用                       |
+| A～C | `packages/rx-model-vue/`                            | Vue 绑定及默认组件复用                         |
 | A～D | 各包现有测试目录及公开包消费验证                    | 状态契约、三端对拍、生命周期、兼容性和依赖隔离 |
 | D    | `apps/dev-rxdb-{angular,react,vue}/` 或独立消费夹具 | 自定义展示与默认 UI 两种路径的验证             |
 | D    | `website/docs/entity-model/` 及相关包 README        | 接入说明与迁移指南                             |

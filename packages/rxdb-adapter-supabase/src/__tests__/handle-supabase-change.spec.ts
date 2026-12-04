@@ -1,5 +1,5 @@
 import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { handleSupabaseChanges, RXDB_CHANGES_EVENT, RXDB_CHANGES_TOPIC } from '../handle_supabase_change.js';
 import type { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

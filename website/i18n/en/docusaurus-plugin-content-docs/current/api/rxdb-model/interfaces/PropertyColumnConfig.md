@@ -1,6 +1,6 @@
 # PropertyColumnConfig
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L54)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L54)
 
 Configuration required to build a property column
 
@@ -12,7 +12,7 @@ Configuration required to build a property column
 enumItems?: readonly EnumItem[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L68)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L68)
 
 Full enum item definitions (used when type=enum; supports text internationalization and icons; takes precedence over enumValues)
 
@@ -24,7 +24,7 @@ Full enum item definitions (used when type=enum; supports text internationalizat
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L66)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L66)
 
 Enum value list (used when type=enum; the short form without icons/i18n)
 
@@ -36,7 +36,7 @@ Enum value list (used when type=enum; the short form without icons/i18n)
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L58)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L58)
 
 Field name (key in the record)
 
@@ -48,7 +48,7 @@ Field name (key in the record)
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L80)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L80)
 
 Field semantic annotation (determines the display form and editor choice; does not change the runtime value type)
 
@@ -60,7 +60,7 @@ Field semantic annotation (determines the display form and editor choice; does n
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L56)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L56)
 
 Component translation and formatting runtime.
 
@@ -72,7 +72,7 @@ Component translation and formatting runtime.
 keyValueSchema?: Record<string, KVSchemaEntry>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L76)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L76)
 
 keyValue property schema — defines the allowed keys and their value types
 
@@ -84,7 +84,7 @@ keyValue property schema — defines the allowed keys and their value types
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L70)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L70)
 
 Whether null is allowed (used when type=enum)
 
@@ -96,7 +96,7 @@ Whether null is allowed (used when type=enum)
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L84)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L84)
 
 Display metadata for enum/multi-select values (label / color / disabled); the keys are a subset of `enum`
 
@@ -108,7 +108,7 @@ Display metadata for enum/multi-select values (label / color / disabled); the ke
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L64)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L64)
 
 Property-level read-only: the whole column gets no editor (boolean columns disable the toggle), and keyboard toggling, clipboard paste, and Delete clearing are also refused
 
@@ -120,7 +120,7 @@ Property-level read-only: the whole column gets no editor (boolean columns disab
 relatedItems?: RelatedEntityItem[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L91)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L91)
 
 Related-entity candidate list (used for oneToOne / manyToOne types)
 
@@ -135,7 +135,7 @@ Pass a new list again when the column updates to refresh the editor options.
 relatedItemsProvider?: () => RelatedEntityItem[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L98)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L98)
 
 Dynamic provider of related-entity candidates (takes precedence over relatedItems)
 
@@ -154,7 +154,7 @@ Suitable for scenarios where the business layer needs to query related entities 
 sort?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L74)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L74)
 
 Whether ordering is enabled
 
@@ -166,7 +166,7 @@ Whether ordering is enabled
 title?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L60)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L60)
 
 Column title (defaults to field)
 
@@ -178,7 +178,7 @@ Column title (defaults to field)
 type: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L62)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L62)
 
 Property type
 
@@ -190,6 +190,6 @@ Property type
 width?: number | "auto";
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L72)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L72)
 
 Column width (default 'auto'; uuid type defaults to 320)

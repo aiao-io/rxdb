@@ -1,6 +1,6 @@
 # ValidationServiceOptions
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:29
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:29
 
 Validation service options
 
@@ -12,7 +12,7 @@ Validation service options
 customRules?: ValidationRule[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:35
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:35
 
 Custom validation rules
 
@@ -24,7 +24,7 @@ Custom validation rules
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:31
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:31
 
 Text runtime.
 
@@ -36,7 +36,7 @@ Text runtime.
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:39
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:39
 
 Operator registry
 
@@ -48,7 +48,7 @@ Operator registry
 useBuiltinRules?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:44
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:44
 
 Whether to enable the built-in validation rules
 

@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderController⟨T⟩'
 
 # QueryBuilderController`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L45)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L45)
 
 UI-free facade wrapper around an existing QueryBuilderService.
 
@@ -26,7 +26,7 @@ All rule conversion and validation is still done by QueryBuilderService, avoidin
 new QueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L58)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L58)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:58](http
 get snapshot(): QueryBuilderSnapshot<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L54)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L54)
 
 Reads a query snapshot isolated from the internal state.
 
@@ -64,7 +64,7 @@ Reads a query snapshot isolated from the internal state.
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L106)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L106)
 
 Adds an AND or OR rule group, keeping the existing nesting limit.
 
@@ -87,7 +87,7 @@ Adds an AND or OR rule group, keeping the existing nesting limit.
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L100)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L100)
 
 Adds a rule to the target group and returns the rule ID.
 
@@ -110,7 +110,7 @@ Adds a rule to the target group and returns the rule ID.
 clear(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L134)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L134)
 
 Clears the rules and establishes a new empty root group.
 
@@ -126,7 +126,7 @@ Clears the rules and establishes a new empty root group.
 dispose(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L153)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L153)
 
 Unsubscribes from the query service and destroys the internal service.
 
@@ -142,7 +142,7 @@ Unsubscribes from the query service and destroys the internal service.
 fromRxDBQuery(query): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L139)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L139)
 
 Loads an RxDB query and has the existing converter assign rule IDs.
 
@@ -168,7 +168,7 @@ moveItem(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L129)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:129](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L129)
 
 Moves a rule or group to the given position in the target group.
 
@@ -192,7 +192,7 @@ Moves a rule or group to the given position in the target group.
 remove(itemId): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L124)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L124)
 
 Deletes a rule or a non-root rule group.
 
@@ -214,7 +214,7 @@ Deletes a rule or a non-root rule group.
 setFields(fields): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L91)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L91)
 
 Replaces the field metadata and re-validates the existing rules.
 
@@ -236,7 +236,7 @@ Replaces the field metadata and re-validates the existing rules.
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L84)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L84)
 
 Subscribes to query state events and returns an unsubscribe function.
 
@@ -258,7 +258,7 @@ Subscribes to query state events and returns an unsubscribe function.
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L144)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:144](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L144)
 
 Converts the current state into an RxDB query and returns an isolated copy.
 
@@ -274,7 +274,7 @@ Converts the current state into an RxDB query and returns an isolated copy.
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L118)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L118)
 
 Updates the AND or OR combination of a rule group.
 
@@ -297,7 +297,7 @@ Updates the AND or OR combination of a rule group.
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L112)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:112](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L112)
 
 Modifies the field, operator, or value of the given rule.
 
@@ -320,7 +320,7 @@ Modifies the field, operator, or value of the given rule.
 validate(): ValidationResult;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L148)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L148)
 
 Validates the current rule tree and returns field-located errors.
 

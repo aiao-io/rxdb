@@ -1,6 +1,6 @@
 # FormFieldValidationError
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:82
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:82
 
 Form field validation error
 
@@ -12,7 +12,7 @@ Form field validation error
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:84
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:84
 
 The name of the field that failed
 
@@ -24,7 +24,7 @@ The name of the field that failed
 message: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:86
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:86
 
 Error message
 
@@ -36,7 +36,7 @@ Error message
 reason?: object;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:88
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:88
 
 A deterministic validation source used to regenerate the copy in the current language.
 

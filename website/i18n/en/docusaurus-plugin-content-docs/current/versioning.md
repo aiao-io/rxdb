@@ -27,7 +27,7 @@ All published `@aiao/*` packages form a **fixed release group** and share one ve
 - Internal implementations not exported from the package entry
 - Symbols marked `@internal` / `@alpha` / `@experimental`
 - Internal file structure of `dist`, bundle artifact layout
-- Test fixture packages (e.g. `@aiao/rxdb-test`)
+- Test fixture packages (e.g. `@aiao/rx-test`)
 
 Framework-related public APIs must stay **symmetric across Angular / React / Vue**: a missing framework counts as unfinished, not as "not provided on that framework".
 
@@ -63,7 +63,7 @@ The public API surface is guarded by **API baseline snapshots**, with **main ent
 The only exception is asset entries with no export surface — see the next paragraph.
 
 `api-surface.mjs` also has an asset-entry whitelist (`ASSET_SUBPATHS`): such entries (wasm / CSS / worker scripts) have no export surface to scan, so they can only be skipped explicitly, with their contents guarded by supply-chain audits instead. The whitelist currently registers 6 entries across 4 packages —
-`@aiao/rxdb-adapter-miniprogram`'s `./alipay-random-worker.js`, `@aiao/rxdb-model-angular`'s `./tailwind.css`,
+`@aiao/rxdb-adapter-miniprogram`'s `./alipay-random-worker.js`, `@aiao/rx-model-angular`'s `./tailwind.css`,
 `@aiao/rxdb-model-{react,vue}`'s `./index.css` and `./tailwind.css` — and it is checked in both directions:
 an entry registered for a path that no longer exists in the package, or a registered package that has left the scan scope, also fails the gate.
 

@@ -4,7 +4,7 @@ sidebar_label: 'QueryTableController⟨T⟩'
 
 # QueryTableController`<T>`
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L22)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L22)
 
 Query, pagination, ordering, and selection state of QueryTable; rendering can be fully taken over by the consumer.
 
@@ -26,7 +26,7 @@ Query, pagination, ordering, and selection state of QueryTable; rendering can be
 new QueryTableController<T>(options?): QueryTableController<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L127)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:127](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L127)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:127](https://github
 get snapshot(): QueryTableSnapshot<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L23)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L23)
 
 Reads the current list state; entity instances keep their original methods.
 
@@ -72,7 +72,7 @@ Reads the current list state; entity instances keep their original methods.
 clearSelection(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L405)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L405)
 
 Clears the current selection.
 
@@ -92,7 +92,7 @@ Clears the current selection.
 create(data): Promise<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:284](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L284)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:284](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L284)
 
 Creates an entity; reloads the current page after a successful save when a query data source exists.
 
@@ -123,7 +123,7 @@ the new record goes first and the page size is preserved, so the oldest record p
 dispose(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:410](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L410)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:410](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L410)
 
 Aborts the query and removes subscriptions; late results after disposal are not written back.
 
@@ -143,7 +143,7 @@ Aborts the query and removes subscriptions; late results after disposal are not 
 refresh(loader?): Promise<readonly T[]>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L242)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:242](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L242)
 
 Runs the current query; keeps the old page while refreshing, replaces it on success, and keeps the old page while exposing the error on failure.
 
@@ -169,7 +169,7 @@ Runs the current query; keeps the old page while refreshing, replaces it on succ
 remove(ids): Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L349)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:349](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L349)
 
 Deletes entities; on partial success, converges the successful items first and then reports the failed items with an AggregateError.
 
@@ -195,7 +195,7 @@ Deletes entities; on partial success, converges the successful items first and t
 select(ids): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L392)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:392](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L392)
 
 Selects entities that exist in the current page, deduplicating and filtering out unknown IDs automatically.
 
@@ -221,7 +221,7 @@ Selects entities that exist in the current page, deduplicating and filtering out
 setCapabilities(capabilities): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L235)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L235)
 
 Replaces the existing capability constraints; subsequent write actions are judged by the new constraints.
 
@@ -247,7 +247,7 @@ Replaces the existing capability constraints; subsequent write actions are judge
 setError(error): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L229)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L229)
 
 Exposes an error from the host data source or a write action.
 
@@ -273,7 +273,7 @@ Exposes an error from the host data source or a write action.
 setLoading(loading): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L223)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L223)
 
 Updates the host-managed data source loading state.
 
@@ -299,7 +299,7 @@ Updates the host-managed data source loading state.
 setPage(page, pageSize?): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L201)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:201](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L201)
 
 Sets the zero-based page number and page size, discarding the old page; does nothing when it is the same as the current page.
 
@@ -326,7 +326,7 @@ Sets the zero-based page number and page size, discarding the old page; does not
 setQuery(query): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L26)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L26)
 
 Switches the query and clears the old page and pending requests; refresh can then be called to fetch data; does nothing when structurally the same as the current query.
 
@@ -352,7 +352,7 @@ Switches the query and clears the old page and pending requests; refresh can the
 setRecords(records, total?): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L213)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L213)
 
 Replaces the current page with host records, optionally providing the total count at the same time.
 
@@ -379,7 +379,7 @@ Replaces the current page with host records, optionally providing the total coun
 setSorts(sorts): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L29)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L29)
 
 Replaces the ordering rules and returns to the first page, discarding the old query results.
 
@@ -405,7 +405,7 @@ Replaces the ordering rules and returns to the first page, discarding the old qu
 subscribe(listener): () => void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L145)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L145)
 
 Subscribes to subsequent state changes and returns an unsubscribe function.
 
@@ -431,7 +431,7 @@ Subscribes to subsequent state changes and returns an unsubscribe function.
 syncInput(input): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L155)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L155)
 
 Syncs the host input, forwarding only the items that really changed relative to the previous input (the construction options the first time).
 
@@ -462,7 +462,7 @@ When query, ordering, pagination, or records are omitted the current state is ke
 toggleSelection(id): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L399)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L399)
 
 Toggles the selection state of one entity.
 
@@ -488,7 +488,7 @@ Toggles the selection state of one entity.
 update(id, changes): Promise<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L309)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L309)
 
 Updates an entity; concurrent updates of the same entity run in call order and keep the instance methods.
 

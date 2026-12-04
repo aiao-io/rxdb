@@ -8,7 +8,7 @@
  * US-015 之后这段等待整体交给了宿主：插件声明 `inject: ['adapter:local']`，
  * `install()` 被调用即代表引导链跑完。时序保证因此从「插件等对了信号」变成
  * 「宿主装晚了才装」，宿主侧的证据在
- * [RxDB.plugin-inject.spec.ts](../../../rxdb/src/__tests__/RxDB.plugin-inject.spec.ts) AC#2。
+ * [RxDB.plugin-inject.spec.ts](../../../rx/src/__tests__/RxDB.plugin-inject.spec.ts) AC#2。
  *
  * 留在这一层的是两条**结构性**保证，它们不依赖任何时序约定：
  *  1. 插件不再触碰 `connect()` / `adapterConnected$`——死锁的两条边少了一条；

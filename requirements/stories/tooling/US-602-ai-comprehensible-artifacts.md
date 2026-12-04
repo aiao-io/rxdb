@@ -298,7 +298,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 （要求 `src/index.ts`、`EXCLUDED` 排除 `rxdb-test`）——那是 API 基线范围的裁剪。已定案：关系图的登记边界是**门禁范围**，`rxdb-test` 进图，角色为 tool；
 投递边界是**投递范围**，两个集合不由同一份清单承担——门禁要完整性，投递要可安装性。
 
-- `@aiao/rxdb-test@0.0.26` 已在 npm 上，也在 `v0.0.26` tag 树里，`nx.json` 的 `release.projects` 是 `packages/*`。消费者装得到的包就会被问到，图里缺它，等于替它回答「不存在」。
+- `@aiao/rx-test@0.0.26` 已在 npm 上，也在 `v0.0.26` tag 树里，`nx.json` 的 `release.projects` 是 `packages/*`。消费者装得到的包就会被问到，图里缺它，等于替它回答「不存在」。
 - 投递范围取 tag 树而不是 `npm view`：离线、确定，CI 的 `ci-template.yml` 已 `fetch-depth: 0` + `fetch-tags: true`。
   tag 外的包是 `packages/` 与 tag 树的差集（现 17 个）；[release-plan](../../release-plan.md) 的「只在 `main` 上存在的 12 个包」是桥接锚点（`de70a1a9`）当时的口径，`rxdb-taro` 建于其后。
 - `listPublicPackages()` 排除 `rxdb-test` 是 **API 基线范围**的裁剪（[versioning-policy](../../versioning-policy.md) 把它定为非产品 API），

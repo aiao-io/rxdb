@@ -33,7 +33,7 @@
       "path": "../rxdb-react/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

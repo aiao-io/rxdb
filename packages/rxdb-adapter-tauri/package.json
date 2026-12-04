@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@aiao/rxdb-plugin-history": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*"
+    "@aiao/rx-test": "workspace:*"
   },
   "peerDependencies": {
     "@aiao/rx": "workspace:^"

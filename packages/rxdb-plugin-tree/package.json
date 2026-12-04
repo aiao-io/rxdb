@@ -56,7 +56,7 @@
     ]
   },
   "dependencies": {
-    "@aiao/rxdb-client-generator": "workspace:^",
+    "@aiao/rx-client-generator": "workspace:^",
     "@aiao/utils": "workspace:^",
     "rxjs": "^7.8.2"
   },

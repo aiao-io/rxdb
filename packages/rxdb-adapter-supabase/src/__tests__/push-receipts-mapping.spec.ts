@@ -10,7 +10,7 @@
  */
 
 import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseDataError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

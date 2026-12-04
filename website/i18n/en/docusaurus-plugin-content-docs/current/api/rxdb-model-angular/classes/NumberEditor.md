@@ -1,6 +1,6 @@
 # NumberEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:20
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:20
 
 Number input editor
 
@@ -20,7 +20,7 @@ Supports integer / decimal / bigint modes, and can constrain the value range by 
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:30
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:30
 
 Creates a number editor
 
@@ -43,7 +43,7 @@ Creates a number editor
 readonly editorType: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:23
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -55,7 +55,7 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:40
 
 Repositions the input box and the error hint overlay according to the new cell rectangle
 
@@ -81,7 +81,7 @@ Repositions the input box and the error hint overlay according to the new cell r
 getValue(): number | bigint | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:34
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:34
 
 Returns the current value (bigint in bigint mode), null when empty
 
@@ -101,7 +101,7 @@ Returns the current value (bigint in bigint mode), null when empty
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:38
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:38
 
 Determines whether the target element belongs to this editor (the input box or the error hint overlay)
 
@@ -127,7 +127,7 @@ Determines whether the target element belongs to this editor (the input box or t
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:36
 
 Removes the input box and the hint overlay, unbinding the global click event
 
@@ -147,7 +147,7 @@ Removes the input box and the hint overlay, unbinding the global click event
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/number-editor.d.ts:32
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:32
 
 Creates and shows the input box and the error hint overlay, binding input validation and commit logic
 

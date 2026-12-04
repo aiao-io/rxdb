@@ -4,7 +4,7 @@
 function defaultListOrderBy(metadata): OrderBy<string>[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:64
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:64
 
 Cursor ordering used when the list is not sorted by a column
 

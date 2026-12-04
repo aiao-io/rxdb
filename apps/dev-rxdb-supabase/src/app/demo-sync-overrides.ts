@@ -1,5 +1,5 @@
 import { SyncType, type EntitySyncOverride } from '@aiao/rx';
-import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
+import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import { catalogSyncRule } from './catalog/catalog-sync-rule';
 import { ORDER_ENTITIES } from './orders/order-entities';
 import type { DemoSessionIdentity } from './supabase-session';

@@ -4,7 +4,7 @@
 const useEntityListHeadless: <T>(options) => UseEntityListResult<T> = useEntityList;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L106)
+Defined in: [packages/rx-model-vue/src/headless.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L106)
 
 Equivalent naming alias of useEntityListHeadless.
 

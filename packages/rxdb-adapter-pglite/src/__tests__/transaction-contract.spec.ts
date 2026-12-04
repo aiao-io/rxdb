@@ -5,7 +5,7 @@ import {
   runTransactionIsolationSuite,
   type TransactionAdapterLike,
   type TransactionSuiteFactory
-} from '@aiao/rxdb-test/transaction';
+} from '@aiao/rx-test/transaction';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 /**

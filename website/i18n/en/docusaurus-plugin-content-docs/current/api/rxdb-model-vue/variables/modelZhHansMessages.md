@@ -4,7 +4,7 @@
 const modelZhHansMessages: object;
 ```
 
-Defined in: packages/rxdb-model/dist/messages.d.ts:3
+Defined in: packages/rx-model/dist/messages.d.ts:3
 
 Built-in Chinese catalog of the components, preserving the existing default wording.
 

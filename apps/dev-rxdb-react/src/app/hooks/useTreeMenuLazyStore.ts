@@ -1,5 +1,5 @@
 import { RxDB, type RxDBEntityId, UUID } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { collectLoadedDescendants, withoutIds } from '../utils/lazy-tree';

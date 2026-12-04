@@ -146,7 +146,7 @@
       "framework": null
     },
     {
-      "name": "@aiao/rxdb-test",
+      "name": "@aiao/rx-test",
       "description": "rxdb-test fixture",
       "role": "tool",
       "hosts": ["node"],

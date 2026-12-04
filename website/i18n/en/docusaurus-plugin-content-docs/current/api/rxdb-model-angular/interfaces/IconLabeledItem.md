@@ -1,6 +1,6 @@
 # ~~Interface: IconLabeledItem~~
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:7
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7
 
 List item with an icon
 
@@ -16,7 +16,7 @@ Use `EnumItem` instead; `EnumEditor` already natively supports the icon and colo
 color?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15
 
 Icon stroke color (optional, used together with icon)
 
@@ -28,7 +28,7 @@ Icon stroke color (optional, used together with icon)
 icon?: IconData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13
 
 Lucide icon data (optional, used together with color)
 
@@ -40,7 +40,7 @@ Lucide icon data (optional, used together with color)
 text: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:9
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9
 
 Display text
 
@@ -52,6 +52,6 @@ Display text
 value: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/icon-list-editor.d.ts:11
+Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:11
 
 Stored value

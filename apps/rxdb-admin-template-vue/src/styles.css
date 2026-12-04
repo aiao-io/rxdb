@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@aiao/rxdb-model-vue/tailwind.css';
+@import '@aiao/rx-model-vue/tailwind.css';
 @import '@aiao/rxdb-admin-vue/tailwind.css';
 @import '@aiao/rxdb-admin/admin.css';
 

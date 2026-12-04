@@ -4,7 +4,7 @@
 function buildListViewOrderBy(state, metadata): OrderBy<string>[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:33
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:33
 
 Builds the database cursor ordering; group fields come first and a unique key keeps pagination stable.
 

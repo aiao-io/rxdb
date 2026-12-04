@@ -1,5 +1,5 @@
 import type { RxDBEntityId } from '@aiao/rx';
-import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MenuSearchService } from './menu-search.service';
 

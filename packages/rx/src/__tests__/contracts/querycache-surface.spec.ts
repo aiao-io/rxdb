@@ -2,7 +2,7 @@
  * QueryCache 在核心公开面上的切线（US-025 阶段 B：B1）。
  *
  * 阶段 B 的判据是「核心不再导出读引擎实现」，而这件事**基线文件证明不了**：
- * `requirements/api-baseline/rxdb.json` 只记名字与 kind，一份把 `QueryCacheEngine`
+ * `requirements/api-baseline/rx.json` 只记名字与 kind，一份把 `QueryCacheEngine`
  * 重新 `export * from` 回来的改动会让基线长回一条、`--check` 报一次 diff 就过去了。
  * 这里把切线钉成运行期断言：引擎的**值**导出一个都不许在 `index.js` 上出现。
  *

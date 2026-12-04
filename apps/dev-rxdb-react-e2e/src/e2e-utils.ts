@@ -87,7 +87,7 @@ export async function addRootFolder(page: Page, name: string): Promise<Locator> 
   return row;
 }
 
-// key 名与 packages/rxdb-test/src/testing/e2e-db-name.ts 里的一致 —— 三端 demo 都用它
+// key 名与 packages/rx-test/src/testing/e2e-db-name.ts 里的一致 —— 三端 demo 都用它
 // 给每个 Playwright context 分配独立库名。改这里必须同步改那边（以及 angular / vue 的同名文件）。
 const E2E_DB_NAME_STORAGE_KEY = '__aiao_e2e_db_name__';
 const E2E_RESET_MARKER = '__aiao_e2e_state_reset__';

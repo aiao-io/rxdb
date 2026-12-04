@@ -1,6 +1,6 @@
 # ListViewSettingsControllerOptions
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:2
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:2
 
 Field order and reorder callback used by the list configuration interaction controller.
 
@@ -12,7 +12,7 @@ Field order and reorder callback used by the list configuration interaction cont
 fields: () => readonly string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:4
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:4
 
 Current field sequence; the order matches the field rows in the panel.
 
@@ -28,7 +28,7 @@ readonly `string`[]
 onReorder: (fields) => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view-settings.d.ts:6
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:6
 
 Commits the new order of the fields.
 

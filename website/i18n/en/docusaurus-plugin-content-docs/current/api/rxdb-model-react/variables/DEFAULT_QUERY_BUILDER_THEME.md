@@ -4,7 +4,7 @@
 const DEFAULT_QUERY_BUILDER_THEME: QueryBuilderTheme;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/theme/default-query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/theme/default-query-builder-theme.ts#L13)
+Defined in: [packages/rx-model-react/src/query-builder/theme/default-query-builder-theme.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/theme/default-query-builder-theme.ts#L13)
 
 Default theme (native HTML implementation).
 

@@ -4,7 +4,7 @@
 function validateField(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-validation.d.ts:10
+Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:10
 
 Validates a single form field value
 

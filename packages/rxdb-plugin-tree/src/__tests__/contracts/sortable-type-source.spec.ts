@@ -23,7 +23,7 @@ import type { ISortableTreeEntity, ITreeEntity } from '../../entity/tree-entity.
 
 const PACKAGES_ROOT = join(import.meta.dirname, '../../../..');
 const TREE_INTERFACE = join(PACKAGES_ROOT, 'rxdb-plugin-tree/src/entity/tree-entity.interface.ts');
-const CORE_SORTABLE_DIR = join(PACKAGES_ROOT, 'rxdb/src/sortable');
+const CORE_SORTABLE_DIR = join(PACKAGES_ROOT, 'rx/src/sortable');
 
 @TreeEntity({
   name: 'SortableTreeNode',
@@ -45,7 +45,7 @@ describe('US-028 阶段 C 树的排序类型来源', () => {
     expectTypeOf<ISortableTreeEntity>().not.toExtend<ISortableEntity>();
 
     const source = readFileSync(TREE_INTERFACE, 'utf8');
-    expect(source).toMatch(/import\s+(type\s+)?\{[^}]*\bSortOrderKey\b[^}]*\}\s+from\s+'@aiao\/rxdb'/);
+    expect(source).toMatch(/import\s+(type\s+)?\{[^}]*\bSortOrderKey\b[^}]*\}\s+from\s+'@aiao\/rx'/);
     expect(source).toMatch(/sortOrder\?:\s*SortOrderKey\s*\|\s*null;/);
   });
 

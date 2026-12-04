@@ -4,7 +4,7 @@
 function mapPropertyType(type): PropertyType;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:51
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:51
 
 Maps PropertyType to the type of FieldMetadata
 

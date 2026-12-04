@@ -4,7 +4,7 @@
 function createEntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L101)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L101)
 
 Creates a lifecycle controller that is independent of any specific dialog implementation.
 

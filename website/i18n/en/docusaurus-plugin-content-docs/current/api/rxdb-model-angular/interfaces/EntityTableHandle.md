@@ -1,6 +1,6 @@
 # EntityTableHandle
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:76
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:76
 
 The command surface of the entity table: the same set of commands exposed by the `EntityTable` component on all three frameworks.
 
@@ -18,7 +18,7 @@ input / output, Vue state exposed to the internal parent components) are not par
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:78
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:78
 
 The current VTable table instance; `null` before initialization.
 
@@ -34,7 +34,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:80
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:80
 
 Rolls back a cell value from the business layer (restores the original value when validation fails).
 
@@ -58,7 +58,7 @@ Rolls back a cell value from the business layer (restores the original value whe
 redrawTheme(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:82
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:82
 
 Redraws the theme with the current dark mode and CSS variables.
 
@@ -74,7 +74,7 @@ Redraws the theme with the current dark mode and CSS variables.
 restoreRecords(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:84
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:84
 
 Restores the rows to the order most recently handed to the table (called when a drag-and-drop is rejected or persistence fails).
 

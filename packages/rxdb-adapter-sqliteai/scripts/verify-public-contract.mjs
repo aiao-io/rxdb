@@ -41,7 +41,7 @@ const readReachableBundle = async (entry, seen = new Set()) => {
 const bundle = await readReachableBundle('index.js');
 
 assert.match(indexDeclaration, /from '@aiao\/rxdb-adapter-sqlite-core'/);
-assert.match(interfaceDeclaration, /from '@aiao\/rxdb'/);
+assert.match(interfaceDeclaration, /from '@aiao\/rx'/);
 assert.match(interfaceDeclaration, /from '@aiao\/rxdb-adapter-sqlite-core'/);
 assert.match(bundle, /withGlobalOo1LoadLock/);
 assert.match(bundle, /opfsFallback/);

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { useFindAll, useRxDB } from '@aiao/rxdb-vue';
 import { useObservable } from '@vueuse/rxjs';
 import {

@@ -1,5 +1,5 @@
 import { CodeEditor } from '@aiao/code-editor-angular';
-import { SourceFile } from '@aiao/rxdb-client-generator';
+import { SourceFile } from '@aiao/rx-client-generator';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';

@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rxdb-test/shop';
+import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';

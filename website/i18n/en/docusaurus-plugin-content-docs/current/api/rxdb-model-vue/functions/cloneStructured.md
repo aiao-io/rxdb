@@ -4,7 +4,7 @@
 function cloneStructured<T>(value, seen?): T;
 ```
 
-Defined in: packages/rxdb-model/dist/structural-equal.d.ts:12
+Defined in: packages/rx-model/dist/structural-equal.d.ts:12
 
 Deep-copies structured values in model state, preserving dates, byte sequences and circular references.
 

@@ -1,6 +1,6 @@
 # DetailFormTab
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:20
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:20
 
 Form tab configuration (shows the basic information form of the entity)
 
@@ -16,7 +16,7 @@ Form tab configuration (shows the basic information form of the entity)
 key: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:11
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 Unique identifier of the tab
 
@@ -32,7 +32,7 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:13
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 Display name of the tab
 
@@ -48,7 +48,7 @@ Display name of the tab
 type: 'form';
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:22
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:22
 
 Tab type: form
 

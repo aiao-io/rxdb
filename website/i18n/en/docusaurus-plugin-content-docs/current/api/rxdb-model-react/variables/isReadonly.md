@@ -4,7 +4,7 @@
 const isReadonly: (record) => boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:154
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:154
 
 Checks whether the record is a readonly row
 

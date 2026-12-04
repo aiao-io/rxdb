@@ -6,7 +6,7 @@
  */
 
 import { EntityType, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
-import { Category, ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 

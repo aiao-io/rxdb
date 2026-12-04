@@ -4,7 +4,7 @@ sidebar_label: 'InjectQueryTableReturn⟨T⟩'
 
 # InjectQueryTableReturn`<T>`
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L187)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L187)
 
 The controller and reactive snapshot of InjectQueryTableReturn.
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of InjectQueryTableReturn.
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L188)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:188](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L188)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:188](https://g
 readonly snapshot: Signal<QueryTableSnapshot<T>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L189)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L189)

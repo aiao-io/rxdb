@@ -1,6 +1,6 @@
 # ValidationServiceOptions
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L62)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L62)
 
 Validation service options
 
@@ -12,7 +12,7 @@ Validation service options
 customRules?: ValidationRule[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L68)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L68)
 
 Custom validation rules
 
@@ -24,7 +24,7 @@ Custom validation rules
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L64)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L64)
 
 Message runtime.
 
@@ -36,7 +36,7 @@ Message runtime.
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L73)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L73)
 
 Operator registry
 
@@ -48,7 +48,7 @@ Operator registry
 useBuiltinRules?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L79)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L79)
 
 Whether to enable the built-in validation rules
 

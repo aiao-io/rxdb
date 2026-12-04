@@ -4,7 +4,7 @@
 function cn(...inputs): string;
 ```
 
-Defined in: packages/rxdb-model/dist/cn.d.ts:18
+Defined in: packages/rx-model/dist/cn.d.ts:18
 
 Joins CSS class names (a thin wrapper around clsx).
 

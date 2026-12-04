@@ -4,7 +4,7 @@
 function parseYmdToLocalDate(ymd): Date | null;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/date.d.ts:15
+Defined in: packages/rx-model/dist/query-builder/utils/date.d.ts:15
 
 Parses a YYYY-MM-DD string into a Date in the local timezone.
 

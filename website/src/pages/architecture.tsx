@@ -492,7 +492,7 @@ function ArchitectureContent({ copy }: ArchitectureContentProps): ReactNode {
               icon: GitBranch,
               title: '2. 生成稳定接口',
               language: 'bash',
-              code: `npx @aiao/rxdb-client-generator ./rxdb.config.ts
+              code: `npx @aiao/rx-client-generator ./rxdb.config.ts
 
 ${copy('# rxdb.config.ts 声明实体文件（entities）与输出目录（outDir），见「客户端生成」文档')}
 ${copy('# 输出内容包括：')}

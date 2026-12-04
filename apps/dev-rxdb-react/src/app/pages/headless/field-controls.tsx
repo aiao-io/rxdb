@@ -1,5 +1,5 @@
+import type { EntityFormController, EntityFormFieldSnapshot } from '@aiao/rx-model/headless';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import type { EntityFormController, EntityFormFieldSnapshot } from '@aiao/rxdb-model/headless';
 import { useEffect, useState } from 'react';
 
 /** 数值字段用文本框承载，才能保留无法解析的原始输入并展示解析错误。 */

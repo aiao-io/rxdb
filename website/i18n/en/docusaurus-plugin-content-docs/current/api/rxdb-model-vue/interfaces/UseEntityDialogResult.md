@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 
 # UseEntityDialogResult`<TResult, TData>`
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L148)
+Defined in: [packages/rx-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L148)
 
 The controller and reactive snapshot of UseEntityDialogResult.
 
@@ -23,7 +23,7 @@ The controller and reactive snapshot of UseEntityDialogResult.
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L149)
+Defined in: [packages/rx-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L149)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [packages/rxdb-model-vue/src/headless.ts:149](https://github.com/aia
 readonly snapshot: ShallowRef<EntityDialogSnapshot<TResult, TData>>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L150)
+Defined in: [packages/rx-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L150)

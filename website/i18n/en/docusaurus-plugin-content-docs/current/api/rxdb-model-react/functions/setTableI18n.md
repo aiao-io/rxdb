@@ -4,7 +4,7 @@
 function setTableI18n(table, runtime): void;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:23
+Defined in: packages/rx-model/dist/i18n.d.ts:23
 
 Binds the component runtime to the table instance; editors read it via the table they belong to.
 

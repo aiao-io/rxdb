@@ -19,7 +19,7 @@ export default [
             '{projectRoot}/scripts/*.{js,cjs,mjs,ts,cts,mts}'
           ],
           // @sqlite.org/sqlite-wasm 只被测试专用的 memdb 备份 harness 加载，装在 devDependencies
-          ignoredDependencies: ['type-fest', '@aiao/rxdb-test', '@sqlite.org/sqlite-wasm']
+          ignoredDependencies: ['type-fest', '@aiao/rx-test', '@sqlite.org/sqlite-wasm']
         }
       ]
     },

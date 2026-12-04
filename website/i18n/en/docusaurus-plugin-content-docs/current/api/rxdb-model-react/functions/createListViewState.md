@@ -4,7 +4,7 @@
 function createListViewState(): ListViewState;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:27
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:27
 
 Creates independent initial state for the list view.
 

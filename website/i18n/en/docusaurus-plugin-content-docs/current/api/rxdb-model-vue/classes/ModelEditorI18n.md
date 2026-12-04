@@ -1,6 +1,6 @@
 # ModelEditorI18n
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:25
+Defined in: packages/rx-model/dist/i18n.d.ts:25
 
 Manages translations and subscriptions for opened DOM editors.
 
@@ -28,7 +28,7 @@ bind(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:32
+Defined in: packages/rx-model/dist/i18n.d.ts:32
 
 Binds a DOM property that must update immediately when the language changes.
 
@@ -56,7 +56,7 @@ bindValue(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:34
+Defined in: packages/rx-model/dist/i18n.d.ts:34
 
 Binds an already-formatted text back to its message key, preserving the semantics of the current error.
 
@@ -80,7 +80,7 @@ Binds an already-formatted text back to its message key, preserving the semantic
 clear(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:36
+Defined in: packages/rx-model/dist/i18n.d.ts:36
 
 Releases subscriptions and DOM references when the editor closes.
 
@@ -96,7 +96,7 @@ Releases subscriptions and DOM references when the editor closes.
 start(table): void;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:28
+Defined in: packages/rx-model/dist/i18n.d.ts:28
 
 Subscribes to the owning table's runtime when the editor opens.
 
@@ -118,7 +118,7 @@ Subscribes to the owning table's runtime when the editor opens.
 t(key, params?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:30
+Defined in: packages/rx-model/dist/i18n.d.ts:30
 
 Reads the text in the editor's current language.
 

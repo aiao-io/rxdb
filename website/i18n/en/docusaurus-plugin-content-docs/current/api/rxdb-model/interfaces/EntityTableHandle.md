@@ -1,6 +1,6 @@
 # EntityTableHandle
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L84)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L84)
 
 Command surface of the entity table: the same set of commands exposed by the `EntityTable` component in all three frameworks.
 
@@ -16,7 +16,7 @@ In React via `ref` (`forwardRef` + `useImperativeHandle`), in Vue via `defineExp
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L86)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L86)
 
 Current VTable table instance; `null` before initialization.
 
@@ -32,7 +32,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L88)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L88)
 
 Roll back a cell value from the business layer (restore the original value on validation failure).
 
@@ -56,7 +56,7 @@ Roll back a cell value from the business layer (restore the original value on va
 redrawTheme(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L90)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L90)
 
 Redraw the theme using the current dark mode and CSS variables.
 
@@ -72,7 +72,7 @@ Redraw the theme using the current dark mode and CSS variables.
 restoreRecords(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L92)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L92)
 
 Restore the rows to the order most recently handed to the table (called when a drag-and-drop is rejected or the commit fails).
 

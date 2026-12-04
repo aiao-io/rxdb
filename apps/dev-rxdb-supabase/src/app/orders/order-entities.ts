@@ -13,7 +13,7 @@ import {
  *
  * 表与外键在 `supabase/orders-demo.sql`：删客户级联删订单，删订单级联删订单项。本地在多对一一侧显式声明同样的
  * `onDelete: CASCADE`——非空多对一的默认值是 RESTRICT，本机删订单会被订单项挡住（见文档「关系级联默认值」）。
- * 名字带 `Demo` 前缀、表名避开保留字 `order`，不与 `@aiao/rxdb-test` 的 shop 组撞名；实体放在 demo 内，不走代码生成。
+ * 名字带 `Demo` 前缀、表名避开保留字 `order`，不与 `@aiao/rx-test` 的 shop 组撞名；实体放在 demo 内，不走代码生成。
  * 订单项—分类的中间表 `DemoCategory_DemoOrderItem` 由 RxDB 生成：关联行 id 由两端派生，同步类型跟随两端（US-228），
  * 访客把两端设成只存本地，中间表也只存本地。
  * 客户与证件互相持有外键：同步层在可空的客户一侧断环，同批新建的一对推送时先写空、同一请求里再补写（US-038）。

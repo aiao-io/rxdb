@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:73
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:73
 
 Rule group (reuses the RxDB RuleGroup type + UI metadata)
 
@@ -22,7 +22,7 @@ Rule group (reuses the RxDB RuleGroup type + UI metadata)
 combinator: 'and' | 'or';
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:81
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:81
 
 Logical combinator
 
@@ -34,7 +34,7 @@ Logical combinator
 id: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:77
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:77
 
 Unique identifier of the rule group
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:85
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:85
 
 Child rule list (nesting supported)

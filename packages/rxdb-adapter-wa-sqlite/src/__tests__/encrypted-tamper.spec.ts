@@ -1,4 +1,4 @@
-import { runTamperSuite } from '@aiao/rxdb-test/encrypted';
+import { runTamperSuite } from '@aiao/rx-test/encrypted';
 
 import { waSqliteEncryptedFactory } from './wa-sqlite-factory.js';
 

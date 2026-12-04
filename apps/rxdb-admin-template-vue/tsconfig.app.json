@@ -32,7 +32,7 @@
   "include": ["app.config.json", "src/**/*.ts", "src/**/*.vue"],
   "references": [
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-vue/tsconfig.lib.json"
@@ -47,10 +47,10 @@
       "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-model-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-i18n-vue/tsconfig.lib.json"

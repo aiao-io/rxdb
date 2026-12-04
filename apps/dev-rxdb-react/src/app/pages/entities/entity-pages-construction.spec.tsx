@@ -1,5 +1,5 @@
 import { Entity, EntityBase } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +29,7 @@ vi.mock('@aiao/rxdb-react', () => ({
 // 本 spec 只关心壳页的目录分组与重定向契约，不关心文案；恒等 t 避免挂载需要 I18n provider。
 vi.mock('@aiao/rxdb-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
-vi.mock('@aiao/rxdb-model-react', async () => {
+vi.mock('@aiao/rx-model-react', async () => {
   const React = await import('react');
   stubs.EntityListStub = (props: Record<string, unknown>) => {
     stubs.listProps.props = props;

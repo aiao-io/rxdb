@@ -48,7 +48,7 @@ INVEST 检查清单:
 - `buildQueryCacheUpsertStatements` 在生成任何 SQL 之前，执行与 sqlite-core **同一条契约语义**
   （缺非空无默认值列 → fail-fast）；**必填列判据按 PGlite 自己的建表 DDL 规则实现**（见「设计决策」）
 - 缺列时抛出 `name` 与消息骨架与 US-022 逐字同形的错误，且**不落任何一行**（同批次整体拒绝，不做部分成功）
-- 契约测试：`@aiao/rxdb-test/query-cache-contract` 跨后端套件（两侧共同成立的部分）+ PG 专属分歧用例 +
+- 契约测试：`@aiao/rx-test/query-cache-contract` 跨后端套件（两侧共同成立的部分）+ PG 专属分歧用例 +
   真实 `RxDBAdapterPGlite` 上的真机用例
 - `website/docs` 的 QueryCache 行契约一节按后端拆开「哪些列可以省略」，显式写出两条分歧
 
@@ -182,7 +182,7 @@ join 落空时 `select('*')` 返回的就是这个形状，不是边角情况。
 | [packages/rxdb-adapter-pglite/src/index.ts](../../../packages/rxdb-adapter-pglite/src/index.ts)                                                               | 导出三个新符号                                                     |
 | [requirements/api-baseline/rxdb-adapter-pglite.json](../../api-baseline/rxdb-adapter-pglite.json)                                                             | 新增导出进基线                                                     |
 | [packages/rxdb-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rxdb-adapter-sqlite-core/src/query-cache-row-contract.ts)               | 外键别名误拒的对称修复（设计决策 5）                               |
-| [packages/rxdb-test/src/query-cache-contract/](../../../packages/rxdb-test/src/query-cache-contract/)                                                         | 新增：跨后端契约套件 + fixture，走 `./query-cache-contract` 子路径 |
+| [packages/rx-test/src/query-cache-contract/](../../../packages/rx-test/src/query-cache-contract/)                                                             | 新增：跨后端契约套件 + fixture，走 `./query-cache-contract` 子路径 |
 | [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                                             | AC#6：「哪些列可以省略」按后端拆开                                 |
 | [requirements/capability-matrix.md](../../capability-matrix.md)                                                                                               | AC#6：缺口条目删除                                                 |
 

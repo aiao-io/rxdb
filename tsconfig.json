@@ -22,7 +22,7 @@
       "path": "./packages/rxdb-adapter-sqlite-wasm"
     },
     {
-      "path": "./packages/rxdb-client-generator"
+      "path": "./packages/rx-client-generator"
     },
     {
       "path": "./packages/rxdb-plugin-workspace"
@@ -31,7 +31,7 @@
       "path": "./packages/rxdb-plugin-graph"
     },
     {
-      "path": "./packages/rxdb-test"
+      "path": "./packages/rx-test"
     },
     {
       "path": "./packages/rxdb-react"
@@ -220,16 +220,16 @@
       "path": "./packages/rxdb-plugin-sync"
     },
     {
-      "path": "./packages/rxdb-model-angular"
+      "path": "./packages/rx-model-angular"
     },
     {
-      "path": "./packages/rxdb-model"
+      "path": "./packages/rx-model"
     },
     {
-      "path": "./packages/rxdb-model-react"
+      "path": "./packages/rx-model-react"
     },
     {
-      "path": "./packages/rxdb-model-vue"
+      "path": "./packages/rx-model-vue"
     },
     {
       "path": "./packages/rxdb-plugin-tree"

@@ -154,7 +154,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 > 前者是新契约独有的失败模式：旧契约下 `install()` 抛错只是「没装成」，插件自己在 catch 里收拾；
 > 新契约下宿主已经替它拿着一份**部分登记**的清单，宿主不释放就没有别人会释放。
 > 后者是本仓库门禁的一个真实盲区：[utils.json](../../api-baseline/utils.json) 与
-> [rxdb.json](../../api-baseline/rxdb.json) 记录的是 `{"name": "IRxDBPlugin", "kind": "type"}`，
+> [rxdb.json](../../api-baseline/rx.json) 记录的是 `{"name": "IRxDBPlugin", "kind": "type"}`，
 > **成员签名怎么改都不会产生 diff**，所以 CI 的绿色在这条变更上不构成任何证据。
 
 ## 技术笔记
@@ -501,7 +501,7 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
   `defineProperty(rxdb,'workspace')` 留在构造器（D8）；`#destroyed` 删除、守卫改问纪元（AC#11b）；
   `#task` / `#changes` 不再 `complete()`（D9 / AC#11c）
 - `website/docs/plugins/` · `website/docs/migration/` — 新契约写法与废弃说明
-- `requirements/api-baseline/rxdb.json` — 若导出表面确有变化则同步（预期无变化，见 D4）
+- `requirements/api-baseline/rx.json` — 若导出表面确有变化则同步（预期无变化，见 D4）
 
 ## References
 

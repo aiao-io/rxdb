@@ -13,7 +13,7 @@
  *    - 覆盖**真实业务流**：shop / tree-incremental / cascade-delete / relation-cache / cursor / change-queue
  *    - 适配器特定行为也由各自 adapter 包内 spec 覆盖（wa-sqlite / sqlite / sqliteai / supabase）
  *
- * 共享 fixtures（实体定义 / 清理工具 / Observable 断言）由 `@aiao/rxdb-test` 提供。
+ * 共享 fixtures（实体定义 / 清理工具 / Observable 断言）由 `@aiao/rx-test` 提供。
  *
  * **不要把 unit 层的 mock 测试改为真集成测试** —— 它们各司其职，
  * mock 是为了快速验证纯逻辑，真行为在 adapter 包里已充分覆盖。

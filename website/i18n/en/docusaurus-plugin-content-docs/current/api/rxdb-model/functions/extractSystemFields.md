@@ -4,7 +4,7 @@
 function extractSystemFields(metadata, i18n?): EntityFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L204)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L204)
 
 Extracts the system field configurations from entity metadata.
 

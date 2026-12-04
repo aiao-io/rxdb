@@ -1,6 +1,6 @@
 # EntityFieldConfig
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L58)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L58)
 
 An entity field configuration.
 
@@ -12,7 +12,7 @@ An entity field configuration.
 displayName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L62)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L62)
 
 The display name
 
@@ -24,7 +24,7 @@ The display name
 encrypted?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L95)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L95)
 
 Whether it is an encrypted column.
 This key is only emitted when the metadata declares `encrypted: true`.
@@ -37,7 +37,7 @@ This key is only emitted when the metadata declares `encrypted: true`.
 enumValues?: readonly string[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L74)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:74](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L74)
 
 The allowed values of an enum type
 
@@ -49,7 +49,7 @@ The allowed values of an enum type
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L60)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L60)
 
 The field name
 
@@ -61,7 +61,7 @@ The field name
 format?: FieldFormat;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L85)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L85)
 
 The field semantic annotation (only affects display and control selection, not the runtime value type).
 This key is only emitted when the metadata declares `format`.
@@ -74,7 +74,7 @@ This key is only emitted when the metadata declares `format`.
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L76)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L76)
 
 The schema of a key-value type field
 
@@ -86,7 +86,7 @@ The schema of a key-value type field
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L68)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L68)
 
 Whether it can be null
 
@@ -98,7 +98,7 @@ Whether it can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L90)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L90)
 
 Display metadata (label / color / disabled) of enum/multi-select values, keyed by a subset of `enum`.
 This key is only emitted when the metadata declares `options`.
@@ -111,7 +111,7 @@ This key is only emitted when the metadata declares `options`.
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L66)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L66)
 
 Whether it is read-only
 
@@ -123,7 +123,7 @@ Whether it is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L78)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:78](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L78)
 
 The name of the entity the relation field points to
 
@@ -135,7 +135,7 @@ The name of the entity the relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L80)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:80](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L80)
 
 The namespace of the entity the relation field points to
 
@@ -147,7 +147,7 @@ The namespace of the entity the relation field points to
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L70)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L70)
 
 Whether it is required
 
@@ -159,7 +159,7 @@ Whether it is required
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L64)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L64)
 
 The field type
 
@@ -171,6 +171,6 @@ The field type
 unique?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-field.utils.ts#L72)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-field.utils.ts#L72)
 
 Whether it is unique

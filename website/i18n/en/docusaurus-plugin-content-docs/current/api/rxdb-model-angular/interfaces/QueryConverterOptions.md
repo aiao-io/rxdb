@@ -1,6 +1,6 @@
 # QueryConverterOptions
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:6
 
 Conversion options
 
@@ -12,7 +12,7 @@ Conversion options
 idGenerator?: () => string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:11
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:11
 
 ID generator
 

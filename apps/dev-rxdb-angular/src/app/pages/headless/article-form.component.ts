@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
+import { injectEntityForm } from '@aiao/rx-model-angular/headless';
 import { useI18nRuntime } from '@aiao/rxdb-i18n-angular';
-import { injectEntityForm } from '@aiao/rxdb-model-angular/headless';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { createBlankArticle, createFields, errorMessage } from './article-model';

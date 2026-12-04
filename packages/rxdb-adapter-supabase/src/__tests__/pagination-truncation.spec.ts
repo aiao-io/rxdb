@@ -11,8 +11,8 @@
  */
 
 import { type RuleGroup, RxDB, SyncType, type UUID } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';

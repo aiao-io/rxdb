@@ -4,10 +4,10 @@ Headless 入口提供状态、动作和事件，不创建 DOM，也不引入 Tai
 
 ## 框架无关表单状态
 
-从 `@aiao/rxdb-model/headless` 导入 `createEntityFormController`。需要隔离展示依赖时使用这个子路径；根入口同时导出默认表格设施。
+从 `@aiao/rx-model/headless` 导入 `createEntityFormController`。需要隔离展示依赖时使用这个子路径；根入口同时导出默认表格设施。
 
 ```ts
-import { createEntityFormController } from '@aiao/rxdb-model/headless';
+import { createEntityFormController } from '@aiao/rx-model/headless';
 
 const form = createEntityFormController({ fields, data: { title: '初始值', count: 0 }, mode: 'edit' });
 const stop = form.subscribe((snapshot, event) => {
@@ -30,7 +30,7 @@ form.dispose();
 ## React
 
 ```tsx
-import { useEntityForm } from '@aiao/rxdb-model-react/headless';
+import { useEntityForm } from '@aiao/rx-model-react/headless';
 
 function Form({ fields, data }: Props): React.JSX.Element {
   const { controller, snapshot } = useEntityForm({ fields, data, mode: 'edit' });
@@ -49,7 +49,7 @@ function Form({ fields, data }: Props): React.JSX.Element {
 
 ```ts
 import { signal } from '@angular/core';
-import { injectEntityForm, injectEntityList } from '@aiao/rxdb-model-angular/headless';
+import { injectEntityForm, injectEntityList } from '@aiao/rx-model-angular/headless';
 
 const source = signal({ fields, data, mode: 'edit' as const });
 const form = injectEntityForm(source);
@@ -63,7 +63,7 @@ const title = form.snapshot().data['title'];
 
 ```ts
 import { reactive } from 'vue';
-import { useEntityForm } from '@aiao/rxdb-model-vue/headless';
+import { useEntityForm } from '@aiao/rx-model-vue/headless';
 
 const options = reactive({ fields, data, mode: 'edit' as const });
 const form = useEntityForm(options);
@@ -93,7 +93,7 @@ Vue 的同名 `use*` composable 返回 `{ controller, snapshot }`，`snapshot` �
 字段、操作符和输入类型都从 `/headless` 取，不必为此引入根入口：
 
 ```ts
-import { createSchemaFromEntity, getDefaultOperatorRegistry, getInputType, modelText } from '@aiao/rxdb-model/headless';
+import { createSchemaFromEntity, getDefaultOperatorRegistry, getInputType, modelText } from '@aiao/rx-model/headless';
 
 const fields = createSchemaFromEntity(getEntityMetadata(Article), {
   fieldFilter: field => ['title', 'viewCount'].includes(field.name)
@@ -120,7 +120,7 @@ const form = createEntityFormController({ fields, data: blank, mode: 'create' })
 控制器不会自动读取应用的翻译运行时：表单、详情和查询构建器的 `i18n` 选项缺省时用内置中文。把应用的运行时传进去（各框架 `@aiao/rxdb-i18n-{react,vue,angular}` 的 `useI18nRuntime()`），校验文案才跟随应用语言；内置操作符的展示文案用 `modelText(operator.labelKey, undefined, i18n)` 翻译。随包目录只带中文，要显示英文需在应用的运行时里注册英文目录，两个目录都从 `/headless` 取：
 
 ```ts
-import { modelEnMessages, modelMessages } from '@aiao/rxdb-model/headless';
+import { modelEnMessages, modelMessages } from '@aiao/rx-model/headless';
 
 const catalogs = [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }];
 ```

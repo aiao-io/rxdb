@@ -4,7 +4,7 @@
 function findNodeByValue(nodes, value): FieldTreeNode | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:88
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:88
 
 Finds a node in the tree
 

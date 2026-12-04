@@ -19,7 +19,7 @@
 | 记忆检索        | FTS5（关键词）+ sqliteai 向量列与 AI SQL 函数（语义）——混合检索原语已交付                                | [US-702](../stories/future/US-702-full-text-search.md) · [US-205](../stories/adapter/US-205-sqliteai-adapter.md) |
 | 运行日志 / 会话 | append 实体 + 活查询面板（任务、步骤、工具调用实时刷新）                                                 | [epic-001](../epics/epic-001-core-mvp.md)                                                                        |
 | 失败调试        | 会话录制回放（US-909 已交付，rrweb DOM 录制）——UI 操作可复现；模型请求、工具调用与任务恢复需独立事件模型 | [US-909](../stories/future/US-909-session-replay-debugging.md)                                                   |
-| 设置 / 表单     | `@aiao/rxdb-model` 驱动提示词、工具、模型配置页                                                          | [vision](../vision.md) 阶段 4                                                                                    |
+| 设置 / 表单     | `@aiao/rx-model` 驱动提示词、工具、模型配置页                                                            | [vision](../vision.md) 阶段 4                                                                                    |
 | 数据安全        | 一致性备份与恢复（记忆是用户最不想丢的东西）                                                             | [US-217](../stories/adapter/US-217-local-database-backup-restore.md)                                             |
 
 ## 引擎缺口

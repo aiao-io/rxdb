@@ -4,7 +4,7 @@ sidebar_label: 'QueryConverter⟨T⟩'
 
 # QueryConverter`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:17
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:17
 
 Query conversion service
 Bidirectional conversion between QueryBuilder state and RxDB queries
@@ -23,7 +23,7 @@ Bidirectional conversion between QueryBuilder state and RxDB queries
 new QueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:22
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:22
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.serv
 fromRxDBQuery(query): QueryBuilderState<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:49
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:49
 
 Converts an RxDB Query into QueryBuilder state
 
@@ -74,7 +74,7 @@ const state = converter.fromRxDBQuery(rxdbQuery);
 toRxDBQuery(state): RuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:36
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:36
 
 Converts QueryBuilder state into an RxDB Query
 

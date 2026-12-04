@@ -5,9 +5,9 @@ import {
   RxDBEntityLocalUpdatedEventData,
   SyncType
 } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
+import { ENTITIES } from '@aiao/rx-test/shop';
 import { cloneEntityClasses as coreCloneEntityClasses } from '@aiao/rx/testing';
-import { Todo } from '@aiao/rxdb-test/entities';
-import { ENTITIES } from '@aiao/rxdb-test/shop';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { cleanup_db, cloneEntityClasses, generateDbName } from '../testing.js';

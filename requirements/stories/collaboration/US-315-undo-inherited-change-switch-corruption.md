@@ -81,7 +81,7 @@ owner 2026-10-20 定。撤销与重做的候选去掉「当前分支上、不晚
   删掉继承它们的子分支之后限制解除（有子分支的分支本来就删不掉，父链不会断）。
 - **说明原因**：`HistoryScopeAPI` 新增 `undoBarrier$` / `redoBarrier$`，栈停在分叉点时发 `{ reason: 'inherited_by_branch', branchIds }`。
   `undo()` / `redo()` 撤到那一步时什么也不做、不抛错，与「没有可撤的」同一个结果：三端现有的入口都是 `void history.undo()`，
-  抛错只会变成未处理的拒绝。三端实体列表在按钮停用时把说明放进 `title`（文案在 `@aiao/rxdb-model` 的 `describeHistoryBarrier`）。
+  抛错只会变成未处理的拒绝。三端实体列表在按钮停用时把说明放进 `title`（文案在 `@aiao/rx-model` 的 `describeHistoryBarrier`）。
 - **没选 B（切换时从父分支一侧重算）**：动的是六个后端共用的切换核心路径，对比与预览的基准也要换成同一套算法，被碰过的实体越多越贵；
   A 只动撤销 / 重做的候选。
 
@@ -123,7 +123,7 @@ owner 2026-10-20 定。撤销与重做的候选去掉「当前分支上、不晚
 - `packages/rxdb-plugin-history/src/history-filters.ts` — 分叉点、撤销候选分组、重做截断、拦住栈的原因
 - `packages/rxdb-plugin-history/src/undo-redo-apply.ts` — 现查分叉点；写事务里复核
 - `packages/rxdb-plugin-history/src/HistoryManager.ts`、`history-scope-api.ts`、`VersionManager.ts` — 视图与执行、建 / 删 / 合并后的重查
-- `packages/rxdb-model/src/entity-list/history-barrier.ts` 与三端实体列表 — 按钮停用时的说明
+- `packages/rx-model/src/entity-list/history-barrier.ts` 与三端实体列表 — 按钮停用时的说明
 - 用例：PGlite `version/undo_inherited_change.spec.ts`、SQLite 共享分支套件（五个后端）、历史插件 `undo-redo-inherited-change.spec.ts`、三端实体列表
 
 ## References

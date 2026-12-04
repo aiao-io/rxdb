@@ -4,7 +4,7 @@
 function getInputType(fieldType, operator, enumOptions?, operatorRegistry?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/value-input.d.ts:14
+Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:14
 
 Determines the input control type for the query condition value based on the field type and operator.
 

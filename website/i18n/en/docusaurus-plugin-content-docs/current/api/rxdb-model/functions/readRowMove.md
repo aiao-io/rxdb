@@ -4,7 +4,7 @@
 function readRowMove(table, idField, change): RowMoveEvent | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L66)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L66)
 
 Reads the dragged row and drop-point neighbors from a single row drag-drop
 

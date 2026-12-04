@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { TypeDemo } from '@aiao/rxdb-test/entities';
+import { TypeDemo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';

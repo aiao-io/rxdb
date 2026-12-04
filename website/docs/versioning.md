@@ -27,7 +27,7 @@ Aiao 遵循 [semver 2.0](https://semver.org/lang/zh-CN/)：`主版本.次版本.
 - 未从包入口导出的内部实现
 - 标注 `@internal` / `@alpha` / `@experimental` 的符号
 - `dist` 内部文件结构、打包产物布局
-- 测试夹具包（如 `@aiao/rxdb-test`）
+- 测试夹具包（如 `@aiao/rx-test`）
 
 框架相关的公开 API 要求 **Angular / React / Vue 三端对称**：单端缺失视为未完成，而非「该端不提供」。
 
@@ -64,7 +64,7 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 
 `api-surface.mjs` 另有一份资产入口白名单（`ASSET_SUBPATHS`）：这类入口（wasm / CSS / worker 脚本）没有导出表面可扫，
 只能显式跳过、内容交由供应链审计守护。白名单当前登记 4 个包的 6 个入口——
-`@aiao/rxdb-adapter-miniprogram` 的 `./alipay-random-worker.js`，`@aiao/rxdb-model-angular` 的 `./tailwind.css`，
+`@aiao/rxdb-adapter-miniprogram` 的 `./alipay-random-worker.js`，`@aiao/rx-model-angular` 的 `./tailwind.css`，
 `@aiao/rxdb-model-{react,vue}` 的 `./index.css` 与 `./tailwind.css`——且双向核对：
 登记了包里已不存在的入口，或登记的包已退出扫描范围，同样门禁红。
 

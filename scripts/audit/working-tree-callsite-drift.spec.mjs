@@ -658,7 +658,7 @@ test('存档行号漂过容差就报出来，容差之内放行', () => {
 test('业务实体上的两个批量写方法都拒绝', () => {
   for (const method of BULK_WRITE_METHODS) {
     const offenders = audit(`export function save() {\n  return this.adapter.${method}(this.entityName, rows);\n}\n`, {
-      relPath: 'rxdb/src/repository/ProductRepository.ts'
+      relPath: 'rx/src/repository/ProductRepository.ts'
     });
     assert.equal(offenders.length, 1, method);
     assert.match(offenders[0], /绕开了工作树捕获/);
@@ -697,19 +697,19 @@ test('不在具名函数里的受信写拒绝', () => {
 
 test('isScannedSourcePath 排除 dist / out-tsc / __tests__ / suite / spec', () => {
   const excluded = [
-    'rxdb/dist/repository/QueryCacheRepository.js',
-    'rxdb/dist/repository/QueryCacheRepository.ts',
+    'rx/dist/repository/QueryCacheRepository.js',
+    'rx/dist/repository/QueryCacheRepository.ts',
     'rxdb/out-tsc/vitest/version/merge-branch.ts',
-    'rxdb/src/__tests__/working-tree/entry-fold.spec.ts',
-    'rxdb/src/__tests__/working-tree/fixtures/probe.ts',
-    'rxdb/src/working-tree/testing/commit.suite.ts',
+    'rx/src/__tests__/working-tree/entry-fold.spec.ts',
+    'rx/src/__tests__/working-tree/fixtures/probe.ts',
+    'rx/src/working-tree/testing/commit.suite.ts',
     'rxdb-plugin-history/src/merge-branch.spec.ts',
-    'rxdb/src/index.d.ts',
+    'rx/src/index.d.ts',
     'rxdb/node_modules/dep/index.ts'
   ];
   assert.deepEqual(excluded.filter(isScannedSourcePath), []);
   assert.ok(isScannedSourcePath('rxdb-plugin-history/src/merge-branch.ts'));
-  assert.ok(isScannedSourcePath('rxdb/src/distributed/plan.ts'), '排除的是路径段，不是子串');
+  assert.ok(isScannedSourcePath('rx/src/distributed/plan.ts'), '排除的是路径段，不是子串');
 });
 
 test('collectSourceFiles 按同一套规则过滤真实目录树', async () => {

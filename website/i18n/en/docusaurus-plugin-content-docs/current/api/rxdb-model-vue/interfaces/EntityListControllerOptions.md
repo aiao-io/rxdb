@@ -4,7 +4,7 @@ sidebar_label: 'EntityListControllerOptions⟨T⟩'
 
 # EntityListControllerOptions`<T>`
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:65
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:65
 
 Initial state of the list, the query data source, and persistence actions.
 
@@ -26,7 +26,7 @@ Initial state of the list, the query data source, and persistence actions.
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:71
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:71
 
 ---
 
@@ -38,7 +38,7 @@ readonly load?: (context) =>
   | Promise<EntityListLoadResult<T>>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:73
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:73
 
 Query data source; stale return values are discarded automatically.
 
@@ -61,7 +61,7 @@ Query data source; stale return values are discarded automatically.
 readonly onCreate?: (data) => T | Promise<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:74
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
 
 #### Parameters
 
@@ -81,7 +81,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:74
 readonly onDelete?: (record) => void | Promise<void>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:76
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
 
 #### Parameters
 
@@ -101,7 +101,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:76
 readonly onUpdate?: (record, changes) => void | T | Promise<void | T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:75
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
 
 #### Parameters
 
@@ -122,7 +122,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:75
 readonly page?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:68
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:68
 
 ---
 
@@ -132,7 +132,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:68
 readonly pageSize?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:69
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:69
 
 ---
 
@@ -142,7 +142,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:69
 readonly query?: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:66
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:66
 
 ---
 
@@ -152,7 +152,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:66
 readonly records?: readonly T[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:70
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:70
 
 ---
 
@@ -162,4 +162,4 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:70
 readonly sorts?: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:67
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:67

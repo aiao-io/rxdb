@@ -1,6 +1,6 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { MenuSimple, Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuSimple, Todo } from '@aiao/rxdb-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';

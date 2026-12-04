@@ -10,7 +10,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { JoinContext, RxDBAdapterSqliteBase } from '../index.js';

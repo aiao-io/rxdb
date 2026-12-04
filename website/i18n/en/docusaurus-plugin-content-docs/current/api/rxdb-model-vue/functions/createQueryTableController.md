@@ -4,7 +4,7 @@
 function createQueryTableController<T>(options?): QueryTableController<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/headless.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/headless.d.ts:19
 
 Creates a query table controller without a VTable attached.
 

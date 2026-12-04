@@ -1,6 +1,6 @@
+import { useEntityDetail } from '@aiao/rx-model-react/headless';
+import type { EntityDetailControllerOptions } from '@aiao/rx-model/headless';
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
-import { useEntityDetail } from '@aiao/rxdb-model-react/headless';
-import type { EntityDetailControllerOptions } from '@aiao/rxdb-model/headless';
 import { useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo, useRef } from 'react';
 import {

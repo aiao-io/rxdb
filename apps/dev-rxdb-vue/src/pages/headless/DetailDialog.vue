@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-vue';
-import { useEntityDetail } from '@aiao/rxdb-model-vue/headless';
+import { useEntityDetail } from '@aiao/rx-model-vue/headless';
 import { injectRxDB } from '@aiao/rxdb-vue';
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import {

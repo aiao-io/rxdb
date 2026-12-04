@@ -1,5 +1,5 @@
 import { type EntityType, getEntityMetadata, PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
+import { RxDBClientGenerator } from '@aiao/rx-client-generator';
 import { describe, expect, it } from 'vitest';
 import { GraphEntity } from '../../@GraphEntity.js';
 import { GraphEntityBase } from '../../GraphEntityBase.js';
@@ -116,11 +116,11 @@ describe('graph', () => {
     const declaration = indexDJSFile?.getText() ?? '';
 
     expect(javascript).toContain("import { GraphEntityBase } from '@aiao/rxdb-plugin-graph';");
-    expect(javascript).not.toMatch(/import \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rxdb';/);
+    expect(javascript).not.toMatch(/import \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rx';/);
     expect(declaration).toContain(
       "import type { EdgeFilterOptions, EdgeFilterOptionsWithWeight, EdgeInfoWithWeight, FindNeighborsOptions, FindPathsOptions, GraphEdgeInfoType, GraphEdgePropertiesRecord, GraphEntityBase, GraphPath, GraphQueryResult, GraphWhere, NeighborResult } from '@aiao/rxdb-plugin-graph';"
     );
-    expect(declaration).not.toMatch(/import type \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rxdb';/);
+    expect(declaration).not.toMatch(/import type \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rx';/);
     expect(declaration).toContain(
       'static findNeighbors(options: FindNeighborsOptions<typeof Person, GraphWhere<typeof Person>, EdgeFilterOptionsWithWeight>): Promise<GraphQueryResult<NeighborResult<typeof Person, EdgeInfoWithWeight>>>;'
     );
@@ -528,7 +528,7 @@ describe('graph', () => {
     expect(graphImport).toContain('GraphEntityBase');
     expect(graphImport).toContain(edgeFilterType.split('<')[0]);
     expect(graphImport).toContain(edgeInfoType.split('<')[0]);
-    expect(declaration).not.toMatch(/import \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rxdb';/);
+    expect(declaration).not.toMatch(/import \{[^}]*GraphEntityBase[^}]*\} from '@aiao\/rx';/);
     expect(declaration).toContain(`static findNeighbors(options: ${options}): Promise<${result}>;`);
     expect(declaration).toContain(`static findNeighbors$(options: ${options}): Observable<${result}>;`);
     expect(declaration).toContain(addEdge);

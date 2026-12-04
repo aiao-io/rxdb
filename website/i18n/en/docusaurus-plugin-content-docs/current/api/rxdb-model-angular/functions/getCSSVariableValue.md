@@ -4,7 +4,7 @@
 function getCSSVariableValue(name, fallback, style?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:41
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:41
 
 Reads a single CSS variable value, falling back to the default when it is empty
 

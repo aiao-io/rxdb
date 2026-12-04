@@ -1,6 +1,6 @@
 # ListViewSettingsController
 
-Defined in: [packages/rxdb-model/src/entity-list/list-view-settings.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/list-view-settings.ts#L14)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L14)
 
 Popover positioning, pointer drag, and keyboard reorder for the list settings shared by all three frameworks.
 
@@ -12,7 +12,7 @@ Popover positioning, pointer drag, and keyboard reorder for the list settings sh
 new ListViewSettingsController(root, options): ListViewSettingsController;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/list-view-settings.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/list-view-settings.ts#L20)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L20)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [packages/rxdb-model/src/entity-list/list-view-settings.ts:20](https
 dispose(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/list-view-settings.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/list-view-settings.ts#L44)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view-settings.ts#L44)
 
 Releases the popover and drag listeners, cancelling any uncommitted drag.
 

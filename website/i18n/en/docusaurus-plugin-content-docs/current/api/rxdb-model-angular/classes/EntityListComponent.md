@@ -1,6 +1,6 @@
 # EntityListComponent
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L183)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L183)
 
 Entity list component
 
@@ -21,7 +21,7 @@ Locates the RxDB entity via the `namespace` and `name` inputs, implementing lazy
 new EntityListComponent(): EntityListComponent;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:560](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L560)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:560](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L560)
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly $isFilterQuery: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:432](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L432)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:432](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L432)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly alreadyLinkedIds: InputSignal<Set<string>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:414](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L414)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:414](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L414)
 
 The set of already-linked entity IDs (filtered out in selection mode, no longer shown)
 
@@ -57,7 +57,7 @@ The set of already-linked entity IDs (filtered out in selection mode, no longer 
 protected readonly baseTableColumns: Signal<ColumnsDefine>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L340)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L340)
 
 ---
 
@@ -67,7 +67,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly canRedo: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:474](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L474)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:474](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L474)
 
 ---
 
@@ -77,7 +77,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly canUndo: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:473](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L473)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:473](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L473)
 
 ---
 
@@ -87,7 +87,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly createFormFieldConfigs: Signal<FormFieldConfig[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:492](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L492)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:492](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L492)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly creationChain: InputSignal<string[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L399)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:399](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L399)
 
 Entity types in the creation chain (namespace:name), used to block circular creation
 
@@ -109,7 +109,7 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 readonly deleteConfirmTpl: Signal<TemplateRef<void> | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:511](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L511)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:511](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L511)
 
 Delete confirmation popover template (accidental deletion is costly and the undo entry is not prominent).
 
@@ -121,7 +121,7 @@ Delete confirmation popover template (accidental deletion is costly and the undo
 readonly deleteError: WritableSignal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:513](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L513)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:513](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L513)
 
 Reason the most recent delete was rejected by the storage layer (e.g. still referenced by other records); cleared on the next delete or entity switch, `null` means no error
 
@@ -133,7 +133,7 @@ Reason the most recent delete was rejected by the storage layer (e.g. still refe
 readonly displayName: Signal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L446)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:446](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L446)
 
 ---
 
@@ -143,7 +143,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly draftParentEntity: InputSignal<EntityInstance | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:393](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L393)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:393](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L393)
 
 Draft parent entity (used in cascading creation, where the child entity registers to the parent entity via the relation API)
 
@@ -155,7 +155,7 @@ Draft parent entity (used in cascading creation, where the child entity register
 readonly editChain: InputSignal<string[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:402](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L402)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:402](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L402)
 
 Stack of record ids (including ancestor records) of open detail dialogs, checked before "view" to prevent infinite nesting
 
@@ -167,7 +167,7 @@ Stack of record ids (including ancestor records) of open detail dialogs, checked
 readonly filteredCount: Signal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L459)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L459)
 
 ---
 
@@ -177,7 +177,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly filterQuery: WritableSignal<FilterQuery>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L426)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:426](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L426)
 
 ---
 
@@ -187,7 +187,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly fixedFormData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L390)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L390)
 
 Pre-filled foreign key data (passed to the child entity dialog in cascading creation)
 
@@ -199,7 +199,7 @@ Pre-filled foreign key data (passed to the child entity dialog in cascading crea
 readonly fixedQuery: InputSignal<FilterQuery | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L384)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:384](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L384)
 
 Fixed query conditions, AND-combined with the user filter conditions (used for relation property filtering, e.g. ownerId = currentId)
 
@@ -211,7 +211,7 @@ Fixed query conditions, AND-combined with the user filter conditions (used for r
 protected readonly Funnel: typeof LucideFunnel;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L315)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:315](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L315)
 
 ---
 
@@ -221,7 +221,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly initialFilter: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L387)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:387](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L387)
 
 Initial filter conditions passed in by external navigation (JSON string), e.g. Query Builder "apply to entity browsing"
 
@@ -233,7 +233,7 @@ Initial filter conditions passed in by external navigation (JSON string), e.g. Q
 readonly isBrowser: boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:444](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L444)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:444](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L444)
 
 ---
 
@@ -243,7 +243,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly isCreateBlocked: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L454)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:454](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L454)
 
 The current entity does not accept creation from the list: `create` allows only system writes, or it is already in an ancestor creation chain (circular creation detection)
 
@@ -255,7 +255,7 @@ The current entity does not accept creation from the list: `create` allows only 
 readonly isInitialLoading: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:461](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L461)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:461](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L461)
 
 ---
 
@@ -265,7 +265,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly isLoadingMore: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:466](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L466)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:466](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L466)
 
 ---
 
@@ -275,7 +275,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly isM2m: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:507](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L507)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:507](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L507)
 
 ---
 
@@ -285,7 +285,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly isQueryActive: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:458](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L458)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:458](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L458)
 
 ---
 
@@ -295,7 +295,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly isSelectMode: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:506](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L506)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:506](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L506)
 
 ---
 
@@ -305,7 +305,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly listTableOptions: Signal<Partial<ListTableConstructorOptions>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:351](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L351)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:351](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L351)
 
 ---
 
@@ -315,7 +315,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly loadMore: Signal<(() => void) | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L374)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L374)
 
 ---
 
@@ -325,7 +325,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly m2mAlreadyLinkedIds: Signal<Set<string>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:545](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L545)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:545](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L545)
 
 ---
 
@@ -335,7 +335,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly m2mSelectTpl: Signal<TemplateRef<void> | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L509)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:509](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L509)
 
 ---
 
@@ -345,7 +345,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly mode: InputSignal<"select" | "default">;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L411)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L411)
 
 List mode: default=normal list, select=selection mode (with a checkbox column)
 
@@ -357,7 +357,7 @@ List mode: default=normal list, select=selection mode (with a checkbox column)
 readonly name: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L381)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L381)
 
 ---
 
@@ -367,7 +367,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly namespace: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L380)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:380](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L380)
 
 ---
 
@@ -391,7 +391,7 @@ protected readonly overlayPositions: (
 })[];
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L357)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:357](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L357)
 
 CDK Overlay positioning strategy: prefer right-aligned below, then right-aligned above
 
@@ -403,7 +403,7 @@ CDK Overlay positioning strategy: prefer right-aligned below, then right-aligned
 readonly parentEntity: InputSignal<EntityInstance | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:408](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L408)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:408](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L408)
 
 Parent entity instance (used for M2M relation operations, includes drafts and saved entities)
 
@@ -415,7 +415,7 @@ Parent entity instance (used for M2M relation operations, includes drafts and sa
 readonly parentRelationName: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L396)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:396](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L396)
 
 Name of the relation property on the parent entity (e.g. 'children'), used to call parent.children$.add(child)
 
@@ -427,7 +427,7 @@ Name of the relation property on the parent entity (e.g. 'children'), used to ca
 readonly pendingQuery: WritableSignal<FilterQuery>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:436](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L436)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:436](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L436)
 
 ---
 
@@ -437,7 +437,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly pendingQueryValid: WritableSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L442)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:442](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L442)
 
 ---
 
@@ -447,7 +447,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly queryBuilderFields: Signal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:484](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L484)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:484](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L484)
 
 ---
 
@@ -457,7 +457,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly Redo2: typeof LucideRedo2;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L314)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L314)
 
 ---
 
@@ -467,7 +467,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly redoCount: Signal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L472)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:472](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L472)
 
 ---
 
@@ -477,7 +477,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly redoHint: Signal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:480](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L480)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:480](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L480)
 
 Explanation shown when the redo button is disabled, same as [undoHint](#undohint)
 
@@ -489,7 +489,7 @@ Explanation shown when the redo button is disabled, same as [undoHint](#undohint
 readonly relationKind: InputSignal<RelationKind | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L405)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:405](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L405)
 
 Relation type (MANY_TO_MANY enables selection mode)
 
@@ -501,7 +501,7 @@ Relation type (MANY_TO_MANY enables selection mode)
 readonly reorderError: WritableSignal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L519)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L519)
 
 Hint that the most recent drag-reorder persistence failed; `null` means no error
 
@@ -513,7 +513,7 @@ Hint that the most recent drag-reorder persistence failed; `null` means no error
 readonly rowDragEnabled: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L522)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:522](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L522)
 
 Whether the current list allows drag reordering (whether the row drag handles are shown)
 
@@ -525,7 +525,7 @@ Whether the current list allows drag reordering (whether the row drag handles ar
 readonly saveToast: WritableSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:515](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L515)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:515](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L515)
 
 Save-success toast (auto-dismisses after 2 seconds).
 
@@ -537,7 +537,7 @@ Save-success toast (auto-dismisses after 2 seconds).
 readonly selectedCount: Signal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:543](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L543)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:543](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L543)
 
 ---
 
@@ -547,7 +547,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly selectedIds: WritableSignal<Set<string>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:542](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L542)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:542](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L542)
 
 ---
 
@@ -557,7 +557,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly selectionCancelled: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L423)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L423)
 
 Selection mode: fired when the selection is cancelled
 
@@ -569,7 +569,7 @@ Selection mode: fired when the selection is cancelled
 readonly selectionConfirmed: OutputEmitterRef<EntityInstance[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L420)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:420](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L420)
 
 Selection mode: fired when the selection is confirmed, carrying the selected entity instances
 
@@ -581,7 +581,7 @@ Selection mode: fired when the selection is confirmed, carrying the selected ent
 readonly showFilterPopover: WritableSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:434](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L434)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:434](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L434)
 
 ---
 
@@ -591,7 +591,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly sourceTableRecords: Signal<EntityTableRecord[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L321)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L321)
 
 ---
 
@@ -601,7 +601,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly tableColumns: Signal<ColumnDefine[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L499)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:499](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L499)
 
 ---
 
@@ -611,7 +611,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly tableRecords: Signal<EntityTableRecord[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:503](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L503)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:503](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L503)
 
 ---
 
@@ -621,7 +621,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly Undo2: typeof LucideUndo2;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:313](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L313)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:313](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L313)
 
 ---
 
@@ -631,7 +631,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly undoCount: Signal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L471)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:471](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L471)
 
 ---
 
@@ -641,7 +641,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 readonly undoHint: Signal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L476)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:476](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L476)
 
 Explanation shown when the undo button is disabled: the stack is stopped at the child-branch fork point (US-315); `null` when undo is possible or that is not the reason
 
@@ -653,7 +653,7 @@ Explanation shown when the undo button is disabled: the stack is stopped at the 
 readonly viewEntity: OutputEmitterRef<EntityTableRecord>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L417)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:417](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L417)
 
 Fired when the "view" button is clicked, carrying the corresponding row record; the component also opens the built-in edit dialog (only emits when the record is already in editChain or is an unsaved draft)
 
@@ -665,7 +665,7 @@ Fired when the "view" button is clicked, carrying the corresponding row record; 
 readonly viewFields: Signal<ListViewField[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L500)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L500)
 
 ---
 
@@ -675,7 +675,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly viewState: WritableSignal<ListViewState>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L317)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L317)
 
 ---
 
@@ -685,7 +685,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 protected readonly X: typeof LucideX;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L316)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L316)
 
 ## Accessors
 
@@ -697,7 +697,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:556](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L556)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:556](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L556)
 
 ##### Returns
 
@@ -713,7 +713,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:553](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L553)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:553](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L553)
 
 ##### Returns
 
@@ -727,7 +727,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 applyFilter(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:607](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L607)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:607](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L607)
 
 #### Returns
 
@@ -741,7 +741,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 cancelDelete(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:711](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L711)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:711](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L711)
 
 #### Returns
 
@@ -755,7 +755,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 cancelSelection(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:829](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L829)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:829](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L829)
 
 #### Returns
 
@@ -769,7 +769,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 confirmDelete(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:685](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L685)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:685](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L685)
 
 Executes the delete from the confirmation popover (same path as the delete icon).
 
@@ -785,7 +785,7 @@ Executes the delete from the confirmation popover (same path as the delete icon)
 confirmSelection(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:819](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L819)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:819](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L819)
 
 #### Returns
 
@@ -799,7 +799,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 m2mCancelSelection(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:815](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L815)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:815](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L815)
 
 #### Returns
 
@@ -813,7 +813,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onBatchUpdated(mutations): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:719](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L719)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:719](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L719)
 
 #### Parameters
 
@@ -833,7 +833,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onCellChanged(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L644)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:644](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L644)
 
 #### Parameters
 
@@ -853,7 +853,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onIconClicked(event): Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:674](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L674)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:674](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L674)
 
 #### Parameters
 
@@ -875,7 +875,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onKeydown(e): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:618](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L618)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:618](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L618)
 
 #### Parameters
 
@@ -895,7 +895,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onM2mSelectionConfirmed(entities): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:792](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L792)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:792](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L792)
 
 #### Parameters
 
@@ -915,7 +915,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onQueryChange(query): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:636](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L636)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:636](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L636)
 
 #### Parameters
 
@@ -935,7 +935,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onRowDeleted(event): Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:715](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L715)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:715](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L715)
 
 #### Parameters
 
@@ -955,7 +955,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onRowMoved(move): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:836](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L836)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:836](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L836)
 
 Single row drag-and-drop: when allowed, persists the reorder by the on-screen neighbors; when not allowed or on failure, restores the table to the original order (US-028).
 
@@ -977,7 +977,7 @@ Single row drag-and-drop: when allowed, persists the reorder by the on-screen ne
 onSortClicked(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:856](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L856)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:856](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L856)
 
 Column header sort click: drives a cursor orderBy re-query (VTable client-side sorting is disabled).
 
@@ -1001,7 +1001,7 @@ Column header sort click: drives a cursor orderBy re-query (VTable client-side s
 onValidationChange(result): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:640](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L640)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:640](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L640)
 
 #### Parameters
 
@@ -1021,7 +1021,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 onViewSettingsChange(value): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:849](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L849)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:849](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L849)
 
 Applies the list view configuration and syncs the manual ordering constraints.
 
@@ -1043,7 +1043,7 @@ Applies the list view configuration and syncs the manual ordering constraints.
 openCreateDialog(): Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:726](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L726)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:726](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L726)
 
 #### Returns
 
@@ -1057,7 +1057,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 openM2mSelectDialog(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:773](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L773)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:773](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L773)
 
 #### Returns
 
@@ -1071,7 +1071,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 redo(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L670)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:670](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L670)
 
 #### Returns
 
@@ -1085,7 +1085,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 resetFilter(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:612](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L612)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:612](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L612)
 
 #### Returns
 
@@ -1099,7 +1099,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 toggleFilterPopover(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:603](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L603)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:603](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L603)
 
 #### Returns
 
@@ -1113,7 +1113,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.t
 undo(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-list/entity-list.component.ts:666](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-list/entity-list.component.ts#L666)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:666](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L666)
 
 #### Returns
 

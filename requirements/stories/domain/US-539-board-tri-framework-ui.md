@@ -54,7 +54,7 @@ tags: [domain, board, angular, react, vue, ui]
   请求失效语义；阶段 B 起接入，不让三端各自实现板内过滤
 - **备份入口**：导出、启动页（新建空看板 / 装载演示数据 / 从备份恢复）、工具菜单恢复与重置为演示数据，
   及其状态反馈随 [US-537](US-537-board-backup-restore.md)
-- **写入门禁**：实体入口取「非恢复中」与 `deriveEntityCapabilities()`（`@aiao/rxdb-model`）的交集；
+- **写入门禁**：实体入口取「非恢复中」与 `deriveEntityCapabilities()`（`@aiao/rx-model`）的交集；
   撤销 / 重做与恢复同样先过门禁。所有领域写入口复核同一门禁，不能只靠按钮禁用
 - **无障碍**：三端 e2e 各带 axe 用例（rxdb-model 先例：三端 a11y e2e）
 

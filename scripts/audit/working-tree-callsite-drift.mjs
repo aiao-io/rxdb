@@ -79,7 +79,7 @@ import ts from 'typescript';
 import { blankStringLiterals, stripComments } from './working-tree-suite-callsites.mjs';
 
 /** 登记表与意图枚举的源文件，供 {@link parseRegistry} 词法解析。 */
-export const REGISTRY_SOURCE_FILE = 'rxdb/src/trusted-write/trusted-write-intent.ts';
+export const REGISTRY_SOURCE_FILE = 'rx/src/trusted-write/trusted-write-intent.ts';
 
 /** 批量写方法名的真实出处，供 {@link parseBulkWriteMethods} 解析。 */
 export const BULK_WRITE_GATE_SOURCE_FILE = 'rxdb-plugin-working-tree/src/working-tree/bulk-write-gate.ts';

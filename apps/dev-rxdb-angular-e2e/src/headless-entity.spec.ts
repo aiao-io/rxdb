@@ -4,7 +4,7 @@ import { expect, test } from './fixtures.js';
 import { callSearchApi, waitForSearchApi } from './search-test-api.js';
 
 /**
- * Headless 实体能力的三端对拍（US-403 阶段 D）：`/headless` 页只经 `@aiao/rxdb-model/headless` 与各框架的
+ * Headless 实体能力的三端对拍（US-403 阶段 D）：`/headless` 页只经 `@aiao/rx-model/headless` 与各框架的
  * `/headless` 绑定取状态和动作，表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是页面自己的，不渲染默认组件。
  * 每个用例都在全新数据库里经真实浏览器操作，落库结果以刷新后读回为准。
  *

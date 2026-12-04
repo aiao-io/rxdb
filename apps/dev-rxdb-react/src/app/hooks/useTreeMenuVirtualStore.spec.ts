@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +39,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
 }));
 
 /** 与 `useTreeMenuStore.spec.ts` 同构的实体替身，说明见该文件。 */
-vi.mock('@aiao/rxdb-test/entities', () => {
+vi.mock('@aiao/rx-test/entities', () => {
   let seq = 0;
   class SortableMenuLargeDouble {
     static created: SortableMenuLargeDouble[] = [];

@@ -1,6 +1,6 @@
 # SchemaParserOptions
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:6
 
 Parser configuration options
 
@@ -12,7 +12,7 @@ Parser configuration options
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:34
 
 Custom display name generator
 
@@ -36,7 +36,7 @@ Custom display name generator
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:26
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:26
 
 Entity metadata map (used to resolve the target entity fields of relation fields)
 keys are entity names, values are entity metadata
@@ -49,7 +49,7 @@ keys are entity names, values are entity metadata
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:30
 
 Custom field filter
 
@@ -71,7 +71,7 @@ Custom field filter
 includeComputedProperties?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:16
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:16
 
 Whether to include computed properties
 
@@ -89,7 +89,7 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:11
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:11
 
 Whether to include foreign key fields
 
@@ -107,7 +107,7 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:21
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:21
 
 Whether to include relation fields (used for the EXISTS operator)
 

@@ -1,4 +1,8 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
+import { EncryptedUser } from '@aiao/rx-test/encrypted';
+import { Article, Comment, ENTITIES } from '@aiao/rx-test/entities';
+import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { i18nEntities } from '@aiao/rxdb-i18n';
@@ -9,15 +13,6 @@ import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
-import {
-  getE2eDbName,
-  installSearchDemoTestApi,
-  SEARCH_PARITY_ARTICLES,
-  SEARCH_PARITY_COMMENTS
-} from '@aiao/rxdb-test';
-import { EncryptedUser } from '@aiao/rxdb-test/encrypted';
-import { Article, Comment, ENTITIES } from '@aiao/rxdb-test/entities';
-import { ENTITIES as shop_entities } from '@aiao/rxdb-test/shop';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { connectLocalAdapter } from './db-connection';
 

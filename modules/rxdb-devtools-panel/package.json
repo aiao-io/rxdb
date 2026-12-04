@@ -6,8 +6,8 @@
   "type": "module",
   "peerDependencies": {
     "@aiao/rxdb-devtools": "workspace:*",
-    "@aiao/rxdb-model": "workspace:*",
-    "@aiao/rxdb-model-angular": "workspace:*",
+    "@aiao/rx-model": "workspace:*",
+    "@aiao/rx-model-angular": "workspace:*",
     "@angular/cdk": ">=22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",

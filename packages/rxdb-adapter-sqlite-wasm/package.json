@@ -67,7 +67,7 @@
     "@aiao/rxdb-plugin-sync": "workspace:*",
     "@aiao/rxdb-plugin-tree": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*",
+    "@aiao/rx-test": "workspace:*",
     "ms": "^2.1.3"
   },
   "peerDependencies": {

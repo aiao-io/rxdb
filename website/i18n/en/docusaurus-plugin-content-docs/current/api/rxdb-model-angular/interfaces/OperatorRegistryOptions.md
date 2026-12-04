@@ -1,6 +1,6 @@
 # OperatorRegistryOptions
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:7
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:7
 
 Operator registry options
 
@@ -12,7 +12,7 @@ Operator registry options
 operators?: OperatorDefinition[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:12
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:12
 
 The initial set of operators
 
@@ -30,7 +30,7 @@ DEFAULT_OPERATORS;
 useDefaultOperators?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:17
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:17
 
 Whether to use the default operators as the base
 

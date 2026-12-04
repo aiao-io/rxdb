@@ -80,7 +80,7 @@
     "@aiao/rxdb-plugin-sync": "workspace:*",
     "@aiao/rxdb-plugin-tree": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*"
+    "@aiao/rx-test": "workspace:*"
   },
   "peerDependencies": {
     "@aiao/rx": "workspace:^",

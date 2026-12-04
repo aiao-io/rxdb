@@ -4,7 +4,7 @@
 const createEntityListHeadless: <T>(options) => EntityListController<T> = createEntityListController;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:486](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L486)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:486](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L486)
 
 Headless alias of the entity list controller factory.
 

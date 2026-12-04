@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { SortableMenuLarge, SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge, SortableMenuSimple } from '@aiao/rx-test/entities';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -35,8 +35,8 @@ import { useTreeMenuVirtualStore } from './useTreeMenuVirtualStore';
 const queries = vi.hoisted(() => ({ findAll: vi.fn() }));
 
 // 实体类的静态 findAll 由运行时注入，这里挂上替身以便断言默认数据源发出的查询
-vi.mock('@aiao/rxdb-test/entities', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-test/entities')>();
+vi.mock('@aiao/rx-test/entities', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-test/entities')>();
   Object.assign(actual.SortableMenuLarge, { findAll: queries.findAll });
   return { ...actual };
 });

@@ -1,6 +1,6 @@
 import { getEntityMetadata, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { PGliteExecuteResult, transaction_pglite_result } from '../transaction_pglite_result.js';

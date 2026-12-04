@@ -1,6 +1,6 @@
 # ListViewField
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:18
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:18
 
 A configurable data field and its query capabilities.
 
@@ -12,7 +12,7 @@ A configurable data field and its query capabilities.
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:20
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:20
 
 Field name.
 
@@ -24,7 +24,7 @@ Field name.
 sortable: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:24
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:24
 
 Whether database ordering and grouping are supported.
 
@@ -36,6 +36,6 @@ Whether database ordering and grouping are supported.
 title: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:22
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:22
 
 Display name.

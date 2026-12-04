@@ -4,7 +4,7 @@
 function buildTableOptions(records, columns, isDarkMode, options?): ListTableConstructorOptions;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-factory.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:25
 
 Builds ListTable initialization options
 

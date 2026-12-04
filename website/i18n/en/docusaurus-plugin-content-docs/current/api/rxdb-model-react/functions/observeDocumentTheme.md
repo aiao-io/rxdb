@@ -4,7 +4,7 @@
 function observeDocumentTheme(onChange): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:64
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:64
 
 Observes document theme changes: the root node's `data-theme`, inline `style` (runtime overrides of the primary color / corner radius are written here),
 and system light/dark changes when there is no explicit `data-theme`.

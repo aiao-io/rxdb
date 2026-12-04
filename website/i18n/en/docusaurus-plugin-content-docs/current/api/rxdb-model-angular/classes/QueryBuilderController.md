@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderController⟨T⟩'
 
 # QueryBuilderController`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:34
 
 UI-free facade wrapper around the existing QueryBuilderService.
 
@@ -26,7 +26,7 @@ All rule conversion and validation is still done by QueryBuilderService, avoidin
 new QueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:38
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:38
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:38
 get snapshot(): QueryBuilderSnapshot<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:37
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:37
 
 Reads a query snapshot isolated from the internal state.
 
@@ -64,7 +64,7 @@ Reads a query snapshot isolated from the internal state.
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:46
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:46
 
 Adds an AND or OR rule group, honoring the existing nesting limit.
 
@@ -87,7 +87,7 @@ Adds an AND or OR rule group, honoring the existing nesting limit.
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:44
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:44
 
 Adds a rule to the target group, returning the rule ID.
 
@@ -110,7 +110,7 @@ Adds a rule to the target group, returning the rule ID.
 clear(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:56
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:56
 
 Clears the rules and creates a new empty root group.
 
@@ -126,7 +126,7 @@ Clears the rules and creates a new empty root group.
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:64
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:64
 
 Removes the query service subscription and destroys the internal service.
 
@@ -142,7 +142,7 @@ Removes the query service subscription and destroys the internal service.
 fromRxDBQuery(query): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:58
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:58
 
 Loads an RxDB query and assigns rule IDs via the existing converter.
 
@@ -168,7 +168,7 @@ moveItem(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:54
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:54
 
 Moves a rule or group to the given position in the target group.
 
@@ -192,7 +192,7 @@ Moves a rule or group to the given position in the target group.
 remove(itemId): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:52
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:52
 
 Deletes a rule or a non-root rule group.
 
@@ -214,7 +214,7 @@ Deletes a rule or a non-root rule group.
 setFields(fields): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:42
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:42
 
 Replaces the field metadata and revalidates the existing rules.
 
@@ -236,7 +236,7 @@ Replaces the field metadata and revalidates the existing rules.
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:40
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:40
 
 Subscribes to query state events, returning the unsubscribe function.
 
@@ -258,7 +258,7 @@ Subscribes to query state events, returning the unsubscribe function.
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:60
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:60
 
 Converts the current state into an RxDB query and returns an isolated copy.
 
@@ -274,7 +274,7 @@ Converts the current state into an RxDB query and returns an isolated copy.
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:50
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:50
 
 Updates the AND or OR combination of a rule group.
 
@@ -297,7 +297,7 @@ Updates the AND or OR combination of a rule group.
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:48
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:48
 
 Modifies the field, operator, or value of a rule.
 
@@ -320,7 +320,7 @@ Modifies the field, operator, or value of a rule.
 validate(): ValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:62
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:62
 
 Validates the current rule tree and returns field-located errors.
 

@@ -1,6 +1,6 @@
 # CellChangeEvent
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:21
 
 Cell change event
 
@@ -12,7 +12,7 @@ Cell change event
 col: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:23
 
 Index of the column where the change occurred
 
@@ -24,7 +24,7 @@ Index of the column where the change occurred
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:27
 
 The name of the changed field
 
@@ -36,7 +36,7 @@ The name of the changed field
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:31
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:31
 
 The record of the row where the change occurred
 
@@ -48,7 +48,7 @@ The record of the row where the change occurred
 row: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:25
 
 Index of the row where the change occurred
 
@@ -60,6 +60,6 @@ Index of the row where the change occurred
 value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:29
 
 The value after the change

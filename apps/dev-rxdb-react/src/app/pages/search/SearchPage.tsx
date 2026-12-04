@@ -1,10 +1,10 @@
 import type { EntityType } from '@aiao/rx';
+import { createLockedSeeder } from '@aiao/rx-test';
+import { Article, Comment } from '@aiao/rx-test/entities';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import type { SearchResult } from '@aiao/rxdb-plugin-search';
 import { useSearch } from '@aiao/rxdb-plugin-search-react';
 import { useRxDB } from '@aiao/rxdb-react';
-import { createLockedSeeder } from '@aiao/rxdb-test';
-import { Article, Comment } from '@aiao/rxdb-test/entities';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
 import { seedSearchParityData } from '../../rxdb/search-parity-seed.js';
@@ -47,7 +47,7 @@ function buildMutationToken(prefix: string, query: string): string {
  *
  * 与 Angular (`apps/dev-rxdb-angular/src/app/pages/search`) 与
  * Vue (`apps/dev-rxdb-vue/src/pages/SearchPage.vue`) 共享 seed
- * (`@aiao/rxdb-test` `SEARCH_PARITY_*`)。
+ * (`@aiao/rx-test` `SEARCH_PARITY_*`)。
  */
 export default function SearchPage(): React.JSX.Element {
   const rxdb = useRxDB();

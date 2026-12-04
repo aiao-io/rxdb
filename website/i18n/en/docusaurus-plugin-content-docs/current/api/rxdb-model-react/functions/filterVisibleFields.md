@@ -4,7 +4,7 @@
 function filterVisibleFields(fields): FormFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-fields.d.ts:24
+Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:24
 
 Filters out fields marked as hidden
 

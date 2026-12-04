@@ -4,7 +4,7 @@
 function setCellSwitchState(table, col, row, value): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/vtable-compat.d.ts:22
+Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:22
 
 Sets the visual state of a switch/checkbox/radio cell
 

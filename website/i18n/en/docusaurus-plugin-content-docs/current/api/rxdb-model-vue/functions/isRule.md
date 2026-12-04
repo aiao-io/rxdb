@@ -4,7 +4,7 @@
 function isRule<T>(item): item is QueryBuilderRule<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:183
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:183
 
 Type guard: determines whether the item is a rule
 

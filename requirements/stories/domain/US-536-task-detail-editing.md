@@ -89,12 +89,12 @@ tags: [domain, board, detail, label]
 
 **详情面板为什么自建。** 三端 rxdb-model 的 `EntityDetail` 是通用实体表单，和本故事的保存边界冲突，三端一致：
 
-- 编辑态在组件内部直接调用实体 `save()`（[`EntityDetailComponent`](../../../packages/rxdb-model-angular/src/entity-detail/entity-detail.ts)），
+- 编辑态在组件内部直接调用实体 `save()`（[`EntityDetailComponent`](../../../packages/rx-model-angular/src/entity-detail/entity-detail.ts)），
   `delegateSave` 只作用于新建态，没有保存回调可接领域服务；US-534 要求编辑不得绕过领域服务。
 - 多对多不是表单字段而是关系标签页：「添加」立即保存父实体，删一行调用 `remove()` 删除关联实体本身，
   取消不等于零写；关系标签页也不能隐藏。
 - 日期只能挂在 `PropertyType.date` 上，表单解析经 `parseDate` 转成 `toISOString()`
-  （[`entity-value.utils.ts`](../../../packages/rxdb-model/src/entity-value.utils.ts)），正是本故事禁止的 UTC 换算；
+  （[`entity-value.utils.ts`](../../../packages/rx-model/src/entity-value.utils.ts)），正是本故事禁止的 UTC 换算；
   也没有自定义字段渲染入口。
 
 所以草稿、差集与一次保存的逻辑放在核心包的详情编辑服务，三端面板由看板绑定自建，只消费这份服务。
@@ -152,4 +152,4 @@ tags: [domain, board, detail, label]
 - [US-534 看板领域模型骨架](US-534-board-column-task-skeleton.md) — 前置：task 实体
 - [US-302 撤销/重做](../collaboration/US-302-undo-redo.md) — `undo()` / `redo()` 已交付语义（撤销范围是本次会话）
 - [US-027 实体操作权限模型](../core/US-027-entity-permission-model.md) — 公开写入口判定（编辑都走普通变更路径的底座）
-- [rxdb-model 实体模型库](../../../packages/rxdb-model/src/index.ts) — `EntityDetail` 不复用的依据见技术笔记
+- [rxdb-model 实体模型库](../../../packages/rx-model/src/index.ts) — `EntityDetail` 不复用的依据见技术笔记

@@ -64,9 +64,9 @@ INVEST 检查清单:
 - `EntityFieldConfig` / `extractEntityFields()` / `extractSystemFields()` / `validateEntityFieldValue()` 输出**逐字节不变**，仅加 `@deprecated` 注释（D5、D11）
 - 新增 `validateFieldValue()`：`stringArray` 分支与 format 校验（D11）；`FieldValidationError` additive 扩展；该纯函数不接入 repository 写路径
 - 生成器透传新语义元数据（`format` / `enum` / `options`）：三者都是 JSON-safe 纯数据，现有 `transitionMetadata()` 管线即可承载，不改管线结构
-- 把 `rxdb-client-generator` 内部私有的 `validateEntityMetadata` 改名为 [`assertGeneratedEntityBindings`](../../../packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts)，避让 core 新增的同名公开导出（阶段 A，无公开 API 影响）
-- 三框架只复用 core 的 DTO 类型与 `parseEntityFieldsDescriptor()`，并从 `@aiao/rxdb-test` 导入同一份契约 fixture，不增加专属语义 API
-- 更新 `requirements/api-baseline/rxdb.json`
+- 把 `rxdb-client-generator` 内部私有的 `validateEntityMetadata` 改名为 [`assertGeneratedEntityBindings`](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.ts)，避让 core 新增的同名公开导出（阶段 A，无公开 API 影响）
+- 三框架只复用 core 的 DTO 类型与 `parseEntityFieldsDescriptor()`，并从 `@aiao/rx-test` 导入同一份契约 fixture，不增加专属语义 API
+- 更新 `requirements/api-baseline/rx.json`
 
 ### Out of Scope
 
@@ -168,7 +168,7 @@ AC 按交付阶段分段，编号连续。阶段内可任意顺序验收，阶�
 | 33  | 同一份元数据与同一组值                                                                                          | 调用旧 `validateEntityFieldValue()`                               | 与实施前的输入/输出对表逐项一致（含返回 `null` 的分支）；`@deprecated` 注释不改变运行时行为                                                                                                                                                                                                                                                                                                                                                                       | ✅   |
 | 34  | 实体元数据含 `format`、`enum`、`options`                                                                        | 运行生成器并编译输出                                              | 三者完整透传到生成代码且可编译；嵌套判别对象与只读数组不被塌缩成 `string`；Angular / React / Vue 的类型表现一致                                                                                                                                                                                                                                                                                                                                                   | ✅   |
 | 35  | 现有 core、`rxdb-client-generator`、`rxdb-test` 及三框架契约测试                                                | 通过 Nx 执行回归                                                  | 既有字段、关系、计算属性与生成代码无回归；共享 fixture 包可构建；`packages/rx` 覆盖率 ≥ 90%                                                                                                                                                                                                                                                                                                                                                                       | ✅   |
-| 36  | 三框架均已接入字段描述                                                                                          | 检查三端源码、依赖和 api-baseline                                 | fixture 位于 `@aiao/rxdb-test` 的 `cross-framework-fixtures`，三端以 devDependency 导入；直接复用 core parser，不跨包导入 `src/__tests__`；任一端都不新增专属语义 API，三端 api-baseline 相关导出为空集                                                                                                                                                                                                                                                           | ✅   |
+| 36  | 三框架均已接入字段描述                                                                                          | 检查三端源码、依赖和 api-baseline                                 | fixture 位于 `@aiao/rx-test` 的 `cross-framework-fixtures`，三端以 devDependency 导入；直接复用 core parser，不跨包导入 `src/__tests__`；任一端都不新增专属语义 API，三端 api-baseline 相关导出为空集                                                                                                                                                                                                                                                             | ✅   |
 
 > AC#34 只覆盖 `format` / `enum` / `options` 三项**透传**。它们是 JSON-safe 纯数据
 > （判别对象、字符串字面量、只读数组），现有 `transitionMetadata()` 的 `JSON.stringify` 往返能原样搬运，
@@ -185,14 +185,14 @@ AC 按交付阶段分段，编号连续。阶段内可任意顺序验收，阶�
 - `format` 使用判别对象（`{ kind, ...options }`），避免把 `currency`、`timezone`、`contentType` 等配置散落成互相冲突的可选字段。
 - **仓库里有两个同名的 `transitionMetadata`，不要混淆**：`@aiao/rx` 的 `entity/metadata-transition.ts` 把 `EntityMetadataOptions` 合并成 `EntityMetadata`（装饰器求值时跑，见 D3）；`rxdb-client-generator` 的 `core/RxDBClientGenerator.utils.ts` 里的 `transitionMetadata()` 把 `EntityMetadata` 序列化成**字符串**回填 `Entity(...)`。本故事只在前者的产物上做校验；后者的管线归 [US-018](./US-018-generator-default-serialization.md)，这里只借它搬运 `format` / `enum` / `options` 三项 JSON-safe 数据。
 - **`validateEntityMetadata` 是 core 独占的名字**：`rxdb-client-generator` 里校验绑定标识符与 namespace
-  的那个私有箭头函数叫 [`assertGeneratedEntityBindings`](../../../packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts)。
+  的那个私有箭头函数叫 [`assertGeneratedEntityBindings`](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.ts)。
   它不导出，与 core 的公开导出本就不冲突编译；两边不同名，是为了「哪个校验器报的错」不在两个包之间
   反复误判。改名无公开 API 影响，不需要 api-baseline 变更。
 - 生成器与 DTO 是两层契约：生成器源 metadata 保留支持的常量 `default`（US-018 定义其语义与失败条件），DTO 则一律不输出任何 `default`（D10）。两层的边界不因 US-018 的进度而移动。
 - `parseEntityFieldsDescriptor()` 是 DTO 的唯一严格反序列化入口；它在解析时再次检查 `dtoVersion`、字段判别联合、JSON-safe 值、稳定顺序和关系 `valueType`。未知键必须规范化删除，已知键不得用类型断言、静默删除或默认值猜测来修复。
 - DTO 生成顺序固定为 `propertyMap`（含系统字段）、`computedPropertyMap`、`relationMap`；关系使用逻辑 `writeField` 与 `mutation` 描述写入意图，绝不把数据库 `columnName` 或值 wire codec 混入 DTO。
 - Date、bigint、binary 和关系值的运行时/远端 wire codec 继续遵守既有契约；本故事只验证 metadata DTO 的 JSON-safe 往返和纯函数校验，不新增 adapter、repository 或 API 编解码。
-- Angular、React、Vue 只导入 core 的 DTO 类型和 parser；共享 fixture 放在 `@aiao/rxdb-test` 的 `cross-framework-fixtures`，三端通过 devDependency 导入，不复制语义，也不跨包引用 `src/__tests__` 私有路径。
+- Angular、React、Vue 只导入 core 的 DTO 类型和 parser；共享 fixture 放在 `@aiao/rx-test` 的 `cross-framework-fixtures`，三端通过 devDependency 导入，不复制语义，也不跨包引用 `src/__tests__` 私有路径。
 - `entity-field.utils.ts` 里两处 `as Record<string, unknown>` 强转**性质不同，别一起处理**：
   - [L85](../../../packages/rx/src/entity/entity-field.utils.ts#L85) 的 `(prop as Record<string, unknown>)['readonly']` 确实多余——`EntityPropertyMetadata` 的每个成员都 extends `IEntityObject`，直接写 `prop.readonly` 即可，可以顺手清掉。
   - [L115](../../../packages/rx/src/entity/entity-field.utils.ts#L115) 的 `(relation as Record<string, unknown>)['nullable']` **不多余**：`relationToField` 的形参声明成四路联合 `EntityRelationMetadata`，而 `nullable` 只在 1:1 / m:1（extends `IEntityObject`）上有，1:m / m:n 没有，直接访问编译不过。要清掉必须先把形参收窄成 `EntityRelationOneToOneMetadata | EntityRelationManyToOneMetadata`——运行时本来也只有 `foreignKeyRelationMap` 的这两种 kind 会进来。这是内部函数签名变更，输出不变，不违反 D5。
@@ -221,20 +221,20 @@ AC 按交付阶段分段，编号连续。阶段内可任意顺序验收，阶�
 
 按交付阶段归属，避免三个阶段同时改同一个文件：
 
-| 文件                                                             | 阶段  | 内容                                                                                                                                                                                      |
-| ---------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/rx/src/entity/metadata-options.interface.ts`           | A     | `format` 判别联合、逐属性窄类型 `format?`、`StringArrayProperty.enum` / `options`                                                                                                         |
-| `packages/rx/src/entity/metadata-validate.ts`（新增）            | A     | `validateEntityMetadata` 与规则表                                                                                                                                                         |
-| `packages/rx/src/entity/format-rules.ts`（新增）                 | C     | format 必填键表、`percentage` 固有值域、step 容差的内部唯一真相源；三处消费者共用，**不从包入口导出**（同 `json-safe.ts`）                                                                |
-| `packages/rx/src/entity/entity-manager.ts`                       | A     | `init()` 跨实体聚合校验并抛错（D3）                                                                                                                                                       |
-| `packages/rx/src/entity/entity-field.utils.ts`                   | B     | DTO、parser、`EntityRelationResolutionError`、版本常量；既有导出冻结 + `@deprecated`                                                                                                      |
-| `packages/rx/src/entity/entity-value.utils.ts`                   | C     | `validateFieldValue()`；旧 `validateEntityFieldValue` 冻结 + `@deprecated`                                                                                                                |
-| `packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts` | A     | 私有 `validateEntityMetadata` 改名为 [`assertGeneratedEntityBindings`](../../../packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts)（连同两处调用点），避让 core 同名公开导出 |
-| `packages/rxdb-client-generator/src/`                            | C     | 透传 `format` / `enum` / `options`（AC#34）。**不改** `transitionMetadata()` 的管线结构——那属于 [US-018](./US-018-generator-default-serialization.md)                                     |
-| `packages/rxdb-test/src/cross-framework-fixtures/`               | C     | 新增 `entity-fields-descriptor.ts` 并从既有 `index.ts` 导出，由 `@aiao/rxdb-test` 根入口共享                                                                                              |
-| `packages/rxdb-{angular,react,vue}/`                             | C     | 用 pnpm workspace 命令添加 `@aiao/rxdb-test` devDependency，复用同一组 DTO fixture 做契约回归                                                                                             |
-| `pnpm-lock.yaml`                                                 | C     | 记录三框架测试依赖的 workspace 链接，不手改依赖图                                                                                                                                         |
-| `requirements/api-baseline/rxdb.json`                            | A/B/C | 每个阶段各自追加，不集中一次改完                                                                                                                                                          |
+| 文件                                                           | 阶段  | 内容                                                                                                                                                                                    |
+| -------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/rx/src/entity/metadata-options.interface.ts`         | A     | `format` 判别联合、逐属性窄类型 `format?`、`StringArrayProperty.enum` / `options`                                                                                                       |
+| `packages/rx/src/entity/metadata-validate.ts`（新增）          | A     | `validateEntityMetadata` 与规则表                                                                                                                                                       |
+| `packages/rx/src/entity/format-rules.ts`（新增）               | C     | format 必填键表、`percentage` 固有值域、step 容差的内部唯一真相源；三处消费者共用，**不从包入口导出**（同 `json-safe.ts`）                                                              |
+| `packages/rx/src/entity/entity-manager.ts`                     | A     | `init()` 跨实体聚合校验并抛错（D3）                                                                                                                                                     |
+| `packages/rx/src/entity/entity-field.utils.ts`                 | B     | DTO、parser、`EntityRelationResolutionError`、版本常量；既有导出冻结 + `@deprecated`                                                                                                    |
+| `packages/rx/src/entity/entity-value.utils.ts`                 | C     | `validateFieldValue()`；旧 `validateEntityFieldValue` 冻结 + `@deprecated`                                                                                                              |
+| `packages/rx-client-generator/src/core/RxDBClientGenerator.ts` | A     | 私有 `validateEntityMetadata` 改名为 [`assertGeneratedEntityBindings`](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.ts)（连同两处调用点），避让 core 同名公开导出 |
+| `packages/rx-client-generator/src/`                            | C     | 透传 `format` / `enum` / `options`（AC#34）。**不改** `transitionMetadata()` 的管线结构——那属于 [US-018](./US-018-generator-default-serialization.md)                                   |
+| `packages/rx-test/src/cross-framework-fixtures/`               | C     | 新增 `entity-fields-descriptor.ts` 并从既有 `index.ts` 导出，由 `@aiao/rx-test` 根入口共享                                                                                              |
+| `packages/rxdb-{angular,react,vue}/`                           | C     | 用 pnpm workspace 命令添加 `@aiao/rx-test` devDependency，复用同一组 DTO fixture 做契约回归                                                                                             |
+| `pnpm-lock.yaml`                                               | C     | 记录三框架测试依赖的 workspace 链接，不手改依赖图                                                                                                                                       |
+| `requirements/api-baseline/rx.json`                            | A/B/C | 每个阶段各自追加，不集中一次改完                                                                                                                                                        |
 
 ## References
 

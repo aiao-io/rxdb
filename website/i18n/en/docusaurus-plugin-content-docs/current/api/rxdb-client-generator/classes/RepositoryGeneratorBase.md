@@ -1,6 +1,6 @@
 # RepositoryGeneratorBase
 
-Defined in: [generators/RepositoryGeneratorBase.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L95)
+Defined in: [generators/RepositoryGeneratorBase.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L95)
 
 Base Repository generator (abstract base class)
 Provides shared utility methods; subclasses inherit it to generate their own Repository properties and methods
@@ -33,7 +33,7 @@ new RepositoryGeneratorBase(): RepositoryGeneratorBase;
 readonly abstractEntityMetadata?: ReadonlyMap<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L102)
+Defined in: [generators/RepositoryGeneratorBase.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L102)
 
 Metadata of the abstract entity base classes this generator is responsible for, keyed by base class name, with values ordered "self → ancestors".
 
@@ -60,7 +60,7 @@ without the package name matching can only be done by class name, and a user-wri
 readonly entityBaseModuleSpecifier?: string;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L99)
+Defined in: [generators/RepositoryGeneratorBase.ts:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L99)
 
 Source module of the entity runtime base classes; @aiao/rx is used when unset.
 
@@ -76,7 +76,7 @@ Source module of the entity runtime base classes; @aiao/rx is used when unset.
 abstract readonly name: string;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L96)
+Defined in: [generators/RepositoryGeneratorBase.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L96)
 
 Generator name
 Must match the EntityMetadata.repository field
@@ -99,7 +99,7 @@ Must match the EntityMetadata.repository field
 protected addInstanceMethod(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L234)
+Defined in: [generators/RepositoryGeneratorBase.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L234)
 
 Shared utility: adds an instance method
 
@@ -125,7 +125,7 @@ Shared utility: adds an instance method
 protected addInstanceProperty(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L252)
+Defined in: [generators/RepositoryGeneratorBase.ts:252](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L252)
 
 Shared utility: adds an instance function property
 
@@ -151,7 +151,7 @@ Shared utility: adds an instance function property
 protected addStaticMethod(context, config): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L153)
+Defined in: [generators/RepositoryGeneratorBase.ts:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L153)
 
 Shared utility: adds a static query method
 
@@ -187,7 +187,7 @@ Shared utility: adds a static query method
 protected addTypeImport(context, name): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L141)
+Defined in: [generators/RepositoryGeneratorBase.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L141)
 
 Registers a type import, routed by this generator's [entityBaseModuleSpecifier](#entitybasemodulespecifier).
 
@@ -215,7 +215,7 @@ The base class of tree entities and its companion option types (`TreeAdjacencyLi
 generate(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L104)
+Defined in: [generators/RepositoryGeneratorBase.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L104)
 
 Generates the properties and methods specific to the Repository
 
@@ -241,7 +241,7 @@ Generates the properties and methods specific to the Repository
 abstract protected generateMethods(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L132)
+Defined in: [generators/RepositoryGeneratorBase.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L132)
 
 Subclass implementation: generates the concrete Repository methods
 
@@ -263,7 +263,7 @@ Subclass implementation: generates the concrete Repository methods
 protected generateProperties(context): void;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L125)
+Defined in: [generators/RepositoryGeneratorBase.ts:125](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L125)
 
 Generator hook: generates Repository-specific properties
 Subclasses may optionally override this method to generate specific computed properties, indexes, and so on
@@ -299,7 +299,7 @@ protected generateProperties(context: GeneratorContext): void {
 protected getIdType(metadata): IdType;
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGeneratorBase.ts#L270)
+Defined in: [generators/RepositoryGeneratorBase.ts:270](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L270)
 
 Shared utility: gets the ID type
 

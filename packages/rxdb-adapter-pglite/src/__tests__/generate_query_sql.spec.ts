@@ -1,4 +1,4 @@
-import { UserRuleGroup } from '@aiao/rxdb-test/shop';
+import { UserRuleGroup } from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
 import { buildRuleGroupPG } from '../query/query_sql.js';
 

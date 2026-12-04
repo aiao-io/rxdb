@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { OrderBy } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import type { EntityListController, EntityListSnapshot } from '@aiao/rxdb-model/headless';
+import type { EntityListController, EntityListSnapshot } from '@aiao/rx-model/headless';
 import { computed } from 'vue';
 import { errorMessage, type ArticleRecord } from './article-model';
 

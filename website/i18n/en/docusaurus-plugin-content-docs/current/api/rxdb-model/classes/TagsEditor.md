@@ -1,6 +1,6 @@
 # TagsEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L21)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L21)
 
 Tags (array) input editor
 
@@ -26,7 +26,7 @@ In number mode (TagsMode='number') only valid numbers are accepted.
 new TagsEditor(mode?): TagsEditor;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L40)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L40)
 
 Creates a tags editor
 
@@ -48,7 +48,7 @@ Creates a tags editor
 readonly editorType: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L33)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L33)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -60,7 +60,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): string[] | number[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L158)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:158](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L158)
 
 Returns the tags array; returns a number array in number mode
 
@@ -80,7 +80,7 @@ Returns the tags array; returns a number array in number mode
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L172)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L172)
 
 Checks whether the target element is inside this editor's overlay
 
@@ -106,7 +106,7 @@ Checks whether the target element is inside this editor's overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L166)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L166)
 
 Removes the overlay and unbinds the global click events
 
@@ -126,7 +126,7 @@ Removes the overlay and unbinds the global click events
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/tags-editor.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/tags-editor.ts#L46)
+Defined in: [packages/rx-model/src/entity-table/editors/tags-editor.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/tags-editor.ts#L46)
 
 Pops up the tag editing overlay, parses the initial tags from the cell value, and binds interaction events
 

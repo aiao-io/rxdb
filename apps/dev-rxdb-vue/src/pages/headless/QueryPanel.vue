@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { RuleGroup } from '@aiao/rx';
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-vue';
-import { useQueryBuilder } from '@aiao/rxdb-model-vue/headless';
+import { useQueryBuilder } from '@aiao/rx-model-vue/headless';
 import { computed } from 'vue';
 import { queryFields } from './article-model';
 import QueryGroup from './QueryGroup.vue';

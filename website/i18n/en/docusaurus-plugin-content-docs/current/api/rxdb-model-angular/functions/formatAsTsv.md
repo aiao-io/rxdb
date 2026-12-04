@@ -4,7 +4,7 @@
 function formatAsTsv(clipboard): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:34
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:34
 
 Serializes ClipboardContent to a TSV string
 

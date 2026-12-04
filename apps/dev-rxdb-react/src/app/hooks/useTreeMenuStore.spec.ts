@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +43,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
  * 本文件测的是 store **发了哪些查询、写了什么**，不是实体装配，所以换成同形状的替身。
  * 替身不声明 `sortOrder` 字段：页面若赋了它，`Object.keys` 里就会出现。
  */
-vi.mock('@aiao/rxdb-test/entities', () => {
+vi.mock('@aiao/rx-test/entities', () => {
   let seq = 0;
   class SortableMenuSimpleDouble {
     /** 本文件里 store 新建过的实例，按创建顺序。 */

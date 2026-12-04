@@ -1,6 +1,6 @@
 # EntityFormControllerOptions
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:72
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:72
 
 Inputs required to create the headless form.
 
@@ -16,7 +16,7 @@ Inputs required to create the headless form.
 readonly data?: EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:74
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:74
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:75
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:75
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:73
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:73
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:77
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:77
 readonly mode?: FormMode;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:76
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
 
 ---
 
@@ -66,4 +66,4 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:76
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:78
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:78

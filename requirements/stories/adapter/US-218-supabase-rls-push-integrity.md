@@ -188,7 +188,7 @@ INVEST 检查清单:
   逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `RxDBAdapterRemoteBase` 实现。实际波及面很小：
   - 真正实现推送的只有 `RxDBAdapterSupabase`；
   - [`RxDBAdapterHttp.mergeChanges()`](../../../packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
-  - 测试夹具 [`sync-override.ts`](../../../packages/rxdb-test/src/cross-framework-fixtures/sync-override.ts) 是本地适配器，不受影响。
+  - 测试夹具 [`sync-override.ts`](../../../packages/rx-test/src/cross-framework-fixtures/sync-override.ts) 是本地适配器，不受影响。
 
   rejected 落在本地 `RxDBChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RXDB_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。
 
@@ -218,7 +218,7 @@ INVEST 检查清单:
 | B    | `packages/rxdb-plugin-sync/src/{pull-round,cleanup-expired,query-cache-outbox,get-repository-sync-status,…}.ts`                 | 待推查询排除 `rejectedAt` 非空的变更                                                                                                                                                                 |
 | B    | `packages/rxdb-adapter-supabase/src/{RxDBAdapterSupabase,supabase.helpers,errors,postgrest-error}.ts`                           | `p_receipts: true`、回执校验与 `dependsOn` 反查、`SupabaseDataError.code` 保留 SQLSTATE / `PGRST202`                                                                                                 |
 | B    | `packages/rxdb-{angular,react,vue}/src/use-sync-state.ts`                                                                       | 三端 `lastRejections`                                                                                                                                                                                |
-| B    | `packages/rxdb-test/src/cross-framework-fixtures/sync-rejections.ts`                                                            | 三框架共享被拒夹具                                                                                                                                                                                   |
+| B    | `packages/rx-test/src/cross-framework-fixtures/sync-rejections.ts`                                                              | 三框架共享被拒夹具                                                                                                                                                                                   |
 | B    | `apps/dev-rxdb-{supabase,react,vue}`                                                                                            | 被拒列表面板（`data-testid="sync-rejections-panel"`）与 e2e / a11y                                                                                                                                   |
 | B    | `benchmarks/node/push-receipts.bench.ts`                                                                                        | 推送提交基准：全部 applied vs 含 10% 被拒                                                                                                                                                            |
 | B    | `website/docs/migration/supabase-push-receipts.md`                                                                              | 契约变更迁移说明                                                                                                                                                                                     |

@@ -1,11 +1,11 @@
 # Vue usage
 
-`@aiao/rxdb-model-vue` provides the entity list, detail, form, dialog, table, and query builder Vue 3 components. Naming and behavior are functionally equivalent to the Angular / React sides.
+`@aiao/rx-model-vue` provides the entity list, detail, form, dialog, table, and query builder Vue 3 components. Naming and behavior are functionally equivalent to the Angular / React sides.
 
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-vue
+npm install @aiao/rx @aiao/rx-model @aiao/rx-model-vue
 ```
 
 Components read the database through `@aiao/rxdb-vue`; an ancestor component must provide the instance with `provideRxDB()` first (see [Vue integration](/frameworks/vue.md)). Pages themselves do not need to call `injectRxDB()`: it only reads the injected instance and performs no initialization.
@@ -16,7 +16,7 @@ Components read the database through `@aiao/rxdb-vue`; an ancestor component mus
 
 ```vue
 <script lang="ts" setup>
-import { EntityList } from '@aiao/rxdb-model-vue';
+import { EntityList } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -43,7 +43,7 @@ Main props: `namespace` / `name` (entity locator, required), `fixed-query` (fixe
 
 ```vue
 <script lang="ts" setup>
-import { EntityDetail, type EntityFormData } from '@aiao/rxdb-model-vue';
+import { EntityDetail, type EntityFormData } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -83,7 +83,7 @@ While the edit target is loading (database or instance not ready), the form's in
 
 ```vue
 <script lang="ts" setup>
-import { EntityForm, type EntityFormData, type FormFieldConfig } from '@aiao/rxdb-model-vue';
+import { EntityForm, type EntityFormData, type FormFieldConfig } from '@aiao/rx-model-vue';
 import { ref } from 'vue';
 
 const fields = ref<FormFieldConfig[]>([]); // Usually produced by buildFormFields(metadata, mode)
@@ -121,7 +121,7 @@ Props: `fields` (`FormFieldConfig[]`), `data` (`EntityFormData`), `mode` (defaul
 
 ```vue
 <script lang="ts" setup>
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rxdb-model-vue';
+import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-vue';
 import { ref } from 'vue';
 
 const fields = ref<FieldMetadata[]>([]);

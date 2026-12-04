@@ -4,7 +4,7 @@
 function parsePropertyColumnValue(type, raw): unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:128
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:128
 
 Parses the string value entered in the input-editor back into the property's original type
 

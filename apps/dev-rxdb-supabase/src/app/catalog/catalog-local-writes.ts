@@ -1,6 +1,6 @@
 import { getEntityMetadata, RxDB } from '@aiao/rx';
-import { deriveCreateCapability, deriveEntityCapabilities, deriveRowCapabilities } from '@aiao/rxdb-model/headless';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
+import { deriveCreateCapability, deriveEntityCapabilities, deriveRowCapabilities } from '@aiao/rx-model/headless';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { DemoSession } from '../demo-session';
 import { getErrorMessage } from '../error-message';

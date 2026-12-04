@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
 
 # QueryBuilderControllerOptions`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L35)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L35)
 
 Options for creating the query state machine.
 
@@ -26,7 +26,7 @@ Options for creating the query state machine.
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L49)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L49)
 
 The configuration options
 
@@ -42,7 +42,7 @@ The configuration options
 fields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L44)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L44)
 
 The field metadata
 
@@ -58,7 +58,7 @@ The field metadata
 i18n?: ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L30)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L30)
 
 The copy runtime.
 
@@ -74,7 +74,7 @@ The copy runtime.
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L39)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L39)
 
 The initial RxDB Query
 
@@ -90,7 +90,7 @@ The initial RxDB Query
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L34)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L34)
 
 The initial query state
 
@@ -106,7 +106,7 @@ The initial query state
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L54)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L54)
 
 A custom operator registry
 
@@ -122,7 +122,7 @@ A custom operator registry
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L64)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L64)
 
 A custom converter
 
@@ -138,7 +138,7 @@ A custom converter
 readonly readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L36)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L36)
 
 ---
 
@@ -148,7 +148,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:36](http
 validationService?: ValidationService;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L59)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L59)
 
 A custom validation service
 

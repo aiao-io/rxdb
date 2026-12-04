@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { EntityDetailComponent, EntityFormData } from '@aiao/rxdb-model-angular';
+import { EntityDetailComponent, EntityFormData } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 

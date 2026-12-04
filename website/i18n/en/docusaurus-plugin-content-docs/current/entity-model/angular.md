@@ -1,11 +1,11 @@
 # Angular usage
 
-`@aiao/rxdb-model-angular` provides the entity list, detail, form, dialog, table, and query builder components as Angular components (standalone, signal inputs / outputs). Components locate entity metadata by `namespace` + `name`; queries and writes go through the entity class's Repository path.
+`@aiao/rx-model-angular` provides the entity list, detail, form, dialog, table, and query builder components as Angular components (standalone, signal inputs / outputs). Components locate entity metadata by `namespace` + `name`; queries and writes go through the entity class's Repository path.
 
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-angular
+npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
 ```
 
 Components read `RxDB` through dependency injection; the app must provide the instance with `provideRxDB` first (see [Angular integration](/frameworks/angular.md)). `provideRxDB` resolves the database during app initialization, so pages themselves do not need to inject `RxDB`.
@@ -15,7 +15,7 @@ Components read `RxDB` through dependency injection; the app must provide the in
 `EntityListComponent` (selector `rxdb-entity-list`): infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
 
 ```typescript
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { EntityListComponent } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
@@ -56,7 +56,7 @@ Main inputs:
 `EntityDetailComponent` (selector `rxdb-entity-detail`): tabbed detail with a basic form plus relation tables. In create mode, when `metadata` is passed (via the DIALOG_DATA / direct input channel), a draft entity is generated in memory first and persisted only on save; with route inputs only (`namespace` + `name`) no draft is created and the save is handed to the caller through `(formSubmitted)`.
 
 ```typescript
-import { EntityDetailComponent, type EntityFormData } from '@aiao/rxdb-model-angular';
+import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angular';
 
 @Component({
   selector: 'app-entity-detail-page',

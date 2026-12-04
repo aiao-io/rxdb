@@ -4,7 +4,7 @@
 function setRowDragEnabled(table, enabled): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:68
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:68
 
 Toggles the table's row drag handle at runtime
 

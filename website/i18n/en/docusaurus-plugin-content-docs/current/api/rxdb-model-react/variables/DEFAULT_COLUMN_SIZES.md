@@ -11,6 +11,6 @@ const DEFAULT_COLUMN_SIZES: Record<
 >;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:97
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:97
 
 Default column width and min/max width per property type

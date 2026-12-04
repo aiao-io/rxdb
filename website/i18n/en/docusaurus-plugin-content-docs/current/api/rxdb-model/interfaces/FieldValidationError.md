@@ -1,6 +1,6 @@
 # FieldValidationError
 
-Defined in: [packages/rxdb-model/src/entity-value.utils.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-value.utils.ts#L305)
+Defined in: [packages/rx-model/src/entity-value.utils.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L305)
 
 A field validation error.
 
@@ -12,7 +12,7 @@ A field validation error.
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-value.utils.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-value.utils.ts#L307)
+Defined in: [packages/rx-model/src/entity-value.utils.ts:307](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L307)
 
 The name of the failing field
 
@@ -24,6 +24,6 @@ The name of the failing field
 message: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-value.utils.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-value.utils.ts#L309)
+Defined in: [packages/rx-model/src/entity-value.utils.ts:309](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-value.utils.ts#L309)
 
 The error message

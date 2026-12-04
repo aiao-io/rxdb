@@ -1,7 +1,7 @@
 import { getEntityStatus } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useRxDB } from '@aiao/rxdb-react';
-import { Todo } from '@aiao/rxdb-test/entities';
 import {
   CheckboxEditorModule,
   ClientSideRowModelApiModule,

@@ -7,8 +7,8 @@
  * 三端经真的 `SyncStateHub` 上报同一份夹具，断言相同的字段与文案。
  */
 import { RxDB, SyncStateHub } from '@aiao/rx';
+import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { provideRxDB } from '@aiao/rxdb-angular';
-import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rxdb-test';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';

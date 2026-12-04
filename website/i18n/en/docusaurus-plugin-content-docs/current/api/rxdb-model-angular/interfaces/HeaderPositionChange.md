@@ -1,6 +1,6 @@
 # HeaderPositionChange
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:28
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:28
 
 The parts of the VTable `change_header_position` event parameters used by this module
 
@@ -12,7 +12,7 @@ The parts of the VTable `change_header_position` event parameters used by this m
 readonly movingColumnOrRow?: "row" | "column";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:40
 
 Whether a row or a column is being dragged
 
@@ -24,7 +24,7 @@ Whether a row or a column is being dragged
 readonly source: object;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:30
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:30
 
 The drag origin
 
@@ -48,7 +48,7 @@ readonly row: number;
 readonly target: object;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:35
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:35
 
 The position after the drop
 

@@ -1,6 +1,6 @@
 # KVSchemaEntry
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:69
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:69
 
 Property description of a single key in keyValue mode
 
@@ -12,7 +12,7 @@ Property description of a single key in keyValue mode
 label?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:71
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:71
 
 Display label (defaults to the key name)
 
@@ -24,7 +24,7 @@ Display label (defaults to the key name)
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:77
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:77
 
 Whether the value can be null
 
@@ -36,7 +36,7 @@ Whether the value can be null
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:75
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:75
 
 Whether the key is required
 
@@ -48,6 +48,6 @@ Whether the key is required
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:73
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:73
 
 Value type (used for input validation)

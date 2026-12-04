@@ -4,7 +4,7 @@
  */
 
 import { RxDB, SyncType } from '@aiao/rx';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import type { SupabaseRepository } from '../SupabaseRepository.js';

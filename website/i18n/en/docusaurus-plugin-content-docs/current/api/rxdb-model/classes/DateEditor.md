@@ -1,6 +1,6 @@
 # DateEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L15)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L15)
 
 Date-time picker editor
 
@@ -35,7 +35,7 @@ new DateEditor(): DateEditor;
 readonly editorType: "date-editor" = 'date-editor';
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L24)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L24)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -47,7 +47,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Date | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L132)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L132)
 
 Returns the currently selected date value
 
@@ -67,7 +67,7 @@ Returns the currently selected date value
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L143)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L143)
 
 Checks whether the target element belongs to the editor overlay
 
@@ -93,7 +93,7 @@ Checks whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L137)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L137)
 
 Ends editing: cleans up the overlay panel and event listeners
 
@@ -113,7 +113,7 @@ Ends editing: cleans up the overlay panel and event listeners
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/date-editor.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/date-editor.ts#L27)
+Defined in: [packages/rx-model/src/entity-table/editors/date-editor.ts:27](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/date-editor.ts#L27)
 
 Opens the editor: builds the overlay panel and initializes the native datetime-local input
 

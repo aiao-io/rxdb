@@ -4,7 +4,7 @@
 function generateEntityRules(generator, metadata, firstMetadata?, ignoreKeys?, result?, patch?): RuleTypeData[];
 ```
 
-Defined in: [generators/entity-rules.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/entity-rules.ts#L289)
+Defined in: [generators/entity-rules.ts:289](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/entity-rules.ts#L289)
 
 Recursively collects all query rules of an entity (including foreign keys and relation peers).
 

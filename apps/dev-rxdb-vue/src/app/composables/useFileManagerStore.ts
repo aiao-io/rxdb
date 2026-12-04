@@ -1,6 +1,6 @@
 import type { RxDB, RxDBEntityId } from '@aiao/rx';
+import { SortableFileNode } from '@aiao/rx-test/entities';
 import { useI18nOptional } from '@aiao/rxdb-i18n-vue';
-import { SortableFileNode } from '@aiao/rxdb-test/entities';
 import { computed, ref, type Ref } from 'vue';
 import { formatFileName } from '../utils/file-name';
 import { getSortComparator, loadStoredSortMode, persistSortMode, SortMode } from '../utils/file-sorters';

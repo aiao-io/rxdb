@@ -1,6 +1,6 @@
 # EntityFormFieldSnapshot
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:26
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:26
 
 Configuration, current value, error and display state of a single field.
 
@@ -12,7 +12,7 @@ Configuration, current value, error and display state of a single field.
 readonly config: FormFieldConfig;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:27
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:27
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:27
 readonly displayValue: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:31
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:31
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:31
 readonly error?: FormFieldValidationError;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:29
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:29
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:29
 readonly readonly: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:30
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:30
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:30
 readonly value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:28
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:28

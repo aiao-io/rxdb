@@ -1,6 +1,6 @@
 # CellTooltipManager
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-tooltip.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:14
 
 Lifecycle management for cell error tooltips
 
@@ -24,7 +24,7 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-tooltip.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:25
 
 Clears timers on teardown
 
@@ -40,7 +40,7 @@ Clears timers on teardown
 hide(setTooltip): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-tooltip.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:23
 
 Hides the tooltip
 
@@ -69,7 +69,7 @@ showError(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-tooltip.d.ts:17
+Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:17
 
 Shows the error tooltip after a delay
 

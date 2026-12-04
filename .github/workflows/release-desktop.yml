@@ -476,7 +476,7 @@ jobs:
       - name: Build packages under audit
         run: |
           pnpm exec nx run-many -t build --output-style=stream \
-            --projects=utils,rxdb,rxdb-adapter-encrypted,rxdb-adapter-sqlite-core,rxdb-adapter-electron,rxdb-adapter-tauri
+            --projects=utils,rx,rxdb-adapter-encrypted,rxdb-adapter-sqlite-core,rxdb-adapter-electron,rxdb-adapter-tauri
 
       # 脚本用 `process.cwd()` 当 workspace root，必须从仓库根目录跑。
       - name: Audit published consumer

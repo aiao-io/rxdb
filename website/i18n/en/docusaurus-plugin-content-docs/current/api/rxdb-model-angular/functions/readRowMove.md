@@ -4,7 +4,7 @@
 function readRowMove(table, idField, change): RowMoveEvent | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:58
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:58
 
 Reads the dragged row and its drop neighbors from a row drag-and-drop
 

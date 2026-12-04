@@ -1,6 +1,6 @@
 # ModelInfo
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:6
 
 Model information interface
 
@@ -12,7 +12,7 @@ Model information interface
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:10
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:10
 
 Entity display name
 
@@ -24,7 +24,7 @@ Entity display name
 entityClass: new (...args) => unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:12
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:12
 
 Entity class constructor
 
@@ -46,7 +46,7 @@ Entity class constructor
 metadata: EntityMetadata;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:14
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:14
 
 RxDB entity metadata
 
@@ -58,6 +58,6 @@ RxDB entity metadata
 name: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:8
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:8
 
 Entity name

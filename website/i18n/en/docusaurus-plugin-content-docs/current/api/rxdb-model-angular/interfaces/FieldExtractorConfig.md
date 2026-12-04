@@ -1,6 +1,6 @@
 # FieldExtractorConfig
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:32
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:32
 
 Field extractor configuration
 
@@ -12,7 +12,7 @@ Field extractor configuration
 relationQueryDeep?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:34
 
 Relation query depth, default 4
 
@@ -24,6 +24,6 @@ Relation query depth, default 4
 systemFields?: string[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:36
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:36
 
 System field list, default ['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']

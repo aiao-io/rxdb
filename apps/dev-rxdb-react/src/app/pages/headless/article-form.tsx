@@ -1,5 +1,5 @@
+import { useEntityForm } from '@aiao/rx-model-react/headless';
 import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
-import { useEntityForm } from '@aiao/rxdb-model-react/headless';
 import { useRxDB } from '@aiao/rxdb-react';
 import { useMemo, useState } from 'react';
 import { createBlankArticle, createFields, errorMessage } from './article-model';

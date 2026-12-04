@@ -13,7 +13,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm i -D @aiao/rxdb-client-generator
+npm i -D @aiao/rx-client-generator
 ```
 
 ## 用法一：命令行
@@ -39,13 +39,13 @@ export default [
 
 ```bash
 # node / bun / pnpm script 均可
-node node_modules/@aiao/rxdb-client-generator/dist/cli.js ./rxdb.config.ts
+node node_modules/@aiao/rx-client-generator/dist/cli.js ./rxdb.config.ts
 
 # 或直接使用包内 CLI（已暴露 shebang）
-npx @aiao/rxdb-client-generator ./rxdb.config.ts
+npx @aiao/rx-client-generator ./rxdb.config.ts
 ```
 
-参考示例：`packages/rxdb-test/rxdb.config.ts`。
+参考示例：`packages/rx-test/rxdb.config.ts`。
 
 ## 用法二：Vite 插件
 
@@ -54,7 +54,7 @@ npx @aiao/rxdb-client-generator ./rxdb.config.ts
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rxdb-client-generator/vite';
+import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default defineConfig({
   plugins: [
@@ -114,5 +114,5 @@ Todo.find({
 
 ## 参考
 
-- 包源码：`packages/rxdb-client-generator`
-- 示例配置：`packages/rxdb-test/rxdb.config.ts`
+- 包源码：`packages/rx-client-generator`
+- 示例配置：`packages/rx-test/rxdb.config.ts`

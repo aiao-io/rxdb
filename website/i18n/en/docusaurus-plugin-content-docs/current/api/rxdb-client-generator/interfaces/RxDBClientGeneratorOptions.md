@@ -1,6 +1,6 @@
 # RxDBClientGeneratorOptions
 
-Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L45)
+Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L45)
 
 Code shape and query type configuration of the RxDB client generator.
 
@@ -12,7 +12,7 @@ Code shape and query type configuration of the RxDB client generator.
 relationQueryDeep?: number;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L53)
+Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L53)
 
 Relation query depth
 Minimum is 1
@@ -41,7 +41,7 @@ Minimum is 1
 splitFiles?: boolean;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L58)
+Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L58)
 
 Whether to split by entity name into separate files, with the index file exporting all entities collectively
 

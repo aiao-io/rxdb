@@ -1,6 +1,6 @@
 # GlobalOverlayEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L92)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:92](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L92)
 
 Abstract base class for global overlay list editors
 
@@ -39,7 +39,7 @@ Provides common infrastructure; subclasses only need to focus on content renderi
 new GlobalOverlayEditor(): GlobalOverlayEditor;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L118)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L118)
 
 Constructs the overlay editor base class (subclasses build the panel in onStart)
 
@@ -55,7 +55,7 @@ Constructs the overlay editor base class (subclasses build the panel in onStart)
 protected container: HTMLElement | null = null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L102)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 protected editCol: number = 0;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L104)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 abstract readonly editorType: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L115)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L115)
 
 VTable editor type identifier (the editor name registered with VTable, assigned by subclasses)
 
@@ -87,7 +87,7 @@ VTable editor type identifier (the editor name registered with VTable, assigned 
 protected editRow: number = 0;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L105)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L100)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
 
 ---
 
@@ -111,7 +111,7 @@ protected table:
   | null = null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L103)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L103)
 
 ## Accessors
 
@@ -123,7 +123,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 get protected focusedIndex(): number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L110)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L110)
 
 ##### Returns
 
@@ -139,7 +139,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 get abstract protected initialFocusIndex(): number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L107)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L107)
 
 ##### Returns
 
@@ -155,7 +155,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 get abstract protected itemCount(): number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L108)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:108](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L108)
 
 ##### Returns
 
@@ -169,7 +169,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L212)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L212)
 
 Repositions the overlay panel to the new cell rectangle
 
@@ -195,7 +195,7 @@ Repositions the overlay panel to the new cell rectangle
 abstract protected buildRows(panel): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L216)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L216)
 
 #### Parameters
 
@@ -215,7 +215,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 protected close(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L235)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:235](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L235)
 
 #### Returns
 
@@ -229,7 +229,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 abstract getValue(): string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L204)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:204](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L204)
 
 Returns the editing result value
 
@@ -249,7 +249,7 @@ Returns the editing result value
 isEditorElement(target): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L207)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L207)
 
 Checks whether the target element belongs to the overlay panel
 
@@ -275,7 +275,7 @@ Checks whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L231)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L231)
 
 #### Returns
 
@@ -289,7 +289,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L192)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L192)
 
 Closes the overlay: removes the panel and unregisters the global mouse/keyboard listeners
 
@@ -309,7 +309,7 @@ Closes the overlay: removes the panel and unregisters the global mouse/keyboard 
 abstract protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L218)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L218)
 
 #### Parameters
 
@@ -330,7 +330,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 abstract protected onRowClick(idx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L217)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L217)
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L156)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L156)
 
 Opens the overlay: renders rows, positions the panel, and registers global mouse/keyboard listeners
 
@@ -376,7 +376,7 @@ Opens the overlay: renders rows, positions the panel, and registers global mouse
 protected refocusTable(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L240)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:240](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L240)
 
 #### Returns
 
@@ -390,7 +390,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L220)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L220)
 
 #### Parameters
 
@@ -410,7 +410,7 @@ Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.
 protected setFocused(idx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/global-overlay-editor.ts#L224)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L224)
 
 #### Parameters
 

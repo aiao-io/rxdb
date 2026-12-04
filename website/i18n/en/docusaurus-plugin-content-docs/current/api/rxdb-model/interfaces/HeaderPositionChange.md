@@ -1,6 +1,6 @@
 # HeaderPositionChange
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L30)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L30)
 
 The parts of the VTable `change_header_position` event arguments used by this module
 
@@ -12,7 +12,7 @@ The parts of the VTable `change_header_position` event arguments used by this mo
 readonly movingColumnOrRow?: "row" | "column";
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L36)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L36)
 
 Whether a row or a column is being dragged
 
@@ -24,7 +24,7 @@ Whether a row or a column is being dragged
 readonly source: object;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L32)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L32)
 
 Drag start point
 
@@ -48,7 +48,7 @@ readonly row: number;
 readonly target: object;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L34)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L34)
 
 Position after the drop
 

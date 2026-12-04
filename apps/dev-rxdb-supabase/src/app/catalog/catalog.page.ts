@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, viewChild } from '@angular/core';
 import { LucideDynamicIcon, LucideServerCog as ServerCog } from '@lucide/angular';

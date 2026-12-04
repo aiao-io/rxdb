@@ -40,12 +40,12 @@ The direct dependencies are as listed in the template [package.json](https://git
 | `@aiao/rx`                                                    | Entities, metadata, and database                              |
 | `@aiao/rxdb-adapter-sqlite-wasm`                              | Adapter used by current local persistence, search, and backup |
 | `@aiao/rxdb-react`                                            | Provider and reactive queries                                 |
-| `@aiao/rxdb-model-react`                                      | Model-driven entity UI                                        |
+| `@aiao/rx-model-react`                                        | Model-driven entity UI                                        |
 | `@aiao/rxdb-admin` / `@aiao/rxdb-admin-react`                 | Admin shell, layout, and preferences                          |
 | `@aiao/rxdb-plugin-history`                                   | Form history and undo / redo                                  |
 | `@aiao/rxdb-plugin-search` / `@aiao/rxdb-plugin-search-react` | Full-text search                                              |
 | `@aiao/rxdb-devtools`                                         | Debug entry for development mode                              |
-| `@aiao/rxdb-test`                                             | E2E database isolation naming helper for the current repo     |
+| `@aiao/rx-test`                                               | E2E database isolation naming helper for the current repo     |
 | `lucide-react` / `rxjs`                                       | Icons and the reactive runtime                                |
 
 Style development dependencies are Tailwind, daisyUI, and `@tailwindcss/vite`. React, React DOM, React Router, Vite, TypeScript,
@@ -105,13 +105,13 @@ uses the following entries and then declares the available themes through the da
 
 ```css
 @import 'tailwindcss';
-@import '@aiao/rxdb-model-react/tailwind.css';
+@import '@aiao/rx-model-react/tailwind.css';
 @import '@aiao/rxdb-admin-react/tailwind.css';
 @import '@aiao/rxdb-admin/admin.css';
 ```
 
 Tailwind must scan the utility classes used inside the package components. For the model components' published build style requirements see the
-[`@aiao/rxdb-model-react` README](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-model-react/README.md);
+[`@aiao/rx-model-react` README](https://github.com/aiao-io/rxdb/blob/main/packages/rx-model-react/README.md);
 both the in-package style sources and the published artifact styles need re-verification in an actual consuming project — do not assume out-of-repo resources are complete based on the current workspace build alone.
 
 ## Open acceptance items

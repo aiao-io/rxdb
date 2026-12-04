@@ -4,7 +4,7 @@
 function getDefaultColors(): CSSVariables;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:26
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:26
 
 Returns the default color set
 

@@ -10,7 +10,7 @@
  */
 
 import { RxDB, SyncType, type EntityType, type RxDBMutationsMap } from '@aiao/rx';
-import { Category, ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';

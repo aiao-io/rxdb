@@ -25,7 +25,7 @@
   ],
   "references": [
     {
-      "path": "../../packages/rxdb-test"
+      "path": "../../packages/rx-test"
     }
   ]
 }

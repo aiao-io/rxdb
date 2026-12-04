@@ -1,6 +1,6 @@
 import { afterAll } from 'vitest';
 
-import { runCrudSuite, runQueryValidationSuite } from '@aiao/rxdb-test/encrypted';
+import { runCrudSuite, runQueryValidationSuite } from '@aiao/rx-test/encrypted';
 
 import { readWaSqliteDatabaseFile } from './wa-sqlite-db-dump.js';
 import { waSqliteEncryptedFactory, waSqlitePersistentEncryptedFactory } from './wa-sqlite-factory.js';

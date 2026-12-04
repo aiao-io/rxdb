@@ -1,4 +1,4 @@
-import type { SortableFileNode } from '@aiao/rxdb-test/entities';
+import type { SortableFileNode } from '@aiao/rx-test/entities';
 
 const SORT_MODE_STORAGE_KEY = 'file-manager-sort-mode';
 

@@ -33,9 +33,9 @@
 | 适配器     | `@aiao/rxdb-adapter-*`（electron / encrypted / http / miniprogram / pglite / sqlite / sqlite-core / sqlite-wasm / sqliteai / supabase / tauri / wa-sqlite） | `@aiao/rx-adapter-*`                   | 12   |
 | Admin      | `@aiao/rxdb-admin`（-angular / -react / -vue）                                                                                                              | `@aiao/rx-admin*`                      | 4    |
 | 三框架绑定 | `@aiao/rxdb-angular` / `-react` / `-vue`                                                                                                                    | `@aiao/rx-angular` / `-react` / `-vue` | 3    |
-| 工具       | `@aiao/rxdb-client-generator` / `-devtools` / `-taro` / `-test`                                                                                             | `@aiao/rx-*`                           | 4    |
+| 工具       | `@aiao/rx-client-generator` / `-devtools` / `-taro` / `-test`                                                                                               | `@aiao/rx-*`                           | 4    |
 | i18n       | `@aiao/rxdb-i18n`（-angular / -react / -vue）                                                                                                               | `@aiao/rx-i18n*`                       | 4    |
-| Model      | `@aiao/rxdb-model`（-angular / -react / -vue）                                                                                                              | `@aiao/rx-model*`                      | 4    |
+| Model      | `@aiao/rx-model`（-angular / -react / -vue）                                                                                                                | `@aiao/rx-model*`                      | 4    |
 | 插件       | `@aiao/rxdb-plugin-*`（board×4 / graph / history / p2p / querycache / replay×4 / search×4 / storage / sync / tree×4 / working-tree×4 / workspace）          | `@aiao/rx-plugin-*`                    | 27   |
 
 **不动**：`@aiao/code-editor*`（4）、`@aiao/orbit`（1）、`@aiao/utils`（1）。
@@ -60,6 +60,12 @@ apps/（nx 项目名与目录）：
 3. **package.json 注意双 name 字段**：实测 `packages/rxdb-adapter-electron/package.json` 顶层是 `"name": "@aiao/…"`，第 66 行还有一个嵌套的 `"name": "rxdb-adapter-electron"`。替换脚本对 package.json 按"文件内所有 rxdb 字面量统一替换"处理，不要只改顶层。
 4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、根 `nx.json`（插件 exclude 的 `apps/dev-rxdb-*/**` 路径）、`.github/dependabot.yml` 目录、`scripts/commit-lint.mjs` / `scripts/commitizen.mjs` 的允许 scope 白名单、Electron appId（`com.aiao.dev-rxdb-electron`，electron-builder.json 与 .dir.json 两处）与 productName、Tauri identifier（`io.aiao.dev-rxdb-tauri`）与 productName、CI workflow 名、README 徽章。
 5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。**改名全程单 PR（#255，用户拍 2026-12-04）**：族内小提交 + 门禁，不按分期拆 PR。
+6. **A-1/A-2 实战补的规则类别**（阶段 A 门禁红逐类暴露，A-3～A-5 直接套用，见 §8.8 明细）：
+   - **转义斜杠正则**：`git grep 'aiao/rxdb'` 匹配不到 `@aiao\/rxdb`（regex 字面量里的转义 `/`），族脚本须另跑 `s{\@aiao\\/$old(?![-\w])}{\@aiao\\/$new}g`；
+   - **裸路径段**：`rxdb/src`、`rxdb/dist`、`../rxdb/` 相对引用（无 `packages/` 前缀）单独替换，`new URL('../../rxdb/src/...')` 这类多段相对路径也含 `../rxdb/` 子串；
+   - **裸项目名**：workflow/脚本里的 `--projects=utils,rxdb,...`、`'rxdb',` 目录清单、`WEIGHTS`/`EXCLUDED`/`CORE` 集合键、`coverage-baseline.json` 嵌套键、`auditNaming({ pkg: 'rxdb' })` spec fixture、fixture 树目录名（`__fixtures__/package-graph/pass/packages/rxdb`）；
+   - **spec 与 fixture 同步**：审计脚本自身的 spec（api-surface / package-skill / model-package-exports / package-graph / typecheck-task-order / english-examples）与 requirements 文档里的 `api-baseline/rxdb.json` 链接同提交更新；
+   - **语义键豁免**：i18n `namespace: 'rxdb-model'`、`rxdb.entitySync` 门面标识符等运行时字符串不动（§8-27 待拍板）。
 
 ## 4. 分阶段执行
 
@@ -189,7 +195,7 @@ apps/（nx 项目名与目录）：
 
 6. **packages 内约 41 个小写 rxdb 基名文件（拍板）**：`packages/rx/src/rxdb.interface.ts`、`rxdb-adapter.ts`、`rxdb-plugin-system.ts`、`rxdb-plugin.ts`、`rxdb-utils.ts`、`rxdb-events.ts`、`rxdb.plugin-lifecycle.ts`、`rxdb.private.ts`、`rxdb.transaction.ts`、`rxdb.types.ts` 及其 **tests** spec、`rxdb-plugin-storage/src/rxdb-storage.ts`、`rxdb-adapter-pglite/src/handle_rxdb_change.ts`、`rxdb_adapter_mutations.ts` 等——目录 git mv 后路径仍含 rxdb（`packages/rx/src/rxdb.interface.ts`），§1「10,163 路径文件由目录 git mv 一次覆盖」对基名匹配不成立。基名文件间有相对导入互引（index.ts:224 `export * from './rxdb.interface.js'` 等），改基名须连带全部相对导入与 re-export。连带裁决 reviews/ 证据中的 basename 行号快照（36 处 rxdb_adapter_mutations.ts 等）处置口径——改 basename 则证据快照与旧提交对不上。
 
-7. **用户向配置文件名 `rxdb.config.ts`（拍板）**：`packages/rxdb-test/rxdb.config.ts` 被 `vite.config.mts:25` execFileSync 按名执行、`tsconfig.check.json:16` include、`rxdb-client-generator/README.md:21` 示例命令引用；文档侧 website/docs/client-generator.md 等 8 处展示该约定。改则三处引用 + 8 处文档示例同提交；不改则文件名列入 §7 豁免。§2 目录改名后路径呈 `packages/rx-test/rxdb.config.ts`（基名残留 rxdb）。
+7. **用户向配置文件名 `rxdb.config.ts`（拍板）**：`packages/rx-test/rxdb.config.ts` 被 `vite.config.mts:25` execFileSync 按名执行、`tsconfig.check.json:16` include、`rxdb-client-generator/README.md:21` 示例命令引用；文档侧 website/docs/client-generator.md 等 8 处展示该约定。改则三处引用 + 8 处文档示例同提交；不改则文件名列入 §7 豁免。§2 目录改名后路径呈 `packages/rx-test/rxdb.config.ts`（基名残留 rxdb）。
 
 ### 8.2 阶段 A 锁步清单
 
@@ -213,7 +219,7 @@ apps/（nx 项目名与目录）：
 
 16. **codecov.yml + workflow slug**：(a) `.github/codecov.yml` 24 个 component 定义（:94-227）的 component paths 须阶段 A 后同步（否则覆盖率分组静默失效），component_id 变更需在 Codecov 侧确认旧组件历史处置；(b) `.github/workflows/ci-template.yml` 约 :1331/1340/1350 三处 Codecov slug `aiao-io/rxdb`（use_oidc: true，最后一步 fail_ci_if_error: true）——仓库改名后 OIDC 校验对不上会让 fail-hard 步骤直接挂 job。时序：先合 workflow/codecov 更新进 main、后改 GitHub 仓库名。另注：现有枚举里的 prompts/skills 实际零命中，照单勾选会漏 codecov.yml。
 
-17. **根卫生配置与开发工具**：(a) `.gitignore` 15 处（apps/dev-rxdb-_/dist/、packages/rxdb-model-angular/styles.css、apps/dev-rxdb-http-server/.data/、!apps/dev-rxdb-tauri/.env 反忽略、!packages/rxdb-adapter-miniprogram/assets/wa-sqlite.wasm、benchmarks/reports/rxdb-plugin-search-_.json/.md 等）——失配后果：构建产物重现 git status、.env 反忽略保护失效；(b) `.prettierignore:53` `packages/rx/skills/`（失配后 format:check 可能开始检查生成物并挂格式门禁）；(c) `.claude/`：launch.json 15+ 处 nx serve 启动项（改名后 preview_start 断链；:122 的检出目录绝对路径是 worktree 目录名、无需动）、skills/affected-ci/SKILL.md:47 示例项目名、skills/coverage-gate/SKILL.md 核心包集合判定清单（改名后照本执行会扫错包名集合）、skills/tri-framework-check/SKILL.md:26-27 三端组前缀清单（改名前缀后扫不到 rx* 新包名，三框架对称校验静默失效）。
+17. **根卫生配置与开发工具**：(a) `.gitignore` 15 处（apps/dev-rxdb-_/dist/、packages/rx-model-angular/styles.css、apps/dev-rxdb-http-server/.data/、!apps/dev-rxdb-tauri/.env 反忽略、!packages/rxdb-adapter-miniprogram/assets/wa-sqlite.wasm、benchmarks/reports/rxdb-plugin-search-_.json/.md 等）——失配后果：构建产物重现 git status、.env 反忽略保护失效；(b) `.prettierignore:53` `packages/rx/skills/`（失配后 format:check 可能开始检查生成物并挂格式门禁）；(c) `.claude/`：launch.json 15+ 处 nx serve 启动项（改名后 preview_start 断链；:122 的检出目录绝对路径是 worktree 目录名、无需动）、skills/affected-ci/SKILL.md:47 示例项目名、skills/coverage-gate/SKILL.md 核心包集合判定清单（改名后照本执行会扫错包名集合）、skills/tri-framework-check/SKILL.md:26-27 三端组前缀清单（改名前缀后扫不到 rx* 新包名，三框架对称校验静默失效）。
 
 18. **scripts 数据文件与文档**：「62 个 .mjs」扩为「62 个 .mjs + README.md + 数据文件」：(a) `scripts/audit/coverage-baseline.json` 44 个包名键（coverage-check.mjs:57 按包名查此基线，键失配不会硬失败但趋势对比静默失效——改名后翻键或跑 --update 重生成）；(b) `scripts/audit/__fixtures__/package-graph/pass/` 23 个 fixture 路径 + 111 处内容；(c) `scripts/audit/templates/skill-aiao-rxdb.md`（与条目 4 联动）；(d) `scripts/README.md` 19 处。
 
@@ -261,3 +267,20 @@ apps/（nx 项目名与目录）：
 - [ ] **动态构造名**：'rx'+'db' 拼接实测零命中，但模板字符串/变量化路径（vite 插件、worker 脚本、Comlink 通道名）未系统排查——阶段 F 以全量构建 + e2e 冒烟作为运行时兜底
 - [ ] **gitignored 生成物残留**：graphify-out、dist、coverage、zh docs/api 等旧名生成物会残留并被消费方读到——阶段 C/D「先重生成再校验」顺序需覆盖全部生成物类型
 - [ ] **远端系统配置清单**：GitHub branch protection/Dependabot/Pages 设置、npm registry deprecation 自动化、Codecov 组件历史迁移、Cloudflare R2 数据迁移、Supabase 项目内存储对象——方案需加「远端配置变更清单」节与对应验收项
+
+### 8.8 A-1/A-2 门禁实战补的规则与修复清单（2026-12-04 执行中追加）
+
+A-1 提交 be86ee134 上 CI 4 个 job 红、A-2 门禁两轮红，逐类定位后补齐以下规则（§3-6 已并入，此处留修复清单备查）：
+
+| #   | 类别               | 根因                                                                                                                                                                             | 修复                                                                                          |
+| --- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 33  | api-surface 键     | `NAMING.corePackage` / `grandfathered` 键仍为 rxdb                                                                                                                               | 改 `rx`（ci/setup、ci/gate 同源）                                                             |
+| 34  | 转义斜杠正则       | regex 字面量 `@aiao\/rxdb*` 逃过规则①                                                                                                                                            | 裸/rxdb-test/rxdb-model 三族转义形式全量替换；依赖方向 spec 的 `rx-model-` 前缀正则同步       |
+| 35  | 相对路径           | `../../../../rxdb/src/index.ts`、`../rxdb/src/plugin.ts` 等                                                                                                                      | rx-client-generator vite spec、package-graph.spec、subpath-inventory、working-tree vites 配置 |
+| 36  | 裸路径段           | `'rxdb/src/sortable'`、`REGISTRY_SOURCE_FILE`                                                                                                                                    | plugin-tree spec、working-tree-callsite-drift.mjs（真实仓库 14/14 登记复验通过）              |
+| 37  | 裸项目名           | release-desktop `--projects=...,rxdb,...`、consumer 脚本目录清单                                                                                                                 | 改 `rx`（adapter-consumer job 的 Build 步骤容错通过、Audit 脚本 pack 旧目录失败）             |
+| 38  | lane 权重键        | plan-test-lanes WEIGHTS 5 个键                                                                                                                                                   | rx / rx-model\* / rx-test / rx-client-generator                                               |
+| 39  | coverage 键        | CORE 集合、EXCLUDED 集合、coverage-baseline.json 嵌套键 6 个                                                                                                                     | 同步改名（键失配不硬失败但趋势静默失效）                                                      |
+| 40  | audit spec fixture | api-surface.spec `pkg: 'rxdb'`×8、package-skill 内存名单、model-package-exports 路径、typecheck-task-order 任务名、english-examples README 路径、requirements 文档 10 处基线链接 | 全部改 rx；`@aiao/source:test-scripts` 650/650 绿                                             |
+| 41  | fixture 树         | `__fixtures__/package-graph/pass/packages/{rxdb,rxdb-test}` 目录名                                                                                                               | git mv 改 rx / rx-test（内容已被规则①改过）                                                   |
+| 42  | 包内残留           | vite `bundleName`/lib `name`、README nx 命令示例、console 前缀、out-tsc 路径                                                                                                     | 改名族内逐项改（i18n namespace 等语义键豁免不动）                                             |

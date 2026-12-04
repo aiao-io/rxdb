@@ -1,6 +1,6 @@
 # KeyboardHandlerContext
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:3
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:3
 
 Keyboard handling context — callbacks provided by the component
 
@@ -17,7 +17,7 @@ getColDef(col):
   | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:14
 
 Gets the column definition by column index (returns the column definition object as-is: boolean toggles also read the column-level read-only flag from it)
 
@@ -71,7 +71,7 @@ getSelectedCell():
   | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:7
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:7
 
 Gets the coordinates of the currently selected cell
 
@@ -114,7 +114,7 @@ Row index
 getTable(): ListTableAll | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:5
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:5
 
 Gets the current table instance
 
@@ -134,7 +134,7 @@ onCellChange(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:27
 
 Cell value change callback
 
@@ -158,7 +158,7 @@ Cell value change callback
 onCopy(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:21
 
 Copy callback
 
@@ -174,7 +174,7 @@ Copy callback
 onDelete(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:25
 
 Delete callback
 
@@ -190,7 +190,7 @@ Delete callback
 onPaste(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-keyboard.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:23
 
 Paste callback
 

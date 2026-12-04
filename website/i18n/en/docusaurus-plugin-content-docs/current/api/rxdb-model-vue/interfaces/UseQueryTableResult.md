@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryTableResult⟨T⟩'
 
 # UseQueryTableResult`<T>`
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L180)
+Defined in: [packages/rx-model-vue/src/headless.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L180)
 
 The controller and reactive snapshot of UseQueryTableResult.
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of UseQueryTableResult.
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L181)
+Defined in: [packages/rx-model-vue/src/headless.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L181)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rxdb-model-vue/src/headless.ts:181](https://github.com/aia
 readonly snapshot: ShallowRef<QueryTableSnapshot<T>>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L182)
+Defined in: [packages/rx-model-vue/src/headless.ts:182](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L182)

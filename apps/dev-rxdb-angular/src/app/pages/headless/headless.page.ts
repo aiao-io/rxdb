@@ -1,5 +1,5 @@
 import { RxDB, type RuleGroup } from '@aiao/rx';
-import { injectEntityDialog, injectEntityList } from '@aiao/rxdb-model-angular/headless';
+import { injectEntityDialog, injectEntityList } from '@aiao/rx-model-angular/headless';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +27,7 @@ import { QueryPanelComponent } from './query-panel.component';
 /**
  * Headless 实体示例页（`/headless`）。
  *
- * 只经 `@aiao/rxdb-model/headless` 与 `@aiao/rxdb-model-angular/headless` 取状态和动作：
+ * 只经 `@aiao/rx-model/headless` 与 `@aiao/rx-model-angular/headless` 取状态和动作：
  * 表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是本页自己的，不渲染任何默认组件，也不使用 Tailwind / daisyUI 类名。
  * 样式用 `ViewEncapsulation.None` 挂在页面上，子组件共用同一份普通 CSS。
  */

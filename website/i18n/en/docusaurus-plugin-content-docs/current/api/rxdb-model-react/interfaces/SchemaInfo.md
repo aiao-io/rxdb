@@ -1,6 +1,6 @@
 # SchemaInfo
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:99
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:99
 
 Schema information
 
@@ -12,7 +12,7 @@ Schema information
 entityName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:103
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:103
 
 Entity name
 
@@ -24,6 +24,6 @@ Entity name
 fields: FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:107
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:107
 
 Field list

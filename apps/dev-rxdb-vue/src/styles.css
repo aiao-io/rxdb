@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@source '../../../packages/rxdb-model-vue/src/';
+@source '../../../packages/rx-model-vue/src/';
 
 @plugin 'daisyui/index.js' {
   themes:

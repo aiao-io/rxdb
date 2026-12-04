@@ -1,6 +1,6 @@
 # UIRule
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L10)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L10)
 
 A UI rule (a loose type, used inside query builder components).
 
@@ -17,7 +17,7 @@ This type provides loose field types to make UI component manipulation easier.
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L19)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L19)
 
 The field name
 
@@ -29,7 +29,7 @@ The field name
 id: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L14)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L14)
 
 The rule's unique identifier
 
@@ -41,7 +41,7 @@ The rule's unique identifier
 operator: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L24)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L24)
 
 The operator
 
@@ -53,7 +53,7 @@ The operator
 value?: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L29)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L29)
 
 The rule value (optional)
 
@@ -65,6 +65,6 @@ The rule value (optional)
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L33)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L33)
 
 The subquery condition of the EXISTS/NOT EXISTS operators

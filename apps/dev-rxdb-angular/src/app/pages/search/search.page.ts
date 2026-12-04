@@ -66,7 +66,7 @@ const createCommentDraft = (articleId: string, token: string): CommentCreateDraf
  *
  * 与 React (`apps/dev-rxdb-react/src/app/pages/search.tsx`) 与
  * Vue (`apps/dev-rxdb-vue/src/pages/SearchPage.vue`) 共享 seed
- * (`@aiao/rxdb-test` `SEARCH_PARITY_*`)。
+ * (`@aiao/rx-test` `SEARCH_PARITY_*`)。
  *
  * 组件本身只关心搜索 UI / scope 切换 / 创建对话框；CRUD 与 seed 各自抽到
  * {@link SearchRecordsService} 与 {@link SearchSeedService}。

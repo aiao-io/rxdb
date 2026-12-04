@@ -23,9 +23,9 @@
 | Angular | `@aiao/rxdb-angular`                     | `@angular/core 22.2.4`、`@angular/platform-browser 22.2.4`                                                                           | `^7.8.2` |
 | React   | `@aiao/rxdb-react`                       | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | `^7.8.0` |
 | Vue     | `@aiao/rxdb-vue`                         | `vue ^3.5.43`                                                                                                                        | `^7.8.0` |
-| Angular | `@aiao/rxdb-model-angular`               | `@angular/cdk 22.2.6`、`@angular/common 22.2.4`、`@angular/core 22.2.4`、`@angular/forms 22.2.4`、`@angular/platform-browser 22.2.4` | `^7.8.2` |
-| React   | `@aiao/rxdb-model-react`                 | `react ^19.3.0`                                                                                                                      | `^7.8.2` |
-| Vue     | `@aiao/rxdb-model-vue`                   | `vue ^3.5.43`                                                                                                                        | `^7.8.2` |
+| Angular | `@aiao/rx-model-angular`                 | `@angular/cdk 22.2.6`、`@angular/common 22.2.4`、`@angular/core 22.2.4`、`@angular/forms 22.2.4`、`@angular/platform-browser 22.2.4` | `^7.8.2` |
+| React   | `@aiao/rx-model-react`                   | `react ^19.3.0`                                                                                                                      | `^7.8.2` |
+| Vue     | `@aiao/rx-model-vue`                     | `vue ^3.5.43`                                                                                                                        | `^7.8.2` |
 | Angular | `@aiao/rxdb-admin-angular`               | `@angular/common 22.2.3`、`@angular/core 22.2.3`、`@angular/platform-browser 22.2.3`                                                 | `^7.8.2` |
 | React   | `@aiao/rxdb-admin-react`                 | `react ^19.0.0`                                                                                                                      | `^7.8.2` |
 | Vue     | `@aiao/rxdb-admin-vue`                   | `vue ^3.5.43`                                                                                                                        | `^7.8.2` |
@@ -79,17 +79,17 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | `@aiao/rxdb-plugin-sync`         | 插件       | 推拉同步、冲突解决与离线出站队列；依赖 `@aiao/rxdb-plugin-history`                                                                                                                     |
 | `@aiao/rxdb-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                                |
 | `@aiao/rxdb-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                           |
-| `@aiao/rxdb-model`               | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxdb-model-{angular,react,vue}`                                                                             |
+| `@aiao/rx-model`                 | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxdb-model-{angular,react,vue}`                                                                             |
 
 新增能力按需组合：
 
-| 包族                                                | 作用与边界                                                   |
-| :-------------------------------------------------- | :----------------------------------------------------------- |
-| `@aiao/rxdb-model` / `-angular` / `-react` / `-vue` | 默认实体 UI 与独立 `/headless` 入口；Headless 不加载 VTable  |
-| `@aiao/rxdb-admin` / 三框架绑定                     | 后台导航、布局与偏好管理，复用实体 UI 与国际化               |
-| `@aiao/rxdb-i18n` / 三框架绑定                      | ICU 消息与 `Intl.*` 格式化，可选 RxDB 持久化；小程序尚不支持 |
-| `@aiao/rxdb-plugin-board` / 三框架绑定              | 单人任务看板；完整宿主首轮使用 sqlite-wasm 主线程 IDB        |
-| `@aiao/rxdb-plugin-p2p`                             | 认证会话与文件字节传输；应用提供发现、信令、认证和存储       |
+| 包族                                              | 作用与边界                                                   |
+| :------------------------------------------------ | :----------------------------------------------------------- |
+| `@aiao/rx-model` / `-angular` / `-react` / `-vue` | 默认实体 UI 与独立 `/headless` 入口；Headless 不加载 VTable  |
+| `@aiao/rxdb-admin` / 三框架绑定                   | 后台导航、布局与偏好管理，复用实体 UI 与国际化               |
+| `@aiao/rxdb-i18n` / 三框架绑定                    | ICU 消息与 `Intl.*` 格式化，可选 RxDB 持久化；小程序尚不支持 |
+| `@aiao/rxdb-plugin-board` / 三框架绑定            | 单人任务看板；完整宿主首轮使用 sqlite-wasm 主线程 IDB        |
+| `@aiao/rxdb-plugin-p2p`                           | 认证会话与文件字节传输；应用提供发现、信令、认证和存储       |
 
 ## 运行时能力 × 适配器
 

@@ -1,6 +1,6 @@
 # ValidationService
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:50
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:50
 
 Validation service
 Validates QueryBuilder rules and values
@@ -13,7 +13,7 @@ Validates QueryBuilder rules and values
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:55
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:55
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d
 getRules(): ValidationRule[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:75
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:75
 
 Gets all validation rules
 
@@ -49,7 +49,7 @@ Gets all validation rules
 registerRule(rule): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:67
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:67
 
 Registers a custom validation rule
 
@@ -71,7 +71,7 @@ Registers a custom validation rule
 unregisterRule(name): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:71
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:71
 
 Removes a validation rule
 
@@ -93,7 +93,7 @@ Removes a validation rule
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:63
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:63
 
 Validates the whole rule group
 
@@ -116,7 +116,7 @@ Validates the whole rule group
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/validation.service.d.ts:59
+Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.ts:59
 
 Validates a single rule
 

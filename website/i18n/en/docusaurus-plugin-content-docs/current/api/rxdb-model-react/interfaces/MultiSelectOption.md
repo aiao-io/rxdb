@@ -1,6 +1,6 @@
 # MultiSelectOption
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:3
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:3
 
 Multi-select option: id + display name + optional color dot / disabled
 
@@ -12,7 +12,7 @@ Multi-select option: id + display name + optional color dot / disabled
 color?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:9
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:9
 
 Color dot color (optional, shown to the left of the checkbox)
 
@@ -24,7 +24,7 @@ Color dot color (optional, shown to the left of the checkbox)
 disabled?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:11
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:11
 
 Whether it is disabled (only affects display and selection, does not change validity)
 
@@ -36,7 +36,7 @@ Whether it is disabled (only affects display and selection, does not change vali
 id: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:5
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:5
 
 Unique identifier of the option (also the stored value)
 
@@ -48,6 +48,6 @@ Unique identifier of the option (also the stored value)
 name: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/multiselect-editor.d.ts:7
+Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:7
 
 Display name of the option

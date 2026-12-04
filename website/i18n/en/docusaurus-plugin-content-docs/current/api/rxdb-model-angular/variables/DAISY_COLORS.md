@@ -4,7 +4,7 @@
 const DAISY_COLORS: object;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:4
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:4
 
 daisyUI v5 theme color references (CSS variables, theme-adaptive)
 

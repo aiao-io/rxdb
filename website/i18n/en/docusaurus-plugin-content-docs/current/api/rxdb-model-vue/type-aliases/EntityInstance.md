@@ -4,7 +4,7 @@
 type EntityInstance = object;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/types.d.ts:12
+Defined in: packages/rx-model/dist/entity-list/types.d.ts:12
 
 RxDB entity instance (used for CRUD operations).
 
@@ -19,9 +19,9 @@ and re-exported uniformly: Angular / Vue via the package root `export *` chain, 
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                         |
-| ----------------------------- | ---------- | -------- | -------------------------------------------------- |
-| <a id="property-id"></a> `id` | `readonly` | `string` | packages/rxdb-model/dist/entity-list/types.d.ts:14 |
+| Property                      | Modifier   | Type     | Defined in                                       |
+| ----------------------------- | ---------- | -------- | ------------------------------------------------ |
+| <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/dist/entity-list/types.d.ts:14 |
 
 ## Methods
 
@@ -31,7 +31,7 @@ and re-exported uniformly: Angular / Vue via the package root `export *` chain, 
 remove(): Promise<void>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/types.d.ts:16
+Defined in: packages/rx-model/dist/entity-list/types.d.ts:16
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: packages/rxdb-model/dist/entity-list/types.d.ts:16
 save(): Promise<void>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/types.d.ts:15
+Defined in: packages/rx-model/dist/entity-list/types.d.ts:15
 
 #### Returns
 

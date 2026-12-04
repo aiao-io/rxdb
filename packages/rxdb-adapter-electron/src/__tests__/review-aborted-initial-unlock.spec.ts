@@ -1,6 +1,6 @@
 import type { RxDB } from '@aiao/rx';
+import { EncryptedUser, type EncryptedTestAdapter } from '@aiao/rx-test/encrypted';
 import type { Keyring } from '@aiao/rxdb-adapter-encrypted';
-import { EncryptedUser, type EncryptedTestAdapter } from '@aiao/rxdb-test/encrypted';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   electronEncryptedAdapterFactory,

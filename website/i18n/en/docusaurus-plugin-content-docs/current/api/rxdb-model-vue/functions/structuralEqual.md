@@ -4,7 +4,7 @@
 function structuralEqual(a, b): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/structural-equal.d.ts:10
+Defined in: packages/rx-model/dist/structural-equal.d.ts:10
 
 Structural deep comparison, replacing JSON.stringify comparison.
 Recursively compares objects and arrays without depending on key serialization order.

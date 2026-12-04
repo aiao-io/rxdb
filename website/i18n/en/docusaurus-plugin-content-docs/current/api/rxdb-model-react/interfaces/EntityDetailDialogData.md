@@ -1,6 +1,6 @@
 # EntityDetailDialogData
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L97)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L97)
 
 Data structure passed into the CDK Dialog (on the React side = the props of EntityDetail).
 
@@ -12,7 +12,7 @@ Data structure passed into the CDK Dialog (on the React side = the props of Enti
 creationChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L113)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L113)
 
 Entity types in the creation chain (namespace:name), used to block circular creation
 
@@ -24,7 +24,7 @@ Entity types in the creation chain (namespace:name), used to block circular crea
 delegateSave?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L111)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L111)
 
 Delegate saving: no draft entity is created, only emit formSubmitted for the caller to handle
 
@@ -36,7 +36,7 @@ Delegate saving: no draft entity is created, only emit formSubmitted for the cal
 editChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L105)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L105)
 
 Stack of record ids with detail dialogs already open (including the current record); the relation tab list blocks infinite nesting based on this
 
@@ -48,7 +48,7 @@ Stack of record ids with detail dialogs already open (including the current reco
 entityId?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L103)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L103)
 
 Edit mode: loads the entity instance from the Repository by id; when absent, the form data is passed through as-is
 
@@ -60,7 +60,7 @@ Edit mode: loads the entity instance from the Repository by id; when absent, the
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L109)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L109)
 
 Pre-filled foreign-key data (not editable), for cascade-create scenarios
 
@@ -72,7 +72,7 @@ Pre-filled foreign-key data (not editable), for cascade-create scenarios
 formData: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L100)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:100](
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L99)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:99](h
 formMode: FormMode;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L101)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:101](
 metadata: EntityMetadata;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L98)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
 
 ---
 
@@ -112,6 +112,6 @@ Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:98](h
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-detail/entity-detail.tsx#L107)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
 
 Candidate source for the relation-field dropdown; candidates are recomputed only when a new provider is passed in (see the prop of the same name on `EntityForm`)

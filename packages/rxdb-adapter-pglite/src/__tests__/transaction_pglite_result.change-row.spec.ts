@@ -13,7 +13,7 @@
  * 不能只靠桌面那侧的端到端套件间接守着。
  */
 import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { ENTITIES } from '@aiao/rxdb-test/shop';
+import { ENTITIES } from '@aiao/rx-test/shop';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

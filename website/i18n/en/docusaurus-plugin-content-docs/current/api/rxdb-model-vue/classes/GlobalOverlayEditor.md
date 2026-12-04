@@ -1,6 +1,6 @@
 # GlobalOverlayEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:64
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:64
 
 Abstract base class for global overlay list editors
 
@@ -39,7 +39,7 @@ Provides the common infrastructure; subclasses only need to care about content r
 new GlobalOverlayEditor(): GlobalOverlayEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:79
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:79
 
 Constructs the overlay editor base class (subclasses build the panel in onStart)
 
@@ -55,7 +55,7 @@ Constructs the overlay editor base class (subclasses build the panel in onStart)
 protected container: HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected editCol: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 abstract readonly editorType: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:77
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:77
 
 VTable editor type identifier (the editor name registered with VTable, assigned by subclasses)
 
@@ -87,7 +87,7 @@ VTable editor type identifier (the editor name registered with VTable, assigned 
 protected editRow: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
 
 ---
 
@@ -111,7 +111,7 @@ protected table:
   | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68
 
 ## Accessors
 
@@ -123,7 +123,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get protected focusedIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75
 
 ##### Returns
 
@@ -139,7 +139,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get abstract protected initialFocusIndex(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:73
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:73
 
 ##### Returns
 
@@ -155,7 +155,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 get abstract protected itemCount(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:74
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:74
 
 ##### Returns
 
@@ -169,7 +169,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89
 
 Repositions the overlay panel to the new cell rectangle
 
@@ -195,7 +195,7 @@ Repositions the overlay panel to the new cell rectangle
 abstract protected buildRows(panel): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:90
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:90
 
 #### Parameters
 
@@ -215,7 +215,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected close(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96
 
 #### Returns
 
@@ -229,7 +229,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 abstract getValue(): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:85
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:85
 
 Returns the edited result value
 
@@ -249,7 +249,7 @@ Returns the edited result value
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87
 
 Determines whether the target element belongs to the overlay panel
 
@@ -275,7 +275,7 @@ Determines whether the target element belongs to the overlay panel
 protected onDeleteKey(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:95
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95
 
 #### Returns
 
@@ -289,7 +289,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:83
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:83
 
 Closes the overlay: removes the panel and unregisters global mouse/keyboard listeners
 
@@ -309,7 +309,7 @@ Closes the overlay: removes the panel and unregisters global mouse/keyboard list
 abstract protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:92
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:92
 
 #### Parameters
 
@@ -330,7 +330,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 abstract protected onRowClick(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:91
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:91
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:81
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:81
 
 Opens the overlay: renders rows, positions the panel and registers global mouse/keyboard listeners
 
@@ -376,7 +376,7 @@ Opens the overlay: renders rows, positions the panel and registers global mouse/
 protected refocusTable(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97
 
 #### Returns
 
@@ -390,7 +390,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93
 
 #### Parameters
 
@@ -410,7 +410,7 @@ Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.
 protected setFocused(idx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
+Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94
 
 #### Parameters
 

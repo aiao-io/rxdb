@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogSnapshot⟨TResult, TData⟩'
 
 # EntityDialogSnapshot`<TResult, TData>`
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L4)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L4)
 
 Dialog lifecycle state with no dependency on a specific dialog implementation.
 
@@ -23,7 +23,7 @@ Dialog lifecycle state with no dependency on a specific dialog implementation.
 readonly data: TData | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L7)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:7](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L7)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:7](https://github
 readonly open: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L5)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L5)
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:5](https://github
 readonly result: TResult | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-dialog/headless.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-dialog/headless.ts#L6)
+Defined in: [packages/rx-model/src/entity-dialog/headless.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-dialog/headless.ts#L6)

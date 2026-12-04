@@ -1,6 +1,6 @@
 # ValidationError
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:59
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:59
 
 Validation error item
 
@@ -12,7 +12,7 @@ Validation error item
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:63
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:63
 
 Field name
 
@@ -24,7 +24,7 @@ Field name
 message: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:71
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:71
 
 Error message
 
@@ -36,6 +36,6 @@ Error message
 rule: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:67
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:67
 
 Rule name

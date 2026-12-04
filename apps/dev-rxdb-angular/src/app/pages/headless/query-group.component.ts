@@ -3,7 +3,7 @@ import {
   type FieldMetadata,
   type QueryBuilderController,
   type QueryBuilderRuleGroup
-} from '@aiao/rxdb-model/headless';
+} from '@aiao/rx-model/headless';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { operatorsFor } from './article-model';

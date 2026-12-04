@@ -4,7 +4,7 @@
 function moveListViewItem<T>(items, index, direction): T[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/list-view.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/list-view.ts#L133)
+Defined in: [packages/rx-model/src/entity-list/list-view.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/list-view.ts#L133)
 
 Moves a field or sort rule, keeping the original order when crossing a boundary.
 

@@ -1,6 +1,6 @@
 # GeneratorContext
 
-Defined in: [generators/RepositoryGenerator.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L20)
+Defined in: [generators/RepositoryGenerator.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L20)
 
 Generator context
 Contains all the context information needed to generate properties and methods
@@ -13,7 +13,7 @@ Contains all the context information needed to generate properties and methods
 classMethods: MethodDeclarationStructure[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L26)
+Defined in: [generators/RepositoryGenerator.interface.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L26)
 
 Array of class method declarations
 
@@ -25,7 +25,7 @@ Array of class method declarations
 classProperties: PropertyDeclarationStructure[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L24)
+Defined in: [generators/RepositoryGenerator.interface.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L24)
 
 Array of class property declarations
 
@@ -37,7 +37,7 @@ Array of class property declarations
 file: SourceFile;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L42)
+Defined in: [generators/RepositoryGenerator.interface.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L42)
 
 Source file
 
@@ -49,7 +49,7 @@ Source file
 generator: RxDBClientGenerator;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L40)
+Defined in: [generators/RepositoryGenerator.interface.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L40)
 
 Generator instance
 
@@ -61,7 +61,7 @@ Generator instance
 metadata: EntityMetadata;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L22)
+Defined in: [generators/RepositoryGenerator.interface.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L22)
 
 Entity metadata
 
@@ -73,7 +73,7 @@ Entity metadata
 namedImportsByModule: Map<string, Set<string>>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L30)
+Defined in: [generators/RepositoryGenerator.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L30)
 
 Additional named imports registered by the Repository plugin, grouped by module.
 
@@ -85,7 +85,7 @@ Additional named imports registered by the Repository plugin, grouped by module.
 rxdbNamedImports: Set<string>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L28)
+Defined in: [generators/RepositoryGenerator.interface.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L28)
 
 Set of rxdb named imports
 
@@ -97,7 +97,7 @@ Set of rxdb named imports
 siblingNamedImports: Map<string, Set<string>>;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L38)
+Defined in: [generators/RepositoryGenerator.interface.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L38)
 
 Names of peer entity types referenced during relation recursion, grouped by peer entity name.
 
@@ -114,6 +114,6 @@ otherwise the generated rule types reference undeclared identifiers (TS2304). In
 staticTypesInterface: AddedInterface;
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L44)
+Defined in: [generators/RepositoryGenerator.interface.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L44)
 
 Static types interface

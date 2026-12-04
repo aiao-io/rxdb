@@ -1,6 +1,6 @@
 # FieldMetadata
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:112
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:112
 
 Field metadata
 
@@ -12,7 +12,7 @@ Field metadata
 description?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:128
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:128
 
 Field description
 
@@ -24,7 +24,7 @@ Field description
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:120
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:120
 
 Display name
 
@@ -36,7 +36,7 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:140
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:140
 
 Enum values (if applicable)
 
@@ -48,7 +48,7 @@ Enum values (if applicable)
 isRelation?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:148
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:148
 
 Whether it is a relation field
 
@@ -60,7 +60,7 @@ Whether it is a relation field
 keyValueFields?: FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:164
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:164
 
 Field list of keyValue sub-properties (used for nested property queries)
 
@@ -72,7 +72,7 @@ Field list of keyValue sub-properties (used for nested property queries)
 name: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:116
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:116
 
 Field name
 
@@ -84,7 +84,7 @@ Field name
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:136
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:136
 
 Whether it can be null
 
@@ -96,7 +96,7 @@ Whether it can be null
 pattern?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:144
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:144
 
 Regex validation (string type)
 
@@ -108,7 +108,7 @@ Regex validation (string type)
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:160
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:160
 
 Field list of the relation target entity (used for EXISTS subqueries)
 
@@ -120,7 +120,7 @@ Field list of the relation target entity (used for EXISTS subqueries)
 relationKind?: "1:1" | "1:m" | "m:1" | "m:n";
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:156
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:156
 
 Relation kind (1:1, 1:m, m:1, m:n)
 
@@ -132,7 +132,7 @@ Relation kind (1:1, 1:m, m:1, m:n)
 relationTarget?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:152
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:152
 
 Name of the relation target entity
 
@@ -144,7 +144,7 @@ Name of the relation target entity
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:132
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:132
 
 Whether it is required
 
@@ -156,6 +156,6 @@ Whether it is required
 type: PropertyType;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:124
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:124
 
 Field type

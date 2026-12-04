@@ -1,6 +1,6 @@
 import { Entity, EntityBase, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Todo } from '@aiao/rx-test/entities';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { create_tables_sql } from '../../table/create_tables_sql.js';

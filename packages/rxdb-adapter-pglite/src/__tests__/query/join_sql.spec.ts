@@ -10,7 +10,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import {

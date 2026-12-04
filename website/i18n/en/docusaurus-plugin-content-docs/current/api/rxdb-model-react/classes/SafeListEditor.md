@@ -1,6 +1,6 @@
 # SafeListEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/safe-list-editor.d.ts:7
+Defined in: packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts:7
 
 Workaround for VTable `ListEditor` bug:
 `onEnd` throws TypeError when `element.parentNode` is null
@@ -256,7 +256,7 @@ Defined in: node\_modules/.pnpm/@visactor+vtable-editors@1.26.8/node\_modules/@v
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/safe-list-editor.d.ts:9
+Defined in: packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts:9
 
 Calls the parent onEnd, swallowing the TypeError caused by a null parentNode during keyboard navigation
 

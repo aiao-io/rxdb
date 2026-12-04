@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderService⟨T⟩'
 
 # QueryBuilderService`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L101)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L101)
 
 QueryBuilder core service
 RxJS-based reactive state management
@@ -23,7 +23,7 @@ RxJS-based reactive state management
 new QueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L136)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L136)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.servic
 readonly query$: Observable<RuleGroup<T>>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L133)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L133)
 
 Observable in RxDB Query format
 
@@ -55,7 +55,7 @@ Observable in RxDB Query format
 readonly rootGroup$: Observable<QueryBuilderRuleGroup<T>>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L123)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L123)
 
 Observable of the root rule group
 
@@ -67,7 +67,7 @@ Observable of the root rule group
 readonly state$: Observable<QueryBuilderState<T>>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L118)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L118)
 
 Observable stream of state changes
 
@@ -79,7 +79,7 @@ Observable stream of state changes
 readonly validation$: Observable<ValidationResult>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L128)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L128)
 
 Observable of validation results (recomputed on rule or field metadata changes; not re-emitted when the conclusion is unchanged)
 
@@ -91,7 +91,7 @@ Observable of validation results (recomputed on rule or field metadata changes; 
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L269)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L269)
 
 Adds a rule group
 
@@ -114,7 +114,7 @@ Adds a rule group
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L245)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L245)
 
 Adds a rule
 
@@ -137,7 +137,7 @@ Adds a rule
 clear(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L374)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L374)
 
 Clears all rules
 
@@ -153,7 +153,7 @@ Clears all rules
 destroy(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L381)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L381)
 
 Destroys the service
 
@@ -169,7 +169,7 @@ Destroys the service
 fromRxDBQuery(query): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L401)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L401)
 
 Loads from an RxDB Query
 
@@ -194,7 +194,7 @@ Ids are reassigned internally; the original ids are ignored.
 getConfig(): QueryBuilderConfig<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L200)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L200)
 
 Gets the current config
 
@@ -210,7 +210,7 @@ Gets the current config
 getFields(): FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L221)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L221)
 
 Gets the field list
 
@@ -226,7 +226,7 @@ Gets the field list
 getMaxNestingLevel(): number;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L207)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L207)
 
 Gets the maximum nesting level
 
@@ -242,7 +242,7 @@ Gets the maximum nesting level
 getOperatorRegistry(): OperatorRegistry;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L236)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L236)
 
 Gets the operator registry
 
@@ -258,7 +258,7 @@ Gets the operator registry
 getState(): QueryBuilderState<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L193)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L193)
 
 Gets the current state snapshot
 
@@ -274,7 +274,7 @@ Gets the current state snapshot
 isValid(): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L421)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L421)
 
 Checks whether the current state is valid
 
@@ -294,7 +294,7 @@ moveItem(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L334)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L334)
 
 Moves a rule or group to the given position in the target group
 
@@ -318,7 +318,7 @@ Moves a rule or group to the given position in the target group
 remove(itemId): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L319)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L319)
 
 Deletes a rule or group
 
@@ -340,7 +340,7 @@ Deletes a rule or group
 setFields(fields): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L229)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L229)
 
 Sets the field list (an empty list also takes effect: fields referenced by existing rules are then validated as "nonexistent").
 A subscribed validation$ is recomputed immediately with the new fields; the query itself is unchanged, and rootGroup$ / query$ do not emit.
@@ -363,7 +363,7 @@ A subscribed validation$ is recomputed immediately with the new fields; the quer
 setMaxNestingLevel(level): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L214)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L214)
 
 Updates the maximum nesting level dynamically
 
@@ -385,7 +385,7 @@ Updates the maximum nesting level dynamically
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L391)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L391)
 
 Gets the RxDB Query format
 
@@ -401,7 +401,7 @@ Gets the RxDB Query format
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L310)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L310)
 
 Updates the combinator of a group
 
@@ -424,7 +424,7 @@ Updates the combinator of a group
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L297)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L297)
 
 Updates a rule
 
@@ -447,7 +447,7 @@ Updates a rule
 validate(): ValidationResult;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-builder.service.ts#L411)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-builder.service.ts#L411)
 
 Runs validation and returns the result
 

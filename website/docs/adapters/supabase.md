@@ -304,7 +304,7 @@ class Document extends EntityBase {}
 - **服务端没装 `rxdb_caller_grants()`**：声明了作用域的客户端连接时报 `SupabaseConfigError`，点名缺的函数与部署文档；不会静默放行，也不当成空授权。先按[装上成员权限](#装上成员权限)部署。
 - **离线**：连接时连不上远端，沿用本地库里上一次的快照；降权在下一轮同步之后才在本机生效，那之前写下的修改推送时被拒、按回执对齐（见上一条「降权后推送被拒」）。
 
-`dev-rxdb-supabase` 的商品（`CatalogItem`）就是这样声明的：商品页的新建、编辑、删除按声明与授权快照逐行派生（`@aiao/rxdb-model` 的 `deriveRowCapabilities()` / `deriveCreateCapability()`），演示里没有自己的判定；员工在本机写当场 `PermissionDeniedError`，断网重开沿用上次的快照。
+`dev-rxdb-supabase` 的商品（`CatalogItem`）就是这样声明的：商品页的新建、编辑、删除按声明与授权快照逐行派生（`@aiao/rx-model` 的 `deriveRowCapabilities()` / `deriveCreateCapability()`），演示里没有自己的判定；员工在本机写当场 `PermissionDeniedError`，断网重开沿用上次的快照。
 
 ### 规则之外的公开数据：在线浏览
 

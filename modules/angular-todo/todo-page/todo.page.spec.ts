@@ -1,5 +1,5 @@
 import { getEntityStatus, RxDB, type UUID } from '@aiao/rx';
-import { Task } from '@aiao/rxdb-test/entities';
+import { Task } from '@aiao/rx-test/entities';
 import type { FixedRowDrop } from '@aiao/utils';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA, provideZonelessChangeDetection, signal } from '@angular/core';
@@ -27,8 +27,8 @@ vi.mock('@aiao/rxdb-angular', async importOriginal => {
   return { ...actual, useFindAll: angularMocks.useFindAll };
 });
 
-vi.mock('@aiao/rxdb-test/entities', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-test/entities')>();
+vi.mock('@aiao/rx-test/entities', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-test/entities')>();
   return { ...actual, Task: entityMocks.MockTask };
 });
 

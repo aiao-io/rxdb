@@ -4,7 +4,7 @@ sidebar_label: 'QueryTableControllerOptions⟨T⟩'
 
 # QueryTableControllerOptions`<T>`
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L15)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L15)
 
 Initial list state and data source actions for the query table.
 
@@ -26,7 +26,7 @@ Initial list state and data source actions for the query table.
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L59)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L59)
 
 #### Inherited from
 
@@ -42,7 +42,7 @@ readonly load?: (context) =>
   | Promise<EntityListLoadResult<T>>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L61)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L61)
 
 Query data source; stale return values are discarded automatically.
 
@@ -69,7 +69,7 @@ Query data source; stale return values are discarded automatically.
 readonly onCreate?: (data) => T | Promise<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L62)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L62)
 
 #### Parameters
 
@@ -93,7 +93,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:62](https://github.
 readonly onDelete?: (record) => void | Promise<void>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L64)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L64)
 
 #### Parameters
 
@@ -117,7 +117,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:64](https://github.
 readonly onUpdate?: (record, changes) => void | T | Promise<void | T>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L63)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L63)
 
 #### Parameters
 
@@ -142,7 +142,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:63](https://github.
 readonly page?: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L56)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:56](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L56)
 
 #### Inherited from
 
@@ -156,7 +156,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:56](https://github.
 readonly pageSize?: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L57)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L57)
 
 #### Inherited from
 
@@ -170,7 +170,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:57](https://github.
 readonly query?: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L18)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L18)
 
 #### Overrides
 
@@ -184,7 +184,7 @@ Defined in: [packages/rxdb-model/src/entity-table/headless.ts:18](https://github
 readonly records?: readonly T[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L58)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L58)
 
 #### Inherited from
 
@@ -198,7 +198,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:58](https://github.
 readonly sorts?: readonly OrderBy<string>[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L55)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L55)
 
 #### Inherited from
 

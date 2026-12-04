@@ -6,7 +6,7 @@ import {
   type RuleGroup,
   type SyncOptions
 } from '@aiao/rx';
-import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
+import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
 import { demoSyncOverrides, VISITOR_LOCAL_ONLY_ENTITIES } from './demo-sync-overrides';
 import { DemoCategory, DemoCustomer, DemoIdCard, DemoOrder, DemoOrderItem } from './orders/order-entities';

@@ -95,7 +95,7 @@ RxDB 侧的复验入口：
 [`MigrationType`](../packages/rx/src/rxdb.interface.ts)、
 [`createConnectorNegotiation`](../packages/rxdb-devtools/src/v2/negotiation-connector.ts)、
 [`DEVTOOLS_CAPABILITIES`](../packages/rxdb-devtools/src/v2/capability.ts)、
-[`runQueryCacheRowContractSuite`](../packages/rxdb-test/src/query-cache-contract/row-contract.suite.ts)、
+[`runQueryCacheRowContractSuite`](../packages/rx-test/src/query-cache-contract/row-contract.suite.ts)、
 [e2e-parity](../modules/e2e-parity/README.md) 与 [benchmarks](../benchmarks/README.md)。
 文档入口见[能力矩阵](capability-matrix.md)、[同步策略](../website/docs/collaboration/sync.md)、[历史插件](../website/docs/plugins/rxdb-plugin-history/README.md)、[适配器文档](../website/docs/adapters/README.md)和[DevTools 文档](../website/docs/devtools/README.md)。
 

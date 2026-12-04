@@ -6,8 +6,8 @@
  */
 
 import { RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
-import { Todo, TypeDemo } from '@aiao/rxdb-test/entities';
-import { Category, ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Todo, TypeDemo } from '@aiao/rx-test/entities';
+import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { build_delete_params, build_upsert_params, group_by_type } from '../RxDBAdapterSupabase.utils.js';
 

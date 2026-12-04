@@ -1,5 +1,5 @@
 import { getEntityMetadata, RxDB, SyncType, type EntityType, type FindOptions } from '@aiao/rx';
-import { TypeDemo } from '@aiao/rxdb-test/entities';
+import { TypeDemo } from '@aiao/rx-test/entities';
 import {
   Attribute,
   AttributeValue,
@@ -11,7 +11,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
 import { find_sql } from '../../index.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

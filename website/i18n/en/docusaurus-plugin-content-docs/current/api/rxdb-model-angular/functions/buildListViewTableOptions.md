@@ -4,7 +4,7 @@
 function buildListViewTableOptions(state, columns, i18n?): Partial<ListTableConstructorOptions>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:37
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:37
 
 Builds the collapsible groups and the loaded record count, without passing the current page count off as the full total.
 

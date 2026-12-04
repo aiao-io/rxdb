@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { SortableFileLarge } from '@aiao/rxdb-test/entities';
+import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, viewChild } from '@angular/core';

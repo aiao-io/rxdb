@@ -11,10 +11,10 @@
   "include": ["vite.config.mts", "src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts", "src/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"

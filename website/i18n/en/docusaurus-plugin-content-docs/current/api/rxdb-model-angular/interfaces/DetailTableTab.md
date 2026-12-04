@@ -1,6 +1,6 @@
 # DetailTableTab
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:27
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:27
 
 Table tab configuration (shows the relation data of related entities)
 
@@ -16,7 +16,7 @@ Table tab configuration (shows the relation data of related entities)
 foreignKeyField?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:39
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:39
 
 ONE_TO_MANY: the foreign key field on the related entity that points to the current entity, e.g. 'ownerId'
 
@@ -28,7 +28,7 @@ ONE_TO_MANY: the foreign key field on the related entity that points to the curr
 key: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:11
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 Unique identifier of the tab
 
@@ -44,7 +44,7 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:13
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 Display name of the tab
 
@@ -60,7 +60,7 @@ Display name of the tab
 mappedProperty?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:41
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:41
 
 MANY_TO_MANY: the relation property name on the related entity that points to the current entity, e.g. 'orderItems'
 
@@ -72,7 +72,7 @@ MANY_TO_MANY: the relation property name on the related entity that points to th
 relatedEntityName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:33
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:33
 
 Related entity name
 
@@ -84,7 +84,7 @@ Related entity name
 relatedNamespace: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:35
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:35
 
 Related entity namespace
 
@@ -96,7 +96,7 @@ Related entity namespace
 relationKind: RelationKind;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:37
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:37
 
 Relation kind
 
@@ -108,7 +108,7 @@ Relation kind
 relationName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:31
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:31
 
 Relation name
 
@@ -120,7 +120,7 @@ Relation name
 type: 'table';
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/interfaces.d.ts:29
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:29
 
 Tab type: table
 

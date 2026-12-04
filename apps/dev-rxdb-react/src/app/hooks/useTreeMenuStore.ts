@@ -1,5 +1,5 @@
 import type { RxDB, RxDBEntityId } from '@aiao/rx';
-import { SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
 import { promoteChildrenAndRemove } from '../utils/promote-children';

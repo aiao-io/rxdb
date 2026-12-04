@@ -5,7 +5,7 @@
  * 所有实体应保留各自的值，而非被覆写为同一个值。
  */
 import { getEntityStatus, RxDB, SyncType } from '@aiao/rx';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

@@ -9,7 +9,7 @@
  * @module conformance/encrypted-crud
  */
 
-import { runCrudSuite, runQueryValidationSuite } from '@aiao/rxdb-test/encrypted';
+import { runCrudSuite, runQueryValidationSuite } from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   readRustDatabaseFile,

@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { type ManualOrderSuiteFactory, runManualOrderSuite } from '@aiao/rxdb-test/sortable';
+import { type ManualOrderSuiteFactory, runManualOrderSuite } from '@aiao/rx-test/sortable';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 /**

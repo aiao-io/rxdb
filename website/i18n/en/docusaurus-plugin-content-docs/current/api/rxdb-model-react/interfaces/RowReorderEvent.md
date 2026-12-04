@@ -1,6 +1,6 @@
 # RowReorderEvent
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:46
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:46
 
 Row reorder event
 
@@ -12,6 +12,6 @@ Row reorder event
 orderedIds: string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:48
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:48
 
 Ordered list of row IDs after reordering

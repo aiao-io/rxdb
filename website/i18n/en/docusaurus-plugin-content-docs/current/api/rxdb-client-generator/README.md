@@ -12,7 +12,7 @@ The RxDB client code generator, generating JavaScript entity entry points and Ty
 ## Installation
 
 ```bash
-pnpm add -D @aiao/rxdb-client-generator
+pnpm add -D @aiao/rx-client-generator
 ```
 
 ## CLI
@@ -43,7 +43,7 @@ The analyzer loads all entity files into a shared TypeScript Project at once; cr
 Single config:
 
 ```typescript
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rxdb-client-generator/vite';
+import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default {
   plugins: [

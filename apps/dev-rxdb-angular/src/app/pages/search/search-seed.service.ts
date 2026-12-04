@@ -1,6 +1,6 @@
 import { type EntityType, RxDB } from '@aiao/rx';
-import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rxdb-test';
-import { Article, Comment } from '@aiao/rxdb-test/entities';
+import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
+import { Article, Comment } from '@aiao/rx-test/entities';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -14,7 +14,7 @@ const SEARCH_PARITY_COMMENT_IDS = new Set<string>(
 /**
  * `/search` demo 共用的 parity seed 处理。
  *
- * 与 React / Vue 端 (`@aiao/rxdb-test/cross-framework-fixtures`) 共享同一份固定 ID
+ * 与 React / Vue 端 (`@aiao/rx-test/cross-framework-fixtures`) 共享同一份固定 ID
  * 数据集；该服务在打开 demo 页时按需补齐缺失记录，保证三端 E2E 数据完全一致。
  */
 @Injectable()

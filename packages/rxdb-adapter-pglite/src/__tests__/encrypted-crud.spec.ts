@@ -1,4 +1,4 @@
-import { runCrudSuite, runQueryValidationSuite } from '@aiao/rxdb-test/encrypted';
+import { runCrudSuite, runQueryValidationSuite } from '@aiao/rx-test/encrypted';
 
 import { pgliteFactory, readPGliteDatabaseFile } from './encrypted-test-fixture.js';
 

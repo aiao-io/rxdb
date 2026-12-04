@@ -18,7 +18,7 @@
     "@aiao/rxdb-i18n": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-plugin-tree": "workspace:*",
-    "@aiao/rxdb-test": "workspace:*",
+    "@aiao/rx-test": "workspace:*",
     "electron": "44.10.2"
   }
 }

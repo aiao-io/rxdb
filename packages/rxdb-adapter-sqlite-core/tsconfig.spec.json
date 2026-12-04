@@ -30,7 +30,7 @@
       "path": "./tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-test/tsconfig.lib.json"
+      "path": "../rx-test/tsconfig.lib.json"
     }
   ]
 }

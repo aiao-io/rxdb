@@ -29,12 +29,12 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 | @aiao/rxdb-adapter-tauri               | backend     | local  | tauri                                       |         |
 | @aiao/rxdb-adapter-wa-sqlite           | backend     | local  | browser                                     |         |
 | @aiao/rxdb-angular                     | binding     |        | browser                                     | angular |
-| @aiao/rxdb-client-generator            | tool        |        | node                                        |         |
+| @aiao/rx-client-generator            | tool        |        | node                                        |         |
 | @aiao/rxdb-devtools                    | tool        |        | browser                                     |         |
-| @aiao/rxdb-model                       | model       |        | browser, node                               |         |
-| @aiao/rxdb-model-angular               | binding     |        | browser                                     | angular |
-| @aiao/rxdb-model-react                 | binding     |        | browser                                     | react   |
-| @aiao/rxdb-model-vue                   | binding     |        | browser                                     | vue     |
+| @aiao/rx-model                       | model       |        | browser, node                               |         |
+| @aiao/rx-model-angular               | binding     |        | browser                                     | angular |
+| @aiao/rx-model-react                 | binding     |        | browser                                     | react   |
+| @aiao/rx-model-vue                   | binding     |        | browser                                     | vue     |
 | @aiao/rxdb-plugin-graph                | plugin      |        | browser, node                               |         |
 | @aiao/rxdb-plugin-history              | plugin      |        | browser, node                               |         |
 | @aiao/rxdb-plugin-querycache           | plugin      |        | browser, node                               |         |
@@ -59,7 +59,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 | @aiao/rxdb-plugin-workspace            | plugin      |        | browser                                     |         |
 | @aiao/rxdb-react                       | binding     |        | browser                                     | react   |
 | @aiao/rxdb-taro                        | tool        |        | node, miniprogram                           |         |
-| @aiao/rxdb-test                        | tool        |        | browser, node                               |         |
+| @aiao/rx-test                        | tool        |        | browser, node                               |         |
 | @aiao/rxdb-vue                         | binding     |        | browser                                     | vue     |
 | @aiao/utils                            | standalone  |        | browser, node, electron, tauri, miniprogram |         |
 

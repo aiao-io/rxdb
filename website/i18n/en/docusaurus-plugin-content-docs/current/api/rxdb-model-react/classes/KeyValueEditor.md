@@ -1,6 +1,6 @@
 # KeyValueEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:12
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:12
 
 KeyValue (`Record<string, unknown>`) editor — Schema mode only
 
@@ -22,7 +22,7 @@ KeyValue (`Record<string, unknown>`) editor — Schema mode only
 new KeyValueEditor(schema?): KeyValueEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:21
 
 Creates a KeyValue editor
 
@@ -44,7 +44,7 @@ Creates a KeyValue editor
 readonly editorType: "key-value-editor" = "key-value-editor";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:15
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -56,7 +56,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Record<string, unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:25
 
 Returns the key-value object currently being edited
 
@@ -76,7 +76,7 @@ Returns the key-value object currently being edited
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:29
 
 Determines whether the target element belongs to the editor overlay
 
@@ -102,7 +102,7 @@ Determines whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:27
 
 Ends editing: aborts pending listeners and cleans up the overlay
 
@@ -122,7 +122,7 @@ Ends editing: aborts pending listeners and cleans up the overlay
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/key-value-editor.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/editors/key-value-editor.d.ts:23
 
 Opens the editor: builds the key-value editing overlay and fills rows from the initial value / Schema
 

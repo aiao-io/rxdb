@@ -1,6 +1,6 @@
 # RelationEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L19)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L19)
 
 Relation field search dropdown editor (oneToOne / manyToOne)
 
@@ -21,7 +21,7 @@ Relation field search dropdown editor (oneToOne / manyToOne)
 new RelationEditor(items?, nullable?): RelationEditor;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L47)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L47)
 
 Creates a relation dropdown editor
 
@@ -44,7 +44,7 @@ Creates a relation dropdown editor
 readonly editorType: "relation-editor" = 'relation-editor';
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L39)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L39)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -56,7 +56,7 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L202)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L202)
 
 Repositions the overlay to the new cell rectangle
 
@@ -82,7 +82,7 @@ Repositions the overlay to the new cell rectangle
 getValue(): string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L192)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L192)
 
 Returns the currently selected related entity ID (empty string when nothing is selected)
 
@@ -102,7 +102,7 @@ Returns the currently selected related entity ID (empty string when nothing is s
 isEditorElement(target): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L197)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L197)
 
 Checks whether the target element is inside this editor's overlay
 
@@ -128,7 +128,7 @@ Checks whether the target element is inside this editor's overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L179)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L179)
 
 Removes the overlay and unbinds the global events
 
@@ -148,7 +148,7 @@ Removes the overlay and unbinds the global events
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/relation-editor.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/relation-editor.ts#L96)
+Defined in: [packages/rx-model/src/entity-table/editors/relation-editor.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/relation-editor.ts#L96)
 
 Pops up the search overlay, parses the candidate list, and binds keyboard and click events
 

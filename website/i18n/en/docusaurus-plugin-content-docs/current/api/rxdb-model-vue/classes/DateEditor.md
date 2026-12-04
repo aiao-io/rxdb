@@ -1,6 +1,6 @@
 # DateEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:11
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:11
 
 Date-time picker editor
 
@@ -35,7 +35,7 @@ new DateEditor(): DateEditor;
 readonly editorType: "date-editor" = "date-editor";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:14
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -47,7 +47,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Date | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:18
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:18
 
 Returns the currently selected date value
 
@@ -67,7 +67,7 @@ Returns the currently selected date value
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:22
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:22
 
 Determines whether the target element belongs to the editor overlay
 
@@ -93,7 +93,7 @@ Determines whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:20
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:20
 
 Ends editing: cleans up the overlay panel and event listeners
 
@@ -113,7 +113,7 @@ Ends editing: cleans up the overlay panel and event listeners
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/date-editor.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:16
 
 Opens the editor: builds the overlay panel and initializes the native datetime-local input
 

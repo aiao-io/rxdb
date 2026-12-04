@@ -4,7 +4,7 @@
 const createQueryBuilderHeadless: <T>(options) => QueryBuilderController<T> = createQueryBuilderController;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L197)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L197)
 
 Headless alias of the query builder controller factory.
 

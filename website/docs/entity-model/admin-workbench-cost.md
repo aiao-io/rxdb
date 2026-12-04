@@ -40,12 +40,12 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 | `@aiao/rx`                                                    | 实体、元数据与数据库                   |
 | `@aiao/rxdb-adapter-sqlite-wasm`                              | 当前本地持久化、搜索和备份使用的适配器 |
 | `@aiao/rxdb-react`                                            | Provider 与响应式查询                  |
-| `@aiao/rxdb-model-react`                                      | 模型驱动实体 UI                        |
+| `@aiao/rx-model-react`                                        | 模型驱动实体 UI                        |
 | `@aiao/rxdb-admin` / `@aiao/rxdb-admin-react`                 | 后台外壳、布局与偏好                   |
 | `@aiao/rxdb-plugin-history`                                   | 表单历史与撤销 / 重做                  |
 | `@aiao/rxdb-plugin-search` / `@aiao/rxdb-plugin-search-react` | 全文搜索                               |
 | `@aiao/rxdb-devtools`                                         | 开发模式的调试入口                     |
-| `@aiao/rxdb-test`                                             | 当前仓库的 E2E 数据库隔离命名辅助      |
+| `@aiao/rx-test`                                               | 当前仓库的 E2E 数据库隔离命名辅助      |
 | `lucide-react` / `rxjs`                                       | 图标与响应式运行时                     |
 
 样式开发依赖为 Tailwind、daisyUI 与 `@tailwindcss/vite`。React、React DOM、React Router、Vite、TypeScript
@@ -105,13 +105,13 @@ PY
 
 ```css
 @import 'tailwindcss';
-@import '@aiao/rxdb-model-react/tailwind.css';
+@import '@aiao/rx-model-react/tailwind.css';
 @import '@aiao/rxdb-admin-react/tailwind.css';
 @import '@aiao/rxdb-admin/admin.css';
 ```
 
 Tailwind 必须扫描包内组件使用的工具类。模型组件的发布构建样式要求见
-[`@aiao/rxdb-model-react` README](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-model-react/README.md)；
+[`@aiao/rx-model-react` README](https://github.com/aiao-io/rxdb/blob/main/packages/rx-model-react/README.md)；
 包内样式源和发布产物样式都需要在实际消费工程复验，不能仅凭当前 workspace 构建认定仓外资源完整。
 
 ## 未关闭的验收

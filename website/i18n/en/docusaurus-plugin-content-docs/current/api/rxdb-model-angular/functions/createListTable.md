@@ -4,7 +4,7 @@
 function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-factory.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:36
 
 Creates a VTable ListTable instance
 

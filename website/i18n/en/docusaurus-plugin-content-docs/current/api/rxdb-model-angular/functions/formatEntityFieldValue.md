@@ -4,7 +4,7 @@
 function formatEntityFieldValue(type, value, format?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:40
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:40
 
 Formats a field value into a display string
 

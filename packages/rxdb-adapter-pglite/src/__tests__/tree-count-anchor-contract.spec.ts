@@ -7,8 +7,8 @@
  * 额外拒绝负数结果作为防线。覆盖：存在叶子、不存在锚点、已删除锚点、级联删除后旧活查询。
  */
 import { RxDB, SyncType } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

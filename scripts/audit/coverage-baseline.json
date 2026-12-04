@@ -25,7 +25,7 @@
       "functions": 100,
       "lines": 100
     },
-    "rxdb": {
+    "rx": {
       "statements": 92,
       "branches": 90,
       "functions": 92,
@@ -109,7 +109,7 @@
       "functions": 100,
       "lines": 100
     },
-    "rxdb-client-generator": {
+    "rx-client-generator": {
       "statements": 94,
       "branches": 85,
       "functions": 97,
@@ -121,25 +121,25 @@
       "functions": 96,
       "lines": 97
     },
-    "rxdb-model": {
+    "rx-model": {
       "statements": 96,
       "branches": 89,
       "functions": 95,
       "lines": 97
     },
-    "rxdb-model-angular": {
+    "rx-model-angular": {
       "statements": 91,
       "branches": 83,
       "functions": 89,
       "lines": 93
     },
-    "rxdb-model-react": {
+    "rx-model-react": {
       "statements": 91,
       "branches": 82,
       "functions": 88,
       "lines": 94
     },
-    "rxdb-model-vue": {
+    "rx-model-vue": {
       "statements": 89,
       "branches": 84,
       "functions": 81,

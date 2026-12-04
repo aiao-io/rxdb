@@ -72,7 +72,7 @@ const knowledge = {
   },
   development: {
     packages: [
-      { name: '@aiao/rxdb-model', description: '开发包' },
+      { name: '@aiao/rx-model', description: '开发包' },
       { name: '@aiao/rx', description: '核心' },
       { name: '@aiao/rxdb-adapter-pglite', description: '本地后端' }
     ]
@@ -98,8 +98,8 @@ test('links use the configured site and keep only the homepage path; unpublished
   assert.match(rendered.index, /https:\/\/docs\.example\.test\/docs\/adapters\/desktop/);
   assert.match(rendered.index, /完整文档：https:\/\/docs\.example\.test\/llms-full\.txt/);
   assert.doesNotMatch(rendered.index, /rxdb\.netlify\.app/);
-  assert.match(rendered.index, /@aiao\/rxdb-model.*未发布/);
-  assert.doesNotMatch(rendered.index, /pnpm add @aiao\/rxdb-model/);
+  assert.match(rendered.index, /@aiao\/rx-model.*未发布/);
+  assert.doesNotMatch(rendered.index, /pnpm add @aiao\/rx-model/);
   assert.match(rendered.index, /只为发布标签 `v1\.2\.3` 中的包/);
   assert.match(rendered.full, /# 安装/);
   assert.match(rendered.full, /const x = 1;/);
@@ -124,7 +124,7 @@ test('retired packages and notes are marked; plugins render as an unordered set'
 test('unknown roles fail instead of falling back', () => {
   const broken = structuredClone(knowledge);
   broken.delivery.packages[0].role = 'mystery';
-  assert.throws(() => render({ knowledge: broken }), /@aiao\/rxdb: 未知角色 mystery/);
+  assert.throws(() => render({ knowledge: broken }), /@aiao\/rx: 未知角色 mystery/);
 });
 
 test('UTF-8 byte limits fail instead of truncating Chinese or code blocks', () => {

@@ -1,6 +1,6 @@
 # EntityListLoadContext
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:52
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:52
 
 Request context received by the query data source.
 
@@ -12,7 +12,7 @@ Request context received by the query data source.
 readonly page: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:55
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:55
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:55
 readonly pageSize: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:56
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:56
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:56
 readonly query: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:53
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:53
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:53
 readonly signal: AbortSignal;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:57
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:57
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:57
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:54
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:54

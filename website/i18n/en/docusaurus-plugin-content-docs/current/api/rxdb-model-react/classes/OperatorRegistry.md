@@ -1,6 +1,6 @@
 # OperatorRegistry
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:23
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:23
 
 Operator registry service
 Manages available operators and their metadata
@@ -13,7 +13,7 @@ Manages available operators and their metadata
 new OperatorRegistry(options?): OperatorRegistry;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:30
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.se
 get size(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:28
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:28
 
 Gets the number of operators
 
@@ -51,7 +51,7 @@ Gets the number of operators
 clear(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:119
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:119
 
 Clears all operators
 
@@ -67,7 +67,7 @@ Clears all operators
 get(key): OperatorDefinition | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:66
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:66
 
 Gets an operator definition
 
@@ -91,7 +91,7 @@ The operator definition or undefined
 getAll(): OperatorDefinition[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:72
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:72
 
 Gets all operators
 
@@ -109,7 +109,7 @@ Array of all operator definitions
 getForField(field): OperatorDefinition[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:92
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:92
 
 Gets the applicable operators for field metadata
 
@@ -133,7 +133,7 @@ Array of applicable operators
 getForType(fieldType): OperatorDefinition[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:85
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:85
 
 Gets the applicable operators for a field type
 
@@ -164,7 +164,7 @@ const stringOperators = registry.getForType('string');
 getValueType(operatorKey): "none" | "range" | "array" | "subquery" | "single" | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:115
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:115
 
 Gets the value type of an operator
 
@@ -188,7 +188,7 @@ Value type
 isOperatorSupportedForField(operatorKey, field): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:108
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:108
 
 Checks whether the operator supports the given field
 
@@ -213,7 +213,7 @@ Whether it is supported
 isOperatorSupportedForType(operatorKey, fieldType): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:100
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:100
 
 Checks whether the operator supports the given type
 
@@ -238,7 +238,7 @@ Whether it is supported
 register(operator): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:46
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:46
 
 Registers a new operator
 
@@ -271,7 +271,7 @@ registry.register({
 registerMany(operators): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:52
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:52
 
 Registers operators in bulk
 
@@ -293,7 +293,7 @@ Registers operators in bulk
 reset(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:123
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:123
 
 Resets to the default operators
 
@@ -309,7 +309,7 @@ Resets to the default operators
 unregister(key): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:59
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:59
 
 Removes an operator
 

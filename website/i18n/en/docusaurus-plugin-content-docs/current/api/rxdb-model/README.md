@@ -5,10 +5,10 @@ Framework-agnostic core library for the RxDB entity model: it derives all pure l
 ## Positioning and boundaries
 
 - **Single input source**: `EntityMetadata` produced by the entity decorator system of `@aiao/rx`.
-- **Framework-agnostic**: this package has no Angular / React / Vue dependencies and can be consumed by any frontend stack; the three-framework UI component layer lives in `@aiao/rxdb-model-angular` (React / Vue versions to follow).
+- **Framework-agnostic**: this package has no Angular / React / Vue dependencies and can be consumed by any frontend stack; the three-framework UI component layer lives in `@aiao/rx-model-angular` (React / Vue versions to follow).
 - **Boundary with `@aiao/rx`**: the core package's `entity-field.utils` (Field Descriptor field semantic metadata) and `entity-value.utils` (`parseEntityFieldValue`/`formatEntityFieldValue`/`validateFieldValue`, etc.) serve the core internals and plugin contracts; the same-named modules in this package target the "entity management UI" scenario (form field extraction, field value parsing/formatting/validation, table column construction). The semantics differ — do not mix them.
 - **Table engine**: `@visactor/vtable` and `@visactor/vtable-editors` are peer dependencies (`~1.26.x`), provided by the consumer.
-- **Headless entry**: `@aiao/rxdb-model/headless` only exports the state and actions for the form, query builder, list, detail, dialog, and QueryTable; it does not load VTable. The two VTable peers are optional in the package manifest. Install and use the root entry only when the default table display is needed.
+- **Headless entry**: `@aiao/rx-model/headless` only exports the state and actions for the form, query builder, list, detail, dialog, and QueryTable; it does not load VTable. The two VTable peers are optional in the package manifest. Install and use the root entry only when the default table display is needed.
 
 ## Module overview
 
@@ -23,19 +23,19 @@ Framework-agnostic core library for the RxDB entity model: it derives all pure l
 ## Usage
 
 ```ts
-import { buildFormFields, buildEditableColumns, buildDetailTabs } from '@aiao/rxdb-model';
+import { buildFormFields, buildEditableColumns, buildDetailTabs } from '@aiao/rx-model';
 
 const fields = buildFormFields(metadata, 'create');
 const columns = buildEditableColumns(metadata);
 const tabs = buildDetailTabs(metadata);
 ```
 
-When only state and actions are needed, import `createEntityFormController` from `@aiao/rxdb-model/headless`. This entry does not touch the DOM and does not load VTable; the consumer renders the field controls themselves. The controller's `snapshot`, `setField`, `discardInput`, `validate`, `submit`, `cancel`, and `dispose` form the stable form interaction contract. See Headless entity capabilities for complete three-framework integration examples.
+When only state and actions are needed, import `createEntityFormController` from `@aiao/rx-model/headless`. This entry does not touch the DOM and does not load VTable; the consumer renders the field controls themselves. The controller's `snapshot`, `setField`, `discardInput`, `validate`, `submit`, `cancel`, and `dispose` form the stable form interaction contract. See Headless entity capabilities for complete three-framework integration examples.
 
 Query builder (framework-agnostic service layer):
 
 ```ts
-import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rxdb-model';
+import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rx-model';
 
 const qb = createQueryBuilderService<MyEntity>({ fields: createSchemaFromEntity(metadata) });
 qb.state$.subscribe(state => console.log(state));
@@ -50,7 +50,7 @@ const rxdbQuery = qb.toRxDBQuery();
 
 ```ts
 import { I18n } from '@aiao/rxdb-i18n';
-import { modelMessages, modelEnMessages, buildEditableColumns, buildDetailTabs } from '@aiao/rxdb-model';
+import { modelMessages, modelEnMessages, buildEditableColumns, buildDetailTabs } from '@aiao/rx-model';
 
 const i18n = new I18n({
   defaultLocale: 'zh-Hans',

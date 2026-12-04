@@ -3,7 +3,7 @@
  * 真实 PGlite 场景测试
  */
 import { RxDB, SyncType } from '@aiao/rx';
-import { ENTITIES, IdCard, User } from '@aiao/rxdb-test/shop';
+import { ENTITIES, IdCard, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';
 

@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderProps⟨T⟩'
 
 # QueryBuilderProps`<T>`
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L39)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L39)
 
 Props of [QueryBuilder](../functions/QueryBuilder.md).
 
@@ -22,7 +22,7 @@ Props of [QueryBuilder](../functions/QueryBuilder.md).
 enableCollapse?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L53)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L53)
 
 Whether to enable group expand/collapse, defaults to `true`.
 
@@ -34,7 +34,7 @@ Whether to enable group expand/collapse, defaults to `true`.
 enableDrag?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L51)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L51)
 
 Whether to enable drag reordering, defaults to `true`.
 
@@ -46,7 +46,7 @@ Whether to enable drag reordering, defaults to `true`.
 fields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L43)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L43)
 
 Field list (passed in directly, takes precedence over schema).
 
@@ -58,7 +58,7 @@ Field list (passed in directly, takes precedence over schema).
 height?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L49)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L49)
 
 Maximum height of the content area (scrolls beyond it), accepts any CSS length value such as `'400px'` or `'50vh'`, defaults to `'80vh'`.
 
@@ -70,7 +70,7 @@ Maximum height of the content area (scrolls beyond it), accepts any CSS length v
 initialQuery?: RxDBQueryOutput<T>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L45)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L45)
 
 Initial query condition (optional).
 
@@ -82,7 +82,7 @@ Initial query condition (optional).
 maxDepth?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L47)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L47)
 
 Maximum nesting level, defaults to `5`.
 
@@ -94,7 +94,7 @@ Maximum nesting level, defaults to `5`.
 onQueryChange?: (query) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L55)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L55)
 
 Query condition change event.
 
@@ -116,7 +116,7 @@ Query condition change event.
 onValidationChange?: (result) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L57)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L57)
 
 Validation state change event.
 
@@ -138,6 +138,6 @@ Validation state change event.
 schema?: SchemaInfo;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-builder/query-builder.tsx#L41)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L41)
 
 Schema information, containing field definitions.

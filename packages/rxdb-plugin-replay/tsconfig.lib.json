@@ -25,7 +25,7 @@
       "path": "../utils/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     },
     {
       "path": "../rxdb-plugin-working-tree/tsconfig.lib.json"

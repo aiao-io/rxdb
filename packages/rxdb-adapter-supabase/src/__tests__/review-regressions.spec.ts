@@ -16,9 +16,9 @@ import {
   type RxDB,
   type RxDBMutationsMap
 } from '@aiao/rx';
+import { Todo, TypeDemo } from '@aiao/rx-test/entities';
+import { Order, OrderItem, User } from '@aiao/rx-test/shop';
 import type { FindTreeOptions } from '@aiao/rxdb-plugin-tree';
-import { Todo, TypeDemo } from '@aiao/rxdb-test/entities';
-import { Order, OrderItem, User } from '@aiao/rxdb-test/shop';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';

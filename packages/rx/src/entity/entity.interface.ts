@@ -14,7 +14,7 @@
  *   把 `set/remove` / `add/remove/count$` 这些"既要监听又要操作"的能力
  *   封进同一个 `Observable` 子类里，省掉一对独立 API。
  *
- * 整个包的代码生成器（`@aiao/rxdb-client-generator`）也会读这里导出的形状，
+ * 整个包的代码生成器（`@aiao/rx-client-generator`）也会读这里导出的形状，
  * 类型层字段不能轻易改名或重排。
  */
 

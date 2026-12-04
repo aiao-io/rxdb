@@ -48,13 +48,13 @@ INVEST 检查清单:
 
    判定原语 [`assertEntityOperationAllowed`](../../../packages/rx/src/entity/entity-permissions.ts) 与整批预检 [`assertMutationsAllowed`](../../../packages/rx/src/entity/entity-permissions.ts) 只读元数据，不看行，也不看身份。判定点是 US-027 收敛的公开写入口：门面 `Repository` 的 `create()` / `update()` / `remove()` / `reorder()`，以及 [`EntityManager.mutations()`](../../../packages/rx/src/entity/entity-manager.ts) 的整批预检；适配器 / 执行器层不判定。
 
-2. **阶段 D 前的界面能力按实体判定。** [`deriveEntityCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts) 返回整个实体的 `canCreate` / `canEdit` / `canDelete`。三端列表曾用同一个实体级判定给所有行挂只读。
+2. **阶段 D 前的界面能力按实体判定。** [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts) 返回整个实体的 `canCreate` / `canEdit` / `canDelete`。三端列表曾用同一个实体级判定给所有行挂只读。
 
    ```ts
    const isRowReadonly = capabilities?.canEdit === false;
    ```
 
-   阶段 D 把它换成按行派生：[`deriveRowCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts) 逐行求出只读的行。删除入口已经是按行的谓词：[`actionsColumn()`](../../../packages/rxdb-model/src/entity-table/columns/column-utils.ts) 收 `canDelete: RecordDeletePredicate`，US-027 阶段 C 把「编辑」与「删除」拆开了。
+   阶段 D 把它换成按行派生：[`deriveRowCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts) 逐行求出只读的行。删除入口已经是按行的谓词：[`actionsColumn()`](../../../packages/rx-model/src/entity-table/columns/column-utils.ts) 收 `canDelete: RecordDeletePredicate`，US-027 阶段 C 把「编辑」与「删除」拆开了。
 
 3. **身份已经一库一个。** US-035 交付了 [`RxDBIdentity`](../../../packages/rx/src/system/identity-binding.ts) 与打开时核对：库按身份命名并绑定，远端会话对不上就抛 [`RxDBIdentityMismatchError`](../../../packages/rx/src/system/identity-binding.ts)，一个请求都不发。「一个实例一个身份」「待推变更不跨身份推送」由它覆盖（[US-035](US-035-identity-bound-local-database.md) AC#4、#6、#7）；授权快照跟着身份的库走，不需要运行时换身份。
 
@@ -62,7 +62,7 @@ INVEST 检查清单:
 
 5. **审计字段不能当作用域。** `createdBy` / `updatedBy` 在 [`ENTITY_BASE_METADATA_OPTIONS`](../../../packages/rx/src/entity/entity-base.ts) 里可空，推送时 [`build_merge_changes_payload`](../../../packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts) 会用推送那一刻的身份覆盖它们。作用域必须是声明过的业务属性。
 
-6. **不加基础字段。** `ownerId` 已被业务模型占用：共享实体 [`IdCard`](../../../packages/rxdb-test/shop/IdCard.ts) 与 [`Order`](../../../packages/rxdb-test/shop/Order.ts) 的 `ownerId` 是指向 `shop.user` 的外键。往 `EntityBase` 塞授权字段会撞上它，也会在 [`buildEditableColumns`](../../../packages/rxdb-model/src/entity-table/columns/build-editable-columns.ts) 生成的三端默认表格里冒出可编辑列。
+6. **不加基础字段。** `ownerId` 已被业务模型占用：共享实体 [`IdCard`](../../../packages/rx-test/shop/IdCard.ts) 与 [`Order`](../../../packages/rx-test/shop/Order.ts) 的 `ownerId` 是指向 `shop.user` 的外键。往 `EntityBase` 塞授权字段会撞上它，也会在 [`buildEditableColumns`](../../../packages/rx-model/src/entity-table/columns/build-editable-columns.ts) 生成的三端默认表格里冒出可编辑列。
 
 7. **服务端是唯一边界，被拒已可观测。** 推送被 RLS 拒绝的修改按 [US-218](../adapter/US-218-supabase-rls-push-integrity.md) 逐实体回执、本机对齐。本地判定只是快速失败，与 US-027 的定位一致。
 
@@ -183,7 +183,7 @@ INVEST 检查清单:
 - AC#13：`packages/rxdb-adapter-pglite/src/__tests__/entity-access-rules.spec.ts`（含 AC#1 的真实 `IdCard` / `Order`、AC#10 同名库重开）与 SQLite 系共享套件 `entityAccessRulesSuite`（`packages/rxdb-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts`，六个 SQLite 系后端都接入）
 - AC#14～16：真栈用例 `packages/rxdb-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rxdb_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rxdb-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
 - AC#17：`website/docs/model-definition/permissions.md`「按作用域的成员权限」（英文同名页）、`website/docs/adapters/supabase.md`「本机按成员权限判定」、`website/docs/migration/supabase-member-permissions.md` 第 3 步
-- AC#18～20：框架无关的派生在 `packages/rxdb-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rxdb-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
+- AC#18～20：框架无关的派生在 `packages/rx-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rxdb-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
 
 ## 交付阶段
 
@@ -221,31 +221,31 @@ INVEST 检查清单:
 - **`deriveEntityCapabilities`**：阶段 B 不动 `rxdb-model`。它按 `=== 'both'` 派生，规则形式在阶段 D 之前一律得到「入口关闭」，与「授权未知即拒绝」同口径；按行派生与四个调用方归阶段 D。
 - **界面派生**（阶段 D 落定）：`EntityCapabilityContext` 多一个 `grants`，没传与快照未取到一样，规则形式一律关闭（fail-closed）。实体级只认带该前缀的作用域；按行的 `deriveRowCapabilities()` 取这一行作用域属性此刻的值，不能时给出原因（`'read-only-instance'` / `'system'` / `'grants-unknown'` / `'missing-permission'`，只读实例排在最前）。写入口全关时的提示走单独的 `deriveWriteBlockedReason()`，`EntityCapabilities` 的形状不变。`buildEditableColumns()` 收 `grants`，操作列的删除谓词按行求值，不在记录上加删除标记：快照变化时三端重建列。三端 `EntityList` 订阅 `snapshot$`（Angular `toSignal`、React `useState` + `useEffect`、Vue `shallowRef` + `watchEffect`），行的 `_readonly`、新增门、手动排序的「有只读行」随快照重算；详情沿用 `_readonly` 走 view 模式，保存被拒经 US-104 的错误面板显示违规清单。
 - **AC#18 改写**（2026-11-28 owner 决定阶段 D 只做按行入口）：三端 `EntityList` 没有批量删除入口，原文「选中 a、b 的行批量删除，整批拒绝」改为表单新增到 b 被拒、改到 a 落库；批量写的整批拒绝已由 AC#8 在引擎层验收。
-- **demo 与 e2e**（阶段 D 落定）：`@aiao/rxdb-test` 新增 `TenantNote`（`tenant:` + `tenantId`，三个写操作都要 `edit`）。三端 demo 的 TenantNote 列表页上方有授权快照演示面板：状态文字、「生成示例数据」（本地适配器 `mutations()` 系统写 a、b 各一行，快照未取到也落得下）、「a 可编辑、b 只读」与「收回 a 的 edit」（`rxdb.grants.set()`）。
+- **demo 与 e2e**（阶段 D 落定）：`@aiao/rx-test` 新增 `TenantNote`（`tenant:` + `tenantId`，三个写操作都要 `edit`）。三端 demo 的 TenantNote 列表页上方有授权快照演示面板：状态文字、「生成示例数据」（本地适配器 `mutations()` 系统写 a、b 各一行，快照未取到也落得下）、「a 可编辑、b 只读」与「收回 a 的 edit」（`rxdb.grants.set()`）。
 
 **行业做法**（外部资料，**推断**）：本地优先的授权有三条路线——信任客户端（无效）、按权限组加密（密钥管理复杂、吊销弱）、部分复制加服务端策略求值（Zero / ElectricSQL / PowerSync）。本仓走第三条：读由分区裁决（US-033），写由 RLS 裁决，本故事补的是本地快速拒绝与界面。
 
 ## 实现文件
 
-| 阶段 | 文件                                                                                                                             | 改动                                                        |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| A    | `packages/rx/src/entity/entity-options.interface.ts`                                                                             | `access` 声明、规则形式的类型与 TSDoc                       |
-| A    | `packages/rx/src/entity/metadata-transition.ts`、`entity-permissions.ts`                                                         | `access` 就近继承；读取作用域与规则的函数                   |
-| A    | `packages/rx/src/entity/metadata-validate.ts`、`rxdb.types.ts`、`entity-manager.ts`                                              | `invalidAccess`、规则校验、主端限制、仓储限制               |
-| A    | `packages/rxdb-plugin-graph/src/plugin.ts`                                                                                       | `GraphRepository` 声明不支持规则形式                        |
-| B    | `packages/rx/src/entity/permission-rules.ts`、`entity-permissions.ts`                                                            | 按行判定、前像、违规清单                                    |
-| B    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`             | 公开写入口接入规则判定                                      |
-| B    | `packages/rx/src/grants/`、`packages/rx/src/RxDB.ts`、`system/system-entities.ts`                                                | 授权快照的状态、设入、事件、落库与读回                      |
-| B    | `packages/rxdb-adapter-pglite/src/__tests__/`、`packages/rxdb-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）       | 本地后端用例                                                |
-| C    | `packages/rx/src/rxdb-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/RxDB.ts`                                 | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
-| C    | `packages/rxdb-plugin-sync/src/SyncManager.ts`                                                                                   | 同步入口刷新授权快照                                        |
-| C    | `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts`                                                                      | 读 `rxdb_caller_grants()`、缺函数时报错                     |
-| C    | `packages/rxdb-adapter-supabase/src/__tests__/`                                                                                  | 真栈普通身份用例与应答映射用例                              |
-| C    | `website/docs/`                                                                                                                  | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
-| D    | `packages/rxdb-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
-| D    | `packages/rxdb-model-{angular,react,vue}/src/entity-list/`                                                                       | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
-| D    | `packages/rxdb-test/entities/TenantNote.ts`、`modules/demo-i18n/entities.ts`                                                     | 演示实体、演示面板文案                                      |
-| D    | `apps/dev-rxdb-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rxdb-*-e2e/src/entity-access.spec.ts`                | 授权快照演示面板、同一组 e2e                                |
+| 阶段 | 文件                                                                                                                           | 改动                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| A    | `packages/rx/src/entity/entity-options.interface.ts`                                                                           | `access` 声明、规则形式的类型与 TSDoc                       |
+| A    | `packages/rx/src/entity/metadata-transition.ts`、`entity-permissions.ts`                                                       | `access` 就近继承；读取作用域与规则的函数                   |
+| A    | `packages/rx/src/entity/metadata-validate.ts`、`rxdb.types.ts`、`entity-manager.ts`                                            | `invalidAccess`、规则校验、主端限制、仓储限制               |
+| A    | `packages/rxdb-plugin-graph/src/plugin.ts`                                                                                     | `GraphRepository` 声明不支持规则形式                        |
+| B    | `packages/rx/src/entity/permission-rules.ts`、`entity-permissions.ts`                                                          | 按行判定、前像、违规清单                                    |
+| B    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`           | 公开写入口接入规则判定                                      |
+| B    | `packages/rx/src/grants/`、`packages/rx/src/RxDB.ts`、`system/system-entities.ts`                                              | 授权快照的状态、设入、事件、落库与读回                      |
+| B    | `packages/rxdb-adapter-pglite/src/__tests__/`、`packages/rxdb-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）     | 本地后端用例                                                |
+| C    | `packages/rx/src/rxdb-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/RxDB.ts`                               | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
+| C    | `packages/rxdb-plugin-sync/src/SyncManager.ts`                                                                                 | 同步入口刷新授权快照                                        |
+| C    | `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts`                                                                    | 读 `rxdb_caller_grants()`、缺函数时报错                     |
+| C    | `packages/rxdb-adapter-supabase/src/__tests__/`                                                                                | 真栈普通身份用例与应答映射用例                              |
+| C    | `website/docs/`                                                                                                                | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
+| D    | `packages/rx-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
+| D    | `packages/rxdb-model-{angular,react,vue}/src/entity-list/`                                                                     | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
+| D    | `packages/rx-test/entities/TenantNote.ts`、`modules/demo-i18n/entities.ts`                                                     | 演示实体、演示面板文案                                      |
+| D    | `apps/dev-rxdb-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rxdb-*-e2e/src/entity-access.spec.ts`              | 授权快照演示面板、同一组 e2e                                |
 
 ## References
 

@@ -4,7 +4,7 @@
 function createQueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-converter.service.d.ts:75
+Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:75
 
 Factory function that creates a QueryConverter instance.
 

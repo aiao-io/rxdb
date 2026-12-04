@@ -30,8 +30,8 @@ const checks = [
   {
     name: 'rxdb-model',
     entries: [
-      ['packages/rxdb-model/src/messages.ts', 'modelZhHansMessages'],
-      ['packages/rxdb-model/src/messages.ts', 'modelEnMessages']
+      ['packages/rx-model/src/messages.ts', 'modelZhHansMessages'],
+      ['packages/rx-model/src/messages.ts', 'modelEnMessages']
     ]
   },
   {

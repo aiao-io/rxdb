@@ -1,6 +1,6 @@
 # FormFieldChangeEvent
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L60)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:60](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L60)
 
 Form field value change event
 
@@ -12,7 +12,7 @@ Form field value change event
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L62)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L62)
 
 Field name
 
@@ -24,7 +24,7 @@ Field name
 previousValue: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L68)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L68)
 
 Value before the change
 
@@ -36,7 +36,7 @@ Value before the change
 type: EntityFieldType;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L64)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L64)
 
 Field type
 
@@ -48,6 +48,6 @@ Field type
 value: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/interfaces.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/interfaces.ts#L66)
+Defined in: [packages/rx-model/src/entity-form/interfaces.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/interfaces.ts#L66)
 
 Value after the change

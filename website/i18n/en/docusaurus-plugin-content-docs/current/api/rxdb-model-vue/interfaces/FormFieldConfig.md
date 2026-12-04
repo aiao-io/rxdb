@@ -1,6 +1,6 @@
 # FormFieldConfig
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:10
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:10
 
 Form field configuration
 
@@ -12,7 +12,7 @@ Form field configuration
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:14
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:14
 
 Display name
 
@@ -24,7 +24,7 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:38
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:38
 
 Whether this is an encrypted column
 
@@ -36,7 +36,7 @@ Whether this is an encrypted column
 enumValues?: readonly string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:26
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:26
 
 Optional values of the enum type
 
@@ -48,7 +48,7 @@ Optional values of the enum type
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:12
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:12
 
 Field name
 
@@ -60,7 +60,7 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:34
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:34
 
 Semantic annotation of the field (only affects presentation and control selection; does not change the runtime value type)
 
@@ -72,7 +72,7 @@ Semantic annotation of the field (only affects presentation and control selectio
 helpText?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:46
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:46
 
 Help text
 
@@ -84,7 +84,7 @@ Help text
 hidden?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:40
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:40
 
 Whether the field is hidden
 
@@ -96,7 +96,7 @@ Whether the field is hidden
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:28
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:28
 
 Schema of a key-value typed field
 
@@ -108,7 +108,7 @@ Schema of a key-value typed field
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:20
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:20
 
 Whether the field can be null
 
@@ -120,7 +120,7 @@ Whether the field can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:36
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:36
 
 Display metadata for enum / multi-select values (label / color / disabled)
 
@@ -132,7 +132,7 @@ Display metadata for enum / multi-select values (label / color / disabled)
 order?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:42
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:42
 
 Ordering weight
 
@@ -144,7 +144,7 @@ Ordering weight
 placeholder?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:44
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:44
 
 Placeholder hint
 
@@ -156,7 +156,7 @@ Placeholder hint
 readonly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:18
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:18
 
 Whether the field is read-only
 
@@ -168,7 +168,7 @@ Whether the field is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:30
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:30
 
 Name of the entity that the relation field points to
 
@@ -180,7 +180,7 @@ Name of the entity that the relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:32
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:32
 
 Namespace of the entity that the relation field points to
 
@@ -192,7 +192,7 @@ Namespace of the entity that the relation field points to
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:22
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:22
 
 Whether the field is required
 
@@ -204,7 +204,7 @@ Whether the field is required
 span?: 1 | 2;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:48
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:48
 
 Number of grid columns the field occupies (1 or 2)
 
@@ -216,7 +216,7 @@ Number of grid columns the field occupies (1 or 2)
 type: EntityFieldType;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:16
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:16
 
 Field type
 
@@ -228,6 +228,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:24
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:24
 
 Whether the field is unique

@@ -1,6 +1,6 @@
 # EntityFieldConfig
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:24
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:24
 
 Entity field configuration
 
@@ -12,7 +12,7 @@ Entity field configuration
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:28
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:28
 
 Display name
 
@@ -24,7 +24,7 @@ Display name
 encrypted?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:61
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:61
 
 Whether this is an encrypted column
 This key is only output when the metadata declares `encrypted: true`
@@ -37,7 +37,7 @@ This key is only output when the metadata declares `encrypted: true`
 enumValues?: readonly string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:40
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:40
 
 Allowed values of the enum type
 
@@ -49,7 +49,7 @@ Allowed values of the enum type
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:26
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:26
 
 Field name
 
@@ -61,7 +61,7 @@ Field name
 format?: FieldFormat;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:51
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:51
 
 Field semantic annotation (only affects display and control selection, does not change the runtime value type)
 This key is only output when the metadata declares `format`
@@ -74,7 +74,7 @@ This key is only output when the metadata declares `format`
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:42
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:42
 
 Schema of a key-value typed field
 
@@ -86,7 +86,7 @@ Schema of a key-value typed field
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:34
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:34
 
 Whether the value can be null
 
@@ -98,7 +98,7 @@ Whether the value can be null
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:56
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:56
 
 Display metadata (label / color / disabled) for enum/multi-select values; the keys are a subset of `enum`
 This key is only output when the metadata declares `options`
@@ -111,7 +111,7 @@ This key is only output when the metadata declares `options`
 readonly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:32
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:32
 
 Whether the field is read-only
 
@@ -123,7 +123,7 @@ Whether the field is read-only
 relatedEntityName?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:44
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:44
 
 Name of the entity a relation field points to
 
@@ -135,7 +135,7 @@ Name of the entity a relation field points to
 relatedNamespace?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:46
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:46
 
 Namespace of the entity a relation field points to
 
@@ -147,7 +147,7 @@ Namespace of the entity a relation field points to
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:36
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:36
 
 Whether the field is required
 
@@ -159,7 +159,7 @@ Whether the field is required
 type: EntityFieldType;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:30
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:30
 
 Field type
 
@@ -171,6 +171,6 @@ Field type
 unique?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:38
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:38
 
 Whether the field is unique

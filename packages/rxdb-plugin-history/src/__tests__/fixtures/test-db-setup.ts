@@ -13,7 +13,7 @@
  *    - 覆盖**真实业务流**：shop / tree-incremental / cascade-delete / relation-cache / cursor / change-queue
  *    - 适配器特定行为也由各自 adapter 包内 spec 覆盖（wa-sqlite / sqlite / sqliteai / supabase）
  *
- * 共享 fixtures（实体定义 / 清理工具 / Observable 断言）由 `@aiao/rxdb-test` 提供。
+ * 共享 fixtures（实体定义 / 清理工具 / Observable 断言）由 `@aiao/rx-test` 提供。
  *
  * ## 与核心那份的差别（US-025 阶段 C）
  *

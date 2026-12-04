@@ -1,6 +1,6 @@
 # ValidationRule
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:6
 
 Validation rule
 
@@ -12,7 +12,7 @@ Validation rule
 appliesTo?: PropertyType[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:14
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:14
 
 The field types this rule applies to (optional; undefined means it applies to all types)
 
@@ -24,7 +24,7 @@ The field types this rule applies to (optional; undefined means it applies to al
 message: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:18
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:18
 
 Error message
 
@@ -36,7 +36,7 @@ Error message
 messageKey?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:20
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:20
 
 Key in the built-in message catalog.
 
@@ -48,7 +48,7 @@ Key in the built-in message catalog.
 name: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:10
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:10
 
 Rule name
 
@@ -60,7 +60,7 @@ Rule name
 validate: context => boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:25
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:25
 
 Validation function
 

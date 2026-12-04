@@ -167,7 +167,7 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
 
 ### UI 启用谓词
 
-判定逻辑放在 `@aiao/rxdb-model`，三框架只做适配、不复制算法。手柄开启当且仅当以下全部成立：
+判定逻辑放在 `@aiao/rx-model`，三框架只做适配、不复制算法。手柄开启当且仅当以下全部成立：
 
 1. 实体已声明可排序；
 2. 主键为 string（UI 域；core 对 `string | number | bigint` 主键都成立，UI 不做 `String(id)` 折叠）；
@@ -280,11 +280,11 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
 | 3   | `manual-order-repository.spec.ts`「AC#3 reorder()」（含 `PermissionDeniedError`）、契约套件「重排」                                                                         |
 | 4   | `packages/utils/src/__tests__/indexing/fractional-indexing.spec.ts`（性质测试、贴下界 169 / 贴上界 202 预算）、契约套件「异步屏障…并发追加」                                |
 | 10  | `manual-order-metadata.spec.ts`、`manual-order-repository.spec.ts` 的普通实体用例、`packages/rxdb-adapter-pglite/src/__tests__/query/manual-order-collate.spec.ts`（AC#10） |
-| 11  | 契约套件「码点序」「脏序列」（`packages/rxdb-test/src/sortable/manual-order.suite.ts`，两个 runner 各 12 条）                                                               |
+| 11  | 契约套件「码点序」「脏序列」（`packages/rx-test/src/sortable/manual-order.suite.ts`，两个 runner 各 12 条）                                                                 |
 | 12  | `packages/rx/src/__tests__/sortable/manual-order-primary.spec.ts`                                                                                                           |
 
 阶段 D 的证据（core 单测在 `packages/rx/src/__tests__/sortable/`；契约套件分组用例在
-`packages/rxdb-test/src/sortable/manual-order-group.suite.ts`，SQLite 与 PGlite 两个 runner 各 23 条全过）：
+`packages/rx-test/src/sortable/manual-order-group.suite.ts`，SQLite 与 PGlite 两个 runner 各 23 条全过）：
 
 | AC  | 测试                                                                                                                                                                                                                                                                                                                                                       |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -418,27 +418,27 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 | A    | `packages/rx/src/index.ts`、`scripts/audit/api-surface.mjs`                                                                                                                                       | 导出排序模块的公开符号；命名规则逐个豁免并写明理由                                                                    |
 | A    | `packages/rxdb-adapter-pglite/src/query/query_sql.ts`                                                                                                                                             | 手动排序实体的 `sortOrder` 在 ORDER BY 与区间比较上显式 `COLLATE "C"`；SQLite 的 TEXT 默认 BINARY，不改               |
 | A    | `packages/utils/src/indexing/fractional-indexing.ts`                                                                                                                                              | 导出 `isValidOrderKey`（含小数位）                                                                                    |
-| A    | `packages/rxdb-test/src/sortable/`（子路径 `@aiao/rxdb-test/sortable`）                                                                                                                           | 跨适配器契约套件、`SortableItem` 夹具、runner 接入类型                                                                |
+| A    | `packages/rx-test/src/sortable/`（子路径 `@aiao/rx-test/sortable`）                                                                                                                               | 跨适配器契约套件、`SortableItem` 夹具、runner 接入类型                                                                |
 | A    | `packages/rxdb-adapter-pglite/src/__tests__/manual-order-contract.spec.ts`、`packages/rxdb-adapter-sqlite-wasm/src/__tests__/manual-order-contract.spec.ts`                                       | 契约套件的两个 runner                                                                                                 |
-| B    | `packages/rxdb-model/src/entity-list/manual-order-list.ts`、`entity-table/vtable/table-row-move.ts`、`entity-table/vtable/table-operations.ts`                                                    | UI 启用谓词、默认排序、移动上下文、手柄运行时开关、重排写入协调、列头排序图标同步（`syncHeaderSortIcon`）             |
+| B    | `packages/rx-model/src/entity-list/manual-order-list.ts`、`entity-table/vtable/table-row-move.ts`、`entity-table/vtable/table-operations.ts`                                                      | UI 启用谓词、默认排序、移动上下文、手柄运行时开关、重排写入协调、列头排序图标同步（`syncHeaderSortIcon`）             |
 | B    | 三框架 `entity-table` / `query-table`                                                                                                                                                             | 新增移动上下文输出，`rowReordered` 不变                                                                               |
-| B    | `packages/rxdb-model-angular/src/entity-list/entity-list.component.ts`、`packages/rxdb-model-react/src/entity-list/entity-list.tsx`、`packages/rxdb-model-vue/src/entity-list/EntityList.vue`     | `normal` 排序接线、拖拽持久化、挂起 / 失败状态，三端同交                                                              |
+| B    | `packages/rx-model-angular/src/entity-list/entity-list.component.ts`、`packages/rx-model-react/src/entity-list/entity-list.tsx`、`packages/rx-model-vue/src/entity-list/EntityList.vue`           | `normal` 排序接线、拖拽持久化、挂起 / 失败状态，三端同交                                                              |
 | B    | `apps/dev-rxdb-angular-e2e/`、`apps/dev-rxdb-react-e2e/`、`apps/dev-rxdb-vue-e2e/`                                                                                                                | 拖拽排序 e2e（含钉住单组的分组列表）                                                                                  |
 | C    | `packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts`                                                                                                                                   | `ISortableTreeEntity` 改由排序模块的类型组合                                                                          |
 | D    | `packages/rx/src/sortable/sortable.interface.ts`、`sortable.utils.ts`、`sortable-mutations.ts`                                                                                                    | `ManualOrderOptions`、`manualOrderGroupFields`；按组读尾键 / 邻居（NULL 走 `IS NULL`）、跨组移动、改组检测与按组追加  |
 | D    | `packages/rx/src/entity/entity-options.interface.ts`、`metadata-validate.ts`                                                                                                                      | `manualOrder: { groupBy }` 声明与 TSDoc；分组字段校验；`sortOrder` 与分组字段拒绝 `encrypted`                         |
 | D    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`                                                                                                            | 默认排序带分组字段、按组创建追加、改分组字段的写入追加到新组末尾、remote-only / QueryCache 主端改组缺键拒绝           |
 | D    | `packages/rxdb-adapter-pglite/src/query/query_sql.ts`                                                                                                                                             | string / enum 分组字段在 ORDER BY 与区间比较上显式 `COLLATE "C"`                                                      |
-| D    | `packages/rxdb-test/src/sortable/`（`fixtures.ts`、`manual-order-group.suite.ts`、`transaction-barrier.ts`）                                                                                      | 分组夹具 `SortableList` / `SortableListItem` / `SortableTodo`、分组契约用例、异步屏障                                 |
-| D    | `scripts/audit/api-surface.mjs`、`requirements/api-baseline/rxdb.json`、`packages/rxdb-test/public-contract/`                                                                                     | 新导出的命名豁免与 API / 公开契约基线                                                                                 |
-| E    | `packages/rxdb-test/entities/Task.ts`                                                                                                                                                             | 可排序待办实体 `Task`（新，分组字段 `completed`，表名 `tasks`）                                                       |
+| D    | `packages/rx-test/src/sortable/`（`fixtures.ts`、`manual-order-group.suite.ts`、`transaction-barrier.ts`）                                                                                        | 分组夹具 `SortableList` / `SortableListItem` / `SortableTodo`、分组契约用例、异步屏障                                 |
+| D    | `scripts/audit/api-surface.mjs`、`requirements/api-baseline/rx.json`、`packages/rx-test/public-contract/`                                                                                         | 新导出的命名豁免与 API / 公开契约基线                                                                                 |
+| E    | `packages/rx-test/entities/Task.ts`                                                                                                                                                               | 可排序待办实体 `Task`（新，分组字段 `completed`，表名 `tasks`）                                                       |
 | E    | `modules/angular-todo/todo-page/todo.page.ts`、`apps/dev-rxdb-react/src/app/pages/todo.tsx`、`apps/dev-rxdb-vue/src/pages/TodoPage.vue`                                                           | 改用可排序待办实体、单组 tab 拖拽重排                                                                                 |
-| E    | `packages/rxdb-test/entities/index.ts` 的 `ENTITIES`                                                                                                                                              | 注册新实体（排在 `Account` 之后）                                                                                     |
+| E    | `packages/rx-test/entities/index.ts` 的 `ENTITIES`                                                                                                                                                | 注册新实体（排在 `Account` 之后）                                                                                     |
 | E    | `apps/dev-rxdb-angular-e2e/src/todo-sort.spec.ts`、`apps/dev-rxdb-react-e2e/src/todo-sort.spec.ts`、`apps/dev-rxdb-vue-e2e/src/todo-sort.spec.ts`                                                 | Todo 拖拽排序 e2e                                                                                                     |
 | E    | `modules/angular-todo/todo-page/todo.page.html`、`todo.page.spec.ts`                                                                                                                              | 拖拽手柄、`data-testid="todo-sort"`；spec 的 `Todo` mock 改指新实体                                                   |
 | E    | `apps/dev-rxdb-electron/src/app/setup_rxdb_wa-sqlite.ts`、`setup_rxdb_desktop.ts`、`setup_rxdb_desktop_pglite.ts`、`apps/dev-rxdb-tauri/src/app/setup_rxdb_wa-sqlite.ts`、`setup_rxdb_desktop.ts` | 各自的实体列表注册新实体                                                                                              |
 | E    | `apps/dev-rxdb-angular-e2e/src/working-tree.spec.ts`、`apps/dev-rxdb-react-e2e/src/working-tree.spec.ts`、`apps/dev-rxdb-vue-e2e/src/working-tree.spec.ts`                                        | 新表名的路径与筛选断言                                                                                                |
-| E    | `packages/rxdb-test/src/__tests__/published-model-invariants.spec.ts`                                                                                                                             | 实体数断言                                                                                                            |
+| E    | `packages/rx-test/src/__tests__/published-model-invariants.spec.ts`                                                                                                                               | 实体数断言                                                                                                            |
 
 ## References
 
@@ -449,9 +449,9 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 - [todo.page.ts](../../../modules/angular-todo/todo-page/todo.page.ts) — Todo 页：三 tab、`[completed, sortOrder asc, id asc]`、单组 tab 内拖拽
 - [tree-entity.interface.ts](../../../packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts) — `ISortableTreeEntity` 现状
 - [fractional-indexing.ts](../../../packages/utils/src/indexing/fractional-indexing.ts) — `generateKeyBetween` / `generateKeysBetween`
-- [table-operations.ts](../../../packages/rxdb-model/src/entity-table/vtable/table-operations.ts) — `collectReorderedIds`
-- [table-factory.ts](../../../packages/rxdb-model/src/entity-table/vtable/table-factory.ts) — `buildTableOptions()` 默认开 `dragOrder`
-- [entity-table.component.ts](../../../packages/rxdb-model-angular/src/entity-table/entity-table/entity-table.component.ts) — `dragOrder` 手柄开关、`rowReordered` 与 `rowMoved` 输出
-- [entity-list.component.ts](../../../packages/rxdb-model-angular/src/entity-list/entity-list.component.ts) — `LIST_TABLE_OPTIONS`（统一开 `dragOrder`）、`buildCursorOrderBy`（React `entity-list.tsx`、Vue `EntityList.vue` 同构）
+- [table-operations.ts](../../../packages/rx-model/src/entity-table/vtable/table-operations.ts) — `collectReorderedIds`
+- [table-factory.ts](../../../packages/rx-model/src/entity-table/vtable/table-factory.ts) — `buildTableOptions()` 默认开 `dragOrder`
+- [entity-table.component.ts](../../../packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts) — `dragOrder` 手柄开关、`rowReordered` 与 `rowMoved` 输出
+- [entity-list.component.ts](../../../packages/rx-model-angular/src/entity-list/entity-list.component.ts) — `LIST_TABLE_OPTIONS`（统一开 `dragOrder`）、`buildCursorOrderBy`（React `entity-list.tsx`、Vue `EntityList.vue` 同构）
 - [fractional-indexing 上游 README](https://github.com/rocicorp/fractional-indexing) — 大小写敏感排序，`localeCompare` 会排错
 - [SQLite ORDER BY](https://www.sqlite.org/lang_select.html) / [PostgreSQL Sorting Rows](https://www.postgresql.org/docs/current/queries-order.html) / [PostgreSQL Collation](https://www.postgresql.org/docs/current/collation.html) — NULL 默认位置与 collation

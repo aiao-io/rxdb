@@ -4,7 +4,7 @@ sidebar_label: 'QueryTableController⟨T⟩'
 
 # QueryTableController`<T>`
 
-Defined in: packages/rxdb-model/dist/entity-table/headless.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/headless.d.ts:13
 
 Query, pagination, ordering, and selection state for QueryTable; rendering can be fully taken over by the consumer.
 
@@ -26,7 +26,7 @@ Query, pagination, ordering, and selection state for QueryTable; rendering can b
 new QueryTableController<T>(options?): QueryTableController<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:86
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:86
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:86
 get snapshot(): QueryTableSnapshot<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/headless.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/headless.d.ts:14
 
 Reads the current list state; entity instances keep their original methods.
 
@@ -72,7 +72,7 @@ Reads the current list state; entity instances keep their original methods.
 clearSelection(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:126
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:126
 
 Clears the current selection.
 
@@ -92,7 +92,7 @@ Clears the current selection.
 create(data): Promise<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:116
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:116
 
 Creates an entity; with a query data source, reloads the current page after a successful save.
 
@@ -123,7 +123,7 @@ the new record is placed first and the per-page count is preserved, with the old
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:128
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:128
 
 Aborts queries and removes subscriptions; late results after disposal never write back.
 
@@ -143,7 +143,7 @@ Aborts queries and removes subscriptions; late results after disposal never writ
 refresh(loader?): Promise<readonly T[]>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:110
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:110
 
 Runs the current query; the old page is kept during the refresh, replaced on success, and kept with the error exposed on failure.
 
@@ -169,7 +169,7 @@ Runs the current query; the old page is kept during the refresh, replaced on suc
 remove(ids): Promise<void>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:120
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:120
 
 Deletes entities; on partial success, successful items converge first, then failures are reported via AggregateError.
 
@@ -195,7 +195,7 @@ Deletes entities; on partial success, successful items converge first, then fail
 select(ids): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:122
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:122
 
 Selects entities that exist on the current page, deduplicating and filtering out unknown IDs automatically.
 
@@ -221,7 +221,7 @@ Selects entities that exist on the current page, deduplicating and filtering out
 setCapabilities(capabilities): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:108
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:108
 
 Replaces the existing capability constraints; subsequent write actions are judged against the new constraints.
 
@@ -247,7 +247,7 @@ Replaces the existing capability constraints; subsequent write actions are judge
 setError(error): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:106
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:106
 
 Exposes an error from the host data source or a write action.
 
@@ -273,7 +273,7 @@ Exposes an error from the host data source or a write action.
 setLoading(loading): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:104
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:104
 
 Updates the data source loading state managed by the host.
 
@@ -299,7 +299,7 @@ Updates the data source loading state managed by the host.
 setPage(page, pageSize?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:100
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:100
 
 Sets the zero-based page number and page size, discarding the old page; does nothing when it matches the current page.
 
@@ -326,7 +326,7 @@ Sets the zero-based page number and page size, discarding the old page; does not
 setQuery(query): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/headless.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/headless.d.ts:15
 
 Switches the query and clears the old page and pending requests, after which refresh can be called to fetch data; does nothing when the structure matches the current query.
 
@@ -352,7 +352,7 @@ Switches the query and clears the old page and pending requests, after which ref
 setRecords(records, total?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:102
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:102
 
 Replaces the current page with host records, optionally with the total count.
 
@@ -379,7 +379,7 @@ Replaces the current page with host records, optionally with the total count.
 setSorts(sorts): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/headless.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/headless.d.ts:16
 
 Replaces the ordering rules and returns to the first page, discarding the old query results.
 
@@ -405,7 +405,7 @@ Replaces the ordering rules and returns to the first page, discarding the old qu
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:88
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:88
 
 Subscribes to subsequent state changes, returning the unsubscribe function.
 
@@ -431,7 +431,7 @@ Subscribes to subsequent state changes, returning the unsubscribe function.
 syncInput(input): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:94
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:94
 
 Syncs the host input, forwarding only the items that actually changed relative to the previous input (the construction options the first time).
 
@@ -462,7 +462,7 @@ When query, ordering, pagination, and records are omitted, the current state is 
 toggleSelection(id): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:124
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:124
 
 Toggles the selection state of an entity.
 
@@ -488,7 +488,7 @@ Toggles the selection state of an entity.
 update(id, changes): Promise<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:118
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:118
 
 Updates an entity; concurrent updates of the same entity run in call order and keep instance methods.
 

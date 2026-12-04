@@ -1,5 +1,5 @@
 import { RxDB, type RxDBGrant } from '@aiao/rx';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

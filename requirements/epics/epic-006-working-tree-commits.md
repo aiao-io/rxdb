@@ -439,7 +439,7 @@ rxdb-plugin-working-tree / rxdb-plugin-querycache 五个包里，只扫单个包
 
 因此写路径必须携带**显式意图枚举** `TrustedWriteIntent`：发起领域操作的调用方经 `declareTrustedWrite()` 以
 「文件 + 符号 + 意图」声明，并透传到事务内；未携带声明的批量重写一律按未知入口拒绝。这条通道（`declareTrustedWrite`、
-`TrustedWriteIntent`、`TRUSTED_CALLSITE_REGISTRY`）从 `@aiao/rx` 公开导出并登记在 [api-baseline](../api-baseline/rxdb.json) 里——
+`TrustedWriteIntent`、`TRUSTED_CALLSITE_REGISTRY`）从 `@aiao/rx` 公开导出并登记在 [api-baseline](../api-baseline/rx.json) 里——
 调用点在插件包，内部契约够不着它们。准入是封闭的：登记表里没有的三元组在声明时直接抛错。它防的是漂移，不是冒充——
 登记键是调用方自报的，所以这是一致性契约，不是防御边界。新增任何一个本地重载 `mergeChanges`（`disableTriggers` 真假都算）
 或 `switchBranch` 调用点都必须先在本表登记，否则视为未知入口——这条同时是防止表随代码漂移的护栏。
@@ -566,7 +566,7 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
 - **入矩阵的判据是宿主能力，不是它所属 story 的 status**。承诺一个后端的前提固定为两条：该 host 已在既有
   跨后端共享套件上全绿，且**没有已知的非确定性失败**。这两条都是可复跑的宿主事实，因此本节**只引宿主能力证据，
   不引任何 story 的 status 或 AC 进度**——后者会随排期变动，把它写进论证等于让本节从写下的那天起就开始过期。
-  Electron `node:sqlite` host 计入 v1 的依据是：它在 `@aiao/rxdb-test` 的共享套件上全绿
+  Electron `node:sqlite` host 计入 v1 的依据是：它在 `@aiao/rx-test` 的共享套件上全绿
   （快照数字见 [US-207 的证据栏](../stories/adapter/US-207-desktop-local-database.md)，以该处为准），
   且在同等 CPU 争抢条件下**没有已复现的非确定性失败**。
 - **Tauri 的 Rust `rusqlite` host 是第 7 个后端，v1 暂不承诺**。它与 Electron host 分属 `@aiao/rxdb-adapter-tauri` 与
@@ -798,7 +798,7 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
 7. `pnpm nx run benchmarks:bench-working-tree` 在普通 CI 通过冻结的归一化相对回归门禁，并在 profile 匹配的固定性能
    runner 上同时通过绝对 p95；环境不匹配不得产出绿色发布结论
 8. 命名门禁分两层，**正向前缀只约束核心共享契约**：
-   - `@aiao/rx` 的 [api-baseline](../api-baseline/rxdb.json) 新增导出（共享类型、选项、错误码）全部使用
+   - `@aiao/rx` 的 [api-baseline](../api-baseline/rx.json) 新增导出（共享类型、选项、错误码）全部使用
      `Commit*` / `WorkingTree*` 前缀（`Index*` 已随暂存区一同裁掉，**不得新增该前缀的导出**）
    - `@aiao/rxdb-plugin-working-tree` 的 api-baseline 同样适用该正向前缀（它承载 `Commit*` / `WorkingTree*` 的主体导出）
    - 框架包（`rxdb-angular` / `rxdb-react` / `rxdb-vue`，以及 `rxdb-plugin-working-tree-{angular,react,vue}`）的 api-baseline 只适用**负向**规则：

@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { EntityListComponent } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { findGrantDemoTarget } from './grant-demo';
 import { GrantDemoPanelComponent } from './grant-demo-panel.component';

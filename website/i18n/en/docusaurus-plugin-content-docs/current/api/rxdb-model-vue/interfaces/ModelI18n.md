@@ -1,6 +1,6 @@
 # ModelI18n
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:4
+Defined in: packages/rx-model/dist/i18n.d.ts:4
 
 Translation runtime consumed by the components.
 
@@ -12,7 +12,7 @@ Translation runtime consumed by the components.
 readonly changes$?: Observable<unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:12
+Defined in: packages/rx-model/dist/i18n.d.ts:12
 
 Notification of catalog and language changes.
 
@@ -24,7 +24,7 @@ Notification of catalog and language changes.
 formatDate?(value, options?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:14
+Defined in: packages/rx-model/dist/i18n.d.ts:14
 
 Formats a date using the current language.
 
@@ -47,7 +47,7 @@ Formats a date using the current language.
 formatNumber?(value, options?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:16
+Defined in: packages/rx-model/dist/i18n.d.ts:16
 
 Formats a number using the current language.
 
@@ -70,7 +70,7 @@ Formats a number using the current language.
 resolve?(key, namespace?): object;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:8
+Defined in: packages/rx-model/dist/i18n.d.ts:8
 
 Checks whether the text exists in the catalog without recording a missing diagnostic.
 
@@ -103,7 +103,7 @@ t(
 ): string;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:6
+Defined in: packages/rx-model/dist/i18n.d.ts:6
 
 Resolves a message in the namespace.
 

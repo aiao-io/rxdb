@@ -11,7 +11,7 @@ import {
   type OrderBy,
   type RuleGroup
 } from '@aiao/rx';
-import { MenuLarge, MenuSimple, TypeDemo } from '@aiao/rxdb-test/entities';
+import { MenuLarge, MenuSimple, TypeDemo } from '@aiao/rx-test/entities';
 import {
   Attribute,
   AttributeValue,
@@ -23,7 +23,7 @@ import {
   SKU,
   SKUAttributes,
   User
-} from '@aiao/rxdb-test/shop';
+} from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
 import { build_order_by, build_rule_group_join, buildRuleGroup, generate_sql } from '../../index.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

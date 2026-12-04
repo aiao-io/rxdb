@@ -4,7 +4,7 @@
 function buildFormFields(metadata, mode, i18n?): FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/form-fields.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/form-fields.ts#L19)
+Defined in: [packages/rx-model/src/entity-form/form-fields.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/form-fields.ts#L19)
 
 Builds the form field list from entity metadata and the form mode.
 

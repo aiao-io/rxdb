@@ -2,10 +2,10 @@
 
 ## Headless bindings
 
-When there is no default presentation layer, use the shared controllers from `@aiao/rxdb-model-vue/headless`:
+When there is no default presentation layer, use the shared controllers from `@aiao/rx-model-vue/headless`:
 
 ```ts
-import { useEntityForm } from '@aiao/rxdb-model-vue/headless';
+import { useEntityForm } from '@aiao/rx-model-vue/headless';
 
 const { controller, snapshot } = useEntityForm({ fields, data, mode: 'edit' });
 controller.setField('title', value);
@@ -15,19 +15,19 @@ controller.setField('title', value);
 
 After switching query, ordering or page in the list, call `refresh()` to execute the data source; stale requests never write back. Bulk deletion may partially succeed and reports failed items via `AggregateError.errors`; detail save rejects duplicate calls, and late results after cancel/close or input switch never overwrite a new session. The default QueryBuilder, list and detail do not yet all reuse the new controllers; headless history/manual ordering and complete standalone UI examples remain to be done.
 
-The Vue component layer for [`@aiao/rxdb-model`](../rxdb-model/README.md): metadata-driven entity lists, details, forms, dialogs, editable tables and query builder.
+The Vue component layer for [`@aiao/rx-model`](../rx-model/README.md): metadata-driven entity lists, details, forms, dialogs, editable tables and query builder.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-vue @aiao/rxdb-model @aiao/rxdb-model-vue @aiao/rxdb-plugin-history vue rxjs @visactor/vtable @lucide/vue
+pnpm add @aiao/rx @aiao/rxdb-vue @aiao/rx-model @aiao/rx-model-vue @aiao/rxdb-plugin-history vue rxjs @visactor/vtable @lucide/vue
 ```
 
 ## Usage
 
 ```vue
 <script lang="ts" setup>
-import { EntityList } from '@aiao/rxdb-model-vue';
+import { EntityList } from '@aiao/rx-model-vue';
 </script>
 
 <template>
@@ -35,21 +35,21 @@ import { EntityList } from '@aiao/rxdb-model-vue';
 </template>
 ```
 
-Custom controls can use `useEntityForm`, `useQueryBuilder`, `useEntityList`, `useEntityDetail`, `useEntityDialog` and `useQueryTable` from `@aiao/rxdb-model-vue/headless`. These composables return a shared `controller` and `snapshot`, clean up subscriptions when the component unmounts, and require neither Tailwind, daisyUI nor VTable.
+Custom controls can use `useEntityForm`, `useQueryBuilder`, `useEntityList`, `useEntityDetail`, `useEntityDialog` and `useQueryTable` from `@aiao/rx-model-vue/headless`. These composables return a shared `controller` and `snapshot`, clean up subscriptions when the component unmounts, and require neither Tailwind, daisyUI nor VTable.
 
 ## Styling
 
 The components' scoped styles (dialog / table / drag indicators, etc.) are bundled in `dist/index.css`; import it once:
 
 ```ts
-import '@aiao/rxdb-model-vue/index.css';
+import '@aiao/rx-model-vue/index.css';
 ```
 
 Templates use daisyUI utility classes (`btn` / `tabs` / `menu` / `fieldset`, etc.);
 consumers import this library's scan-registration file in their Tailwind entry:
 
 ```css
-@import '@aiao/rxdb-model-vue/tailwind.css';
+@import '@aiao/rx-model-vue/tailwind.css';
 ```
 
 RxDB Model Vue — the RxDB entity component library for the Vue platform.

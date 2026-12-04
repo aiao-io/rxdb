@@ -29,10 +29,10 @@
       "path": "../utils/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-client-generator/tsconfig.lib.json"
+      "path": "../rx-client-generator/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

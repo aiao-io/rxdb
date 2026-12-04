@@ -37,14 +37,14 @@ const render = () => renderSkill(knowledge(), input.skillTemplate);
 function releaseScaleKnowledge() {
   const allHosts = ['browser', 'node', 'electron', 'tauri', 'miniprogram'];
   const groups = [
-    { names: ['rxdb'], role: 'core', hosts: allHosts, slots: [] },
+    { names: ['rx'], role: 'core', hosts: allHosts, slots: [] },
     { names: ['utils'], role: 'standalone', hosts: allHosts, slots: [] },
     { names: ['code-editor'], role: 'standalone', hosts: ['browser'], slots: [] },
-    { names: ['rxdb-model'], role: 'model', hosts: ['browser', 'node'], slots: [] },
-    { names: ['rxdb-client-generator'], role: 'tool', hosts: ['node'], slots: [] },
+    { names: ['rx-model'], role: 'model', hosts: ['browser', 'node'], slots: [] },
+    { names: ['rx-client-generator'], role: 'tool', hosts: ['node'], slots: [] },
     { names: ['rxdb-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
     { names: ['rxdb-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
-    { names: ['rxdb-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
+    { names: ['rx-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
     { names: ['rxdb-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
     {
       names: ['rxdb-adapter-encrypted'],
@@ -99,8 +99,8 @@ function releaseScaleKnowledge() {
   );
   const bindingFamilies = [
     'code-editor',
-    'rxdb',
-    'rxdb-model',
+    'rx',
+    'rx-model',
     'rxdb-plugin-replay',
     'rxdb-plugin-search',
     'rxdb-plugin-tree',
@@ -280,7 +280,7 @@ test('固定 51 包压力夹具保留框架族、宿主、槽位、情景与完�
     'node',
     'tauri'
   ]);
-  for (const family of ['rxdb', 'rxdb-model', 'rxdb-plugin-working-tree', 'code-editor']) {
+  for (const family of ['rx', 'rx-model', 'rxdb-plugin-working-tree', 'code-editor']) {
     for (const framework of ['angular', 'react', 'vue']) {
       assert.ok(value.delivery.packages.some(pkg => pkg.name === `@aiao/${family}-${framework}`));
     }
@@ -402,21 +402,18 @@ test('快照构造的发布对象：manifest 版本取快照、tag 不一致或�
 
 test('已发布包按退役流程删目录、事实源标 retired 后，快照渲染 Skill 照常并标出已退役', () => {
   const retiredFacts = structuredClone(facts);
-  retiredFacts.packages.find(pkg => pkg.name === '@aiao/rxdb-test').retired = true;
-  const remaining = records.filter(record => record.name !== '@aiao/rxdb-test');
+  retiredFacts.packages.find(pkg => pkg.name === '@aiao/rx-test').retired = true;
+  const remaining = records.filter(record => record.name !== '@aiao/rx-test');
   const graph = analyzePackageGraph(retiredFacts, remaining);
   assert.deepEqual(graph.errors, []);
   const snapshotJson = JSON.parse(renderKnowledge(buildKnowledge(graph, release, input), input.template).json);
-  assert.ok(snapshotJson.delivery.packages.some(pkg => pkg.name === '@aiao/rxdb-test' && pkg.retired));
+  assert.ok(snapshotJson.delivery.packages.some(pkg => pkg.name === '@aiao/rx-test' && pkg.retired));
 
   const skill = renderSkillFromSnapshot(null, graph, retiredFacts, input, snapshotJson);
-  assert.match(skill, /\|rxdb-test（已退役）\|/);
+  assert.match(skill, /\|rx-test（已退役）\|/);
   const fromSnapshot = releaseFromSnapshot(retiredFacts, remaining, snapshotFromKnowledgeJson(snapshotJson));
-  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rxdb-test').manifest.version, '1.2.3');
-  assert.throws(
-    () => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)),
-    /@aiao\/rxdb-test/
-  );
+  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rx-test').manifest.version, '1.2.3');
+  assert.throws(() => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)), /@aiao\/rx-test/);
 });
 
 test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一致', async () => {

@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityListResult⟨T⟩'
 
 # UseEntityListResult`<T>`
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L69)
+Defined in: [packages/rx-model-vue/src/headless.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L69)
 
 The controller and reactive snapshot of UseEntityListResult.
 
@@ -22,7 +22,7 @@ The controller and reactive snapshot of UseEntityListResult.
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L70)
+Defined in: [packages/rx-model-vue/src/headless.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L70)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rxdb-model-vue/src/headless.ts:70](https://github.com/aiao
 readonly snapshot: ShallowRef<EntityListSnapshot<T>>;
 ```
 
-Defined in: [packages/rxdb-model-vue/src/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-vue/src/headless.ts#L71)
+Defined in: [packages/rx-model-vue/src/headless.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-vue/src/headless.ts#L71)

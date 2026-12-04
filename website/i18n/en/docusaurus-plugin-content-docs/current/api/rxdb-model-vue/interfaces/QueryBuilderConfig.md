@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderConfig⟨T⟩'
 
 # QueryBuilderConfig`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:6
 
 Query builder configuration
 
@@ -22,7 +22,7 @@ Query builder configuration
 customOperators?: OperatorDefinition[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:22
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:22
 
 Custom operators
 
@@ -34,7 +34,7 @@ Custom operators
 initialQuery?: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:14
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:14
 
 Initial query
 
@@ -46,7 +46,7 @@ Initial query
 maxNestingLevel?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:18
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:18
 
 Maximum nesting level (defaults to 5)
 
@@ -58,7 +58,7 @@ Maximum nesting level (defaults to 5)
 readonly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:26
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:26
 
 Whether to enable read-only mode
 
@@ -70,6 +70,6 @@ Whether to enable read-only mode
 schema?: SchemaInfo;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/config.interface.d.ts:10
+Defined in: packages/rx-model/dist/query-builder/models/config.interface.d.ts:10
 
 Schema information

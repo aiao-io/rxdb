@@ -65,7 +65,7 @@ Switching to `try { ... } finally { await restoreTriggers(); }` would mean that 
 (the rebuild itself failing) swallows the `try` block's completion state per the semantics described by `no-unsafe-finally`,
 and `body`'s original error disappears completely without a trace. This instead uses the shape "first capture `body`'s result, then run the
 wrap-up unconditionally, and finally decide what to throw based on both results": it is isomorphic to
-`withTemporaryValue` in `packages/rxdb-test/src/encrypted/temporary-value.ts`
+`withTemporaryValue` in `packages/rx-test/src/encrypted/temporary-value.ts`
 — that function solves a structurally identical problem (run the main operation → unconditionally run a wrap-up that "must execute" →
 use `AggregateError` to preserve both sides when both fail), and this reuses the same shape and wording style directly.
 

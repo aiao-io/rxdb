@@ -1,5 +1,5 @@
 import type { OrderBy } from '@aiao/rx';
-import type { EntityListController, EntityListSnapshot } from '@aiao/rxdb-model/headless';
+import type { EntityListController, EntityListSnapshot } from '@aiao/rx-model/headless';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { errorMessage, type ArticleRecord } from './article-model';

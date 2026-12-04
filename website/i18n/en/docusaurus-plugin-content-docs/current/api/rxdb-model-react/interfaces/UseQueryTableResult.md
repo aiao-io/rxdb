@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryTableResult⟨T⟩'
 
 # UseQueryTableResult`<T>`
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L155)
+Defined in: [packages/rx-model-react/src/headless.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L155)
 
 Controller and reactive snapshot of UseQueryTableResult.
 
@@ -22,7 +22,7 @@ Controller and reactive snapshot of UseQueryTableResult.
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L156)
+Defined in: [packages/rx-model-react/src/headless.ts:156](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L156)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [packages/rxdb-model-react/src/headless.ts:156](https://github.com/a
 readonly snapshot: QueryTableSnapshot<T>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L157)
+Defined in: [packages/rx-model-react/src/headless.ts:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L157)

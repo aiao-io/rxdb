@@ -22,10 +22,10 @@ import {
   type EntityType,
   type RuleGroup
 } from '@aiao/rx';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';

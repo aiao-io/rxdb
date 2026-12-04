@@ -1,12 +1,7 @@
 import { getEntityMetadata, RxDB } from '@aiao/rx';
+import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
+import { Article, Comment } from '@aiao/rx-test/entities';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
-import {
-  getE2eDbName,
-  installSearchDemoTestApi,
-  SEARCH_PARITY_ARTICLES,
-  SEARCH_PARITY_COMMENTS
-} from '@aiao/rxdb-test';
-import { Article, Comment } from '@aiao/rxdb-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { ApplicationInitStatus, inject, PLATFORM_ID } from '@angular/core';

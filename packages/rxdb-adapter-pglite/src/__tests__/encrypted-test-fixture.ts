@@ -8,13 +8,13 @@
  * 本文件因此只剩下 PGlite 浏览器档位**独有**的那部分：怎么造适配器。
  */
 import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import {
   queryCountOf,
   registerQueryCount,
   type EncryptedAdapterFactory,
   type EncryptedTestAdapter
-} from '@aiao/rxdb-test/encrypted';
+} from '@aiao/rx-test/encrypted';
+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '../testing.js';

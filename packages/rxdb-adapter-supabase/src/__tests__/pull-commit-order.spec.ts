@@ -6,7 +6,7 @@
  * 本套件走真实链路：慢事务是直写业务表（同步触发器记日志），快事务是另一个客户端的推送（rxdb_mutations）。
  */
 import { RxDB, SyncType, type SwitchVersionActions } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';

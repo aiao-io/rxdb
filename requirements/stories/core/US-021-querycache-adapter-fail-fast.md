@@ -160,7 +160,7 @@ AC#8 的后半句已按实测改写：`MetadataValidationRule` 是导出联合�
 ## 技术笔记
 
 - `MetadataValidationRule` 是**导出**的联合类型，加成员在语义上是公开 API 变更——
-  下游 `switch` 一条规则名的代码会看见新分支。但 [api-baseline](../../api-baseline/rxdb.json)
+  下游 `switch` 一条规则名的代码会看见新分支。但 [api-baseline](../../api-baseline/rx.json)
   **接不住这类变更**：它只记 `{ "name", "kind" }`，联合成员一个不记。
   所以本故事没有 baseline diff，也不代表 baseline 替这次变更把过关。
   想让联合成员进门禁得先改 baseline 的采集粒度，那是另一件事。

@@ -4,7 +4,7 @@
 function makeViewIcons(): unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:167
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:167
 
 Generates the icon options for the view button (SVG only, to avoid text stretching the remaining width)
 

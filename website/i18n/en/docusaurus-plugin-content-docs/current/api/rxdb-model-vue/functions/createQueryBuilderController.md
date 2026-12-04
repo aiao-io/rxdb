@@ -4,7 +4,7 @@
 function createQueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:67
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:67
 
 Creates a headless controller that reuses existing query services.
 

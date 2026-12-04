@@ -4,7 +4,7 @@
 function organizeFields(fields): FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/metadata-field-extractor.d.ts:159
+Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:159
 
 Groups and sorts fields
 

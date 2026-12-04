@@ -15,15 +15,15 @@
  */
 
 import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
-import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '@aiao/rxdb-adapter-pglite/testing';
-import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import {
   queryCountOf,
   registerQueryCount,
   type EncryptedAdapterFactory,
   type EncryptedTestAdapter
-} from '@aiao/rxdb-test/encrypted';
+} from '@aiao/rx-test/encrypted';
+import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '@aiao/rxdb-adapter-pglite/testing';
+import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { PGlite } from '@electric-sql/pglite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -171,7 +171,7 @@ export async function createDesktopPgliteAdapter(
   return adapter;
 }
 
-/** 驱动 `@aiao/rxdb-test/encrypted` 五套加密契约套件的桌面 PGlite 工厂。 */
+/** 驱动 `@aiao/rx-test/encrypted` 五套加密契约套件的桌面 PGlite 工厂。 */
 export const electronPgliteEncryptedAdapterFactory: EncryptedAdapterFactory = {
   name: ADAPTER_NAME,
   getQueryCount: queryCountOf,

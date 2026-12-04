@@ -4,7 +4,7 @@
 const injectQueryBuilderHeadless: <T>(options) => InjectQueryBuilderReturn<T> = injectQueryBuilder;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L118)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:118](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L118)
 
 Equivalent naming alias of injectQueryBuilderHeadless.
 

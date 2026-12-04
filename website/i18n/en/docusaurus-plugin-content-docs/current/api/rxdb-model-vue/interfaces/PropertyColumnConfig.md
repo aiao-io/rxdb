@@ -1,6 +1,6 @@
 # PropertyColumnConfig
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:22
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:22
 
 Configuration needed to build a property column
 
@@ -12,7 +12,7 @@ Configuration needed to build a property column
 enumItems?: readonly EnumItem[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:36
 
 Complete definition of the enum items (used when type=enum; supports internationalized text and icon icons; takes precedence over enumValues)
 
@@ -24,7 +24,7 @@ Complete definition of the enum items (used when type=enum; supports internation
 enumValues?: readonly string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:34
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:34
 
 List of enum values (used when type=enum; the short form without icons/i18n)
 
@@ -36,7 +36,7 @@ List of enum values (used when type=enum; the short form without icons/i18n)
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:26
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:26
 
 Field name (the key in the record)
 
@@ -48,7 +48,7 @@ Field name (the key in the record)
 format?: FieldFormat;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:48
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:48
 
 Semantic annotation of the field (determines the display form and editor choice; does not change the runtime value type)
 
@@ -60,7 +60,7 @@ Semantic annotation of the field (determines the display form and editor choice;
 i18n?: ModelI18n;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:24
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:24
 
 Component translation and formatting runtime.
 
@@ -72,7 +72,7 @@ Component translation and formatting runtime.
 keyValueSchema?: Record<string, KVSchemaEntry>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:44
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:44
 
 Schema of keyValue properties — defines the allowed keys and their value types
 
@@ -84,7 +84,7 @@ Schema of keyValue properties — defines the allowed keys and their value types
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:38
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:38
 
 Whether null is allowed (used when type=enum)
 
@@ -96,7 +96,7 @@ Whether null is allowed (used when type=enum)
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:52
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:52
 
 Display metadata for enum / multi-select values (label / color / disabled); the keys are a subset of `enum`
 
@@ -108,7 +108,7 @@ Display metadata for enum / multi-select values (label / color / disabled); the 
 readonly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:32
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:32
 
 Property-level read-only: no editor is attached to the whole column (the boolean column's toggle is disabled); keyboard toggling, clipboard paste, and Delete clearing are also refused
 
@@ -120,7 +120,7 @@ Property-level read-only: no editor is attached to the whole column (the boolean
 relatedItems?: RelatedEntityItem[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:59
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:59
 
 List of related entity candidates (used by oneToOne / manyToOne types)
 
@@ -135,7 +135,7 @@ Pass a new list when the column updates to refresh the editor options.
 relatedItemsProvider?: () => RelatedEntityItem[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:66
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:66
 
 Dynamic provider of related entity candidates (takes precedence over relatedItems)
 
@@ -154,7 +154,7 @@ Suitable for scenarios where the business layer needs to query related entities 
 sort?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:42
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:42
 
 Whether to enable ordering
 
@@ -166,7 +166,7 @@ Whether to enable ordering
 title?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:28
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:28
 
 Column title (defaults to field)
 
@@ -178,7 +178,7 @@ Column title (defaults to field)
 type: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:30
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:30
 
 Property type
 
@@ -190,6 +190,6 @@ Property type
 width?: number | "auto";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:40
 
 Column width (defaults to 'auto'; the uuid type defaults to 320)

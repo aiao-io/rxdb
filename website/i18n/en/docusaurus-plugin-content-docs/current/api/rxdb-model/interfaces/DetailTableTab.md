@@ -1,6 +1,6 @@
 # DetailTableTab
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L35)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L35)
 
 Table tab configuration (shows relation data of a related entity)
 
@@ -16,7 +16,7 @@ Table tab configuration (shows relation data of a related entity)
 foreignKeyField?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L47)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L47)
 
 ONE_TO_MANY: foreign key field on the related entity that points to the current entity, e.g. 'ownerId'
 
@@ -28,7 +28,7 @@ ONE_TO_MANY: foreign key field on the related entity that points to the current 
 key: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
 Unique identifier of the tab
 
@@ -44,7 +44,7 @@ Unique identifier of the tab
 label: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
 Display name of the tab
 
@@ -60,7 +60,7 @@ Display name of the tab
 mappedProperty?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L49)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L49)
 
 MANY_TO_MANY: name of the relation property on the related entity that points to the current entity, e.g. 'orderItems'
 
@@ -72,7 +72,7 @@ MANY_TO_MANY: name of the relation property on the related entity that points to
 relatedEntityName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L41)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L41)
 
 Name of the related entity
 
@@ -84,7 +84,7 @@ Name of the related entity
 relatedNamespace: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L43)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L43)
 
 Namespace of the related entity
 
@@ -96,7 +96,7 @@ Namespace of the related entity
 relationKind: RelationKind;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L45)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L45)
 
 Relation type
 
@@ -108,7 +108,7 @@ Relation type
 relationName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L39)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L39)
 
 Relation name
 
@@ -120,7 +120,7 @@ Relation name
 type: 'table';
 ```
 
-Defined in: [packages/rxdb-model/src/entity-detail/interfaces.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-detail/interfaces.ts#L37)
+Defined in: [packages/rx-model/src/entity-detail/interfaces.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-detail/interfaces.ts#L37)
 
 Tab type: table
 

@@ -2,7 +2,7 @@
  * 三端实例级同步覆盖（US-026 AC#12）—— Angular 侧。
  *
  * @remarks
- * 实体、覆盖配置、本地适配器与全部期望值来自 `@aiao/rxdb-test` 的
+ * 实体、覆盖配置、本地适配器与全部期望值来自 `@aiao/rx-test` 的
  * `cross-framework-fixtures/sync-override.ts`。本端只换查询入口（`useFind`）与写入入口
  * （`useAction` 包装的 `save()`）：覆盖是 core 的实例配置，三端绑定层不读、也不新增任何同步语义。
  *
@@ -20,7 +20,7 @@ import {
   SYNC_OVERRIDE_WRITE_TITLE,
   type SyncOverrideHarness,
   type SyncOverrideNoteLike
-} from '@aiao/rxdb-test';
+} from '@aiao/rx-test';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';

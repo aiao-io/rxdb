@@ -1,6 +1,6 @@
 # FieldMetadata
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L126)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L126)
 
 Field metadata
 
@@ -12,7 +12,7 @@ Field metadata
 description?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L145)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L145)
 
 Field description
 
@@ -24,7 +24,7 @@ Field description
 displayName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L135)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L135)
 
 Display name
 
@@ -36,7 +36,7 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L160)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L160)
 
 Enum values (if applicable)
 
@@ -48,7 +48,7 @@ Enum values (if applicable)
 isRelation?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L170)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:170](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L170)
 
 Whether it is a relation field
 
@@ -60,7 +60,7 @@ Whether it is a relation field
 keyValueFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L190)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:190](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L190)
 
 List of keyValue sub-property fields (used for nested property queries)
 
@@ -72,7 +72,7 @@ List of keyValue sub-property fields (used for nested property queries)
 name: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L130)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L130)
 
 Field name
 
@@ -84,7 +84,7 @@ Field name
 nullable?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L155)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L155)
 
 Whether it can be null
 
@@ -96,7 +96,7 @@ Whether it can be null
 pattern?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L165)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L165)
 
 Regular expression validation (string type)
 
@@ -108,7 +108,7 @@ Regular expression validation (string type)
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L185)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L185)
 
 Field list of the relation target entity (used for EXISTS subqueries)
 
@@ -120,7 +120,7 @@ Field list of the relation target entity (used for EXISTS subqueries)
 relationKind?: "1:1" | "1:m" | "m:1" | "m:n";
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L180)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:180](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L180)
 
 Relation type (1:1, 1:m, m:1, m:n)
 
@@ -132,7 +132,7 @@ Relation type (1:1, 1:m, m:1, m:n)
 relationTarget?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L175)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L175)
 
 Name of the relation target entity
 
@@ -144,7 +144,7 @@ Name of the relation target entity
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L150)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:150](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L150)
 
 Whether it is required
 
@@ -156,6 +156,6 @@ Whether it is required
 type: PropertyType;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L140)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:140](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L140)
 
 Field type

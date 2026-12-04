@@ -1,6 +1,6 @@
 # TableClipboardManager
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:81
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:81
 
 Internal clipboard manager — wraps system clipboard API interaction + internal backup
 
@@ -24,7 +24,7 @@ new TableClipboardManager(): TableClipboardManager;
 copy(table, columns?): Promise<void>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:84
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:84
 
 Copies the current selection to the system clipboard and writes it into the internal backup
 
@@ -47,7 +47,7 @@ Copies the current selection to the system clipboard and writes it into the inte
 paste(table, columns?): Promise<PendingWrite[]>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:86
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:86
 
 Pastes: when the system clipboard text differs from the last write, parses it as text; otherwise falls back to the internal backup and writes by column matching
 

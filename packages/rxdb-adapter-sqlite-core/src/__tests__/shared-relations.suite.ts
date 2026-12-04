@@ -10,7 +10,7 @@ import {
   type RelationEntityObservable,
   RelationKind
 } from '@aiao/rx';
-import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rxdb-test/shop';
+import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

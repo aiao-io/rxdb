@@ -10,10 +10,10 @@
  * 注意：RxDB 是单例模式，测试使用唯一的 dbName 避免干扰
  */
 import { encodeRxDBChangeEntityId, RxDB, RxDBChange, RxDBSync, SyncType } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import {

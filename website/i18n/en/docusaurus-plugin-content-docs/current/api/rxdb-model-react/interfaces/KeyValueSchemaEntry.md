@@ -1,6 +1,6 @@
 # KeyValueSchemaEntry
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:11
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:11
 
 Schema configuration of a single key in a key-value typed field
 
@@ -12,7 +12,7 @@ Schema configuration of a single key in a key-value typed field
 label?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:13
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:13
 
 Display name of the key
 
@@ -24,7 +24,7 @@ Display name of the key
 nullable?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:19
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:19
 
 Whether the value can be null
 
@@ -36,7 +36,7 @@ Whether the value can be null
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:17
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:17
 
 Whether the key is required
 
@@ -48,6 +48,6 @@ Whether the key is required
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:15
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:15
 
 Value type

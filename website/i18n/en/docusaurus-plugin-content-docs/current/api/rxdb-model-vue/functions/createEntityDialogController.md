@@ -4,7 +4,7 @@
 function createEntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:38
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:38
 
 Creates a lifecycle controller independent of any specific dialog implementation.
 

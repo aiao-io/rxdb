@@ -11,8 +11,8 @@
  */
 
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { Article, Comment, TypeDemo } from '@aiao/rx-test/entities';
 import type { DesktopPgliteRequest, DesktopPgliteResponse } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
-import { Article, Comment, TypeDemo } from '@aiao/rxdb-test/entities';
 import { PGlite } from '@electric-sql/pglite';
 import { existsSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -34,7 +34,7 @@ const SIGNED_64_MIN = -9223372036854775808n;
  * bigint / binary 的重启保真探针。
  *
  * @remarks
- * `@aiao/rxdb-test/entities` 里没有带 bigint 或 binary 列的实体，而 AC#1 点名要验这两类，
+ * `@aiao/rx-test/entities` 里没有带 bigint 或 binary 列的实体，而 AC#1 点名要验这两类，
  * 所以就地声明一个。不复用 `runBigIntBinaryEncryptedSuite` 的实体是因为那两个类是套件私有的，
  * 且那套断言跑在**同一个连接**里——AC#1 要问的恰恰是「连接和 host 都换了以后还剩什么」。
  */

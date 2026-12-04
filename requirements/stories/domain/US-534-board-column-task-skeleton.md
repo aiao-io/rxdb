@@ -76,7 +76,7 @@ tags: [domain, board, schema]
 **「恢复中」是共同写门禁。** 宿主提供当前板与是否正处于恢复（任一页面开始恢复即进入，见 US-537）。
 创建、编辑、移动、本列排序、删除、撤销重做及另一次恢复都先校验它，再用公开
 `assertEntityOperationAllowed` 检查涉及实体的操作权限；导出是读取能力，只按支持组合判断。
-三端入口状态与领域服务使用同一门禁，不能只禁用按钮。`deriveEntityCapabilities()`（`@aiao/rxdb-model`）
+三端入口状态与领域服务使用同一门禁，不能只禁用按钮。`deriveEntityCapabilities()`（`@aiao/rx-model`）
 只派生实体 CRUD 声明；单人版没有只读宿主，只读、登录与成员资格由 US-541 加入同一判定。
 此处定义的是应用服务契约，不为引擎增加权限 API。门禁的状态由宿主注入，服务层用例不依赖 UI 即可验收。
 
@@ -112,7 +112,7 @@ AC#13），是因为改归属会悄悄改变判环图；看板没有图的完整
 owner 2026-10-02 决定）。核心包零框架依赖，承载实体、仓储、领域服务、落点换算、搜索源、恢复状态机与
 `./testing` 种子；三框架绑定是 `rxdb-plugin-board-{angular,react,vue}` 三个独立包，与 search / tree / replay
 同构（[US-539](US-539-board-tri-framework-ui.md)）。看板实体放在独立命名空间 `board`。**不复用 `rxdb-test`
-的 `Task` 实体**——现有 [`Task`](../../../packages/rxdb-test/entities/Task.ts) 是带排序的 Todo 数据，不包含
+的 `Task` 实体**——现有 [`Task`](../../../packages/rx-test/entities/Task.ts) 是带排序的 Todo 数据，不包含
 Board / Column / 跨列移动产品，看板需要自己的三个实体；同一 RxDB 实例里同名同命名空间的实体会在建表时报
 「实体命名冲突」，独立命名空间避免这一点。
 

@@ -1,6 +1,6 @@
 # EntityFormSnapshot
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:5
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:5
 
 Form state snapshot; consumers can map it directly to their own controls.
 
@@ -12,7 +12,7 @@ Form state snapshot; consumers can map it directly to their own controls.
 readonly data: EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:13
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:13
 
 The current form values.
 
@@ -24,7 +24,7 @@ The current form values.
 readonly dirty: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:21
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:21
 
 Whether the data has changed relative to the most recent input.
 
@@ -36,7 +36,7 @@ Whether the data has changed relative to the most recent input.
 readonly errors: readonly FormFieldValidationError[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:17
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:17
 
 The current field errors.
 
@@ -48,7 +48,7 @@ The current field errors.
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:9
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:9
 
 The complete field configuration.
 
@@ -60,7 +60,7 @@ The complete field configuration.
 readonly fieldStates: readonly EntityFormFieldSnapshot[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:11
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:11
 
 The current value, error, readonly state and default display text of each field.
 
@@ -72,7 +72,7 @@ The current value, error, readonly state and default display text of each field.
 readonly initialData: EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:15
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:15
 
 The most recent input data, used for cancel.
 
@@ -84,7 +84,7 @@ The most recent input data, used for cancel.
 readonly mode: FormMode;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:7
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:7
 
 The current mode.
 
@@ -96,7 +96,7 @@ The current mode.
 readonly readonly: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:23
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:23
 
 true in view mode or when a field is readonly.
 
@@ -108,6 +108,6 @@ true in view mode or when a field is readonly.
 readonly valid: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/headless.d.ts:19
+Defined in: packages/rx-model/dist/entity-form/headless.d.ts:19
 
 Whether the current data passes validation.

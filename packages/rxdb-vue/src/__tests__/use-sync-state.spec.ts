@@ -12,7 +12,7 @@
  * 是为了让「退订」这件事可断言 —— hub 自己没有暴露订阅数。
  */
 import { RxDB, SyncStateHub, type SyncState } from '@aiao/rx';
-import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rxdb-test';
+import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

@@ -4,7 +4,7 @@
 function parseYmdToLocalDate(ymd): Date | null;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/date.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/date.ts#L24)
+Defined in: [packages/rx-model/src/query-builder/utils/date.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/date.ts#L24)
 
 Parses a YYYY-MM-DD string into a Date in the local timezone.
 

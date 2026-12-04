@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import type { RxDBEntityId } from '@aiao/rx';
 import { RxDB } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, viewChild } from '@angular/core';

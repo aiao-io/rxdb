@@ -1,6 +1,6 @@
 # ModelEditorI18n
 
-Defined in: [packages/rxdb-model/src/i18n.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L39)
+Defined in: [packages/rx-model/src/i18n.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L39)
 
 Manages translation and subscriptions of open DOM editors.
 
@@ -28,7 +28,7 @@ bind(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L65)
+Defined in: [packages/rx-model/src/i18n.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L65)
 
 Binds a DOM property that must update immediately when the language changes.
 
@@ -56,7 +56,7 @@ bindValue(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L73)
+Defined in: [packages/rx-model/src/i18n.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L73)
 
 Binds an already-formatted text back to the message key, preserving the semantics of the current error.
 
@@ -80,7 +80,7 @@ Binds an already-formatted text back to the message key, preserving the semantic
 clear(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L79)
+Defined in: [packages/rx-model/src/i18n.ts:79](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L79)
 
 Unsubscribes and releases DOM references when the editor closes.
 
@@ -96,7 +96,7 @@ Unsubscribes and releases DOM references when the editor closes.
 start(table): void;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L46)
+Defined in: [packages/rx-model/src/i18n.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L46)
 
 Subscribes to the owning table's runtime when the editor opens.
 
@@ -118,7 +118,7 @@ Subscribes to the owning table's runtime when the editor opens.
 t(key, params?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/i18n.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/i18n.ts#L58)
+Defined in: [packages/rx-model/src/i18n.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/i18n.ts#L58)
 
 Reads the text in the current editor language.
 

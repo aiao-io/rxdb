@@ -239,12 +239,12 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### 阶段 A
 
-| #   | 前置条件               | 操作                                       | 预期结果                                                                                          | 状态 |
-| --- | ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---- |
-| A1  | 装 `rxdb-plugin-graph` | 在 `@Entity({ repository: … })` 处取补全   | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
-| A2  | 声明一个未注册的仓储名 | `init()`                                   | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
-| A3  | `multiInstance` 未关闭 | `disconnectAll()`                          | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
-| A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rxdb.json` | 零运行时代码迁出核心；基线只新增 `RxDBRepositories` / `RxDBRepositoryName`，无删除项（非破坏性）  | ✅   |
+| #   | 前置条件               | 操作                                     | 预期结果                                                                                          | 状态 |
+| --- | ---------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
+| A1  | 装 `rxdb-plugin-graph` | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
+| A2  | 声明一个未注册的仓储名 | `init()`                                 | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
+| A3  | `multiInstance` 未关闭 | `disconnectAll()`                        | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
+| A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rx.json` | 零运行时代码迁出核心；基线只新增 `RxDBRepositories` / `RxDBRepositoryName`，无删除项（非破坏性）  | ✅   |
 
 ### 阶段 B
 
@@ -444,13 +444,13 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
   `findByIds` 两个 abstract 原语，按本故事「搬走的是消费者，不是原语」的规则属适配器契约；
   它对 `QueryCacheRepository` / `query-cache-primary` / `query-cache-sync-memo` 零 import
   （只有上面那句文案提到 `SyncType.QueryCache`），搬走不减任何一条边。
-- `packages/rxdb-test/src/query-cache-contract/` 留在 `rxdb-test`。它是 `runQueryCacheRowContractSuite`
+- `packages/rx-test/src/query-cache-contract/` 留在 `rxdb-test`。它是 `runQueryCacheRowContractSuite`
   ——适配器**行契约**（upsert 行形状），消费者是 `rxdb-adapter-pglite` 与 `rxdb-adapter-sqlite-core`，
   与读路径无关；挪进插件包等于让这两个适配器包依赖 querycache 插件。
 
 **连带成本**（排期时不要漏）：
 
-- `requirements/api-baseline/rxdb.json` 单入口 `.` 原有 440 条导出（阶段 B 后 452、阶段 C 后 460、
+- `requirements/api-baseline/rx.json` 单入口 `.` 原有 440 条导出（阶段 B 后 452、阶段 C 后 460、
   阶段 D 后 457），阶段 B 起每个阶段都会动基线，
   且按 [versioning-policy.md](../../versioning-policy.md) 属破坏性变更（阶段 A 例外，只增不删）；
 - 三框架绑定**不直接**引用 `versionManager`（`rxdb-angular` / `rxdb-react` / `rxdb-vue`
@@ -481,7 +481,7 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 | E    | `packages/rxdb-plugin-tree/` + `packages/rxdb-plugin-tree-{angular,react,vue}/` | `packages/rx/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rxdb-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rxdb-plugin-tree-angular`（净树上不补会 TS6305） |
 
 受影响但不迁移：`packages/rx/src/RxDB.ts`、`packages/rx/src/gateway/`、`packages/rxdb-devtools/`、
-三框架绑定包、`packages/rxdb-test/`、`apps/dev-rxdb-*`。
+三框架绑定包、`packages/rx-test/`、`apps/dev-rxdb-*`。
 
 ## References
 
@@ -493,7 +493,7 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 - [US-301 版本控制](../collaboration/US-301-version-control.md) / [US-302 撤销重做](../collaboration/US-302-undo-redo.md) — 阶段 C 的行为基线
 - [versioning-policy.md](../../versioning-policy.md) — 公开 API 破坏性变更流程
 - RV-015（已收口并删除，见 [reviews/README.md](../../reviews/README.md) 的 2026-09-23 条）— 阶段 E 把 `TreeRepositoryGenerator`
-  留在 `@aiao/rxdb-client-generator` 的理由，以及后续搬进 `@aiao/rxdb-plugin-tree/generator` 的破坏性迁移
+  留在 `@aiao/rx-client-generator` 的理由，以及后续搬进 `@aiao/rxdb-plugin-tree/generator` 的破坏性迁移
 
 ---
 

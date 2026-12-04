@@ -19,7 +19,7 @@ import {
   runLifecycleSuite,
   runQueryValidationSuite,
   runTamperSuite
-} from '@aiao/rxdb-test/encrypted';
+} from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   electronPgliteDeliveryErrors,

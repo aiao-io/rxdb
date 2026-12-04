@@ -4,7 +4,7 @@
 function isDocumentDarkMode(): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:52
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:52
 
 Determines whether the current document is in dark mode
 

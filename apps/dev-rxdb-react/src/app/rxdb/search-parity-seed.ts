@@ -1,6 +1,6 @@
 import type { RxDB } from '@aiao/rx';
-import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rxdb-test';
-import { Article, Comment } from '@aiao/rxdb-test/entities';
+import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
+import { Article, Comment } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 
 let seedQueue: Promise<void> = Promise.resolve();

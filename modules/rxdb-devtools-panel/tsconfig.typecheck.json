@@ -3,8 +3,8 @@
   "compilerOptions": {
     "paths": {
       "@aiao/rxdb-devtools": ["../../packages/rxdb-devtools/dist/index.d.ts"],
-      "@aiao/rxdb-model": ["../../packages/rxdb-model/dist/index.d.ts"],
-      "@aiao/rxdb-model-angular": ["../../dist/packages/rxdb-model-angular/types/aiao-rxdb-model-angular.d.ts"],
+      "@aiao/rx-model": ["../../packages/rx-model/dist/index.d.ts"],
+      "@aiao/rx-model-angular": ["../../dist/packages/rx-model-angular/types/aiao-rxdb-model-angular.d.ts"],
       "@aiao/rx": ["../../packages/rx/dist/index.d.ts"],
       "@aiao/rxdb-plugin-history": ["../../packages/rxdb-plugin-history/dist/index.d.ts"],
       "@aiao/utils": ["../../packages/utils/dist/index.d.ts"],
@@ -18,10 +18,10 @@
       "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model/tsconfig.lib.json"
+      "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-model-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-model-angular/tsconfig.lib.json"
     }
   ]
 }

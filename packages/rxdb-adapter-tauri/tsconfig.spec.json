@@ -24,7 +24,7 @@
       "path": "../rxdb-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-test/tsconfig.lib.json"
+      "path": "../rx-test/tsconfig.lib.json"
     }
   ]
 }

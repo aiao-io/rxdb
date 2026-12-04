@@ -4,7 +4,7 @@
 function parseEntityFieldValue(type, raw): unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:20
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:20
 
 Parses a raw value into the target value of the specified field type
 

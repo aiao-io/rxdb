@@ -10,7 +10,7 @@
  * 替身只记录「被赋了哪些字段」，所以 `'sortOrder' in menu` 能抓到任何对排序键的赋值。
  */
 import type { RxDB } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { BehaviorSubject, of, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -67,7 +67,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
   getEntityStatus: () => ({ patch: {}, modified: false })
 }));
 
-vi.mock('@aiao/rxdb-test/entities', () => {
+vi.mock('@aiao/rx-test/entities', () => {
   class FakeEntity {
     static findAll = registry.findAll;
     readonly id = crypto.randomUUID();

@@ -1,5 +1,5 @@
 import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadataOptions, type KeyValuePropertyMetadata } from '@aiao/rx';
-import { type GeneratorContext, RepositoryGeneratorBase } from '@aiao/rxdb-client-generator';
+import { type GeneratorContext, RepositoryGeneratorBase } from '@aiao/rx-client-generator';
 import { GRAPH_ENTITY_BASE_OPTIONS } from '../constants.js';
 
 type EdgeTypeEntry = { filter: string; info: string };

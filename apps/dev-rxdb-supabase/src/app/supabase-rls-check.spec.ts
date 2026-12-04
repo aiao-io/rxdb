@@ -1,5 +1,5 @@
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
-import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
+import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
 import { DemoCategory, DemoCustomer, DemoIdCard, DemoOrder, DemoOrderItem } from './orders/order-entities';
 import { DEMO_RLS_CHECK } from './supabase-rls-check';

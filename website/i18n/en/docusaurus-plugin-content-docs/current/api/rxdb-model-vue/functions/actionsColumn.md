@@ -4,7 +4,7 @@
 function actionsColumn(title, deleteLabel, canDelete, viewLabel?): ColumnDefine;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:192
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:192
 
 Action column: optionally contains view and delete buttons
 

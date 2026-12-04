@@ -1,7 +1,7 @@
 import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { modelEnMessages, modelMessages } from '@aiao/rx-model';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { I18n, resolveUiLocale, type MessageCatalog, type UiLocale } from '@aiao/rxdb-i18n';
-import { modelEnMessages, modelMessages } from '@aiao/rxdb-model';
 import { commonEnMessages, commonZhMessages } from '@modules/demo-i18n/common';
 import { encryptedEnMessages, encryptedZhMessages } from '@modules/demo-i18n/encrypted';
 import { entitiesEnMessages, entitiesZhMessages } from '@modules/demo-i18n/entities';

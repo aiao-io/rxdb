@@ -4,7 +4,7 @@
 function useEntityList<T>(options?): UseEntityListResult<T>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L81)
+Defined in: [packages/rx-model-react/src/headless.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L81)
 
 React entity list binding; query, ordering, pagination, record, and capability inputs only sync the items that actually changed.
 

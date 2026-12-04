@@ -1,6 +1,6 @@
 import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

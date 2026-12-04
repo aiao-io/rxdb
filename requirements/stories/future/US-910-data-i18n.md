@@ -163,7 +163,7 @@ updatedAt   date
 - `modules/recipes-domain/` — 阶段 A 的语言无关试点实体、翻译实体工厂、resolve 纯函数、合并期孤儿规则和 schema 单测
 - `packages/rxdb-plugin-i18n/` — `@Translatable` metadata、`createTranslatableEntities()`、i18n repository、fallback 与搜索映射、合并期孤儿规则
 - `packages/rxdb-plugin-i18n-{angular,react,vue}/` — 三端响应式绑定，导出同一核心契约
-- `packages/rxdb-model/` — 翻译编辑列/表单能力；框架包只做渲染适配
+- `packages/rx-model/` — 翻译编辑列/表单能力；框架包只做渲染适配
 - `packages/rxdb-plugin-sync/` — 阶段 0 验证公开控制入口、删除证据与合并扩展点；必要改动须先明确归属和评审，不承诺零改动
 - 现有 Supabase Full-sync 夹具 — 优先复用；新增参考服务须独立登记，不修改 `dev-rxdb-http-server` 的 QueryCache 合同
 - `apps/dev-rxdb-{angular,react,vue}/` + 对应 e2e — 三端翻译编辑、fallback、启停和补拉演示

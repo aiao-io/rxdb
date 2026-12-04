@@ -1,5 +1,5 @@
 import { ENTITY_STATIC_TYPES, RxDB } from '@aiao/rx';
-import { mergeCreatedIntoCursorPage } from '@aiao/rxdb-test';
+import { mergeCreatedIntoCursorPage } from '@aiao/rx-test';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, createElement, useLayoutEffect, type PropsWithChildren, type ReactElement } from 'react';
 import { BehaviorSubject, EMPTY, NEVER, Observable, Subject, map, of, throwError } from 'rxjs';
@@ -393,7 +393,7 @@ describe('useInfiniteScroll', () => {
      * 新行并进每一条在订阅的页，页内原有的行一条都不裁掉 —— 于是页会涨过 limit 而
      * **页尾不动**，见 `FindByCursorOptions.limit` 的文档（「CREATE 的 JS 增量合并」那一条）
      * 与核心的 `clip_to_window`。
-     * 语义由 `@aiao/rxdb-test` 的 {@link mergeCreatedIntoCursorPage} 三端共用，防止各抄一份后跑偏。
+     * 语义由 `@aiao/rx-test` 的 {@link mergeCreatedIntoCursorPage} 三端共用，防止各抄一份后跑偏。
      */
     const createMergingDataset = (initial: CursorEntity[]) => {
       let rows = initial;

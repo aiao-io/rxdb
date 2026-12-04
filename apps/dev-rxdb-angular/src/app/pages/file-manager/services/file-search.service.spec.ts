@@ -1,4 +1,4 @@
-import { SortableFileNode } from '@aiao/rxdb-test/entities';
+import { SortableFileNode } from '@aiao/rx-test/entities';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FileSearchService } from './file-search.service';
 

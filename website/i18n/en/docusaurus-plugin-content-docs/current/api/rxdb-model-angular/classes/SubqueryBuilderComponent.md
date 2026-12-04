@@ -1,6 +1,6 @@
 # SubqueryBuilderComponent
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L68)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L68)
 
 Subquery builder component
 
@@ -25,7 +25,7 @@ Supports:
 new SubqueryBuilderComponent(): SubqueryBuilderComponent;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L114)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:114](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L114)
 
 #### Returns
 
@@ -39,7 +39,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subq
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L82)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:82](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L82)
 
 Field list
 
@@ -51,7 +51,7 @@ Field list
 readonly hasRules: Signal<boolean | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L102)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L102)
 
 Whether there are rules
 
@@ -65,7 +65,7 @@ readonly initialQuery: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L85)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L85)
 
 Initial query
 
@@ -77,7 +77,7 @@ Initial query
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L88)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:88](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L88)
 
 Maximum nesting level
 
@@ -94,7 +94,7 @@ readonly queryChange: OutputEmitterRef<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L91)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:91](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L91)
 
 Query change event
 
@@ -106,7 +106,7 @@ Query change event
 readonly rootGroup: Signal<UIRuleGroup | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L97)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:97](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L97)
 
 Root rule group
 
@@ -118,7 +118,7 @@ Root rule group
 readonly validationChange: OutputEmitterRef<ValidationResult>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L94)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:94](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L94)
 
 Validation change event
 
@@ -132,7 +132,7 @@ Validation change event
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L110)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L110)
 
 ##### Returns
 
@@ -148,7 +148,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subq
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L107)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L107)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subq
 handleAddFirstRule(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L177)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L177)
 
 Adds the first rule
 
@@ -178,7 +178,7 @@ Adds the first rule
 handleClear(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L192)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:192](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L192)
 
 Clears all rules
 
@@ -194,7 +194,7 @@ Clears all rules
 ngOnDestroy(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L172)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:172](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L172)
 
 Destroys the service
 
@@ -214,7 +214,7 @@ Destroys the service
 onAddGroup(parentId): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L202)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:202](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L202)
 
 Adds a subgroup to the given group
 
@@ -236,7 +236,7 @@ Adds a subgroup to the given group
 onAddRule(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L197)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:197](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L197)
 
 Adds a rule to the given group
 
@@ -260,7 +260,7 @@ Adds a rule to the given group
 onRemoveItem(id): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L207)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L207)
 
 Deletes a rule or group
 
@@ -282,7 +282,7 @@ Deletes a rule or group
 onUpdateCombinator(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L217)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L217)
 
 Updates the combinator
 
@@ -306,7 +306,7 @@ Updates the combinator
 onUpdateRule(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L212)
+Defined in: [packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L212)
 
 Updates a rule
 

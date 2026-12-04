@@ -4,7 +4,7 @@
 function createSchemaParser(options?): SchemaParser;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:87
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:87
 
 Factory function that creates a SchemaParser instance
 

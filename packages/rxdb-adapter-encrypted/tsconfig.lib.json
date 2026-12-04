@@ -20,7 +20,7 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

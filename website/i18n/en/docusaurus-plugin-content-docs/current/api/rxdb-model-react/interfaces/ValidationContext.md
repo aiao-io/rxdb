@@ -1,6 +1,6 @@
 # ValidationContext
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:30
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:30
 
 Validation context
 
@@ -12,7 +12,7 @@ Validation context
 enum?: unknown[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:50
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:50
 
 Enum values
 
@@ -24,7 +24,7 @@ Enum values
 fieldType: PropertyType;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:34
 
 Field type
 
@@ -36,7 +36,7 @@ Field type
 operator: OperatorName;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:38
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:38
 
 Operator
 
@@ -48,7 +48,7 @@ Operator
 pattern?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:54
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:54
 
 Regex validation
 
@@ -60,7 +60,7 @@ Regex validation
 required?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:46
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:46
 
 Whether it is required
 
@@ -72,6 +72,6 @@ Whether it is required
 value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:42
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:42
 
 Current value

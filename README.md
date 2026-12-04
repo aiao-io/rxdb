@@ -148,7 +148,7 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 | Path                                | Purpose                                                                                 |
 | ----------------------------------- | --------------------------------------------------------------------------------------- |
 | `packages/rx`                       | Core entities, repositories, queries, storage contracts, and synchronization primitives |
-| `packages/rxdb-model`               | Model metadata, generated labels, and model-driven UI contracts                         |
+| `packages/rx-model`                 | Model metadata, generated labels, and model-driven UI contracts                         |
 | `packages/rxdb-{angular,react,vue}` | Framework bindings                                                                      |
 | `packages/rxdb-adapter-*`           | Storage and synchronization adapters                                                    |
 | `packages/rxdb-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |

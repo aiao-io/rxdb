@@ -4,7 +4,7 @@
  * 纯函数只用 Web Streams，不碰 DOM；happy-dom 自带的 `WritableStream` 缺 `getWriter()`，换成 Node 的实现。
  */
 import { RxDBBackupError } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
 import {
   businessTableNames,

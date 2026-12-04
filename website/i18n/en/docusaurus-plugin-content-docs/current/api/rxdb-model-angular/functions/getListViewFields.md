@@ -4,7 +4,7 @@
 function getListViewFields(columns): ListViewField[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:29
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:29
 
 Extracts the configurable fields from the table columns, excluding the action and selection columns.
 

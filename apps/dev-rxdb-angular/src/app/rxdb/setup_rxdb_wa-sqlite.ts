@@ -1,4 +1,7 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { EncryptedUser } from '@aiao/rx-test/encrypted';
+import { ENTITIES } from '@aiao/rx-test/entities';
+import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
@@ -7,9 +10,6 @@ import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
-import { EncryptedUser } from '@aiao/rxdb-test/encrypted';
-import { ENTITIES } from '@aiao/rxdb-test/entities';
-import { ENTITIES as shop_entities } from '@aiao/rxdb-test/shop';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';

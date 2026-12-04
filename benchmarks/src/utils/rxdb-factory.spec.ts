@@ -7,7 +7,7 @@ const env = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/utils', () => ({ checkOPFSAvailable: async () => env.opfsAvailable }));
-vi.mock('@aiao/rxdb-test/entities', () => ({ Todo: class Todo {} }));
+vi.mock('@aiao/rx-test/entities', () => ({ Todo: class Todo {} }));
 vi.mock('@aiao/rx', () => {
   class RxDB {
     readonly #factories = new Map<string, (db: unknown) => Promise<unknown>>();

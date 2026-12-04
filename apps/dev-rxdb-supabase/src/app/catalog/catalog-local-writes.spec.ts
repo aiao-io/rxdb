@@ -1,5 +1,5 @@
 import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';

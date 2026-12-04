@@ -1,6 +1,6 @@
 # RowDeleteEvent
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:41
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:41
 
 Row delete event
 
@@ -12,6 +12,6 @@ Row delete event
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:43
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:43
 
 The row record that was deleted

@@ -1,4 +1,4 @@
-import type { Article } from '@aiao/rxdb-test/entities';
+import type { Article } from '@aiao/rx-test/entities';
 
 export const SEARCH_DEMO_COLLECTIONS = ['article', 'comment', 'todos'] as const;
 export type SearchDemoCollection = (typeof SEARCH_DEMO_COLLECTIONS)[number];

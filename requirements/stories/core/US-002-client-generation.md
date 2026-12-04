@@ -37,7 +37,7 @@ tags: [core, codegen, ts-morph]
 
 ## 实现文件
 
-- `packages/rxdb-client-generator/` — 代码生成器完整实现
+- `packages/rx-client-generator/` — 代码生成器完整实现
 
 ## 参考
 

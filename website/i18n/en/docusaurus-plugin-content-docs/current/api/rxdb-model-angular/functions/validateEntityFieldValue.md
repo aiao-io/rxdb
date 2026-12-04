@@ -4,7 +4,7 @@
 function validateEntityFieldValue(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:58
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:58
 
 Validates whether a single field value satisfies the field configuration constraints
 

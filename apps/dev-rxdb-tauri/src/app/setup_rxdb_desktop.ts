@@ -1,4 +1,5 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   createTauriHostTransport,
   RxDBAdapterTauri,
@@ -25,7 +26,6 @@ import {
   type DevToolsStorageSnapshotPorts
 } from '@aiao/rxdb-plugin-storage/devtools-desktop-snapshot';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rxdb-test/entities';
 import { invoke } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';

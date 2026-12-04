@@ -1,5 +1,5 @@
 import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
-import { Todo, type TodoStaticTypes } from '@aiao/rxdb-test/entities';
+import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

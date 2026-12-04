@@ -29,7 +29,7 @@
       "path": "../rxdb-plugin-tree/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-test/tsconfig.lib.json"
+      "path": "../rx-test/tsconfig.lib.json"
     },
     {
       "path": "../rxdb-plugin-sync/tsconfig.lib.json"
@@ -44,7 +44,7 @@
       "path": "../rxdb-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb/tsconfig.lib.json"
+      "path": "../rx/tsconfig.lib.json"
     }
   ]
 }

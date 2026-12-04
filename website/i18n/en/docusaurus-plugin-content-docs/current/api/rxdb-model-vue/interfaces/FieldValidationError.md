@@ -1,6 +1,6 @@
 # FieldValidationError
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:44
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:44
 
 Field validation error
 
@@ -12,7 +12,7 @@ Field validation error
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:46
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:46
 
 Name of the field that failed validation
 
@@ -24,6 +24,6 @@ Name of the field that failed validation
 message: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:48
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:48
 
 Error message

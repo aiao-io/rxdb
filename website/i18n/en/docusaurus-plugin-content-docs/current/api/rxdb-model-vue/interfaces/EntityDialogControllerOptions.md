@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogControllerOptions⟨TData⟩'
 
 # EntityDialogControllerOptions`<TData>`
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:8
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:8
 
 Initial data of the dialog and its open state.
 
@@ -22,7 +22,7 @@ Initial data of the dialog and its open state.
 readonly data?: TData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:9
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:9
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:9
 readonly open?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:10
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:10

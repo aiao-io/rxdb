@@ -111,7 +111,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 - **undo/redo 快照**：`HistoryManager` 持有 materialized 实体（明文），不含加密代码；加密字段的 patch / inversePatch 在适配器边界由 `encrypt-patch.ts` 包 / 解 envelope，由测试 #4 与 `rxdb-test` 的 `change-log.suite.ts` 兜底。
 - **FTS5 / pglite fts**：`encrypted + searchable` 在 schema 校验阶段（`metadata-validation.ts`）以 `EncryptedConfigurationError`（`encrypted_fts_forbidden`）拒绝；搜索插件的 FTS5 安装器在配置阶段另抛 `SearchEncryptedFieldError`。FTS DDL 构造器本身不做检查。
 - **密钥派生默认参数**：PBKDF2-SHA-256 / 600k iters（OWASP 2023）/ 16-byte salt。salt 存独立 keyring 表，密钥本身永不落盘。
-- **明文泄漏扫描 helper**：放 `packages/rxdb-test/`，遍历用户表 + `rxdb_change*` + QueryCache 表 + history serialized blob，正则匹配哨兵。
+- **明文泄漏扫描 helper**：放 `packages/rx-test/`，遍历用户表 + `rxdb_change*` + QueryCache 表 + history serialized blob，正则匹配哨兵。
 - **性能策略**：本故事只给 baseline；如果加密 overhead > 30% 再开新故事讨论 batched encrypt / WebCrypto 优化。
 
 ## 后续拆分
@@ -139,7 +139,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 
 测试 / 基线：
 
-- `packages/rxdb-test/` — 加密 fixture + contract suite + sentinel 扫描 helper
+- `packages/rx-test/` — 加密 fixture + contract suite + sentinel 扫描 helper
 - `benchmarks/` — create / find / batch 加密 baseline 报告
 
 ## 依赖

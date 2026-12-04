@@ -1,6 +1,6 @@
 # JsonEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L15)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L15)
 
 JSON / KeyValue editor
 
@@ -35,7 +35,7 @@ new JsonEditor(): JsonEditor;
 readonly editorType: "json-editor" = 'json-editor';
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L26)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L26)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -47,7 +47,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L160)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L160)
 
 Returns the value currently being edited
 
@@ -67,7 +67,7 @@ Returns the value currently being edited
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L171)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L171)
 
 Checks whether the target element belongs to the editor overlay
 
@@ -93,7 +93,7 @@ Checks whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L165)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L165)
 
 Ends editing: cleans up the overlay panel and event listeners
 
@@ -113,7 +113,7 @@ Ends editing: cleans up the overlay panel and event listeners
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/json-editor.ts#L29)
+Defined in: [packages/rx-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/json-editor.ts#L29)
 
 Opens the editor: builds the overlay textarea panel and initializes the original value
 

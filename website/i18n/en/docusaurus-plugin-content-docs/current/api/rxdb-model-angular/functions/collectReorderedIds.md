@@ -4,7 +4,7 @@
 function collectReorderedIds(table, idField): string[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:51
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:51
 
 Collects the IDs of non-readonly rows after drag-and-drop reordering.
 

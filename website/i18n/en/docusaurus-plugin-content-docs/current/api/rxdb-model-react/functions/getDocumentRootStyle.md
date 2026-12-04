@@ -4,7 +4,7 @@
 function getDocumentRootStyle(): Pick<CSSStyleDeclaration, 'getPropertyValue'> | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:32
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:32
 
 Gets the document root element's computed style
 

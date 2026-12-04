@@ -11,8 +11,8 @@ import {
 // 写成 `import type {}` 而不是裸的副作用导入：本文件会被 `testing.ts` 的
 // `import.meta.glob` 连同各 suite 一起打进 `dist/testing.js`，裸导入就成了该入口
 // 的**运行时**依赖。这里要的只有类型声明，`import type` 在 emit 时整句擦除。
+import { cleanupSqliteTestAdapter, expectObservableSequence } from '@aiao/rx-test';
 import type {} from '@aiao/rxdb-plugin-history';
-import { cleanupSqliteTestAdapter, expectObservableSequence } from '@aiao/rxdb-test';
 import { expect, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
@@ -23,7 +23,7 @@ import { generateSwitchBranchSql } from '../version/switch_branch.js';
  * 清理数据库中的所有数据。
  *
  * @remarks
- * 清库动作本身由 `@aiao/rxdb-test` 的 {@link cleanupSqliteTestAdapter} 执行 ——
+ * 清库动作本身由 `@aiao/rx-test` 的 {@link cleanupSqliteTestAdapter} 执行 ——
  * 本文件只负责交出 sqlite-core 特有的那两段方言 SQL。这个分工的判据是**认不认方言**：
  * 「列出 `sqlite_master`、跳过影子表与 `sqlite_*`、逐表 DELETE、补回 main」对任何 SQLite
  * 后端都一样，而触发器怎么拆、分支怎么切是 sqlite-core 自己的表结构决定的。

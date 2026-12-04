@@ -4,7 +4,7 @@
 function entityToFormData(entity, fields): EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-data.d.ts:9
+Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:9
 
 Converts an entity object into form data
 

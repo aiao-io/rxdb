@@ -4,7 +4,7 @@
 function formatDateToYmd(date): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/date.d.ts:7
+Defined in: packages/rx-model/dist/query-builder/utils/date.d.ts:7
 
 Formats a date into a YYYY-MM-DD string.
 

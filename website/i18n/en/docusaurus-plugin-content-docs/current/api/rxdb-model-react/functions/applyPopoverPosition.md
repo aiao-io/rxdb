@@ -4,7 +4,7 @@
 function applyPopoverPosition(el, triggerRect, gap?, minSpaceBelow?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/popover-position.d.ts:23
+Defined in: packages/rx-model/dist/query-builder/utils/popover-position.d.ts:23
 
 Applies the result of calcPopoverPosition directly to the popover DOM element.
 

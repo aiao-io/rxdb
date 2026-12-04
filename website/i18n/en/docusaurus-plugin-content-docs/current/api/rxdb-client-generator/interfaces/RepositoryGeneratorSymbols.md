@@ -1,6 +1,6 @@
 # RepositoryGeneratorSymbols
 
-Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L67)
+Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L67)
 
 Artifact symbols self-reported by a generator
 
@@ -20,7 +20,7 @@ symbol is declared twice and the pre-check treats it as a conflict.
 readonly entityInterfaces?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L76)
+Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L76)
 
 Interface names that the entity class should `implement`, imported from [IRepositoryGenerator.entityBaseModuleSpecifier](IRepositoryGenerator.md#entitybasemodulespecifier);
 when non-empty, they replace the default `IEntity`.
@@ -33,7 +33,7 @@ when non-empty, they replace the default `IEntity`.
 readonly instanceMembers?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L71)
+Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L71)
 
 Names of instance members written onto the entity class.
 
@@ -45,6 +45,6 @@ Names of instance members written onto the entity class.
 readonly types?: readonly RepositoryGeneratorTypeSymbol[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/generators/RepositoryGenerator.interface.ts#L69)
+Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L69)
 
 Top-level types written into the entity declaration file.

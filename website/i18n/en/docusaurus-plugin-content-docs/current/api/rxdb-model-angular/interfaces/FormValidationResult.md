@@ -1,6 +1,6 @@
 # FormValidationResult
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:73
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:73
 
 Form validation result
 
@@ -12,7 +12,7 @@ Form validation result
 errors: FormFieldValidationError[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:77
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:77
 
 Error list
 
@@ -24,6 +24,6 @@ Error list
 valid: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:75
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:75
 
 Whether the validation passed

@@ -23,11 +23,11 @@ const workspacePackages = [
   '@aiao/rxdb-i18n',
   '@aiao/rxdb-i18n-react',
   '@aiao/rxdb-plugin-search',
-  '@aiao/rxdb-test',
-  '@aiao/rxdb-test/encrypted',
-  '@aiao/rxdb-test/entities',
-  '@aiao/rxdb-test/shop',
-  '@aiao/rxdb-test/system',
+  '@aiao/rx-test',
+  '@aiao/rx-test/encrypted',
+  '@aiao/rx-test/entities',
+  '@aiao/rx-test/shop',
+  '@aiao/rx-test/system',
   '@aiao/utils'
 ];
 

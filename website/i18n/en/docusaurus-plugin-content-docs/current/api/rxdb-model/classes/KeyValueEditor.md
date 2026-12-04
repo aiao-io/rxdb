@@ -1,6 +1,6 @@
 # KeyValueEditor
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L24)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L24)
 
 KeyValue (`Record<string, unknown>`) editor — Schema mode only
 
@@ -22,7 +22,7 @@ KeyValue (`Record<string, unknown>`) editor — Schema mode only
 new KeyValueEditor(schema?): KeyValueEditor;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L45)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L45)
 
 Creates a KeyValue editor
 
@@ -44,7 +44,7 @@ Creates a KeyValue editor
 readonly editorType: "key-value-editor" = 'key-value-editor';
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L38)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L38)
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -56,7 +56,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): Record<string, unknown>;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L207)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:207](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L207)
 
 Returns the key-value object currently being edited
 
@@ -76,7 +76,7 @@ Returns the key-value object currently being edited
 isEditorElement(el): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L218)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:218](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L218)
 
 Checks whether the target element belongs to the editor overlay
 
@@ -102,7 +102,7 @@ Checks whether the target element belongs to the editor overlay
 onEnd(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L212)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L212)
 
 Ends editing: aborts pending listeners and cleans up the overlay
 
@@ -122,7 +122,7 @@ Ends editing: aborts pending listeners and cleans up the overlay
 onStart(ctx): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/key-value-editor.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/key-value-editor.ts#L50)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L50)
 
 Opens the editor: builds the key-value editing overlay and fills rows from the initial value / schema
 

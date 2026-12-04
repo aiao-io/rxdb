@@ -1,6 +1,6 @@
 # RelationEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:13
 
 Search dropdown editor for relation fields (oneToOne / manyToOne)
 
@@ -21,7 +21,7 @@ Search dropdown editor for relation fields (oneToOne / manyToOne)
 new RelationEditor(items?, nullable?): RelationEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:23
 
 Creates a relation dropdown editor
 
@@ -44,7 +44,7 @@ Creates a relation dropdown editor
 readonly editorType: "relation-editor" = "relation-editor";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:16
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -56,7 +56,7 @@ VTable editor type identifier (the editor name registered with VTable)
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:33
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:33
 
 Repositions the overlay to the new cell rectangle
 
@@ -82,7 +82,7 @@ Repositions the overlay to the new cell rectangle
 getValue(): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:29
 
 Returns the ID of the currently selected related entity (empty string when nothing is selected)
 
@@ -102,7 +102,7 @@ Returns the ID of the currently selected related entity (empty string when nothi
 isEditorElement(target): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:31
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:31
 
 Determines whether the target element is inside this editor's overlay
 
@@ -128,7 +128,7 @@ Determines whether the target element is inside this editor's overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:27
 
 Removes the overlay and unbinds global events
 
@@ -148,7 +148,7 @@ Removes the overlay and unbinds global events
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/relation-editor.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:25
 
 Pops up the search overlay, parses the candidate list, and binds keyboard and click events
 

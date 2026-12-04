@@ -280,7 +280,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-test",
+            "name": "@aiao/rx-test",
             "optional": true,
             "range": "workspace:^"
           },
@@ -477,7 +477,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-client-generator",
+        "name": "@aiao/rx-client-generator",
         "role": "tool",
         "slots": [],
         "version": "0.0.28"
@@ -513,13 +513,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model",
+        "name": "@aiao/rx-model",
         "role": "model",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-angular",
+        "description": "@aiao/rx-model-angular",
         "framework": "angular",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -538,7 +538,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -549,13 +549,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-angular",
+        "name": "@aiao/rx-model-angular",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-react",
+        "description": "@aiao/rx-model-react",
         "framework": "react",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -568,7 +568,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -585,13 +585,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-react",
+        "name": "@aiao/rx-model-react",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-vue",
+        "description": "@aiao/rx-model-vue",
         "framework": "vue",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -604,7 +604,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -621,7 +621,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-vue",
+        "name": "@aiao/rx-model-vue",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
@@ -646,7 +646,7 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-client-generator",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -1035,7 +1035,7 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-client-generator",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -1367,7 +1367,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-test",
+        "name": "@aiao/rx-test",
         "role": "tool",
         "slots": [],
         "version": "0.0.28"
@@ -1847,7 +1847,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-test",
+            "name": "@aiao/rx-test",
             "optional": true,
             "range": "workspace:^"
           },
@@ -2116,7 +2116,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-client-generator",
+        "name": "@aiao/rx-client-generator",
         "role": "tool",
         "slots": [],
         "version": "0.0.28"
@@ -2237,13 +2237,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model",
+        "name": "@aiao/rx-model",
         "role": "model",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-angular",
+        "description": "@aiao/rx-model-angular",
         "framework": "angular",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -2268,7 +2268,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -2279,13 +2279,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-angular",
+        "name": "@aiao/rx-model-angular",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-react",
+        "description": "@aiao/rx-model-react",
         "framework": "react",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -2304,7 +2304,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -2321,13 +2321,13 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-react",
+        "name": "@aiao/rx-model-react",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
       },
       {
-        "description": "@aiao/rxdb-model-vue",
+        "description": "@aiao/rx-model-vue",
         "framework": "vue",
         "homepage": "https://rxdb.aiao.io/docs",
         "hosts": ["browser"],
@@ -2346,7 +2346,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-model",
+            "name": "@aiao/rx-model",
             "optional": false,
             "range": "workspace:^"
           },
@@ -2363,7 +2363,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-model-vue",
+        "name": "@aiao/rx-model-vue",
         "role": "binding",
         "slots": [],
         "version": "0.0.28"
@@ -2496,7 +2496,7 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-client-generator",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -2908,7 +2908,7 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-client-generator",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -3240,7 +3240,7 @@
             "range": "workspace:^"
           }
         ],
-        "name": "@aiao/rxdb-test",
+        "name": "@aiao/rx-test",
         "role": "tool",
         "slots": [],
         "version": "0.0.28"

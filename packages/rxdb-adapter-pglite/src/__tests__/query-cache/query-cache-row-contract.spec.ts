@@ -3,7 +3,7 @@
  *
  * 分两块：
  *
- * 1. `@aiao/rxdb-test/query-cache-contract` 的**跨后端套件** —— 与 sqlite-core 跑同一份，
+ * 1. `@aiao/rx-test/query-cache-contract` 的**跨后端套件** —— 与 sqlite-core 跑同一份，
  *    钉死两侧必须一致的部分：哪些列可以省略、错误 `name`、消息骨架、整批拒绝。
  * 2. 本包**专属**的两条分歧 —— uuid 主键与 `SET NULL` 外键列。判据算的是「**PG 的建表 DDL**
  *    会把哪些列建成 NOT NULL 且拿不到默认值」，而这两处 PG 与 SQLite 的 DDL 确实不同。
@@ -11,7 +11,7 @@
  *    东西。这两条只能在这里锁，进不了共享套件。
  */
 import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rx';
-import { runQueryCacheRowContractSuite } from '@aiao/rxdb-test/query-cache-contract';
+import { runQueryCacheRowContractSuite } from '@aiao/rx-test/query-cache-contract';
 import { describe, expect, it } from 'vitest';
 import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
 import {

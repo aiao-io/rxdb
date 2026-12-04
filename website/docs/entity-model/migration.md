@@ -2,7 +2,7 @@
 
 ## 从企业版包迁移
 
-开源版 `@aiao/rxdb-model` / `@aiao/rxdb-model-angular` 移植自企业版同名包，React / Vue 绑定（`@aiao/rxdb-model-react` / `@aiao/rxdb-model-vue`）为同一批组件集的三端对称交付。迁移注意点：
+开源版 `@aiao/rx-model` / `@aiao/rx-model-angular` 移植自企业版同名包，React / Vue 绑定（`@aiao/rx-model-react` / `@aiao/rx-model-vue`）为同一批组件集的三端对称交付。迁移注意点：
 
 - **图标库**：使用仓库标准图标包（lucide 图标数据），替换企业版的旧包名依赖；图标数据格式不变。
 - **表格引擎**：沿用企业版技术选型 VTable，版本锁定 1.26.x 系列，以对等依赖形式由消费方提供。

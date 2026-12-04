@@ -1,6 +1,6 @@
 # EntityDetailSnapshot
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:4
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:4
 
 Snapshot of the detail page mode, tabs, form draft and save lifecycle.
 
@@ -12,7 +12,7 @@ Snapshot of the detail page mode, tabs, form draft and save lifecycle.
 readonly activeTab: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:6
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:6
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:6
 readonly error: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:11
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:11
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:11
 readonly form: EntityFormSnapshot;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:9
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:9
 
 The form snapshot of the same detail draft.
 
@@ -44,7 +44,7 @@ The form snapshot of the same detail draft.
 readonly mode: "view" | "edit" | "create";
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:5
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:5
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:5
 readonly open: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:12
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:12
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:12
 readonly saving: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:10
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:10
 
 ---
 
@@ -74,4 +74,4 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:10
 readonly tabs: readonly DetailTab[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:7
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:7

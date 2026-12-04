@@ -11,7 +11,7 @@ type EntityListInput<T> = Pick<
 >;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:79
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:79
 
 List inputs that can follow host updates, synchronized via `syncInput`; `load` and the write callbacks are read only at construction.
 

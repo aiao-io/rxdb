@@ -4,7 +4,7 @@
 function createSchemaFromEntity(metadata, options?): FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/schema-factory.d.ts:34
+Defined in: packages/rx-model/dist/query-builder/utils/schema-factory.d.ts:34
 
 Creates field metadata from EntityMetadata
 

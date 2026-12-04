@@ -22,7 +22,7 @@
  * 本模块如实反映**今天**的 DDL，不在这里替它纠偏；那处建表修好后这一格会变成豁免，
  * 是向宽松方向收敛，不会弄红既有的远端实现。
  *
- * 共享的是**契约语义与消息骨架**，由 `@aiao/rxdb-test/query-cache-contract` 的
+ * 共享的是**契约语义与消息骨架**，由 `@aiao/rx-test/query-cache-contract` 的
  * 跨后端套件钉死；两条分歧各自在本包的用例里锁。
  */
 import { PropertyType, RelationKind, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
@@ -321,7 +321,7 @@ const describeRow = (violation: RowViolation): string => {
  *
  * @remarks
  * 骨架与 sqlite-core 侧的同名函数**逐字对齐**，由
- * `@aiao/rxdb-test/query-cache-contract` 的跨后端套件钉死 ——
+ * `@aiao/rx-test/query-cache-contract` 的跨后端套件钉死 ——
  * 读者不该因为换了个本地行缓存后端就要重学一套诊断。
  */
 const buildMessage = (entityName: string, total: number, violations: readonly RowViolation[]): string => {

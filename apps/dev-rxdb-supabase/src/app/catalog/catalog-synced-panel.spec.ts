@@ -1,5 +1,5 @@
 import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
-import type { CatalogItem } from '@aiao/rxdb-test/entities';
+import type { CatalogItem } from '@aiao/rx-test/entities';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';

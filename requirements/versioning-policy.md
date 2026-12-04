@@ -18,7 +18,7 @@
 - 未从入口导出的内部实现
 - `@internal` / `@alpha` / `@experimental` 符号
 - `dist` 内部文件布局与打包产物
-- 测试夹具包 `@aiao/rxdb-test`（非产品 API，故也不纳入 TypeDoc 与 API 基线）
+- 测试夹具包 `@aiao/rx-test`（非产品 API，故也不纳入 TypeDoc 与 API 基线）
 
 框架公开 API 要求 **Angular / React / Vue 三端对称**（AGENTS.md 铁律）。
 
@@ -66,7 +66,7 @@
 > `./index.css` 与 `./tailwind.css`。均为无导出表面的资产入口，内容由供应链审计守护
 > （小程序 wasm 另见 [wa-sqlite-integrity.mjs](../scripts/audit/wa-sqlite-integrity.mjs)）。
 >
-> `@aiao/rxdb-test` 的子路径不在此列——整包已排除，非产品 API。
+> `@aiao/rx-test` 的子路径不在此列——整包已排除，非产品 API。
 > 对外呈现见 [website/docs/versioning.md](../website/docs/versioning.md)。
 
 ## 5. 版本级别决策

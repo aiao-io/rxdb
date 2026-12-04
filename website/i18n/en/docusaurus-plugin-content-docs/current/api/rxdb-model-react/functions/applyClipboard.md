@@ -4,7 +4,7 @@
 function applyClipboard(table, clipboard, columns?): PendingWrite[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:46
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:46
 
 Collects pending write operations from the internal clipboard (matched by column position, Excel-like behavior).
 The cellType must match; when there are not enough rows/columns, values are reused cyclically.

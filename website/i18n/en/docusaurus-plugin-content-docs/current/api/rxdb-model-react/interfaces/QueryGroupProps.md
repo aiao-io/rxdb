@@ -1,6 +1,6 @@
 # QueryGroupProps
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L137)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L137)
 
 Props of [QueryGroup](../functions/QueryGroup.md).
 
@@ -12,7 +12,7 @@ Props of [QueryGroup](../functions/QueryGroup.md).
 allowCollapse?: boolean;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L151)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L151)
 
 Whether the group can be expanded/collapsed, defaults to `true`.
 
@@ -24,7 +24,7 @@ Whether the group can be expanded/collapsed, defaults to `true`.
 depth?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L145)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L145)
 
 Nesting depth, defaults to `0`.
 
@@ -36,7 +36,7 @@ Nesting depth, defaults to `0`.
 dragDropHandler?: QueryDragDropHandler;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L149)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L149)
 
 Drag state manager; when absent, the drag handle is not rendered.
 
@@ -48,7 +48,7 @@ Drag state manager; when absent, the drag handle is not rendered.
 errors?: ValidationError[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L143)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L143)
 
 List of validation errors.
 
@@ -60,7 +60,7 @@ List of validation errors.
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L141)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L141)
 
 Field list.
 
@@ -72,7 +72,7 @@ Field list.
 group: UIRuleGroup;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L139)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L139)
 
 Rule group.
 
@@ -84,7 +84,7 @@ Rule group.
 maxDepth?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L147)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L147)
 
 Maximum nesting level, defaults to `5`.
 
@@ -96,7 +96,7 @@ Maximum nesting level, defaults to `5`.
 onAddGroup?: (parentId) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L155)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L155)
 
 Add a child group.
 
@@ -118,7 +118,7 @@ Add a child group.
 onAddRule?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L153)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L153)
 
 Add a rule.
 
@@ -142,7 +142,7 @@ Add a rule.
 onRemoveItem?: (id) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L157)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L157)
 
 Delete a rule or group.
 
@@ -164,7 +164,7 @@ Delete a rule or group.
 onUpdateCombinator?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L161)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L161)
 
 Update the combinator.
 
@@ -188,7 +188,7 @@ Update the combinator.
 onUpdateRule?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-group/query-group.tsx#L159)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L159)
 
 Update a rule.
 

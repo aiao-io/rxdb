@@ -1,11 +1,11 @@
 import { getEntityMetadata, getRxDBIdentityDatabaseName, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import type { SupabaseAdapterOptions } from '@aiao/rxdb-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rxdb-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FollowedCategories } from './catalog/catalog-sync-rule';

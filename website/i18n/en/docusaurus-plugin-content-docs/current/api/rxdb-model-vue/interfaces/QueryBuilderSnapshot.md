@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderSnapshot⟨T⟩'
 
 # QueryBuilderSnapshot`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:6
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:6
 
 Query builder snapshot.
 
@@ -22,7 +22,7 @@ Query builder snapshot.
 readonly fields: readonly FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:8
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:8
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:8
 readonly query: RuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:9
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:9
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:9
 readonly readonly: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:12
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:12
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:12
 readonly state: QueryBuilderState<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:7
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:7
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:7
 readonly valid: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:11
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:11
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:11
 readonly validation: ValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/headless.d.ts:10
+Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:10

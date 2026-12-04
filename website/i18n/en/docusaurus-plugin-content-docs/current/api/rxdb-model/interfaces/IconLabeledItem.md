@@ -1,6 +1,6 @@
 # ~~Interface: IconLabeledItem~~
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts#L8)
+Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:8](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L8)
 
 List item with an icon
 
@@ -16,7 +16,7 @@ Use `EnumItem` instead; `EnumEditor` natively supports icon and color fields.
 color?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts#L16)
+Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:16](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L16)
 
 Icon stroke color (optional, used together with icon)
 
@@ -28,7 +28,7 @@ Icon stroke color (optional, used together with icon)
 icon?: IconData;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts#L14)
+Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L14)
 
 Lucide icon data (optional, used together with color)
 
@@ -40,7 +40,7 @@ Lucide icon data (optional, used together with color)
 text: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts#L10)
+Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L10)
 
 Display text
 
@@ -52,6 +52,6 @@ Display text
 value: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/editors/icon-list-editor.ts#L12)
+Defined in: [packages/rx-model/src/entity-table/editors/icon-list-editor.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/editors/icon-list-editor.ts#L12)
 
 Stored value

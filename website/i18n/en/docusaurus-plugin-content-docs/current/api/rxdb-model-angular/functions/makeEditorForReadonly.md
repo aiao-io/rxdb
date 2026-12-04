@@ -6,7 +6,7 @@ function makeEditorForReadonly(
 ): string | IEditor<any, any> | ((args) => string | IEditor<any, any>) | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:95
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:95
 
 Builds an editor function: non-readonly rows use the specified editor name, readonly rows return undefined
 

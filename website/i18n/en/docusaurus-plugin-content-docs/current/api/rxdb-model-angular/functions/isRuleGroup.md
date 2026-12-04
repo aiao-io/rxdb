@@ -4,7 +4,7 @@
 function isRuleGroup<T>(item): item is QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:176
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:176
 
 Type guard: determines whether it is a rule group
 

@@ -4,7 +4,7 @@
 function createDefaultFormData(fields): EntityFormData;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-data.d.ts:26
+Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:26
 
 Creates default form data based on the field configuration
 

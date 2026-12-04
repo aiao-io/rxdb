@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L81)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L81)
 
 Rule group (reuses the RxDB RuleGroup type plus UI metadata)
 
@@ -22,7 +22,7 @@ Rule group (reuses the RxDB RuleGroup type plus UI metadata)
 combinator: 'and' | 'or';
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L90)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L90)
 
 Logical combinator
 
@@ -34,7 +34,7 @@ Logical combinator
 id: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L85)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L85)
 
 Unique identifier of the rule group
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L95)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L95)
 
 List of child rules (nesting supported)

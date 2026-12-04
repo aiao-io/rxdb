@@ -9,8 +9,8 @@ import {
   SyncType,
   WorktreeBranchHeldError
 } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { generateSwitchBranchSql } from '../../version/switch_branch.js';

@@ -70,9 +70,9 @@ export default defineConfig(() => ({
   optimizeDeps: {
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
-      '@aiao/rxdb-test',
-      '@aiao/rxdb-test/entities',
-      '@aiao/rxdb-test/shop',
+      '@aiao/rx-test',
+      '@aiao/rx-test/entities',
+      '@aiao/rx-test/shop',
       '@aiao/rx',
       '@aiao/rxdb-adapter-sqlite-core',
       '@aiao/utils',

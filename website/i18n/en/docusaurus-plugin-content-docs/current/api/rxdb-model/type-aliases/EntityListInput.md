@@ -11,7 +11,7 @@ type EntityListInput<T> = Pick<
 >;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L68)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L68)
 
 Inputs the list can update with the host, synced via `syncInput`; `load` and the write callbacks are read only at construction.
 

@@ -1,11 +1,11 @@
 # Angular 用法
 
-`@aiao/rxdb-model-angular` 提供实体列表、详情、表单、对话框、表格与查询构建器的 Angular 组件（standalone，signal inputs / outputs）。组件按 `namespace` + `name` 定位实体元数据，查询与写入走实体类的 Repository 路径。
+`@aiao/rx-model-angular` 提供实体列表、详情、表单、对话框、表格与查询构建器的 Angular 组件（standalone，signal inputs / outputs）。组件按 `namespace` + `name` 定位实体元数据，查询与写入走实体类的 Repository 路径。
 
 ## 安装与集成
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-angular
+npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
 ```
 
 组件自己经依赖注入读取 `RxDB`，应用须先用 `provideRxDB` 提供实例（见 [Angular 集成](/frameworks/angular.md)）；`provideRxDB` 在应用初始化阶段就解析好数据库，页面本身不需要再注入 `RxDB`。
@@ -15,7 +15,7 @@ npm install @aiao/rx @aiao/rxdb-model @aiao/rxdb-model-angular
 `EntityListComponent`（selector `rxdb-entity-list`）：无限滚动可编辑表格、行内编辑、撤销/重做、筛选弹层、级联新增、多对多选择模式、列头排序与手动排序实体的行拖放。
 
 ```typescript
-import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { EntityListComponent } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
@@ -56,7 +56,7 @@ export default class EntityListPage {
 `EntityDetailComponent`（selector `rxdb-entity-detail`）：Tab 式详情，基础表单 + 关系表格。create 模式下，传了 `metadata`（DIALOG_DATA / 直接输入通道）时先在内存中生成草稿实体，保存时才落库；只给路由输入（`namespace` + `name`）时不建草稿，保存经 `(formSubmitted)` 交给调用方。
 
 ```typescript
-import { EntityDetailComponent, type EntityFormData } from '@aiao/rxdb-model-angular';
+import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angular';
 
 @Component({
   selector: 'app-entity-detail-page',

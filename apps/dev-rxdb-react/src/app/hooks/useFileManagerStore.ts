@@ -1,5 +1,5 @@
+import { SortableFileNode } from '@aiao/rx-test/entities';
 import { useI18nOptional } from '@aiao/rxdb-i18n-react';
-import { SortableFileNode } from '@aiao/rxdb-test/entities';
 import { useCallback, useMemo, useState } from 'react';
 import { formatFileName, normalizeFileExtension } from '../pages/file-manager/utils/file-name';
 import { getSortComparator, loadStoredSortMode, persistSortMode, SortMode } from '../utils/file-sorters';

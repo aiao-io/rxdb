@@ -1,6 +1,6 @@
 # OperatorRegistryOptions
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L13)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L13)
 
 The operator registry options.
 
@@ -12,7 +12,7 @@ The operator registry options.
 operators?: OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L18)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L18)
 
 The initial operator set
 
@@ -30,7 +30,7 @@ DEFAULT_OPERATORS;
 useDefaultOperators?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L24)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L24)
 
 Whether the default operators are used as the base
 

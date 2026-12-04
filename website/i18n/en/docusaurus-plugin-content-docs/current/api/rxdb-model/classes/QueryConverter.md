@@ -4,7 +4,7 @@ sidebar_label: 'QueryConverter⟨T⟩'
 
 # QueryConverter`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-converter.service.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-converter.service.ts#L26)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L26)
 
 Query conversion service
 Handles bidirectional conversion between QueryBuilder state and RxDB queries
@@ -23,7 +23,7 @@ Handles bidirectional conversion between QueryBuilder state and RxDB queries
 new QueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-converter.service.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-converter.service.ts#L33)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L33)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/query-converter.serv
 fromRxDBQuery(query): QueryBuilderState<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-converter.service.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-converter.service.ts#L66)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L66)
 
 Converts an RxDB Query into QueryBuilder state
 
@@ -74,7 +74,7 @@ const state = converter.fromRxDBQuery(rxdbQuery);
 toRxDBQuery(state): RuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/query-converter.service.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/query-converter.service.ts#L50)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/query-converter.service.ts#L50)
 
 Converts QueryBuilder state into an RxDB Query
 

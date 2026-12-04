@@ -1,6 +1,6 @@
 # EntityTableRecord
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L9)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L9)
 
 The base interface for a generic entity table record.
 
@@ -23,7 +23,7 @@ The record field values (field name → value)
 _isAddRow?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L15)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L15)
 
 A new-row template
 
@@ -35,7 +35,7 @@ A new-row template
 _readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L13)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L13)
 
 A read-only row (not editable, not draggable, not deletable)
 
@@ -47,7 +47,7 @@ A read-only row (not editable, not draggable, not deletable)
 children?: EntityTableRecord[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L17)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L17)
 
 Child nodes of the tree structure
 
@@ -59,6 +59,6 @@ Child nodes of the tree structure
 hierarchyState?: "expand" | "collapse";
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/interfaces.ts#L19)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/interfaces.ts#L19)
 
 The VTable tree node expansion state

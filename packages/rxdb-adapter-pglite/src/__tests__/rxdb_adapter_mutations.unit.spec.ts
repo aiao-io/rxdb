@@ -16,7 +16,7 @@ vi.mock('../pglite.utils.js', async importOriginal => {
 });
 
 import { EntityType, RxDB, SyncType } from '@aiao/rx';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
 import mutations from '../rxdb_adapter_mutations.js';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

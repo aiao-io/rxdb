@@ -2,7 +2,7 @@
  * 三端字段描述契约（US-012 AC#36）—— React 侧。
  *
  * @remarks
- * 夹具与三张期望表全部来自 `@aiao/rxdb-test` 的
+ * 夹具与三张期望表全部来自 `@aiao/rx-test` 的
  * `cross-framework-fixtures/entity-fields-descriptor.ts`：三端跑的是**同一份**数据与
  * 同一组断言，任一端行为跑偏都会在这里失败。语义能力一律直接调用 core 的
  * `describeEntityFields()` / `parseEntityFieldsDescriptor()` / `validateFieldValue()`，
@@ -21,7 +21,7 @@ import {
   makeEntityFieldsDescriptor,
   makeEntityFieldsWire,
   makeEntityFieldsWireDraft
-} from '@aiao/rxdb-test';
+} from '@aiao/rx-test';
 import { describe, expect, it } from 'vitest';
 import * as publicEntry from '../index';
 

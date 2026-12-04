@@ -4,7 +4,7 @@
 const useQueryTableHeadless: <T>(options) => UseQueryTableResult<T> = useQueryTable;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L166)
+Defined in: [packages/rx-model-react/src/headless.ts:166](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L166)
 
 Equivalent named alias of useQueryTableHeadless.
 

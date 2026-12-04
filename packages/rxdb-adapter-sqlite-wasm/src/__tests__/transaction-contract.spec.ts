@@ -5,7 +5,7 @@ import {
   runTransactionIsolationSuite,
   type TransactionAdapterLike,
   type TransactionSuiteFactory
-} from '@aiao/rxdb-test/transaction';
+} from '@aiao/rx-test/transaction';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
 

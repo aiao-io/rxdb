@@ -4,7 +4,7 @@ sidebar_label: 'QueryTableSnapshot⟨T⟩'
 
 # QueryTableSnapshot`<T>`
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L11)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L11)
 
 Renderless snapshot of a query table reusing list state.
 
@@ -26,7 +26,7 @@ Renderless snapshot of a query table reusing list state.
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L21)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L21)
 
 #### Inherited from
 
@@ -40,7 +40,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:21](https://github.
 readonly error: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L20)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L20)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:20](https://github.
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L17)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L17)
 
 Whether there is a next page; empty when the data source does not provide a total.
 
@@ -70,7 +70,7 @@ Whether there is a next page; empty when the data source does not provide a tota
 readonly loading: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L19)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L19)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:19](https://github.
 readonly page: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L11)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L11)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:11](https://github.
 readonly pageSize: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L12)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L12)
 
 #### Inherited from
 
@@ -112,7 +112,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:12](https://github.
 readonly query: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/headless.ts#L12)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:12](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/headless.ts#L12)
 
 #### Overrides
 
@@ -126,7 +126,7 @@ Defined in: [packages/rxdb-model/src/entity-table/headless.ts:12](https://github
 readonly records: readonly T[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L13)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L13)
 
 #### Inherited from
 
@@ -140,7 +140,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:13](https://github.
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L18)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L18)
 
 #### Inherited from
 
@@ -154,7 +154,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:18](https://github.
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L10)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L10)
 
 #### Inherited from
 
@@ -168,7 +168,7 @@ Defined in: [packages/rxdb-model/src/entity-list/headless.ts:10](https://github.
 readonly total: number | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-list/headless.ts#L15)
+Defined in: [packages/rx-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-list/headless.ts#L15)
 
 Known total; empty when the data source does not provide it.
 

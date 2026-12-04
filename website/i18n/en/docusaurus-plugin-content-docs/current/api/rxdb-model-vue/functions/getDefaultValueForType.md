@@ -4,7 +4,7 @@
 function getDefaultValueForType(type): unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/value-input.d.ts:21
+Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:21
 
 Returns the default value for the given input control type.
 

@@ -1,4 +1,4 @@
-import { EntityDetail, type EntityFormData } from '@aiao/rxdb-model-react';
+import { EntityDetail, type EntityFormData } from '@aiao/rx-model-react';
 import { useRxDB } from '@aiao/rxdb-react';
 import { useNavigate, useParams } from 'react-router-dom';
 

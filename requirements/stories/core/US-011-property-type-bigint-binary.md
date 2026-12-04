@@ -104,9 +104,9 @@ INVEST 检查清单:
 - `packages/rx/src/entity/` — PropertyType、RxDBEntityId（`entity.interface.ts`）、元数据与默认值隔离
 - `packages/rx/src/repository/` — ID 与查询公共类型
 - `packages/rx/src/sync-contract/` 与 `packages/rxdb-plugin-history/`、`packages/rxdb-plugin-sync/` — 同步公共类型（`HistoryScope` 等）
-- `packages/rxdb-client-generator/src/` — ID、查询规则与关系类型生成
+- `packages/rx-client-generator/src/` — ID、查询规则与关系类型生成
 - `packages/rx/src/__tests__/contracts/` — 合法与非法公共类型契约
-- `packages/rxdb-client-generator/src/__tests__/` — 生成快照与编译 fixture
+- `packages/rx-client-generator/src/__tests__/` — 生成快照与编译 fixture
 - `requirements/api-baseline/` — 新增公开导出的表面基线
 
 ## References

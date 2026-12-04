@@ -11,8 +11,8 @@ import {
   getEntityStatus,
   getRxDBChangeEntityIdQueryValues
 } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Todo } from '@aiao/rx-test/entities';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';

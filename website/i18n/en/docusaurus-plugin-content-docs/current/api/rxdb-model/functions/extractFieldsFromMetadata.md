@@ -4,7 +4,7 @@
 function extractFieldsFromMetadata(metadata, allModels, config?): FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
 
 Extracts fields from EntityMetadata (supports recursive relations)
 

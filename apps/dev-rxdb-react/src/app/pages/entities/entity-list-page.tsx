@@ -1,4 +1,4 @@
-import { EntityList } from '@aiao/rxdb-model-react';
+import { EntityList } from '@aiao/rx-model-react';
 import { useRxDB } from '@aiao/rxdb-react';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';

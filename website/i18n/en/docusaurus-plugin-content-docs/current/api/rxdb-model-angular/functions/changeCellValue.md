@@ -4,7 +4,7 @@
 function changeCellValue(table, col, row, value): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/vtable-compat.d.ts:51
+Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:51
 
 Writes a cell value back (without triggering edit events)
 

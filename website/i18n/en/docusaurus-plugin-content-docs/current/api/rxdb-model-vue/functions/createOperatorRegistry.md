@@ -4,7 +4,7 @@
 function createOperatorRegistry(options?): OperatorRegistry;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/operator-registry.service.d.ts:131
+Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:131
 
 Factory function that creates an OperatorRegistry instance
 

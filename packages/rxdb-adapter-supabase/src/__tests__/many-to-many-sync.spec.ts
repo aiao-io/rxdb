@@ -5,7 +5,7 @@
  * `shop."Category_OrderItem"` 按契约建表：`id uuid` 主键、两端外键 ON DELETE CASCADE、两端成对唯一，并登记同步。
  * 两个客户端（各自一个内存 wa-sqlite）关联同一对数据：关联行 id 由两端派生，远端只落一行、推送不撞成对唯一。
  *
- * 实体是这里自己声明的 shop 子集（User、Order、OrderItem、Category）：用 `@aiao/rxdb-test/shop` 会带进
+ * 实体是这里自己声明的 shop 子集（User、Order、OrderItem、Category）：用 `@aiao/rx-test/shop` 会带进
  * User ↔ IdCard 的环（US-038）。远端的每一列都声明上，拉下来的行不带未知列。读远端、做清理用 authenticated 客户端
  * （service_role 没有 shop schema 的权限）；日志与历史只能由 service_role 删，只删本文件写下的那些实体 id。
  */

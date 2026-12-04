@@ -1,7 +1,7 @@
 import { RxDB } from '@aiao/rx';
+import { injectEntityDetail } from '@aiao/rx-model-angular/headless';
+import { type EntityDetailControllerOptions } from '@aiao/rx-model/headless';
 import { useI18nRuntime } from '@aiao/rxdb-i18n-angular';
-import { injectEntityDetail } from '@aiao/rxdb-model-angular/headless';
-import { type EntityDetailControllerOptions } from '@aiao/rxdb-model/headless';
 import {
   afterNextRender,
   ChangeDetectionStrategy,

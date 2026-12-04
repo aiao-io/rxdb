@@ -4,7 +4,7 @@
  * 三端 demo 各一份、内容相同（与 `grant-demo.ts` 一起改）。
  */
 import { RxDBGrantSnapshot, type EntityType, type RxDB } from '@aiao/rx';
-import { TenantNote, Todo } from '@aiao/rxdb-test/entities';
+import { TenantNote, Todo } from '@aiao/rx-test/entities';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { describeSnapshot, findGrantDemoTarget, grantPreset, seedScopedRows } from './grant-demo';

@@ -52,7 +52,7 @@
       "path": "../../packages/rxdb-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-test/tsconfig.lib.json"
+      "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-tree/tsconfig.lib.json"

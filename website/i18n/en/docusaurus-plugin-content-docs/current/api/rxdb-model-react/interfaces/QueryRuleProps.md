@@ -1,6 +1,6 @@
 # QueryRuleProps
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L26)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L26)
 
 Props of [QueryRule](../functions/QueryRule.md).
 
@@ -12,7 +12,7 @@ Props of [QueryRule](../functions/QueryRule.md).
 errors?: ValidationError[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L32)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L32)
 
 List of validation errors.
 
@@ -24,7 +24,7 @@ List of validation errors.
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L30)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L30)
 
 Field list.
 
@@ -36,7 +36,7 @@ Field list.
 onRemove?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L36)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L36)
 
 Remove the rule.
 
@@ -52,7 +52,7 @@ Remove the rule.
 onUpdate?: (event) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L34)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L34)
 
 Rule update.
 
@@ -76,6 +76,6 @@ Rule update.
 rule: UIRuleWithWhere;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/query-rule/query-rule.tsx#L28)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L28)
 
 Rule.

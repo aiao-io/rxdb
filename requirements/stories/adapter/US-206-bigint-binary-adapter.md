@@ -136,7 +136,7 @@ INVEST 检查清单:
 - `packages/rxdb-adapter-{sqlite,sqlite-wasm,wa-sqlite,sqliteai}/src/` — 驱动差异和共享套件
 - `packages/rxdb-adapter-pglite/src/` — 类型映射、查询、索引与关系
 - `packages/rxdb-adapter-supabase/src/` — 按实体 sync 配置执行 unsupported type 校验
-- `packages/rxdb-test/src/testing/` — 跨 adapter CRUD/query/relationship fixture
+- `packages/rx-test/src/testing/` — 跨 adapter CRUD/query/relationship fixture
 
 ## References
 

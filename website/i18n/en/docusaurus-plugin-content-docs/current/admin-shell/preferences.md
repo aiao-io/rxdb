@@ -68,7 +68,7 @@ Assert in your app's unit tests that `index.html` contains this script, to preve
 
 Theme names come from the daisyUI catalog; the shell converts the selection into the root node's `data-theme`, `color-scheme`, and CSS variables (primary color, radius, font size). `system` follows the OS light/dark setting and resolves between the light and dark themes. The primary color automatically picks a foreground color with sufficient contrast; the semi-dark sidebar / top bar use the dark theme among the available themes.
 
-Model tables (VTable) draw on a canvas and do not read CSS variables: the `@aiao/rxdb-model` packages read the root node's computed `color-scheme` through `isDocumentDarkMode()` and use `observeDocumentTheme()` to tell the three frameworks' tables to repaint when the theme changes — so no table stays on a white background under any daisyUI dark theme.
+Model tables (VTable) draw on a canvas and do not read CSS variables: the `@aiao/rx-model` packages read the root node's computed `color-scheme` through `isDocumentDarkMode()` and use `observeDocumentTheme()` to tell the three frameworks' tables to repaint when the theme changes — so no table stays on a white background under any daisyUI dark theme.
 
 ## Extension preferences
 

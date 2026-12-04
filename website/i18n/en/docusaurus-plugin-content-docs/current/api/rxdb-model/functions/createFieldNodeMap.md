@@ -4,7 +4,7 @@
 function createFieldNodeMap(tree): Map<string, FieldTreeNode>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L332)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L332)
 
 Creates the field-name-to-node mapping
 

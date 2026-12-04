@@ -4,7 +4,7 @@
 function buildEditableColumns(source, options?): ColumnDefine[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/build-editable-columns.d.ts:56
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:56
 
 Builds editable VTable column definitions from EntityMetadata.
 

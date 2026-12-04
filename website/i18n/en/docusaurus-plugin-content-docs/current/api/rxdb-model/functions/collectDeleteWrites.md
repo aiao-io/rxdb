@@ -4,7 +4,7 @@
 function collectDeleteWrites(table, columns, nonClearableFields, cellClearable?): object;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L356)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L356)
 
 Collects the list of cell writes that Delete/Backspace need to clear from the selection.
 Skips read-only rows, new rows, and non-writable columns (column-level read-only, system / selection / actions columns); non-writable boolean columns are also excluded from boolCells,

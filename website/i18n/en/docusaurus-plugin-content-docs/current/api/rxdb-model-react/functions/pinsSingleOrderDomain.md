@@ -4,7 +4,7 @@
 function pinsSingleOrderDomain(groupFields, fixedQuery): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:44
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:44
 
 Whether the fixed query pins exactly one complete ordering domain
 

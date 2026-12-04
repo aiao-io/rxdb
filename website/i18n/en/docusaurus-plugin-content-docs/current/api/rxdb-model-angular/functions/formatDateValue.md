@@ -4,7 +4,7 @@
 function formatDateValue(v, i18n?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:86
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:86
 
 Formats a date value to a local string
 

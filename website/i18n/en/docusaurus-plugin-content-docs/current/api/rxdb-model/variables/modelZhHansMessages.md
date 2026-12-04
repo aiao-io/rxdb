@@ -4,7 +4,7 @@
 const modelZhHansMessages: object;
 ```
 
-Defined in: [packages/rxdb-model/src/messages.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/messages.ts#L4)
+Defined in: [packages/rx-model/src/messages.ts:4](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/messages.ts#L4)
 
 Built-in Chinese catalog of the components, preserving the existing default text.
 

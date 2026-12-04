@@ -13,7 +13,7 @@
 | 演示应用     | 7 个框架 / 宿主演示（Angular / Electron / HTTP / React / Supabase / Tauri / Vue）+ 小程序 demo `dev-rxdb-miniprogram` + 看板 demo `dev-rxdb-board`（任务看板首轮闭环）+ DevTools 扩展；另有 HTTP 参考后端 `dev-rxdb-http-server`、小程序平台探针 `dev-rxdb-miniprogram-alipay-probe` 与抖音 spike `dev-rxdb-miniprogram-douyin-spike`                                                      |
 | E2E 测试套件 | 清单见 `apps/*-e2e`（`pnpm nx show projects --withTarget=e2e` 可复验）：Angular / Electron / HTTP / React / Supabase / Vue / DevTools 扩展跑 `e2e`；看板 demo 套件 `dev-rxdb-board-e2e` 跑首轮闭环；Tauri 套件只有 `devtools-smoke` / `desktop-smoke`；两个小程序套件（微信 demo、支付宝探针）驱动 GUI 开发者工具，target 叫 `e2e-devtools`，只在本地跑、不进 CI                           |
 
-> 基础设施包（`@aiao/utils` 通用工具、`@aiao/rxdb-test` 跨框架测试 fixture）不单独立 story；前者属于公用底座，后者由 [US-702](stories/future/US-702-full-text-search.md) 等业务 story 引用其 fixture（`cross-framework-fixtures/`）。
+> 基础设施包（`@aiao/utils` 通用工具、`@aiao/rx-test` 跨框架测试 fixture）不单独立 story；前者属于公用底座，后者由 [US-702](stories/future/US-702-full-text-search.md) 等业务 story 引用其 fixture（`cross-framework-fixtures/`）。
 
 ## 跨框架 API 对称矩阵
 

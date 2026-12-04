@@ -32,7 +32,7 @@ const build = (changed = copy(), list = records, inputs = input, snapshot = rele
   buildKnowledge(analyzePackageGraph(changed, list), snapshot, inputs);
 
 test('扫描不依赖 src/index.ts，tool 和双槽位组合均合法', () => {
-  assert.ok(records.some(p => p.name === '@aiao/rxdb-test'));
+  assert.ok(records.some(p => p.name === '@aiao/rx-test'));
   assert.ok(!records.some(p => p.name === '@aiao/private'));
   assert.ok(!records.some(p => p.directory.endsWith('directory-only')));
   assert.deepEqual(auditPackageGraph(copy(), records), []);
@@ -52,7 +52,7 @@ test('QueryCache 从源码 inject 闭合 history，而本地不带插件', () =>
 });
 
 for (const [name, mutate, expected] of [
-  ['漏登记', f => (f.packages = f.packages.filter(pkg => pkg.name !== '@aiao/rxdb-test')), '@aiao/rxdb-test'],
+  ['漏登记', f => (f.packages = f.packages.filter(pkg => pkg.name !== '@aiao/rx-test')), '@aiao/rx-test'],
   ['资源包漏登记', f => (f.packages = f.packages.filter(pkg => pkg.name !== '@aiao/code-editor')), '@aiao/code-editor'],
   ['删包残留', f => f.packages.push({ ...f.packages[0], name: '@aiao/removed' }), '@aiao/removed'],
   ['重复', f => f.packages.push(f.packages[0]), '重复'],
@@ -268,11 +268,11 @@ test('真实 git 发现只读登记标签的树：更新的标签与工作树改
     await writeFile(join(root, 'packages/rx/package.json'), JSON.stringify({ name: '@aiao/rx', version: '1.2.4' }));
     git('commit', '-qam', 'bump');
     git('tag', 'v1.2.4');
-    await rm(join(root, 'packages/rxdb-test'), { recursive: true });
+    await rm(join(root, 'packages/rx-test'), { recursive: true });
     const found = discoverRelease(root, 'v1.2.3');
     assert.equal(found.tag, 'v1.2.3');
     assert.equal(found.version, '1.2.3');
-    assert.ok(found.packages.some(p => p.name === '@aiao/rxdb-test'));
+    assert.ok(found.packages.some(p => p.name === '@aiao/rx-test'));
     assert.ok(!found.packages.some(p => p.name === '@aiao/private'));
     assert.equal(found.packages.find(p => p.name === '@aiao/rx').manifest.version, '1.2.3');
     assert.equal(discoverRelease(root, 'v1.2.4').packages.find(p => p.name === '@aiao/rx').manifest.version, '1.2.4');
@@ -327,21 +327,21 @@ test('release 只接受登记的正式版标签，投递范围必须与它一致
 
 test('已发布的包删目录后标 retired 继续投递，release 切走后要求删登记', () => {
   const changed = copy();
-  changed.packages.find(pkg => pkg.name === '@aiao/rxdb-test').retired = true;
-  const remaining = records.filter(record => record.name !== '@aiao/rxdb-test');
+  changed.packages.find(pkg => pkg.name === '@aiao/rx-test').retired = true;
+  const remaining = records.filter(record => record.name !== '@aiao/rx-test');
   assert.deepEqual(auditPackageGraph(changed, remaining), []);
   const knowledge = build(changed, remaining);
-  assert.equal(knowledge.delivery.packages.find(pkg => pkg.name === '@aiao/rxdb-test').retired, true);
-  assert.ok(!knowledge.development.packages.some(pkg => pkg.name === '@aiao/rxdb-test'));
-  assert.match(renderKnowledge(knowledge, input.template).markdown, /@aiao\/rxdb-test（已退役）/);
-  const next = { ...release, packages: release.packages.filter(record => record.name !== '@aiao/rxdb-test') };
-  assert.throws(() => build(changed, remaining, input, next), /退役包 @aiao\/rxdb-test 已不在发布里/);
+  assert.equal(knowledge.delivery.packages.find(pkg => pkg.name === '@aiao/rx-test').retired, true);
+  assert.ok(!knowledge.development.packages.some(pkg => pkg.name === '@aiao/rx-test'));
+  assert.match(renderKnowledge(knowledge, input.template).markdown, /@aiao\/rx-test（已退役）/);
+  const next = { ...release, packages: release.packages.filter(record => record.name !== '@aiao/rx-test') };
+  assert.throws(() => build(changed, remaining, input, next), /退役包 @aiao\/rx-test 已不在发布里/);
 });
 
 test('退役包仍在 packages/、被情景引用或 retired 非 true 都失败', () => {
   const present = copy();
-  present.packages.find(pkg => pkg.name === '@aiao/rxdb-test').retired = true;
-  assert.ok(auditPackageGraph(present, records).some(error => error.includes('退役包 @aiao/rxdb-test 仍在')));
+  present.packages.find(pkg => pkg.name === '@aiao/rx-test').retired = true;
+  assert.ok(auditPackageGraph(present, records).some(error => error.includes('退役包 @aiao/rx-test 仍在')));
   const referenced = copy();
   referenced.packages.find(pkg => pkg.name === '@aiao/code-editor').retired = true;
   const withoutEditor = records.filter(record => record.name !== '@aiao/code-editor');
@@ -363,7 +363,7 @@ test('样例 import 的包必须都在安装清单里', () => {
 });
 
 test('plugin.source 指向包目录本身或目录之外都明确失败', () => {
-  for (const source of ['.', '../rxdb/src/plugin.ts']) {
+  for (const source of ['.', '../rx/src/plugin.ts']) {
     const changed = copy();
     changed.packages.find(pkg => pkg.name === '@aiao/rxdb-plugin-history').plugin.source = source;
     assert.ok(auditPackageGraph(changed, records).some(error => error.includes('必须是包目录内的文件')));

@@ -1,6 +1,6 @@
 # CSSVariables
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:3
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:3
 
 daisyUI theme CSS variable set
 
@@ -12,7 +12,7 @@ daisyUI theme CSS variable set
 base100: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:7
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:7
 
 base-100 panel background color
 
@@ -24,7 +24,7 @@ base-100 panel background color
 base200: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:9
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:9
 
 base-200 secondary background color
 
@@ -36,7 +36,7 @@ base-200 secondary background color
 base300: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:11
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:11
 
 base-300 border/divider color
 
@@ -48,7 +48,7 @@ base-300 border/divider color
 baseContent: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:13
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:13
 
 Base content text color
 
@@ -60,7 +60,7 @@ Base content text color
 primary: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:15
 
 Primary color
 
@@ -72,7 +72,7 @@ Primary color
 primaryContent: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:17
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:17
 
 Text color on the primary color
 
@@ -84,7 +84,7 @@ Text color on the primary color
 radiusBox: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:19
 
 Corner radius size
 
@@ -96,6 +96,6 @@ Corner radius size
 rootBg: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:5
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:5
 
 Root background color

@@ -1,4 +1,4 @@
-import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
+import { RxDBClientGenerator } from '@aiao/rx-client-generator';
 import { describe, expect, it, vi } from 'vitest';
 import { GENERATOR_DEMOS, generateSourceState } from './generator-state';
 

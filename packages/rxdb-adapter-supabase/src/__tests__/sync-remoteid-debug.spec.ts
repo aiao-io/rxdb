@@ -4,10 +4,10 @@
  * 专门测试 pull 后 RxDBChange 的 remoteId 是否正确设置
  */
 import { encodeRxDBChangeEntityId, RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { cleanupSqliteAdapter, createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';

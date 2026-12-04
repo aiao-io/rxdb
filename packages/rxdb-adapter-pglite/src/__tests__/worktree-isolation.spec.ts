@@ -10,8 +10,8 @@ import {
   WorktreeTableSet,
   WorktreeTableSetMismatchError
 } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { handle_rxdb_change } from '../handle_rxdb_change.js';

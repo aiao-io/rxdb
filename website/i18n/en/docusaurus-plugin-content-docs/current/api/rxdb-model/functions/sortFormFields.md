@@ -4,7 +4,7 @@
 function sortFormFields(fields): FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/form-fields.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/form-fields.ts#L39)
+Defined in: [packages/rx-model/src/entity-form/form-fields.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/form-fields.ts#L39)
 
 Sorts fields by their `order` in ascending order.
 

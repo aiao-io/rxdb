@@ -21,9 +21,9 @@ UI 默认语言与实体默认内容语言可以不同。共享算法不要求�
 ### 2.1 UI 文案迁移清单
 
 迁移前的中文硬编码入口包括
-[`buildEditableColumns`](../packages/rxdb-model/src/entity-table/columns/build-editable-columns.ts)、
-[`buildDetailTabs`](../packages/rxdb-model/src/entity-detail/detail-tabs.ts) 与
-[`TagsEditor`](../packages/rxdb-model/src/entity-table/editors/tags-editor.ts)。
+[`buildEditableColumns`](../packages/rx-model/src/entity-table/columns/build-editable-columns.ts)、
+[`buildDetailTabs`](../packages/rx-model/src/entity-detail/detail-tabs.ts) 与
+[`TagsEditor`](../packages/rx-model/src/entity-table/editors/tags-editor.ts)。
 
 当前盘点见[模型文案清单](client-i18n-inventory.md)与三端 demo 机器清单；覆盖框架无关核心、
 三端 `.tsx` / `.html` / `.vue` 模板及列表视图配置交互，每条记录包含 key、默认值与所在符号。旧字符串计数不代表当前库存。

@@ -4,7 +4,7 @@
 function createTheme(isDark, cssVars): TableTheme;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:78
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:78
 
 Builds a VTable theme based on daisyUI CSS variables
 

@@ -12,7 +12,7 @@ export default [
             '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
             '{projectRoot}/vite.config.{js,ts,mjs,mts}'
           ],
-          ignoredDependencies: ['type-fest', 'wa-sqlite', '@aiao/rxdb-test']
+          ignoredDependencies: ['type-fest', 'wa-sqlite', '@aiao/rx-test']
         }
       ]
     },

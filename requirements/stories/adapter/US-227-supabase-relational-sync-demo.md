@@ -35,9 +35,9 @@ INVEST 检查清单:
   - 生成器要求关系的两端在同一组里，用其中一个实体就会带进整张关系图，包括 User ↔ IdCard 的环（US-038）；
   - 中间表没有 `id` 列，推不上去（US-228）；
   - `test-shop.spec.ts` 的 `afterAll` 会清空全部 shop 数据，演示数据随时会丢。
-- `@aiao/rxdb-test/entities` 一组的 `ENTITIES` 会被三个 demo 应用与 `published-model-invariants.spec.ts` 一起消费，往里加演示实体会与 shop 组撞名、改动固定计数。
+- `@aiao/rx-test/entities` 一组的 `ENTITIES` 会被三个 demo 应用与 `published-model-invariants.spec.ts` 一起消费，往里加演示实体会与 shop 组撞名、改动固定计数。
 
-复验方式：grep 上述符号；`packages/rxdb-test/rxdb.config.ts` 是生成器的分组配置。
+复验方式：grep 上述符号；`packages/rx-test/rxdb.config.ts` 是生成器的分组配置。
 
 ## 交付阶段
 

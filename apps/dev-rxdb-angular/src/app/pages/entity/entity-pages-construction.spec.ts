@@ -1,5 +1,5 @@
 import { Entity, EntityBase, RxDB } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -10,7 +10,7 @@ const angularModelMocks = vi.hoisted(() => ({
   EntityDetailComponent: class {}
 }));
 
-vi.mock('@aiao/rxdb-model-angular', () => angularModelMocks);
+vi.mock('@aiao/rx-model-angular', () => angularModelMocks);
 vi.mock('@aiao/rxdb-angular', () => ({
   useCount: () => ({ value: () => 0 })
 }));

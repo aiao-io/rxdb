@@ -4,7 +4,7 @@
 function isRowDragEnabled(table): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:75
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:75
 
 Whether the table currently allows row dragging
 

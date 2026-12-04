@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 
 # UseEntityDialogResult`<TResult, TData>`
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L133)
+Defined in: [packages/rx-model-react/src/headless.ts:133](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L133)
 
 Controller and reactive snapshot of UseEntityDialogResult.
 
@@ -23,7 +23,7 @@ Controller and reactive snapshot of UseEntityDialogResult.
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L134)
+Defined in: [packages/rx-model-react/src/headless.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L134)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [packages/rxdb-model-react/src/headless.ts:134](https://github.com/a
 readonly snapshot: EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/headless.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/headless.ts#L135)
+Defined in: [packages/rx-model-react/src/headless.ts:135](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/headless.ts#L135)

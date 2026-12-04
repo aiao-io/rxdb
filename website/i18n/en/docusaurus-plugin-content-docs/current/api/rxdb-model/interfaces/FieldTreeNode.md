@@ -1,6 +1,6 @@
 # FieldTreeNode
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L30)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L30)
 
 Field tree node (used by CascadeSelect)
 
@@ -16,7 +16,7 @@ Converts the flat FieldMetadata[] into a tree structure so that the CascadeSelec
 children?: FieldTreeNode[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L42)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L42)
 
 Child nodes
 
@@ -28,7 +28,7 @@ Child nodes
 description?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L44)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L44)
 
 Field description
 
@@ -40,7 +40,7 @@ Field description
 displayName: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L36)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L36)
 
 Display name
 
@@ -52,7 +52,7 @@ Display name
 enum?: unknown[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L48)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L48)
 
 Enum values
 
@@ -64,7 +64,7 @@ Enum values
 isExistsOption?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L52)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:52](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L52)
 
 Whether it is an existence-check option (used to resolve duplicate key issues)
 
@@ -76,7 +76,7 @@ Whether it is an existence-check option (used to resolve duplicate key issues)
 isNullCheckOption?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L54)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:54](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L54)
 
 Whether it is a null-check option (whole-value null query of keyValue fields)
 
@@ -88,7 +88,7 @@ Whether it is a null-check option (whole-value null query of keyValue fields)
 isRelation: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L40)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L40)
 
 Whether it is a relation field
 
@@ -100,7 +100,7 @@ Whether it is a relation field
 label: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L32)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L32)
 
 Field name at the current level
 
@@ -112,7 +112,7 @@ Field name at the current level
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L50)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L50)
 
 Field list of the relation target entity (used for EXISTS subqueries)
 
@@ -124,7 +124,7 @@ Field list of the relation target entity (used for EXISTS subqueries)
 required?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L46)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L46)
 
 Whether it is required
 
@@ -136,7 +136,7 @@ Whether it is required
 type: PropertyType;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L38)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L38)
 
 Field type
 
@@ -148,6 +148,6 @@ Field type
 value: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L34)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L34)
 
 Full path (used as the selected value)

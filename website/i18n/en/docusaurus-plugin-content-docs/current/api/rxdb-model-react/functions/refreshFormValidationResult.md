@@ -4,7 +4,7 @@
 function refreshFormValidationResult(result, fields, i18n?): FormValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/form-validation.d.ts:26
+Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:26
 
 Replays the already-displayed validation errors with the current field labels and language, preserving the original input when parsing failed.
 

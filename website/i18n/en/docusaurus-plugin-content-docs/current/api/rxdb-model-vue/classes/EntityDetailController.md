@@ -1,6 +1,6 @@
 # EntityDetailController
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:24
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:24
 
 Tab, draft, save and cancel state for the detail page.
 
@@ -12,7 +12,7 @@ Tab, draft, save and cancel state for the detail page.
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:30
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:30
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:30
 readonly form: EntityFormController;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:27
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:27
 
 Shared form controller used by the same detail instance.
 
@@ -46,7 +46,7 @@ Shared form controller used by the same detail instance.
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:29
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:29
 
 Reads the detail page's current state.
 
@@ -62,7 +62,7 @@ Reads the detail page's current state.
 cancel(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:40
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:40
 
 Restores the most recent host input and invalidates any old session that is saving.
 
@@ -78,7 +78,7 @@ Restores the most recent host input and invalidates any old session that is savi
 close(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:46
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:46
 
 Closes the current detail session so that a late save cannot close later sessions.
 
@@ -94,7 +94,7 @@ Closes the current detail session so that a late save cannot close later session
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:50
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:50
 
 Releases form subscriptions and resources, blocking late tasks from updating.
 
@@ -110,7 +110,7 @@ Releases form subscriptions and resources, blocking late tasks from updating.
 open(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:48
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:48
 
 Opens a new detail session.
 
@@ -126,7 +126,7 @@ Opens a new detail session.
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:42
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:42
 
 Persists the current draft; re-entrant calls, expired sessions and late results after disposal never write back to the UI.
 
@@ -148,7 +148,7 @@ Persists the current draft; re-entrant calls, expired sessions and late results 
 selectTab(key): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:34
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:34
 
 Activates a declared tab; unknown keys throw.
 
@@ -178,7 +178,7 @@ setField(field, value):
 };
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:36
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:36
 
 Modifies a field using the form's strict parsing and read-only constraints.
 
@@ -208,7 +208,7 @@ Modifies a field using the form's strict parsing and read-only constraints.
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:32
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:32
 
 Subscribes to detail state events and returns an unsubscribe function.
 
@@ -230,7 +230,7 @@ Subscribes to detail state events and returns an unsubscribe function.
 validate(): FormValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-detail/headless.d.ts:38
+Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:38
 
 Validates the current draft and syncs field errors.
 

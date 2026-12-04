@@ -1,6 +1,6 @@
 # RelatedEntityItem
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:106
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:106
 
 Related entity item
 
@@ -12,7 +12,7 @@ Related entity item
 displayName: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:110
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:110
 
 Display name
 
@@ -24,6 +24,6 @@ Display name
 id: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-form/interfaces.d.ts:108
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:108
 
 Entity ID

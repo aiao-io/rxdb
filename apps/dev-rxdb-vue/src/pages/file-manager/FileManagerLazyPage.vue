@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { SortableFileLarge } from '@aiao/rxdb-test/entities';
+import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { useRxDB } from '@aiao/rxdb-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useObservable } from '@vueuse/rxjs';

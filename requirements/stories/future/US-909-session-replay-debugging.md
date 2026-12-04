@@ -168,9 +168,9 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   换模式也省不下。保留期沿用既有产物通道：本地是 `outputDir`，CI 是 artifact 7 天。
 - **阶段 B 的数据怎么带出来：原样导出，经第二个主线程连接。** e2e 跑在 Playwright 默认的临时浏览器上下文里，上下文关闭时
   IDB 里的库连同提交历史一起丢弃，只能在上下文关闭前导出。demo 自己的 adapter 实例走 SharedWorker，`backup()` 被拒（现状与
-  证据第 4 条）；失败处理经页内测试 API（仿 [`search-demo-api.ts`](../../../packages/rxdb-test/src/testing/search-demo-api.ts) 的
+  证据第 4 条）；失败处理经页内测试 API（仿 [`search-demo-api.ts`](../../../packages/rx-test/src/testing/search-demo-api.ts) 的
   `installSearchDemoTestApi`）在同一页面起第二个 RxDB 实例：同库名、`vfs: 'idb'`、不设 worker，`connect()` 后调
-  `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rxdb-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rxdb-test`
+  `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rxdb-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rx-test`
   加导出与 adapter 依赖，React / Vue 扩展时再上提。第二个实例必须与 dev 应用同配置——同一份实体、迁移与插件：归档的结构指纹由
   `rxdb.config.entities` 算出，同一份列表才得出同一个指纹；`connect()` 在既有库上先过
   [`RxDB`](../../../packages/rx/src/RxDB.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）

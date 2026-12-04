@@ -3,8 +3,8 @@ import type { EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import type { SearchResult } from '@aiao/rxdb-plugin-search';
 import { useSearch } from '@aiao/rxdb-plugin-search-vue';
-import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rxdb-test';
-import { Article, Comment } from '@aiao/rxdb-test/entities';
+import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
+import { Article, Comment } from '@aiao/rx-test/entities';
 import { injectRxDB } from '@aiao/rxdb-vue';
 import { firstValueFrom } from 'rxjs';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
@@ -53,7 +53,7 @@ function buildMutationToken(prefix: string, query: string): string {
  *
  * 与 Angular (`apps/dev-rxdb-angular/src/app/pages/search`) 与
  * React (`apps/dev-rxdb-react/src/app/pages/search.tsx`) 共享 seed
- * (`@aiao/rxdb-test` `SEARCH_PARITY_*`)。
+ * (`@aiao/rx-test` `SEARCH_PARITY_*`)。
  */
 const rxdb = injectRxDB()!;
 const { t } = useI18n();

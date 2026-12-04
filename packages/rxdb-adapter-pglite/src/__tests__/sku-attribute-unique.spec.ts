@@ -7,7 +7,7 @@
  * SQLite 侧的同一命题在 `rxdb-adapter-sqlite-core` 的 `shared-crud.suite.ts` 里。
  */
 import { RxDB, SyncType } from '@aiao/rx';
-import { Attribute, AttributeValue, ENTITIES, IdCard, Product, SKU, SKUAttributes, User } from '@aiao/rxdb-test/shop';
+import { Attribute, AttributeValue, ENTITIES, IdCard, Product, SKU, SKUAttributes, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';

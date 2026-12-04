@@ -1,6 +1,6 @@
 import { PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
-import { compileGeneratedConsumer, type GeneratedConsumerPluginStub } from '@aiao/rxdb-client-generator/testing';
+import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+import { compileGeneratedConsumer, type GeneratedConsumerPluginStub } from '@aiao/rx-client-generator/testing';
 import { describe, expect, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';
@@ -50,7 +50,7 @@ describe('TreeRepositoryGenerator', () => {
 
     // 基类与配套类型都来自插件包，不能落回 `@aiao/rx`
     expect(javascript).toContain("import { TreeAdjacencyListEntityBase } from '@aiao/rxdb-plugin-tree';");
-    expect(javascript).not.toMatch(/import \{[^}]*TreeAdjacencyListEntityBase[^}]*\} from '@aiao\/rxdb';/);
+    expect(javascript).not.toMatch(/import \{[^}]*TreeAdjacencyListEntityBase[^}]*\} from '@aiao\/rx';/);
     expect(declaration).toContain(
       "import type { FindTreeOptions, ITreeEntity, TreeAdjacencyListEntityBase } from '@aiao/rxdb-plugin-tree';"
     );

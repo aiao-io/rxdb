@@ -1,6 +1,6 @@
 # ValidationResult
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:76
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:76
 
 Validation result
 
@@ -12,7 +12,7 @@ Validation result
 errors?: ValidationError[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:84
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:84
 
 List of errors
 
@@ -24,6 +24,6 @@ List of errors
 valid: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/validation.interface.d.ts:80
+Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:80
 
 Whether the value is valid

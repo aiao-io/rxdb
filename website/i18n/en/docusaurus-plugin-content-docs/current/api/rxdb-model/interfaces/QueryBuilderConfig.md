@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderConfig⟨T⟩'
 
 # QueryBuilderConfig`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L6)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L6)
 
 Query builder configuration
 
@@ -22,7 +22,7 @@ Query builder configuration
 customOperators?: OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L25)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L25)
 
 Custom operators
 
@@ -34,7 +34,7 @@ Custom operators
 initialQuery?: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L15)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L15)
 
 Initial query
 
@@ -46,7 +46,7 @@ Initial query
 maxNestingLevel?: number;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L20)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L20)
 
 Maximum nesting level (default 5)
 
@@ -58,7 +58,7 @@ Maximum nesting level (default 5)
 readonly?: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L30)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L30)
 
 Whether it is read-only mode
 
@@ -70,6 +70,6 @@ Whether it is read-only mode
 schema?: SchemaInfo;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/config.interface.ts#L10)
+Defined in: [packages/rx-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/config.interface.ts#L10)
 
 Schema information

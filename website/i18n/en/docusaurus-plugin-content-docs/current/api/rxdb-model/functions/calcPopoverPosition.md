@@ -4,7 +4,7 @@
 function calcPopoverPosition(triggerRect, gap?, minSpaceBelow?): object;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/popover-position.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/popover-position.ts#L9)
+Defined in: [packages/rx-model/src/query-builder/utils/popover-position.ts:9](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/popover-position.ts#L9)
 
 Calculates the popover position relative to the trigger element, preferring to show below and flipping upward when space is insufficient.
 

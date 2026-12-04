@@ -9,10 +9,10 @@
  * 每轮自建两个租户与三个用户：租户、成员关系与种子行经 service_role 直写，结束时按 id 清理，不碰演示租户。
  */
 import { RxDB, SyncType, type RuleGroup } from '@aiao/rx';
+import { CatalogItem } from '@aiao/rx-test/entities';
 import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { CatalogItem } from '@aiao/rxdb-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -147,9 +147,9 @@ component_management:
         - packages/rxdb-angular
 
     - component_id: rxdb-client-generator
-      name: '@aiao/rxdb-client-generator'
+      name: '@aiao/rx-client-generator'
       paths:
-        - packages/rxdb-client-generator
+        - packages/rx-client-generator
 
     - component_id: rxdb-devtools
       name: '@aiao/rxdb-devtools'
@@ -217,9 +217,9 @@ component_management:
         - packages/rxdb-react
 
     - component_id: rxdb-test
-      name: '@aiao/rxdb-test'
+      name: '@aiao/rx-test'
       paths:
-        - packages/rxdb-test
+        - packages/rx-test
 
     - component_id: rxdb-vue
       name: '@aiao/rxdb-vue'

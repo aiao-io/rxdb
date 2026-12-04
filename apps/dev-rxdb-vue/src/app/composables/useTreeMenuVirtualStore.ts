@@ -1,5 +1,5 @@
 import { type RxDB, type RxDBEntityId, type UUID } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { computed, ref, toRaw, type Ref } from 'vue';
 import { generateBatchMenus } from '../utils/menu-utils';

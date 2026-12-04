@@ -4,7 +4,7 @@
 function createEntityListController<T>(options?): EntityListController<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:131
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:131
 
 Creates an entity list controller that does not depend on the presentation layer.
 

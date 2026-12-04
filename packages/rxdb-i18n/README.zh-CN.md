@@ -81,7 +81,7 @@ syncOverrides: [
 
 ## rxdb-model 与诊断
 
-把 `@aiao/rxdb-model` 的 `modelMessages` 加入构造目录，组件即可通过绑定包的 provider 使用同一个运行时。`modelMessages` 只注册默认中文；英文目录通过导出的 `modelEnMessages` 显式注册。应用只覆盖部分英文 key 时，其余 key 回退中文；既有组件 options 文案仍优先。未配置 provider 时，模型组件保留原有数字与日期时间输出；显式提供运行时后，日期列按 locale 格式化并保留时分秒。
+把 `@aiao/rx-model` 的 `modelMessages` 加入构造目录，组件即可通过绑定包的 provider 使用同一个运行时。`modelMessages` 只注册默认中文；英文目录通过导出的 `modelEnMessages` 显式注册。应用只覆盖部分英文 key 时，其余 key 回退中文；既有组件 options 文案仍优先。未配置 provider 时，模型组件保留原有数字与日期时间输出；显式提供运行时后，日期列按 locale 格式化并保留时分秒。
 
 持久模式的缺失 key 写入 `MissingMessageEntry`；`flushDiagnostics()` 等待已排队写入，`clearMissingMessages()` 清空诊断。后台写入或外部目录校验异常经 `errors$` 提供。
 

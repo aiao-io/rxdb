@@ -4,7 +4,7 @@
  * @module __tests__/encrypted-change-log
  */
 
-import { runChangeLogSuite } from '@aiao/rxdb-test/encrypted';
+import { runChangeLogSuite } from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   electronEncryptedAdapterFactory,

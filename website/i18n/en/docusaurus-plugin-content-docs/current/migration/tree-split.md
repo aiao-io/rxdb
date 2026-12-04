@@ -113,7 +113,7 @@ Projects that generate client code with the CLI (`rxdb-client-generator`) or the
   ];
 ```
 
-The reason is the same as §2's `use()`: `TreeRepository`'s **build-time** code generator used to be hardcoded in `@aiao/rxdb-client-generator`, which made the generator package depend back on the plugin package. Now it ships with the plugin and is loaded by `repositoryGenerators` as `<module>#<export-name>` — `<module>` can be a package name (like `@aiao/rxdb-plugin-tree/generator` in the example above), a package subpath export, or a relative path; all three are resolved against the **project that owns the config file**, not against the directory the CLI runs in: running a subproject's config from the monorepo root, or passing an absolute config path from CI, works as long as the generator package is installed in that config-owning project's own `node_modules`; the CLI does not need to start from that project directory.
+The reason is the same as §2's `use()`: `TreeRepository`'s **build-time** code generator used to be hardcoded in `@aiao/rx-client-generator`, which made the generator package depend back on the plugin package. Now it ships with the plugin and is loaded by `repositoryGenerators` as `<module>#<export-name>` — `<module>` can be a package name (like `@aiao/rxdb-plugin-tree/generator` in the example above), a package subpath export, or a relative path; all three are resolved against the **project that owns the config file**, not against the directory the CLI runs in: running a subproject's config from the monorepo root, or passing an absolute config path from CI, works as long as the generator package is installed in that config-owning project's own `node_modules`; the CLI does not need to start from that project directory.
 
 Missing this line is **fail-closed**, not a silent gap in the output:
 
@@ -126,7 +126,7 @@ No repository generator registered for "TreeRepository" (entity Menu). Add "@aia
 If you use `RxDBClientGenerator` directly in code (rather than the CLI), change to:
 
 ```diff
-  import { RxDBClientGenerator } from '@aiao/rxdb-client-generator';
+  import { RxDBClientGenerator } from '@aiao/rx-client-generator';
 + import { TreeRepositoryGenerator } from '@aiao/rxdb-plugin-tree/generator';
 
   const generator = new RxDBClientGenerator();

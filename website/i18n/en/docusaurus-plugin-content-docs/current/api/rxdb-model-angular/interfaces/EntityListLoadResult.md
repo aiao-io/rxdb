@@ -4,7 +4,7 @@ sidebar_label: 'EntityListLoadResult⟨T⟩'
 
 # EntityListLoadResult`<T>`
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:60
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:60
 
 List query result.
 
@@ -22,7 +22,7 @@ List query result.
 readonly records: readonly T[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:61
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:61
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:61
 readonly total?: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/headless.d.ts:62
+Defined in: packages/rx-model/dist/entity-list/headless.d.ts:62

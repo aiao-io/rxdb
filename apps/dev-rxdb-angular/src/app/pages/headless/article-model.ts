@@ -16,8 +16,8 @@ import {
   type FormFieldConfig,
   type ModelI18n,
   type OperatorDefinition
-} from '@aiao/rxdb-model/headless';
-import { Article } from '@aiao/rxdb-test/entities';
+} from '@aiao/rx-model/headless';
+import { Article } from '@aiao/rx-test/entities';
 import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 
 /** 列表每页条数：取小值，几条数据就能走完翻页。 */

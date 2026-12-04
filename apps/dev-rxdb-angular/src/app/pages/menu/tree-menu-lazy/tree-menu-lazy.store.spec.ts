@@ -1,6 +1,6 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
 import { RxDB } from '@aiao/rx';
-import { SortableMenuLarge } from '@aiao/rxdb-test/entities';
+import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

@@ -7,7 +7,7 @@
  * @module __tests__/encrypted-lifecycle
  */
 
-import { runLifecycleSuite } from '@aiao/rxdb-test/encrypted';
+import { runLifecycleSuite } from '@aiao/rx-test/encrypted';
 import { afterAll, expect } from 'vitest';
 import {
   electronEncryptedAdapterFactory,

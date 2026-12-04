@@ -25,10 +25,10 @@ module.exports = {
     '../packages/rxdb-react',
     '../packages/rxdb-vue',
     // 实体模型
-    '../packages/rxdb-model',
-    '../packages/rxdb-model-angular',
-    '../packages/rxdb-model-react',
-    '../packages/rxdb-model-vue',
+    '../packages/rx-model',
+    '../packages/rx-model-angular',
+    '../packages/rx-model-react',
+    '../packages/rx-model-vue',
     '../packages/rxdb-admin',
     '../packages/rxdb-admin-angular',
     '../packages/rxdb-admin-react',
@@ -71,7 +71,7 @@ module.exports = {
     '../packages/code-editor-react',
     '../packages/code-editor-vue',
     // 工具与开发者工具
-    '../packages/rxdb-client-generator',
+    '../packages/rx-client-generator',
     '../packages/rxdb-devtools',
     '../packages/rxdb-taro',
     '../packages/utils'

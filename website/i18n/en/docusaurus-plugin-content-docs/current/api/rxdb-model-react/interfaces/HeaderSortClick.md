@@ -1,6 +1,6 @@
 # HeaderSortClick
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:17
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:17
 
 State handed out by VTable on column header sort clicks
 
@@ -12,7 +12,7 @@ State handed out by VTable on column header sort clicks
 readonly field: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:19
 
 Field of the clicked column
 
@@ -24,6 +24,6 @@ Field of the clicked column
 readonly order: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-operations.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:21
 
 Sort direction after the click: cycles through `asc` → `desc` → `normal`

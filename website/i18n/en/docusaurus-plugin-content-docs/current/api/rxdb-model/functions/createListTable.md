@@ -4,7 +4,7 @@
 function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-factory.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-factory.ts#L104)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-factory.ts:104](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-factory.ts#L104)
 
 Creates a VTable ListTable instance.
 

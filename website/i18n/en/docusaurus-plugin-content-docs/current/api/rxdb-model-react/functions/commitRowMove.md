@@ -4,7 +4,7 @@
 function commitRowMove(move, hooks): Promise<boolean>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:91
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:91
 
 Coordinates persisting a single row drag-and-drop
 

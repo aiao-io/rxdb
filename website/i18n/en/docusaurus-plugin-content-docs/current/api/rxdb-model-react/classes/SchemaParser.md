@@ -1,6 +1,6 @@
 # SchemaParser
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:42
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:42
 
 Schema parsing service
 Converts RxDB EntityMetadata into field metadata usable by QueryBuilder
@@ -13,7 +13,7 @@ Converts RxDB EntityMetadata into field metadata usable by QueryBuilder
 new SchemaParser(options?): SchemaParser;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:46
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:46
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.servic
 parse(metadata): FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:60
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:60
 
 Parses field metadata from EntityMetadata
 
@@ -65,7 +65,7 @@ const fields = parser.parse(userMetadata);
 parseMany(metadataMap): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/schema-parser.service.d.ts:67
+Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:67
 
 Batch-parses multiple EntityMetadata
 

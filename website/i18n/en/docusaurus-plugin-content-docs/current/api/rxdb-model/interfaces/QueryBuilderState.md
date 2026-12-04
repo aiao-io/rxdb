@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderState⟨T⟩'
 
 # QueryBuilderState`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L101)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L101)
 
 Query builder state (simplified version containing only the necessary fields)
 
@@ -22,6 +22,6 @@ Query builder state (simplified version containing only the necessary fields)
 rootGroup: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/query-builder-state.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/query-builder-state.ts#L105)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:105](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/query-builder-state.ts#L105)
 
 Root rule group

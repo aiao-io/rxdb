@@ -21,7 +21,7 @@ type EntityFieldType =
   | 'computed';
 ```
 
-Defined in: packages/rxdb-model/dist/entity-field.utils.d.ts:7
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:7
 
 Entity field type
 

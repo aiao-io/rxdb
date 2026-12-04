@@ -2,41 +2,41 @@
 
 ## Headless bindings
 
-Use `useEntityForm`, `useQueryBuilder`, `useEntityList`, `useEntityDetail`, `useEntityDialog`, and `useQueryTable` from `@aiao/rxdb-model-react/headless`. These hooks return `{ controller, snapshot }` backed by a stable external snapshot cache; the controller is kept in component state, so the same instance survives StrictMode replay, `<Activity>` hiding, and Fast Refresh teardown/re-creation of effects, and is reclaimed with the component on unmount. Updates to fields, mode, and relation candidates preserve the uncommitted draft; only a changed `data` / `entity` resets the inputs. Using only this entry point requires neither VTable nor Tailwind.
+Use `useEntityForm`, `useQueryBuilder`, `useEntityList`, `useEntityDetail`, `useEntityDialog`, and `useQueryTable` from `@aiao/rx-model-react/headless`. These hooks return `{ controller, snapshot }` backed by a stable external snapshot cache; the controller is kept in component state, so the same instance survives StrictMode replay, `<Activity>` hiding, and Fast Refresh teardown/re-creation of effects, and is reclaimed with the component on unmount. Updates to fields, mode, and relation candidates preserve the uncommitted draft; only a changed `data` / `entity` resets the inputs. Using only this entry point requires neither VTable nor Tailwind.
 
 After the list switches query, ordering, or page, call `refresh()` to execute the data source; stale requests never write back. Batch deletion may partially succeed and reports failed items via `AggregateError.errors`; detail save rejects duplicate calls, and late results after cancel/close or an input switch never overwrite the new session. The default QueryBuilder, list, and detail do not yet fully reuse the new controllers; headless history/manual ordering and complete standalone UI examples remain to be done.
 
-React component layer for [`@aiao/rxdb-model`](../rxdb-model/README.md): metadata-driven entity list, detail, form, dialog, editable table, and query builder.
+React component layer for [`@aiao/rx-model`](../rx-model/README.md): metadata-driven entity list, detail, form, dialog, editable table, and query builder.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-react @aiao/rxdb-model @aiao/rxdb-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
+pnpm add @aiao/rx @aiao/rxdb-react @aiao/rx-model @aiao/rx-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
 ```
 
 ## Usage
 
 ```tsx
-import { EntityList } from '@aiao/rxdb-model-react';
+import { EntityList } from '@aiao/rx-model-react';
 
 <EntityList namespace="public" name="Todo" />;
 ```
 
-When custom controls are needed, use `useEntityForm` / `useEntityFormHeadless` from `@aiao/rxdb-model-react/headless`. The hook returns a shared `controller` and `snapshot`, and consumers render the DOM themselves; subscriptions are released automatically on unmount, so Tailwind, daisyUI, or VTable are not required. For equivalent usage across the three frameworks, see Headless entity capabilities.
+When custom controls are needed, use `useEntityForm` / `useEntityFormHeadless` from `@aiao/rx-model-react/headless`. The hook returns a shared `controller` and `snapshot`, and consumers render the DOM themselves; subscriptions are released automatically on unmount, so Tailwind, daisyUI, or VTable are not required. For equivalent usage across the three frameworks, see Headless entity capabilities.
 
 ## Styling
 
 Component styles (dialog / table / drag indicators, etc.) are bundled in `dist/index.css`; import once:
 
 ```ts
-import '@aiao/rxdb-model-react/index.css';
+import '@aiao/rx-model-react/index.css';
 ```
 
 Templates use daisyUI utility classes (`btn` / `tabs` / `menu` / `fieldset`, etc.),
 and consumers import this library's scanning registration file from their Tailwind entry:
 
 ```css
-@import '@aiao/rxdb-model-react/tailwind.css';
+@import '@aiao/rx-model-react/tailwind.css';
 ```
 
 RxDB Model React - RxDB entity component library for the React platform
@@ -376,7 +376,7 @@ Provides React components for entity detail, dialog, form, list, table, and more
 | [pinsSingleOrderDomain](functions/pinsSingleOrderDomain.md)               | Whether the fixed query pins exactly one complete ordering domain                                                                                                                                                                                                                                                                                                                                                         |
 | [PopoverSelect](functions/PopoverSelect.md)                               | Dropdown select component based on the Popover API.                                                                                                                                                                                                                                                                                                                                                                       |
 | [positionOverlayPanel](functions/positionOverlayPanel.md)                 | Positions the overlay panel below the cell (flips above when there is not enough space)                                                                                                                                                                                                                                                                                                                                   |
-| [QueryBuilder](functions/QueryBuilder.md)                                 | @aiao/rxdb-model-react                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [QueryBuilder](functions/QueryBuilder.md)                                 | @aiao/rx-model-react                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [QueryBuilderThemeProvider](functions/QueryBuilderThemeProvider.md)       | Provides a custom theme (the React equivalent of the Angular side's `provideQueryBuilderTheme`).                                                                                                                                                                                                                                                                                                                          |
 | [QueryGroup](functions/QueryGroup.md)                                     | Query rule group component (recursive).                                                                                                                                                                                                                                                                                                                                                                                   |
 | [QueryRule](functions/QueryRule.md)                                       | Single query rule component: field / operator / value inputs + delete button; supports subqueries for exists.                                                                                                                                                                                                                                                                                                             |

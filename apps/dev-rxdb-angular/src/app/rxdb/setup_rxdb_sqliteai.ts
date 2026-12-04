@@ -1,4 +1,6 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { ENTITIES } from '@aiao/rx-test/entities';
+import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rxdb-adapter-sqliteai';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
@@ -6,8 +8,6 @@ import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
-import { ENTITIES } from '@aiao/rxdb-test/entities';
-import { ENTITIES as shop_entities } from '@aiao/rxdb-test/shop';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';

@@ -69,10 +69,10 @@ tags: [domain, admin-framework, workbench, rxdb-model, e2e]
 
 ## 技术笔记
 
-**现有组件与页面是半成品，本故事是组装不是重写。** [`deriveEntityCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts)
+**现有组件与页面是半成品，本故事是组装不是重写。** [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts)
 从实体元数据的 `permissions` 派生 `canCreate / canEdit / canDelete`（US-027 交付）；三端列表组件均已消费
-（[`EntityList`](../../../packages/rxdb-model-vue/src/index.ts) / [`EntityList`](../../../packages/rxdb-model-react/src/index.ts) /
-[`EntityListComponent`](../../../packages/rxdb-model-angular/src/index.ts)）。三端 demo 的实体页是现成的装配先例：
+（[`EntityList`](../../../packages/rx-model-vue/src/index.ts) / [`EntityList`](../../../packages/rx-model-react/src/index.ts) /
+[`EntityListComponent`](../../../packages/rx-model-angular/src/index.ts)）。三端 demo 的实体页是现成的装配先例：
 [React 实体列表页](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx)、
 [Angular 实体页](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)、
 [Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue)。
@@ -107,5 +107,5 @@ sqlite-wasm 而非 wa-sqlite 是第二个硬约束：全文搜索需要 FTS5，�
 - [admin-framework 候选分析](../../domain-research/admin-framework.md) — 设计依据（孵化即冻结；首版边界与成功信号见其「首版边界与验收」）
 - [US-527 工作台备份恢复闭环](US-527-admin-backup-restore.md) · [US-528 独立消费接入示例](US-528-admin-consumer-example.md)
 - [US-027 实体操作权限模型](../core/US-027-entity-permission-model.md) — `both / system` 声明与能力派生
-- [`deriveEntityCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts) — 操作入口派生的证据锚点
+- [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts) — 操作入口派生的证据锚点
 - 现有消费页面先例：[React](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx) · [Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue) · [Angular](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)

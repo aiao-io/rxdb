@@ -307,8 +307,8 @@ owner 确认的约束仍有效：同步拉取遇本地约束拒绝不做隔离�
 - `packages/rxdb-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
   写入路径归一化；`version/execute_switch_actions.ts` 与 `rxdb_adapter_mutations.ts` 的执行顺序（AC#14）
 - `packages/rxdb-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
-- `packages/rxdb-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
-- `requirements/api-baseline/rxdb.json` — 三个新错误类是 `packages/rx` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc
+- `packages/rx-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
+- `requirements/api-baseline/rx.json` — 三个新错误类是 `packages/rx` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc
 
 ## References
 

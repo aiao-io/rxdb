@@ -1,6 +1,6 @@
 # InjectEntityFormReturn
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L70)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L70)
 
 The controller and reactive snapshot of InjectEntityFormReturn.
 
@@ -12,7 +12,7 @@ The controller and reactive snapshot of InjectEntityFormReturn.
 readonly controller: EntityFormController;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L71)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L71)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:71](https://gi
 readonly snapshot: Signal<EntityFormSnapshot>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L72)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L72)

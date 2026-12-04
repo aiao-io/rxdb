@@ -4,7 +4,7 @@
 function buildFieldTree(fields, i18n?): FieldTreeNode[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:62
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:62
 
 Converts a flat field list into a tree structure
 

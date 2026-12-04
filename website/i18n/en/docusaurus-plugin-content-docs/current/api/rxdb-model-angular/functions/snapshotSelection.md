@@ -4,7 +4,7 @@
 function snapshotSelection(table, columns?): ClipboardContent | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:27
 
 Snapshots the current VTable selection as clipboard content.
 

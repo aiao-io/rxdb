@@ -4,7 +4,7 @@
 function registerEditor(name, editor): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-factory.d.ts:15
+Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:15
 
 Registers a custom editor
 

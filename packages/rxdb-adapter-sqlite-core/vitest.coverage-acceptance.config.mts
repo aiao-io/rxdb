@@ -44,9 +44,9 @@ const browserSuites = new Set<SuiteName>(['wa-sqlite', 'sqlite', 'sqlite-wasm', 
 
 /** 五个包 optimizeDeps.exclude 的公共部分（workspace 内部包 + 需保持 ESM 原样的运行时）。 */
 const commonOptimizeExclude = [
-  '@aiao/rxdb-test',
-  '@aiao/rxdb-test/entities',
-  '@aiao/rxdb-test/shop',
+  '@aiao/rx-test',
+  '@aiao/rx-test/entities',
+  '@aiao/rx-test/shop',
   '@aiao/rx',
   '@aiao/rxdb-adapter-sqlite-core',
   '@aiao/utils',
@@ -117,23 +117,23 @@ const coreAliases = [
     replacement: path.join(workspaceRoot, 'packages/rxdb-adapter-encrypted/src/index.ts')
   },
   {
-    find: /^@aiao\/rxdb-test\/entities$/,
-    replacement: path.join(workspaceRoot, 'packages/rxdb-test/dist/entities/index.js')
+    find: /^@aiao\/rx-test\/entities$/,
+    replacement: path.join(workspaceRoot, 'packages/rx-test/dist/entities/index.js')
   },
   {
-    find: /^@aiao\/rxdb-test\/shop$/,
-    replacement: path.join(workspaceRoot, 'packages/rxdb-test/dist/shop/index.js')
+    find: /^@aiao\/rx-test\/shop$/,
+    replacement: path.join(workspaceRoot, 'packages/rx-test/dist/shop/index.js')
   },
   {
-    find: /^@aiao\/rxdb-test\/system$/,
-    replacement: path.join(workspaceRoot, 'packages/rxdb-test/dist/system/index.js')
+    find: /^@aiao\/rx-test\/system$/,
+    replacement: path.join(workspaceRoot, 'packages/rx-test/dist/system/index.js')
   },
   {
-    find: /^@aiao\/rxdb-test$/,
-    replacement: path.join(workspaceRoot, 'packages/rxdb-test/dist/index.js')
+    find: /^@aiao\/rx-test$/,
+    replacement: path.join(workspaceRoot, 'packages/rx-test/dist/index.js')
   },
   {
-    find: /^@aiao\/rxdb$/,
+    find: /^@aiao\/rx$/,
     replacement: path.join(workspaceRoot, 'packages/rx/dist/index.js')
   },
   {

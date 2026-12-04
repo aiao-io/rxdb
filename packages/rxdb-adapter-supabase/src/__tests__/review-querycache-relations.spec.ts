@@ -6,11 +6,11 @@ import {
   WorktreeTableSet,
   type RuleGroup
 } from '@aiao/rx';
+import { ENTITIES, User, type UserStaticTypes } from '@aiao/rx-test/shop';
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { ENTITIES, User, type UserStaticTypes } from '@aiao/rxdb-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

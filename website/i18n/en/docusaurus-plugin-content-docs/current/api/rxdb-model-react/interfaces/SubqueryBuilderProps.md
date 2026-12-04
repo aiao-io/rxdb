@@ -1,6 +1,6 @@
 # SubqueryBuilderProps
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L26)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:26](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L26)
 
 Props of [SubqueryBuilder](../functions/SubqueryBuilder.md).
 
@@ -12,7 +12,7 @@ Props of [SubqueryBuilder](../functions/SubqueryBuilder.md).
 fields: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L28)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L28)
 
 Field list.
 
@@ -24,7 +24,7 @@ Field list.
 initialQuery?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L30)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L30)
 
 Initial query (applied only once).
 
@@ -36,7 +36,7 @@ Initial query (applied only once).
 maxDepth?: number;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L32)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L32)
 
 Maximum nesting level, defaults to `3`.
 
@@ -48,7 +48,7 @@ Maximum nesting level, defaults to `3`.
 onQueryChange?: (query) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L34)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L34)
 
 Query change event (outputs undefined when there are no rules).
 
@@ -70,7 +70,7 @@ Query change event (outputs undefined when there are no rules).
 onValidationChange?: (result) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L36)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L36)
 
 Validation state change event.
 

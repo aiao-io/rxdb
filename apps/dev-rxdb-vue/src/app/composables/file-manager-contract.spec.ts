@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { SortableFileLarge, SortableFileNode } from '@aiao/rxdb-test/entities';
+import { SortableFileLarge, SortableFileNode } from '@aiao/rx-test/entities';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, ref } from 'vue';
@@ -30,8 +30,8 @@ vi.mock('@aiao/rxdb-i18n-vue', () => ({
 const queries = vi.hoisted(() => ({ findAll: vi.fn() }));
 
 // 实体类的静态 findAll 由运行时注入，这里挂上替身以便断言 store 发出的查询
-vi.mock('@aiao/rxdb-test/entities', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rxdb-test/entities')>();
+vi.mock('@aiao/rx-test/entities', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rx-test/entities')>();
   Object.assign(actual.SortableFileLarge, { findAll: queries.findAll });
   return { ...actual };
 });

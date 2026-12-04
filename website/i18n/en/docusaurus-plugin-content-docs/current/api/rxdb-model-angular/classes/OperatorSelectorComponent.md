@@ -1,6 +1,6 @@
 # OperatorSelectorComponent
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
 
 Operator selector component
 
@@ -35,7 +35,7 @@ new OperatorSelectorComponent(): OperatorSelectorComponent;
 readonly fieldMetadata: InputSignal<FieldMetadata | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 readonly fieldType: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 readonly operatorChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
 
 Output event for direct template use
 
@@ -67,7 +67,7 @@ Output event for direct template use
 readonly operatorChangeFn: InputSignal<((op) => void) | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
 
 Callback input used when injected via NgComponentOutlet
 
@@ -79,7 +79,7 @@ Callback input used when injected via NgComponentOutlet
 readonly operatorOptions: Signal<object[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
 
 ---
 
@@ -89,7 +89,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 readonly selectedOperator: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
 
 ## Accessors
 
@@ -101,7 +101,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
 
 ##### Returns
 
@@ -117,7 +117,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
 
 ##### Returns
 
@@ -131,7 +131,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/ope
 onOperatorChange(op): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
+Defined in: [packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
 
 #### Parameters
 

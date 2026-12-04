@@ -16,7 +16,7 @@ function parseEntityFieldValueStrict(
     };
 ```
 
-Defined in: packages/rxdb-model/dist/entity-value.utils.d.ts:24
+Defined in: packages/rx-model/dist/entity-value.utils.d.ts:24
 
 Strictly parses form input; returns a structured reason on failure, and the caller must not overwrite the original input.
 

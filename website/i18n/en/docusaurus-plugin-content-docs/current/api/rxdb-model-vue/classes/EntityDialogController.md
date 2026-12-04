@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 
 # EntityDialogController`<TResult, TData>`
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:16
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:16
 
 Open, close and result state wired to the consumer's dialog shell.
 
@@ -23,7 +23,7 @@ Open, close and result state wired to the consumer's dialog shell.
 new EntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:20
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:20
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:20
 get snapshot(): EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:19
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:19
 
 Reads the current dialog lifecycle state.
 
@@ -61,7 +61,7 @@ Reads the current dialog lifecycle state.
 close(result?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:26
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:26
 
 Closes the dialog, optionally with a close result.
 
@@ -83,7 +83,7 @@ Closes the dialog, optionally with a close result.
 dispose(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:35
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:35
 
 Cleans up all listeners and rejects subsequent lifecycle actions.
 
@@ -99,7 +99,7 @@ Cleans up all listeners and rejects subsequent lifecycle actions.
 open(data?): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:24
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:24
 
 Opens the dialog and clears the previous result.
 
@@ -121,7 +121,7 @@ Opens the dialog and clears the previous result.
 resolve(result): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:28
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:28
 
 Submits the result and closes the dialog.
 
@@ -143,7 +143,7 @@ Submits the result and closes the dialog.
 setData(data): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:33
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:33
 
 Replaces the data used by the consumer's dialog; does nothing when it is structurally equal to the most recent data.
 
@@ -169,7 +169,7 @@ Compared with `structuralEqual` (functions by reference), so a binding that rebu
 subscribe(listener): () => void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:22
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:22
 
 Subscribes to open, close, data and result events.
 

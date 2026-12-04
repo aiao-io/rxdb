@@ -17,8 +17,7 @@ found_snapshot: '0ffa3c419fcc59dc3e13d695ca4658116134bfa0'
 found_range: 'project'
 created: '2026-11-08'
 updated: '2026-11-10'
-anchors:
-  ['packages/rxdb-client-generator/src/cli/cli.interface.ts#RxDBClientCLIentGeneratorOptions.repositoryGenerators']
+anchors: ['packages/rx-client-generator/src/cli/cli.interface.ts#RxDBClientCLIentGeneratorOptions.repositoryGenerators']
 affected_projects: []
 related_findings: []
 pr: null
@@ -34,7 +33,7 @@ pr: null
 
 证据快照：`0ffa3c419fcc59dc3e13d695ca4658116134bfa0`。
 
-`packages/rxdb-client-generator/src/cli/cli.interface.ts:29` 声称 Repository / TreeRepository 自动注册。`packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts:261` 附近构造器只注册 RepositoryMethodsGenerator；`packages/rxdb-client-generator/src/core/known-repository-generators.ts:18` 把树插件映射为必须放入 repositoryGenerators 的规格。其余同字段后续文档已描述外置插件装载，首句仍保留旧契约。
+`packages/rx-client-generator/src/cli/cli.interface.ts:29` 声称 Repository / TreeRepository 自动注册。`packages/rx-client-generator/src/core/RxDBClientGenerator.ts:261` 附近构造器只注册 RepositoryMethodsGenerator；`packages/rx-client-generator/src/core/known-repository-generators.ts:18` 把树插件映射为必须放入 repositoryGenerators 的规格。其余同字段后续文档已描述外置插件装载，首句仍保留旧契约。
 
 ## 修复方向
 
@@ -63,8 +62,8 @@ pr: null
 - 输出快照：工作区树 `a02c6ca2a98872de5c7970487ef5051708ceb3bc`（`ai-review snapshot --worktree`，基于 `62cc9a51`（外部自动提交，含各组 WIP））
 - 状态：Open → Fixed
 - 结论：成立，P3 维持。构造器只注册 `RepositoryMethodsGenerator`，`TreeRepository` 早已外置到插件包（`known-repository-generators.ts` 的提示表），公开类型的 TSDoc 首句仍写「内置的 Repository / TreeRepository 自动注册」，照它配置树实体会在生成时报缺少生成器。行为本身不改。
-- 改动：`packages/rxdb-client-generator/src/cli/cli.interface.ts:29` 改为「只内置普通实体的 Repository；树、图等扩展生成器由插件包提供，用到 @TreeEntity / @GraphEntity 就必须显式装载」，示例同时列出 tree 与 graph 两条规格。README 与 `website/docs/client-generator.md` 未提 `repositoryGenerators`，无需同步。
-- 验证：「树生成器不内置、缺失时报出该写的规格」由现有 `packages/rxdb-client-generator/src/__tests__/known_repository_generators.spec.ts:25` 锁住，与 `api-docs.spec.ts`（导出均有 TSDoc）合跑 8/8；eslint 通过。纯 TSDoc 文案没有可执行的回归：拿测试去匹配注释措辞只会把文案钉死，不加。
+- 改动：`packages/rx-client-generator/src/cli/cli.interface.ts:29` 改为「只内置普通实体的 Repository；树、图等扩展生成器由插件包提供，用到 @TreeEntity / @GraphEntity 就必须显式装载」，示例同时列出 tree 与 graph 两条规格。README 与 `website/docs/client-generator.md` 未提 `repositoryGenerators`，无需同步。
+- 验证：「树生成器不内置、缺失时报出该写的规格」由现有 `packages/rx-client-generator/src/__tests__/known_repository_generators.spec.ts:25` 锁住，与 `api-docs.spec.ts`（导出均有 TSDoc）合跑 8/8；eslint 通过。纯 TSDoc 文案没有可执行的回归：拿测试去匹配注释措辞只会把文案钉死，不加。
 - 剩余事项：无。
 
 ### EV-01a1c178a0457df4acf780ee9e214c90：复核

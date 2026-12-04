@@ -21,7 +21,7 @@ import {
   runTransactionIsolationSuite,
   type TransactionAdapterLike,
   type TransactionSuiteFactory
-} from '@aiao/rxdb-test/transaction';
+} from '@aiao/rx-test/transaction';
 import { afterAll } from 'vitest';
 import { ADAPTER_NAME } from '../pglite/pglite-adapter.interface.js';
 import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';

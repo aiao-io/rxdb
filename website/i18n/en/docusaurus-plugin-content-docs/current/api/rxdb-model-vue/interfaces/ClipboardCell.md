@@ -1,6 +1,6 @@
 # ClipboardCell
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:4
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:4
 
 Clipboard snapshot of a single cell
 
@@ -12,7 +12,7 @@ Clipboard snapshot of a single cell
 cellType: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:12
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:12
 
 Cell type
 
@@ -24,7 +24,7 @@ Cell type
 col: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:6
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:6
 
 Column index
 
@@ -36,7 +36,7 @@ Column index
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:8
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:8
 
 Field name
 
@@ -48,7 +48,7 @@ Field name
 propertyType?: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:14
 
 Property type
 
@@ -60,6 +60,6 @@ Property type
 value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-clipboard.d.ts:10
+Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:10
 
 Cell value

@@ -74,7 +74,7 @@ export default defineConfig(() => ({
       '@aiao/rx',
       '@aiao/rxdb-adapter-pglite',
       '@aiao/rxdb-plugin-search',
-      '@aiao/rxdb-test',
+      '@aiao/rx-test',
       '@aiao/utils',
       'comlink',
       'rxjs',

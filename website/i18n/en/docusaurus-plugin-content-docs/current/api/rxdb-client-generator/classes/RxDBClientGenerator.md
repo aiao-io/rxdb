@@ -1,6 +1,6 @@
 # RxDBClientGenerator
 
-Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L224)
+Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L224)
 
 RxDB Client generator
 
@@ -12,7 +12,7 @@ RxDB Client generator
 new RxDBClientGenerator(options?): RxDBClientGenerator;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L246)
+Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L246)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/bl
 config: Required<RxDBClientGeneratorOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L241)
+Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L241)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/bl
 entityMetadataOptionsMap: Map<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L233)
+Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L233)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/bl
 metadataMap: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L238)
+Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L238)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/bl
 metadataOptionsSet: Set<EntityMetadataOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L236)
+Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L236)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/bl
 metadataSet: Set<Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L237)
+Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L237)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/bl
 project: Project;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L239)
+Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L239)
 
 ## Methods
 
@@ -96,7 +96,7 @@ addEntity(
 ): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L276)
+Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L276)
 
 Adds an entity configuration or an entity class with metadata.
 
@@ -126,7 +126,7 @@ Thrown when the entity name, properties, relations, or getters conflict with gen
 exec(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L403)
+Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L403)
 
 Runs the generator and creates the generated files in memory.
 
@@ -149,7 +149,7 @@ Thrown when metadata or generated symbol validation fails
 generateEntityJsFile(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L431)
+Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L431)
 
 Generates the entity js file
 Exposed for use in tests
@@ -168,7 +168,7 @@ getMetadata(mappedEntity, mappedNamespace?):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L336)
+Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L336)
 
 Looks up registered metadata by entity name and namespace.
 
@@ -196,7 +196,7 @@ getRepositoryGenerator(name):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L391)
+Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L391)
 
 Gets a Repository generator
 
@@ -221,7 +221,7 @@ The matching generator, or undefined if it does not exist
 getSourceFiles(): SourceFile[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L423)
+Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L423)
 
 Gets the files created by the most recent successful generator run.
 
@@ -243,7 +243,7 @@ Thrown when [exec](#exec) has not been called yet
 getSourceGetters(metadata): readonly EntitySourceGetter[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L314)
+Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L314)
 
 Reads the getter definitions attached to an entity.
 
@@ -267,7 +267,7 @@ A snapshot of the registered getters; an empty array when no getters are attache
 registerAbstractMetadata(abstractEntityName, metadataOptions): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L346)
+Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L346)
 
 Registers abstract metadata that later entities can inherit.
 
@@ -290,7 +290,7 @@ Registers abstract metadata that later entities can inherit.
 registerRepositoryGenerator(generator): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L374)
+Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L374)
 
 Registers a Repository generator
 Used to extend support for custom Repository types
@@ -332,7 +332,7 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 setMetadata(metadata): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L325)
+Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L325)
 
 Registers metadata by `(namespace, name)`
 

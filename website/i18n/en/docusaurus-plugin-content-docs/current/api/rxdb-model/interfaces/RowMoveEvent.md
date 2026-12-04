@@ -1,6 +1,6 @@
 # RowMoveEvent
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L18)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:18](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L18)
 
 Result of a single-row drag-and-drop: the dragged row and its neighbors before and after the drop point
 
@@ -16,7 +16,7 @@ The shape matches `Repository.reorder(id, { prevId, nextId })`; `prevId` is `nul
 readonly id: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L20)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L20)
 
 Primary key of the dragged row
 
@@ -28,7 +28,7 @@ Primary key of the dragged row
 readonly nextId: string | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L24)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L24)
 
 Primary key of the row after the drop point; `null` when dropped at the tail
 
@@ -40,6 +40,6 @@ Primary key of the row after the drop point; `null` when dropped at the tail
 readonly prevId: string | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-row-move.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-row-move.ts#L22)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-row-move.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L22)
 
 Primary key of the row before the drop point; `null` when dropped at the head

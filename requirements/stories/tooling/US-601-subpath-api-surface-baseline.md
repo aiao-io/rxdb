@@ -56,7 +56,7 @@ US-209 AC#8 问的是「`@aiao/rxdb-adapter-miniprogram/runtime` 的 11 个导�
 
 ### Out of Scope
 
-- `@aiao/rxdb-test` 的全部子路径——整包已由 `EXCLUDED` 排除，非产品 API
+- `@aiao/rx-test` 的全部子路径——整包已由 `EXCLUDED` 排除，非产品 API
 - 把扫描粒度从「名称 + kind」升级为完整签名快照；分级判定（removed/kind changed = 破坏性，added = 漂移）也保持不变
 - `dist` 产物层面的校验，由 `verify-public-contract.mjs` 与各包 `public-contract/` 负责
 - 编译期类型契约测试（`packages/rx/src/__tests__/contracts/`）

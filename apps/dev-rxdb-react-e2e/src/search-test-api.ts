@@ -1,4 +1,4 @@
-import type { SearchDemoTestApi } from '@aiao/rxdb-test';
+import type { SearchDemoTestApi } from '@aiao/rx-test';
 import { expect, type Page } from '@playwright/test';
 
 type SearchDemoMethod = keyof SearchDemoTestApi;

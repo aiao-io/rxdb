@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderService⟨T⟩'
 
 # QueryBuilderService`<T>`
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:49
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:49
 
 QueryBuilder core service
 Reactive state management based on RxJS
@@ -23,7 +23,7 @@ Reactive state management based on RxJS
 new QueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:79
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:79
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.servic
 readonly query$: Observable<RuleGroup<T>>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:77
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:77
 
 Observable in RxDB Query format
 
@@ -55,7 +55,7 @@ Observable in RxDB Query format
 readonly rootGroup$: Observable<QueryBuilderRuleGroup<T>>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:69
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:69
 
 Observable of the root rule group
 
@@ -67,7 +67,7 @@ Observable of the root rule group
 readonly state$: Observable<QueryBuilderState<T>>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:65
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:65
 
 Observable stream of state changes
 
@@ -79,7 +79,7 @@ Observable stream of state changes
 readonly validation$: Observable<ValidationResult>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:73
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:73
 
 Observable of validation results (recomputed whenever rules or field metadata change, not re-emitted when the conclusion is unchanged)
 
@@ -91,7 +91,7 @@ Observable of validation results (recomputed whenever rules or field metadata ch
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:116
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:116
 
 Adds a rule group
 
@@ -114,7 +114,7 @@ Adds a rule group
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:112
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:112
 
 Adds a rule
 
@@ -137,7 +137,7 @@ Adds a rule
 clear(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:136
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:136
 
 Clears all rules
 
@@ -153,7 +153,7 @@ Clears all rules
 destroy(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:140
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:140
 
 Destroys the service
 
@@ -169,7 +169,7 @@ Destroys the service
 fromRxDBQuery(query): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:151
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:151
 
 Loads from an RxDB Query
 
@@ -194,7 +194,7 @@ Ids are reassigned internally; the original ids are ignored.
 getConfig(): QueryBuilderConfig<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:87
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:87
 
 Gets the current configuration
 
@@ -210,7 +210,7 @@ Gets the current configuration
 getFields(): FieldMetadata[];
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:99
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:99
 
 Gets the field list
 
@@ -226,7 +226,7 @@ Gets the field list
 getMaxNestingLevel(): number;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:91
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:91
 
 Gets the maximum nesting level
 
@@ -242,7 +242,7 @@ Gets the maximum nesting level
 getOperatorRegistry(): OperatorRegistry;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:108
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:108
 
 Gets the operator registry
 
@@ -258,7 +258,7 @@ Gets the operator registry
 getState(): QueryBuilderState<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:83
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:83
 
 Gets the current state snapshot
 
@@ -274,7 +274,7 @@ Gets the current state snapshot
 isValid(): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:159
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:159
 
 Checks whether the current state is valid
 
@@ -294,7 +294,7 @@ moveItem(
 ): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:132
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:132
 
 Moves a rule or group to the given position in the target group
 
@@ -318,7 +318,7 @@ Moves a rule or group to the given position in the target group
 remove(itemId): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:128
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:128
 
 Deletes a rule or group
 
@@ -340,7 +340,7 @@ Deletes a rule or group
 setFields(fields): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:104
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:104
 
 Sets the field list (an empty list also takes effect: fields referenced by existing rules are immediately validated as "not existing").
 Subscribed validation$ recomputes immediately with the new fields; the query itself is unchanged, and rootGroup$ / query$ do not emit.
@@ -363,7 +363,7 @@ Subscribed validation$ recomputes immediately with the new fields; the query its
 setMaxNestingLevel(level): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:95
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:95
 
 Updates the maximum nesting level dynamically
 
@@ -385,7 +385,7 @@ Updates the maximum nesting level dynamically
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:144
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:144
 
 Gets the RxDB Query format
 
@@ -401,7 +401,7 @@ Gets the RxDB Query format
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:124
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:124
 
 Updates a group's combinator
 
@@ -424,7 +424,7 @@ Updates a group's combinator
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:120
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:120
 
 Updates a rule
 
@@ -447,7 +447,7 @@ Updates a rule
 validate(): ValidationResult;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/services/query-builder.service.d.ts:155
+Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:155
 
 Runs validation and returns the result
 

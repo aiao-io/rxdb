@@ -12,7 +12,7 @@ import {
   type GeneratorContext,
   type RepositoryGeneratorSymbols,
   RepositoryMethodsGenerator
-} from '@aiao/rxdb-client-generator';
+} from '@aiao/rx-client-generator';
 import { TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS } from '../constants.js';
 
 /**

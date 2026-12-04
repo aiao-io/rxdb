@@ -4,7 +4,7 @@
 function buildPropertyColumn(config): ColumnDefine;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:118
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:118
 
 Builds a VTable ColumnDefine based on the property type config
 

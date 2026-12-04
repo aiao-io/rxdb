@@ -161,7 +161,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 
 - 这些包晚于本表建立，🔴 候选词命中较多；先按上文语义表逐处对线，命中位置用「检索命令」复核，不在此登记静态清单。
 
-### `packages/rxdb-client-generator`
+### `packages/rx-client-generator`
 
 - 词：桩（stub）、半成品、死循环、孤儿节点
 - 🟢 全部保留
@@ -172,7 +172,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 🔴 资源语境的“占着”改“占用”（`opfs-files-provider.ts`、`native-files-provider.ts`、`v2/endpoint.ts`）。
 - 🟢 缓冲区、附着、快照 保留
 
-### `packages/rxdb-test`
+### `packages/rx-test`
 
 - 词：活查询、清理后重连
 - 🟢 活查询保留；只有重新发现“清了再连”时才改为“清理后重连”。

@@ -1,6 +1,6 @@
 # ClipboardCell
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L124)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L124)
 
 The clipboard snapshot of a single cell.
 
@@ -12,7 +12,7 @@ The clipboard snapshot of a single cell.
 cellType: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L132)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L132)
 
 The cell type
 
@@ -24,7 +24,7 @@ The cell type
 col: number;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L126)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L126)
 
 The column index
 
@@ -36,7 +36,7 @@ The column index
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L128)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L128)
 
 The field name
 
@@ -48,7 +48,7 @@ The field name
 propertyType?: string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L134)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L134)
 
 The property type
 
@@ -60,6 +60,6 @@ The property type
 value: unknown;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-clipboard.ts#L130)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-clipboard.ts:130](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L130)
 
 The cell value

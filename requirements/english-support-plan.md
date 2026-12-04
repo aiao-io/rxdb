@@ -95,7 +95,7 @@ pnpm test-all
 - `packages/rxdb-i18n` 已提供消息目录、locale 规范化、locale chain 和运行时能力。
 - `packages/rxdb-i18n-angular`、`packages/rxdb-i18n-react`、`packages/rxdb-i18n-vue` 已有对称的公开 API。
 - `packages/rxdb-admin` 已包含 `zh-Hans` 和 `en` 外壳文案目录。
-- `packages/rxdb-model/src/messages.ts` 已包含中文和英文模型文案目录。
+- `packages/rx-model/src/messages.ts` 已包含中文和英文模型文案目录。
 - Admin 模板三端已经有应用页面、领域模型和备份功能的中英文目录。
 - 既有测试已覆盖语言切换、持久化、跨 Tab、页面标题和模型文案。
 
@@ -331,7 +331,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 #### 推荐顺序
 
 1. `@aiao/rx`
-2. `@aiao/rxdb-model`
+2. `@aiao/rx-model`
 3. `@aiao/rxdb-i18n`
 4. `@aiao/rxdb-admin`
 5. `@aiao/rxdb-angular`、`@aiao/rxdb-react`、`@aiao/rxdb-vue`

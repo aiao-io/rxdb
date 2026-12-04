@@ -1,6 +1,6 @@
 # RowMoveEvent
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:17
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:17
 
 The result of a single-row drag and drop: the dragged row and its neighbors around the drop position
 
@@ -17,7 +17,7 @@ and `nextId` is `null` when dropped at the tail. It only describes the position 
 readonly id: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:19
 
 The primary key of the dragged row
 
@@ -29,7 +29,7 @@ The primary key of the dragged row
 readonly nextId: string | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:23
 
 The primary key of the row after the drop position; `null` when dropped at the tail
 
@@ -41,6 +41,6 @@ The primary key of the row after the drop position; `null` when dropped at the t
 readonly prevId: string | null;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-row-move.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:21
 
 The primary key of the row before the drop position; `null` when dropped at the head

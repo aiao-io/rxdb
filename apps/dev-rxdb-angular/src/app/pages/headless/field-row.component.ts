@@ -1,4 +1,4 @@
-import type { EntityFormFieldSnapshot } from '@aiao/rxdb-model/headless';
+import type { EntityFormFieldSnapshot } from '@aiao/rx-model/headless';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { fieldId, type FieldInputs } from './field-inputs';

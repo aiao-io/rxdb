@@ -1,6 +1,6 @@
 # EntityCapabilityContext
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:14
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:14
 
 Instance-side context of [deriveEntityCapabilities](../variables/deriveEntityCapabilities.md).
 
@@ -12,7 +12,7 @@ Instance-side context of [deriveEntityCapabilities](../variables/deriveEntityCap
 readonly readOnly?: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-capabilities.d.ts:21
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:21
 
 The instance the entity lives in is read-only (`rxdb.readOnly`, e.g. a read-only checkout, US-313): all three capabilities are off.
 

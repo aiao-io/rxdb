@@ -13,7 +13,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 
 ## 作为/我想要/以便
 
-**作为** 使用 `@aiao/rx` 与 `@aiao/rxdb-model` 组件构建应用的开发者
+**作为** 使用 `@aiao/rx` 与 `@aiao/rx-model` 组件构建应用的开发者
 **我想要** 一套客户端国际化运行时——rxdb-model 组件的文案不再硬编码中文，语言偏好持久保存并驱动三框架重渲染、同源多 Tab 即时跟随，应用可注册自己的目录覆盖任意 key
 **以便** 把应用交付给非中文用户：离线首屏即正确语言、切换语言无需刷新、目录可远端分发，且数据语言（US-910）与 UI 语言共享同一份偏好与 fallback 链
 
@@ -214,7 +214,7 @@ NX_DAEMON=false pnpm nx affected -t lint typecheck test test-memory test-browser
 - `packages/rxdb-i18n/` — 框架无关核心：目录注册与合并、ICU 消息引擎接入、偏好存储适配与 `MessageEntry`
   schema/repository、唯一的 fallback/canonicalization 纯函数与偏好读接口、命令式 `t()`（含无库模式）
 - `packages/rxdb-i18n-angular/` / `packages/rxdb-i18n-react/` / `packages/rxdb-i18n-vue/` — `useI18n()` 三端绑定
-- `packages/rxdb-model/` — 内置 zh-Hans 默认目录、文案 key 迁移、翻译函数注入点与既有 options 优先级
+- `packages/rx-model/` — 内置 zh-Hans 默认目录、文案 key 迁移、翻译函数注入点与既有 options 优先级
 - `packages/rxdb-model-{angular,react,vue}/` — 组件文案改用核心目录
 - `apps/dev-rxdb-{angular,react,vue}/` + 对应 e2e — 语言切换器与验收
 - 阶段 D：`apps/dev-rxdb-http*`（目录分发演示）、`packages/rxdb-devtools/`（检视协议与结构端口）、

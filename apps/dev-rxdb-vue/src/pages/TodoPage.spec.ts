@@ -26,8 +26,8 @@ vi.mock('@aiao/rxdb-vue', () => ({
   useFindAll: () => ({ value: [], isLoading: false, error: undefined, isEmpty: true, hasValue: true })
 }));
 
-vi.mock('@aiao/rxdb-test/entities', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb-test/entities')>()),
+vi.mock('@aiao/rx-test/entities', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx-test/entities')>()),
   Task: class {
     completed = false;
     title = '';

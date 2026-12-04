@@ -13,7 +13,7 @@ Generates type-safe client code from your entity models — entity types, query/
 ## Install
 
 ```bash npm2yarn
-npm i -D @aiao/rxdb-client-generator
+npm i -D @aiao/rx-client-generator
 ```
 
 ## Usage 1: CLI
@@ -39,13 +39,13 @@ export default [
 
 ```bash
 # node / bun / pnpm scripts all work
-node node_modules/@aiao/rxdb-client-generator/dist/cli.js ./rxdb.config.ts
+node node_modules/@aiao/rx-client-generator/dist/cli.js ./rxdb.config.ts
 
 # or use the package CLI directly (shebang exposed)
-npx @aiao/rxdb-client-generator ./rxdb.config.ts
+npx @aiao/rx-client-generator ./rxdb.config.ts
 ```
 
-Reference example: `packages/rxdb-test/rxdb.config.ts`.
+Reference example: `packages/rx-test/rxdb.config.ts`.
 
 ## Usage 2: Vite plugin
 
@@ -54,7 +54,7 @@ Generate automatically after the build finishes:
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rxdb-client-generator/vite';
+import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default defineConfig({
   plugins: [
@@ -114,5 +114,5 @@ Todo.find({
 
 ## References
 
-- Package source: `packages/rxdb-client-generator`
-- Example config: `packages/rxdb-test/rxdb.config.ts`
+- Package source: `packages/rx-client-generator`
+- Example config: `packages/rx-test/rxdb.config.ts`

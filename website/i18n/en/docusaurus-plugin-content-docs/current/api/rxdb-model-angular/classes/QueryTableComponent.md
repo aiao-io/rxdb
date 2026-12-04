@@ -1,6 +1,6 @@
 # QueryTableComponent
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L39)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L39)
 
 Entity table component with an integrated query builder
 
@@ -42,7 +42,7 @@ new QueryTableComponent(): QueryTableComponent;
 readonly batchUpdated: OutputEmitterRef<BatchChangeItem[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L68)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L68)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly cellChanged: OutputEmitterRef<CellChangeEvent>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L65)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:65](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L65)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly cellClearable: InputSignal<((record, field) => boolean) | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L48)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L48)
 
 Business-layer callback that decides whether a cell can be cleared
 
@@ -74,7 +74,7 @@ Business-layer callback that decides whether a cell can be cleared
 readonly cellErrorDetector: InputSignal<((record, field) => string | null) | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L45)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L45)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly columns: InputSignal<ColumnsDefine | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L41)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L41)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly entityTable: Signal<EntityTableComponent | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L75)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L75)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly filteredCount: InputSignal<number | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L55)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:55](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L55)
 
 Result count after filtering
 
@@ -119,7 +119,7 @@ readonly iconClicked: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L67)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:67](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L67)
 
 ---
 
@@ -129,7 +129,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly idField: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L42)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L42)
 
 ---
 
@@ -139,7 +139,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly isDarkMode: InputSignal<boolean | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L46)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L46)
 
 ---
 
@@ -149,7 +149,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly loading: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L57)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:57](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L57)
 
 Whether to show the loading state
 
@@ -161,7 +161,7 @@ Whether to show the loading state
 readonly loadingMore: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L59)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:59](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L59)
 
 Loading more (data already present, small spinner at the bottom, does not block scrolling)
 
@@ -173,7 +173,7 @@ Loading more (data already present, small spinner at the bottom, does not block 
 readonly loadMore: InputSignal<(() => void) | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L61)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L61)
 
 Callback to load more data when the bottom is reached, passed through to EntityTableComponent
 
@@ -185,7 +185,7 @@ Callback to load more data when the bottom is reached, passed through to EntityT
 readonly nonClearableFields: InputSignal<ReadonlySet<string>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L43)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L43)
 
 ---
 
@@ -195,7 +195,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly queryActive: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L51)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:51](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L51)
 
 Whether the query conditions are active (shows the filter status label)
 
@@ -207,7 +207,7 @@ Whether the query conditions are active (shows the filter status label)
 readonly records: InputSignal<EntityTableRecord[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L40)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L40)
 
 ---
 
@@ -217,7 +217,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly rowDeleted: OutputEmitterRef<EntityTableRecord>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L66)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L66)
 
 ---
 
@@ -227,7 +227,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly rowDragEnabled: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L63)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:63](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L63)
 
 Whether to show the row drag handles, default `true`, passed through to EntityTableComponent
 
@@ -239,7 +239,7 @@ Whether to show the row drag handles, default `true`, passed through to EntityTa
 readonly rowMoved: OutputEmitterRef<RowMoveEvent>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L71)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:71](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L71)
 
 Single row drag-and-drop: the dragged row and its neighbors around the drop point
 
@@ -251,7 +251,7 @@ Single row drag-and-drop: the dragged row and its neighbors around the drop poin
 readonly rowReordered: OutputEmitterRef<string[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L69)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:69](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L69)
 
 ---
 
@@ -261,7 +261,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly scrollNearBottom: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L72)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L72)
 
 ---
 
@@ -274,7 +274,7 @@ readonly sortClicked: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L73)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:73](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L73)
 
 ---
 
@@ -284,7 +284,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly statusText: Signal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L77)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:77](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L77)
 
 ---
 
@@ -294,7 +294,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly tableOptions: InputSignal<Partial<ListTableConstructorOptions> | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L44)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L44)
 
 ---
 
@@ -304,7 +304,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-tabl
 readonly totalCount: InputSignal<number | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L53)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:53](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L53)
 
 Total result count (shown in the filter status bar)
 
@@ -318,7 +318,7 @@ Total result count (shown in the filter status bar)
 get tableInstance(): ListTableAll | null;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L85)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:85](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L85)
 
 The current VTable instance; `null` before initialization.
 
@@ -342,7 +342,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L89)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:89](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L89)
 
 Rolls back a cell value from the business layer (restores the original value when validation fails).
 
@@ -370,7 +370,7 @@ Rolls back a cell value from the business layer (restores the original value whe
 redrawTheme(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L93)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:93](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L93)
 
 Redraws the theme with the current dark mode and CSS variables.
 
@@ -390,7 +390,7 @@ Redraws the theme with the current dark mode and CSS variables.
 restoreRecords(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-table/query-table/query-table.component.ts#L98)
+Defined in: [packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-table/query-table/query-table.component.ts#L98)
 
 Restores rows to the most recent order handed to the table (delegated to the internal entity table)
 

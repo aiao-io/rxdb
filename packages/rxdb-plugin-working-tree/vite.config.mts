@@ -15,7 +15,7 @@ export default defineConfig(() => ({
       compilerOptions: {
         baseUrl: import.meta.dirname,
         paths: {
-          '@aiao/rx': ['../rxdb/src/index.ts'],
+          '@aiao/rx': ['../rx/src/index.ts'],
           '@aiao/utils': ['../utils/src/index.ts']
         }
       },

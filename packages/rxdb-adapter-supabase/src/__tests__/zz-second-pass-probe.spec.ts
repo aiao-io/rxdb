@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { SUPABASE_IN_CHUNK_SIZE } from '../pagination.js';

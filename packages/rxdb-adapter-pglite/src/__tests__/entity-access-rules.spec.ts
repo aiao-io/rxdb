@@ -29,8 +29,8 @@ import {
   RxDBGrantSnapshot,
   SyncType
 } from '@aiao/rx';
+import { IdCard, Order, ENTITIES as SHOP_ENTITIES, User } from '@aiao/rx-test/shop';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { IdCard, Order, ENTITIES as SHOP_ENTITIES, User } from '@aiao/rxdb-test/shop';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';

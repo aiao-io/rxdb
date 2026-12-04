@@ -1,6 +1,6 @@
 # EntitySourceGetter
 
-Defined in: [core/RxDBClientGenerator.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L62)
+Defined in: [core/RxDBClientGenerator.ts:62](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L62)
 
 A read-only getter preserved from the entity source into the generated runtime and declaration files.
 
@@ -12,7 +12,7 @@ A read-only getter preserved from the entity source into the generated runtime a
 readonly docs: string[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L70)
+Defined in: [core/RxDBClientGenerator.ts:70](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L70)
 
 TSDoc lines appended to the getter declaration.
 
@@ -24,7 +24,7 @@ TSDoc lines appended to the getter declaration.
 readonly name: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L64)
+Defined in: [core/RxDBClientGenerator.ts:64](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L64)
 
 Name of the getter generated onto the entity.
 
@@ -36,7 +36,7 @@ Name of the getter generated onto the entity.
 readonly returnType: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L66)
+Defined in: [core/RxDBClientGenerator.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L66)
 
 TypeScript return type text of the getter.
 
@@ -48,6 +48,6 @@ TypeScript return type text of the getter.
 readonly runtime: string;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-client-generator/src/core/RxDBClientGenerator.ts#L68)
+Defined in: [core/RxDBClientGenerator.ts:68](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L68)
 
 JavaScript expression text of the getter's runtime implementation.

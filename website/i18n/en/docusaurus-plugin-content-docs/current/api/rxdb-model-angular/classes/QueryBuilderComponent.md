@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderComponent⟨T⟩'
 
 # QueryBuilderComponent`<T>`
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L131)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L131)
 
 Angular Query Builder root component
 
@@ -41,7 +41,7 @@ Provides a visual query condition building interface, supporting:
 new QueryBuilderComponent<T>(): QueryBuilderComponent<T>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L229)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:229](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L229)
 
 #### Returns
 
@@ -55,7 +55,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-b
 readonly dragDropHandler: QueryDragDropHandler;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L181)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L181)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-b
 readonly enableCollapse: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L179)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L179)
 
 Whether group expand/collapse is enabled (enabled by default)
 
@@ -77,7 +77,7 @@ Whether group expand/collapse is enabled (enabled by default)
 readonly enableDrag: InputSignal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L174)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:174](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L174)
 
 Whether drag reordering is enabled (enabled by default)
 
@@ -89,7 +89,7 @@ Whether drag reordering is enabled (enabled by default)
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L154)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:154](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L154)
 
 Field list (passed directly, takes priority over schema)
 
@@ -101,7 +101,7 @@ Field list (passed directly, takes priority over schema)
 readonly fieldsComputed: Signal<FieldMetadata[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L194)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:194](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L194)
 
 The computed field list
 
@@ -113,7 +113,7 @@ The computed field list
 readonly hasRules: Signal<boolean | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L217)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:217](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L217)
 
 Whether there are rules
 
@@ -125,7 +125,7 @@ Whether there are rules
 readonly height: InputSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L169)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L169)
 
 Maximum height of the content area (scrolls when exceeded), accepts any CSS length value, e.g. `'400px'`, `'50vh'`
 
@@ -139,7 +139,7 @@ readonly initialQuery: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L159)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L159)
 
 Initial query conditions (optional)
 
@@ -151,7 +151,7 @@ Initial query conditions (optional)
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L164)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:164](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L164)
 
 Maximum nesting level (default 5)
 
@@ -163,7 +163,7 @@ Maximum nesting level (default 5)
 readonly queryChange: OutputEmitterRef<RxDBQueryOutput<T>>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L186)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:186](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L186)
 
 Query condition change event
 
@@ -175,7 +175,7 @@ Query condition change event
 readonly rootGroup: Signal<UIRuleGroup | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L206)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L206)
 
 Root rule group
 
@@ -187,7 +187,7 @@ Root rule group
 readonly schema: InputSignal<SchemaInfo | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L149)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:149](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L149)
 
 Schema information, including the field definitions
 
@@ -199,7 +199,7 @@ Schema information, including the field definitions
 readonly validationChange: OutputEmitterRef<ValidationResult>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L191)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L191)
 
 Validation state change event
 
@@ -211,7 +211,7 @@ Validation state change event
 readonly validationErrors: Signal<ValidationError[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L211)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L211)
 
 Validation error list
 
@@ -225,7 +225,7 @@ Validation error list
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L225)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:225](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L225)
 
 ##### Returns
 
@@ -241,7 +241,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-b
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L222)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L222)
 
 ##### Returns
 
@@ -255,7 +255,7 @@ Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-b
 addFirstRule(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L285)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:285](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L285)
 
 Adds the first rule
 
@@ -271,7 +271,7 @@ Adds the first rule
 clearAll(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L300)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:300](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L300)
 
 Clears all rules
 
@@ -287,7 +287,7 @@ Clears all rules
 ngOnDestroy(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L280)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L280)
 
 Destroys the service
 
@@ -307,7 +307,7 @@ Destroys the service
 onAddGroup(parentId): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L311)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L311)
 
 Adds a subgroup to the given group
 
@@ -329,7 +329,7 @@ Adds a subgroup to the given group
 onAddRule(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L305)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:305](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L305)
 
 Adds a rule to the given group
 
@@ -353,7 +353,7 @@ Adds a rule to the given group
 onKeyDown(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L332)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:332](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L332)
 
 Keyboard shortcut handling
 
@@ -375,7 +375,7 @@ Keyboard shortcut handling
 onRemoveItem(id): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L317)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:317](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L317)
 
 Deletes a rule or group
 
@@ -397,7 +397,7 @@ Deletes a rule or group
 onUpdateCombinator(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L327)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:327](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L327)
 
 Updates the combinator
 
@@ -421,7 +421,7 @@ Updates the combinator
 onUpdateRule(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/query-builder/query-builder.component.ts#L322)
+Defined in: [packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:322](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L322)
 
 Updates a rule
 

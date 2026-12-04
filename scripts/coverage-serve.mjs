@@ -9,7 +9,7 @@
  *
  * Usage:
  *   pnpm coverage:serve
- *   pnpm coverage:serve rxdb
+ *   pnpm coverage:serve rx
  *   pnpm coverage:serve packages/utils --port 9000
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -40,7 +40,7 @@ function usage(exitCode = 0) {
 
 Examples:
   pnpm coverage:serve
-  pnpm coverage:serve rxdb
+  pnpm coverage:serve rx
   pnpm coverage:serve utils --port 9000
 
 Serves the whole coverage/ tree over HTTP (not file://).

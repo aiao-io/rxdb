@@ -11,8 +11,8 @@ import {
   RxDBChange,
   SyncType
 } from '@aiao/rx';
+import { MenuLarge } from '@aiao/rx-test/entities';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { MenuLarge } from '@aiao/rxdb-test/entities';
 import { describe, expect, it } from 'vitest';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../sqlite-core.interface.js';

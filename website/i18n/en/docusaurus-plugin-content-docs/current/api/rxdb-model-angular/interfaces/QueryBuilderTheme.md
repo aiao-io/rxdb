@@ -1,6 +1,6 @@
 # QueryBuilderTheme
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
 
 QueryBuilder theme interface
 
@@ -21,7 +21,7 @@ Theme components must follow these conventions:
 fieldSelector: Type<unknown>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
 
 Field selector component
 
@@ -33,7 +33,7 @@ Field selector component
 operatorSelector: Type<unknown>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
 
 Operator selector component
 
@@ -45,6 +45,6 @@ Operator selector component
 valueInput: Type<unknown>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
 
 Value input component

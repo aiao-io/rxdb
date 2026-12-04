@@ -1,5 +1,5 @@
 import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, SwitchVersionActions, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { dispatch_switch_events, execute_switch_actions } from '../../version/execute_switch_actions.js';

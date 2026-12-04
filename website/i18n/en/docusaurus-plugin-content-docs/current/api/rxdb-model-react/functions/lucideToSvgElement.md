@@ -4,7 +4,7 @@
 function lucideToSvgElement(icon, color, size?): SVGSVGElement;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/lucide-svg.d.ts:11
+Defined in: packages/rx-model/dist/entity-table/editors/lucide-svg.d.ts:11
 
 Converts `LucideIconData` to an inline SVG element (built via DOM APIs, immune to markup injection)
 

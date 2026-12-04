@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogSnapshot⟨TResult, TData⟩'
 
 # EntityDialogSnapshot`<TResult, TData>`
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:2
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:2
 
 Dialog lifecycle state that has no dependency on any popup implementation.
 
@@ -23,7 +23,7 @@ Dialog lifecycle state that has no dependency on any popup implementation.
 readonly data: TData | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:5
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:5
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:5
 readonly open: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:3
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:3
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:3
 readonly result: TResult | undefined;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-dialog/headless.d.ts:4
+Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:4

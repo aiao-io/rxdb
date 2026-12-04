@@ -1,8 +1,8 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { getE2eDbName } from '@aiao/rx-test';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
-import { getE2eDbName } from '@aiao/rxdb-test';
 import { appConfig, type AppConfig } from '../app-config';
 
 import { ENTITIES } from '../entities/asset-entities';

@@ -1,4 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   ELECTRON_PGLITE_ADAPTER_NAME,
   restoreElectronPGliteDatabase,
@@ -8,7 +9,6 @@ import {
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rxdb-test/entities';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_PGLITE_DB_NAME } from './db-names';
 import { DesktopLaunch } from './desktop-launch.entity';

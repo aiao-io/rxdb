@@ -10,9 +10,9 @@ import {
   type RuleGroupBase,
   type StringRules
 } from '@aiao/rx';
+import { TypeDemo, type TypeDemoRuleGroup } from '@aiao/rx-test/entities';
+import { Category, ENTITIES, Order, OrderItem, Product, User, UserRuleGroup } from '@aiao/rx-test/shop';
 import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
-import { TypeDemo, type TypeDemoRuleGroup } from '@aiao/rxdb-test/entities';
-import { Category, ENTITIES, Order, OrderItem, Product, User, UserRuleGroup } from '@aiao/rxdb-test/shop';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../index.js';
@@ -110,7 +110,7 @@ type SqlcTreeNodeTreeRule =
  * SqlcTreeNode 树查询规则组
  *
  * @remarks
- * 代码生成只覆盖 `@aiao/rxdb-test` 里的实体；套件内声明的实体拿不到生成的
+ * 代码生成只覆盖 `@aiao/rx-test` 里的实体；套件内声明的实体拿不到生成的
  * `*TreeRuleGroup`，而基类那份泛型静态把 `where` 收窄成 `keyof`，关系路径
  * （`owner.name`）与递归成员前缀（`children.title`）都进不来。这里手写一份与代码
  * 生成产物同构的类型，测试里按 `shared-tree.suite` 的惯例落到 repository 句柄上。

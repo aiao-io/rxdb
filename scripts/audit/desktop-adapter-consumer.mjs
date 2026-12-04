@@ -54,9 +54,9 @@ const writePnpmWorkspace = (root, overrides) =>
  */
 const SHARED_PACKAGE_DIRECTORIES = [
   'utils',
-  'rxdb',
+  'rx',
   'rxdb-adapter-encrypted',
-  'rxdb-client-generator',
+  'rx-client-generator',
   'rxdb-plugin-tree',
   'rxdb-adapter-sqlite-core'
 ];

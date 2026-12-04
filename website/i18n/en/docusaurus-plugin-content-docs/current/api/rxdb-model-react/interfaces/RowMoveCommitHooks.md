@@ -1,6 +1,6 @@
 # RowMoveCommitHooks
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:68
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:68
 
 Hooks for interacting with the UI when committing a row drag-and-drop
 
@@ -12,7 +12,7 @@ Hooks for interacting with the UI when committing a row drag-and-drop
 readonly enabled: boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:70
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:70
 
 Whether the list allows drag reordering at the moment of the drop (the conclusion of [canReorderEntityList](../functions/canReorderEntityList.md))
 
@@ -24,7 +24,7 @@ Whether the list allows drag reordering at the moment of the drop (the conclusio
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:72
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:72
 
 Commit the reorder, usually `repository.reorder(move.id, { prevId, nextId })`
 
@@ -46,7 +46,7 @@ Commit the reorder, usually `repository.reorder(move.id, { prevId, nextId })`
 restore(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:74
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:74
 
 Restore the table rows to the most recently committed order
 
@@ -62,7 +62,7 @@ Restore the table rows to the most recently committed order
 setError(error): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:78
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:78
 
 Show (or clear with `null`) the commit error
 
@@ -84,7 +84,7 @@ Show (or clear with `null`) the commit error
 setPending(pending): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/manual-order-list.d.ts:76
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:76
 
 Reorder-in-progress state change
 

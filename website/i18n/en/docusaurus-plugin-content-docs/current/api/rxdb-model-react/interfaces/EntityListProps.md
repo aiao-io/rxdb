@@ -1,6 +1,6 @@
 # EntityListProps
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L159)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:159](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L159)
 
 Props of [EntityList](../functions/EntityList.md).
 
@@ -12,7 +12,7 @@ Props of [EntityList](../functions/EntityList.md).
 alreadyLinkedIds?: Set<string>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L185)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L185)
 
 Set of entity IDs that are already linked (filtered out in selection mode).
 
@@ -24,7 +24,7 @@ Set of entity IDs that are already linked (filtered out in selection mode).
 creationChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L175)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L175)
 
 Entity types in the creation chain (namespace:name), used to prevent circular creation.
 
@@ -36,7 +36,7 @@ Entity types in the creation chain (namespace:name), used to prevent circular cr
 draftParentEntity?: EntityInstance | null;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L171)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L171)
 
 Draft parent entity (cascade creation scenarios).
 
@@ -48,7 +48,7 @@ Draft parent entity (cascade creation scenarios).
 editChain?: string[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L177)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L177)
 
 Stack of record IDs with an open detail dialog (including ancestor records), to prevent infinite nesting.
 
@@ -60,7 +60,7 @@ Stack of record IDs with an open detail dialog (including ancestor records), to 
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L169)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L169)
 
 Pre-filled foreign key data (passed to the child entity dialog on cascade creation).
 
@@ -72,7 +72,7 @@ Pre-filled foreign key data (passed to the child entity dialog on cascade creati
 fixedQuery?: FilterQuery;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L165)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L165)
 
 Fixed query condition, AND-combined with the user's filter condition (used for relationship property filtering).
 
@@ -84,7 +84,7 @@ Fixed query condition, AND-combined with the user's filter condition (used for r
 initialFilter?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L167)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L167)
 
 Initial filter condition passed in from external navigation (a JSON string).
 
@@ -96,7 +96,7 @@ Initial filter condition passed in from external navigation (a JSON string).
 mode?: "select" | "default";
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L183)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L183)
 
 List mode: default = normal list, select = selection mode (with a checkbox column).
 
@@ -108,7 +108,7 @@ List mode: default = normal list, select = selection mode (with a checkbox colum
 name: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L163)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L163)
 
 Entity name (required).
 
@@ -120,7 +120,7 @@ Entity name (required).
 namespace: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L161)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L161)
 
 Entity namespace (required).
 
@@ -132,7 +132,7 @@ Entity namespace (required).
 onSelectionCancelled?: () => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L191)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L191)
 
 Selection mode: fired when the selection is cancelled.
 
@@ -148,7 +148,7 @@ Selection mode: fired when the selection is cancelled.
 onSelectionConfirmed?: (entities) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L189)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L189)
 
 Selection mode: fired when the selection is confirmed, carrying the selected entity instances.
 
@@ -170,7 +170,7 @@ Selection mode: fired when the selection is confirmed, carrying the selected ent
 onViewEntity?: (record) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L187)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L187)
 
 Fired when the "View" button is clicked, carrying the corresponding row record.
 
@@ -192,7 +192,7 @@ Fired when the "View" button is clicked, carrying the corresponding row record.
 parentEntity?: EntityInstance | null;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L181)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L181)
 
 Parent entity instance (used for M2M relationship operations).
 
@@ -204,7 +204,7 @@ Parent entity instance (used for M2M relationship operations).
 parentRelationName?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L173)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L173)
 
 Name of the relationship property on the parent entity (e.g. 'children').
 
@@ -216,6 +216,6 @@ Name of the relationship property on the parent entity (e.g. 'children').
 relationKind?: RelationKind;
 ```
 
-Defined in: [packages/rxdb-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/entity-list/entity-list.tsx#L179)
+Defined in: [packages/rx-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/entity-list/entity-list.tsx#L179)
 
 Relationship kind (enables the selection mode entry when MANY_TO_MANY).

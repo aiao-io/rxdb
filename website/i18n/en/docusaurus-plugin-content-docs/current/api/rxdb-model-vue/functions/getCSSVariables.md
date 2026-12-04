@@ -4,7 +4,7 @@
 function getCSSVariables(): CSSVariables;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/table-theme.d.ts:70
+Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:70
 
 Reads the daisyUI theme colors from CSS custom properties
 

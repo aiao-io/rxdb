@@ -1,6 +1,6 @@
 # SchemaParser
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L102)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L102)
 
 Schema parsing service
 Converts RxDB EntityMetadata into field metadata usable by QueryBuilder
@@ -13,7 +13,7 @@ Converts RxDB EntityMetadata into field metadata usable by QueryBuilder
 new SchemaParser(options?): SchemaParser;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L110)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L110)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.servic
 parse(metadata): FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L134)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L134)
 
 Parses field metadata from EntityMetadata
 
@@ -65,7 +65,7 @@ const fields = parser.parse(userMetadata);
 parseMany(metadataMap): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/schema-parser.service.ts#L196)
+Defined in: [packages/rx-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L196)
 
 Parses in bulk from multiple EntityMetadata
 

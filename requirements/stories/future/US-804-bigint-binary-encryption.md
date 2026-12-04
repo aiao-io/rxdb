@@ -75,7 +75,7 @@ INVEST 检查清单:
 
 - `packages/rxdb-adapter-encrypted/src/` — envelope 序列化、反序列化与 AAD
 - `packages/rxdb-adapter-encrypted/src/__tests__/` — 类型、安全和篡改测试
-- `packages/rxdb-test/src/encrypted/` — 跨 adapter encrypted fixture
+- `packages/rx-test/src/encrypted/` — 跨 adapter encrypted fixture
 
 ## References
 

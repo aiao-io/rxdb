@@ -4,7 +4,7 @@
 function formatDateValue(v, i18n?): string;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/columns/column-utils.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/columns/column-utils.ts#L120)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:120](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/columns/column-utils.ts#L120)
 
 Formats a date value as a localized string.
 

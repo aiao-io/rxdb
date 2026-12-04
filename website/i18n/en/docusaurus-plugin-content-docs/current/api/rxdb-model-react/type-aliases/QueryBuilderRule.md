@@ -8,7 +8,7 @@ sidebar_label: 'QueryBuilderRule⟨T⟩'
 type QueryBuilderRule<T> = UIRule & object;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/models/query-builder-state.d.ts:53
+Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:53
 
 Query rule (reuses the RxDB Rule type + UI metadata)
 

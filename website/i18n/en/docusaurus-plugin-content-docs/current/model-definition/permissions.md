@@ -177,11 +177,11 @@ The writes below belong to the adapter / executor layer (the system write channe
 
 ## Framework entry point derivation
 
-Entry point visibility in the entity management UI is uniformly derived from metadata by `deriveEntityCapabilities()` in `@aiao/rxdb-model`:
+Entry point visibility in the entity management UI is uniformly derived from metadata by `deriveEntityCapabilities()` in `@aiao/rx-model`:
 
 ```ts
 import { getEntityMetadata } from '@aiao/rx';
-import { deriveEntityCapabilities } from '@aiao/rxdb-model';
+import { deriveEntityCapabilities } from '@aiao/rx-model';
 
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
   readOnly: rxdb.readOnly,
@@ -201,9 +201,9 @@ Delete capability and row read-only are **decoupled**: an entity with `update: '
 
 The `EntityList` of all three frameworks follows the same derivation path:
 
-- Angular: the `rxdb-entity-list` component in `@aiao/rxdb-model-angular`
-- React: the `EntityList` component in `@aiao/rxdb-model-react`
-- Vue: the `EntityList` component in `@aiao/rxdb-model-vue`
+- Angular: the `rxdb-entity-list` component in `@aiao/rx-model-angular`
+- React: the `EntityList` component in `@aiao/rx-model-react`
+- Vue: the `EntityList` component in `@aiao/rx-model-vue`
 
 The Relations tab of the detail dialog embeds `EntityList` itself; the associated entities follow the same derivation, so the Relations tab needs no separate configuration.
 
@@ -327,7 +327,7 @@ While the snapshot is unknown, every rule-form entry point is closed and the lis
 Build your own UI on the same derivation:
 
 ```ts
-import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rxdb-model';
+import { deriveCreateCapability, deriveRowCapabilities, deriveWriteBlockedReason } from '@aiao/rx-model';
 
 const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
 const { canEdit, canDelete, editReason } = deriveRowCapabilities(metadata, row, context);

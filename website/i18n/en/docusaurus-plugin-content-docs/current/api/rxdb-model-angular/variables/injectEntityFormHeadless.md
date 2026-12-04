@@ -4,7 +4,7 @@
 const injectEntityFormHeadless: (options) => InjectEntityFormReturn = injectEntityForm;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/headless/bindings.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/headless/bindings.ts#L101)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/headless/bindings.ts#L101)
 
 Equivalent naming alias of injectEntityFormHeadless.
 

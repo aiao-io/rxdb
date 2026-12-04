@@ -1,6 +1,6 @@
 # ValidationError
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L72)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L72)
 
 Validation error item
 
@@ -12,7 +12,7 @@ Validation error item
 field: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L76)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L76)
 
 Field name
 
@@ -24,7 +24,7 @@ Field name
 message: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L86)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L86)
 
 Error message
 
@@ -36,6 +36,6 @@ Error message
 rule: string;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/models/validation.interface.ts#L81)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/models/validation.interface.ts#L81)
 
 Rule name

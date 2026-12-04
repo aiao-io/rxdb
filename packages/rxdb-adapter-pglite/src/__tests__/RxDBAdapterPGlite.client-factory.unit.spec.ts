@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { EventDispatcher } from '@aiao/utils';
 import type { Results } from '@electric-sql/pglite';
 import type { LiveQuery } from '@electric-sql/pglite/live';

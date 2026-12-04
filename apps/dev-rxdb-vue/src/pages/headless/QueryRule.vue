@@ -5,7 +5,7 @@ import {
   type FieldMetadata,
   type QueryBuilderController,
   type QueryBuilderRule
-} from '@aiao/rxdb-model/headless';
+} from '@aiao/rx-model/headless';
 import { computed } from 'vue';
 import { defaultRuleValue, operatorLabel, operatorsFor, ruleValueFromText } from './article-model';
 

@@ -1,6 +1,6 @@
 # OperatorRegistry
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L31)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L31)
 
 Operator registry service
 Manages available operators and their metadata
@@ -13,7 +13,7 @@ Manages available operators and their metadata
 new OperatorRegistry(options?): OperatorRegistry;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L42)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L42)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.se
 get size(): number;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L37)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L37)
 
 Gets the number of operators
 
@@ -51,7 +51,7 @@ Gets the number of operators
 clear(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L203)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:203](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L203)
 
 Clears all operators
 
@@ -67,7 +67,7 @@ Clears all operators
 get(key): OperatorDefinition | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L106)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:106](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L106)
 
 Gets an operator definition
 
@@ -91,7 +91,7 @@ The operator definition or undefined
 getAll(): OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L115)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:115](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L115)
 
 Gets all operators
 
@@ -109,7 +109,7 @@ Array of all operator definitions
 getForField(field): OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L141)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:141](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L141)
 
 Gets the operators applicable to the field metadata
 
@@ -133,7 +133,7 @@ Array of applicable operators
 getForType(fieldType): OperatorDefinition[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L131)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:131](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L131)
 
 Gets the operators applicable to the field type
 
@@ -164,7 +164,7 @@ const stringOperators = registry.getForType('string');
 getValueType(operatorKey): "array" | "single" | "range" | "none" | "subquery" | undefined;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L195)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:195](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L195)
 
 Gets the value type of an operator
 
@@ -188,7 +188,7 @@ The value type
 isOperatorSupportedForField(operatorKey, field): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L185)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:185](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L185)
 
 Checks whether the operator supports the given field
 
@@ -213,7 +213,7 @@ Whether it is supported
 isOperatorSupportedForType(operatorKey, fieldType): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L173)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:173](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L173)
 
 Checks whether the operator supports the given type
 
@@ -238,7 +238,7 @@ Whether it is supported
 register(operator): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L75)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:75](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L75)
 
 Registers a new operator
 
@@ -271,7 +271,7 @@ registry.register({
 registerMany(operators): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L84)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:84](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L84)
 
 Registers operators in bulk
 
@@ -293,7 +293,7 @@ Registers operators in bulk
 reset(): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L210)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:210](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L210)
 
 Resets to the default operators
 
@@ -309,7 +309,7 @@ Resets to the default operators
 unregister(key): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/operator-registry.service.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/operator-registry.service.ts#L96)
+Defined in: [packages/rx-model/src/query-builder/services/operator-registry.service.ts:96](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L96)
 
 Removes an operator
 

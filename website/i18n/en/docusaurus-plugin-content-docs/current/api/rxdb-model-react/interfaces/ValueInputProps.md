@@ -1,6 +1,6 @@
 # ValueInputProps
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L31)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L31)
 
 Props of [ValueInput](../functions/ValueInput.md).
 
@@ -12,7 +12,7 @@ Props of [ValueInput](../functions/ValueInput.md).
 enumOptions?: unknown[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L39)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L39)
 
 Enum option list.
 
@@ -24,7 +24,7 @@ Enum option list.
 errorMessage?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L45)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L45)
 
 Validation error message (shown as a tooltip and error styling).
 
@@ -36,7 +36,7 @@ Validation error message (shown as a tooltip and error styling).
 fieldType?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L33)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L33)
 
 Field type, defaults to `'string'`.
 
@@ -48,7 +48,7 @@ Field type, defaults to `'string'`.
 onValueChange?: (value) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L47)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L47)
 
 Value change callback.
 
@@ -70,7 +70,7 @@ Value change callback.
 onWhereChange?: (where) => void;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L49)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L49)
 
 Subquery change callback.
 
@@ -92,7 +92,7 @@ Subquery change callback.
 operator?: string;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L35)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L35)
 
 Operator, defaults to `'='`.
 
@@ -104,7 +104,7 @@ Operator, defaults to `'='`.
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L41)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L41)
 
 Target field list of a relation field (used for exists subqueries).
 
@@ -116,7 +116,7 @@ Target field list of a relation field (used for exists subqueries).
 value?: unknown;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L37)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L37)
 
 Current value, defaults to `''`.
 
@@ -128,6 +128,6 @@ Current value, defaults to `''`.
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-react/src/query-builder/value-input/value-input.tsx#L43)
+Defined in: [packages/rx-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L43)
 
 The where subquery of an exists rule.

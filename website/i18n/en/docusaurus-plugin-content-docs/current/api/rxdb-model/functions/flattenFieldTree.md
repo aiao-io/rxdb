@@ -4,7 +4,7 @@
 function flattenFieldTree(nodes, separator?, prefix?): object[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/utils/field-tree.ts#L263)
+Defined in: [packages/rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
 
 Flattens a field tree into a list of options.
 

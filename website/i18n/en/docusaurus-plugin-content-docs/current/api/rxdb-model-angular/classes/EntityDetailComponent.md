@@ -1,6 +1,6 @@
 # EntityDetailComponent
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L98)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:98](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L98)
 
 Tabbed entity detail component: a base form tab + one table tab per one-to-many/many-to-many relation;
 create mode first builds an in-memory draft entity, which is persisted only after validation passes and it is saved;
@@ -15,7 +15,7 @@ The entity list embedded in a relation tab can in turn open child entity detail 
 new EntityDetailComponent(): EntityDetailComponent;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L369)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:369](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L369)
 
 #### Returns
 
@@ -29,7 +29,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:369]
 readonly activeRelationName: Signal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L293)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:293](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L293)
 
 The relationName of the currently active relation tab (used to register relations for child entities)
 
@@ -41,7 +41,7 @@ The relationName of the currently active relation tab (used to register relation
 readonly activeTab: Signal<DetailTab | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L316)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:316](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L316)
 
 ---
 
@@ -51,7 +51,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:316]
 readonly activeTabKey: WritableSignal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L311)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:311](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L311)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:311]
 readonly creationChain: Signal<string[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L280)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:280](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L280)
 
 Creation chain: the current entity + the ancestor chain, passed to the child entity-list to block circular creation (the ancestor chain input takes priority, falling back to DIALOG_DATA)
 
@@ -73,7 +73,7 @@ Creation chain: the current entity + the ancestor chain, passed to the child ent
 readonly creationChainInput: InputSignal<string[] | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L245)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:245](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L245)
 
 Input of the ancestor creation chain (entity types `namespace:name`), used to block circular creation.
 
@@ -90,7 +90,7 @@ is the effective chain after appending the current entity (public since main), s
 readonly delegateSave: InputSignal<boolean | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L237)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:237](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L237)
 
 Delegated save: does not create a draft entity, only emits formSubmitted for the caller to handle
 
@@ -102,7 +102,7 @@ Delegated save: does not create a draft entity, only emits formSubmitted for the
 readonly dialogTitle: Signal<string>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L272)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:272](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L272)
 
 Dialog title
 
@@ -114,7 +114,7 @@ Dialog title
 readonly draftEntitySignal: WritableSignal<EntityInstance | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L259)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:259](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L259)
 
 Exposes the draft entity to the template (needed by the entity-list of relation tabs)
 
@@ -126,7 +126,7 @@ Exposes the draft entity to the template (needed by the entity-list of relation 
 readonly draftFormData: WritableSignal<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L256)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:256](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L256)
 
 Current form edit data (tracks user input in create mode)
 
@@ -138,7 +138,7 @@ Current form edit data (tracks user input in create mode)
 readonly editChain: Signal<string[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:290](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L290)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:290](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L290)
 
 Stack of record ids of open detail dialogs (input takes priority, falling back to DIALOG_DATA, including the current record); the relation tab lists use this to block infinite nesting
 
@@ -150,7 +150,7 @@ Stack of record ids of open detail dialogs (input takes priority, falling back t
 readonly editChainInput: InputSignal<string[] | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L231)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:231](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L231)
 
 Input of the stack of record ids (including the current record) of open detail dialogs.
 
@@ -167,7 +167,7 @@ is the effective value after merging the input with DIALOG_DATA (public since ma
 readonly entityId: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L213)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:213](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L213)
 
 ---
 
@@ -177,7 +177,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:213]
 readonly fieldChanged: OutputEmitterRef<FormFieldChangeEvent>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L249)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:249](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L249)
 
 ---
 
@@ -187,7 +187,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:249]
 readonly fixedFormData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L234)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:234](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L234)
 
 Pre-filled foreign key data (not editable), used in cascading creation
 
@@ -199,7 +199,7 @@ Pre-filled foreign key data (not editable), used in cascading creation
 readonly formCancelled: OutputEmitterRef<void>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:248](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L248)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:248](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L248)
 
 ---
 
@@ -209,7 +209,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:248]
 readonly formData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L221)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:221](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L221)
 
 ---
 
@@ -219,7 +219,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:221]
 readonly formErrors: WritableSignal<FormValidationResult | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:262](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L262)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:262](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L262)
 
 Validation error panel: the validation result of the most recent submission (same semantics as React/Vue, US-104).
 
@@ -231,7 +231,7 @@ Validation error panel: the validation result of the most recent submission (sam
 readonly formFields: InputSignal<FormFieldConfig[] | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L220)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:220](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L220)
 
 ---
 
@@ -241,7 +241,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:220]
 readonly formMode: InputSignal<FormMode | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L222)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:222](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L222)
 
 ---
 
@@ -251,7 +251,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:222]
 readonly formSubmitted: OutputEmitterRef<EntityFormData>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L247)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:247](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L247)
 
 ---
 
@@ -261,7 +261,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:247]
 readonly isCreateMode: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L253)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:253](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L253)
 
 Whether the external save mode is used (in create mode, the save/cancel buttons are below the tabs instead of inside the form)
 
@@ -273,7 +273,7 @@ Whether the external save mode is used (in create mode, the save/cancel buttons 
 protected readonly isEditPending: Signal<boolean>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L206)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:206](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L206)
 
 The edit target is not ready (the query has not emitted or has failed): blocks submission, hides the internal form actions, leaving only cancel below the tabs.
 Without an injected database there is nothing to load from, and `entityId` only passes through with the form data, which does not count as pending.
@@ -286,7 +286,7 @@ Without an injected database there is nothing to load from, and `entityId` only 
 protected readonly loadError: Signal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L200)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:200](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L200)
 
 Reason for the load failure (the edit entity query errored): while the entity is not ready only cancel remains available, so the reason must be visible.
 
@@ -300,7 +300,7 @@ readonly metadata: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L219)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:219](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L219)
 
 ---
 
@@ -310,7 +310,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:219]
 readonly name: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L212)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:212](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L212)
 
 ---
 
@@ -320,7 +320,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:212]
 readonly namespace: InputSignal<string | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L211)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:211](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L211)
 
 ---
 
@@ -330,7 +330,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:211]
 readonly parentEntityForRelation: Signal<EntityInstance | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L267)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L267)
 
 Parent entity (draft or saved instance), used for the entity-list of relation tabs
 
@@ -344,7 +344,7 @@ readonly relatedEntityProvider: InputSignal<
   | undefined>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L223)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:223](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L223)
 
 ---
 
@@ -354,7 +354,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:223]
 readonly saveError: WritableSignal<string | null>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L264)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:264](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L264)
 
 Reason for the save failure (persistence errors other than validation errors).
 
@@ -366,7 +366,7 @@ Reason for the save failure (persistence errors other than validation errors).
 readonly tabGroupName: string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L216)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:216](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L216)
 
 Unique radio group name, avoiding radio conflicts between multiple EntityDetailComponent instances
 
@@ -378,7 +378,7 @@ Unique radio group name, avoiding radio conflicts between multiple EntityDetailC
 readonly tabs: Signal<DetailTab[]>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:298](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L298)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:298](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L298)
 
 ---
 
@@ -388,7 +388,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:298]
 readonly validationErrors: OutputEmitterRef<FormValidationResult>;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L250)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:250](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L250)
 
 ## Accessors
 
@@ -400,7 +400,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:250]
 get delegateSaveValue(): boolean;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:358](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L358)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:358](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L358)
 
 Whether saving is delegated (input takes priority, falling back to DIALOG_DATA)
 
@@ -418,7 +418,7 @@ Whether saving is delegated (input takes priority, falling back to DIALOG_DATA)
 get displayedFormErrors(): FormValidationResult | null;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L335)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:335](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L335)
 
 ##### Returns
 
@@ -434,7 +434,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:335]
 get fixedFormDataValue(): EntityFormData | undefined;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:353](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L353)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:353](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L353)
 
 Pre-filled foreign key data (input takes priority, falling back to DIALOG_DATA)
 
@@ -452,7 +452,7 @@ Pre-filled foreign key data (input takes priority, falling back to DIALOG_DATA)
 get formDataValue(): EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L340)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:340](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L340)
 
 ##### Returns
 
@@ -468,7 +468,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:340]
 get formFieldsValue(): FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L326)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:326](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L326)
 
 ##### Returns
 
@@ -484,7 +484,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:326]
 get formModeValue(): FormMode;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L344)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:344](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L344)
 
 ##### Returns
 
@@ -502,7 +502,7 @@ get metadataValue():
   | undefined;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L321)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:321](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L321)
 
 ##### Returns
 
@@ -519,7 +519,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:321]
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:365](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L365)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:365](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L365)
 
 ##### Returns
 
@@ -537,7 +537,7 @@ get relatedEntityProviderValue():
   | undefined;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L348)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:348](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L348)
 
 ##### Returns
 
@@ -554,7 +554,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:348]
 get t(): (key, params?) => string;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L362)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:362](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L362)
 
 ##### Returns
 
@@ -568,7 +568,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:362]
 buildFixedFormData(tab): EntityFormData | undefined;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L519)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:519](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L519)
 
 #### Parameters
 
@@ -593,7 +593,7 @@ buildFixedQuery(tab):
   | undefined;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L504)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:504](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L504)
 
 #### Parameters
 
@@ -617,7 +617,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:504]
 onCancel(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L500)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:500](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L500)
 
 #### Returns
 
@@ -631,7 +631,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:500]
 onFieldChanged(event): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L450)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:450](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L450)
 
 #### Parameters
 
@@ -651,7 +651,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:450]
 onFormCancelled(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L443)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:443](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L443)
 
 #### Returns
 
@@ -665,7 +665,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:443]
 onFormDataChanged(data): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L407)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:407](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L407)
 
 #### Parameters
 
@@ -685,7 +685,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:407]
 onFormSubmitted(data): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L411)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:411](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L411)
 
 #### Parameters
 
@@ -705,7 +705,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:411]
 onSave(): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:466](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L466)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:466](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L466)
 
 External save button (create mode)
 
@@ -721,7 +721,7 @@ External save button (create mode)
 onValidationErrors(result): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L459)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:459](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L459)
 
 #### Parameters
 
@@ -741,7 +741,7 @@ Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:459]
 selectTab(key): void;
 ```
 
-Defined in: [packages/rxdb-model-angular/src/entity-detail/entity-detail.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model-angular/src/entity-detail/entity-detail.ts#L390)
+Defined in: [packages/rx-model-angular/src/entity-detail/entity-detail.ts:390](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L390)
 
 #### Parameters
 

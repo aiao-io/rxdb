@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { SortableFileNode, SortableMenuLarge, SortableMenuSimple } from '@aiao/rxdb-test/entities';
+import { SortableFileNode, SortableMenuLarge, SortableMenuSimple } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 
 const zhT = vi.hoisted(() => {

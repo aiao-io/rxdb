@@ -4,7 +4,7 @@
 type SwitchDisableCallback = (args) => boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/columns/column-utils.d.ts:147
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:147
 
 Callback for determining switch disabled state
 

@@ -4,7 +4,7 @@
 function getDisplayNamePath(tree, value): string;
 ```
 
-Defined in: packages/rxdb-model/dist/query-builder/utils/field-tree.d.ts:135
+Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:135
 
 Gets the full displayName path
 

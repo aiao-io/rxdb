@@ -1,6 +1,6 @@
 # TagsEditor
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:16
 
 Tags (array) input editor
 
@@ -26,7 +26,7 @@ In number mode (TagsMode='number') only valid numbers are accepted.
 new TagsEditor(mode?): TagsEditor;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:25
 
 Creates a tags editor
 
@@ -48,7 +48,7 @@ Creates a tags editor
 readonly editorType: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:19
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:19
 
 VTable editor type identifier (the editor name registered with VTable)
 
@@ -60,7 +60,7 @@ VTable editor type identifier (the editor name registered with VTable)
 getValue(): string[] | number[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:29
 
 Returns the tags array; in number mode returns a number array
 
@@ -80,7 +80,7 @@ Returns the tags array; in number mode returns a number array
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:33
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:33
 
 Determines whether the target element is inside this editor's overlay
 
@@ -106,7 +106,7 @@ Determines whether the target element is inside this editor's overlay
 onEnd(): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:31
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:31
 
 Removes the overlay and unbinds global click events
 
@@ -126,7 +126,7 @@ Removes the overlay and unbinds global click events
 onStart(ctx): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/editors/tags-editor.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:27
 
 Pops up the tags editing overlay, parses the initial tags from the cell value and binds interaction events
 

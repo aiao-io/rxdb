@@ -1,6 +1,6 @@
 # EntityFormSnapshot
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L28)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:28](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L28)
 
 Form state snapshot; consumers can map it directly to their own controls.
 
@@ -12,7 +12,7 @@ Form state snapshot; consumers can map it directly to their own controls.
 readonly data: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L36)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:36](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L36)
 
 Current form values.
 
@@ -24,7 +24,7 @@ Current form values.
 readonly dirty: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L44)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:44](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L44)
 
 Whether the data has changed relative to the most recent input.
 
@@ -36,7 +36,7 @@ Whether the data has changed relative to the most recent input.
 readonly errors: readonly FormFieldValidationError[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L40)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:40](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L40)
 
 Current field errors.
 
@@ -48,7 +48,7 @@ Current field errors.
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L32)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:32](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L32)
 
 Full field configuration.
 
@@ -60,7 +60,7 @@ Full field configuration.
 readonly fieldStates: readonly EntityFormFieldSnapshot[];
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L34)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:34](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L34)
 
 Current value, error, read-only state, and default display text for each field.
 
@@ -72,7 +72,7 @@ Current value, error, read-only state, and default display text for each field.
 readonly initialData: EntityFormData;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L38)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:38](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L38)
 
 The most recent input data, used for canceling.
 
@@ -84,7 +84,7 @@ The most recent input data, used for canceling.
 readonly mode: FormMode;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L30)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:30](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L30)
 
 Current mode.
 
@@ -96,7 +96,7 @@ Current mode.
 readonly readonly: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L46)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:46](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L46)
 
 true in view mode or when the field is read-only.
 
@@ -108,6 +108,6 @@ true in view mode or when the field is read-only.
 readonly valid: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-form/headless.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-form/headless.ts#L42)
+Defined in: [packages/rx-model/src/entity-form/headless.ts:42](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-form/headless.ts#L42)
 
 Whether the current data passes validation.

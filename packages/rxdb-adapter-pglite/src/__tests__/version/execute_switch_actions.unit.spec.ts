@@ -45,7 +45,7 @@ import {
   type IRxDBAdapter,
   type RxDBEntityId
 } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
+import { Todo } from '@aiao/rx-test/entities';
 import { getTableNameByMetadata } from '../../table-name-resolver.js';
 import { dispatch_switch_events, execute_switch_actions } from '../../version/execute_switch_actions.js';
 import type { SwitchVersionSqlResult } from '../../version/switch-result.interface.js';

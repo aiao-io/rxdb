@@ -127,7 +127,7 @@ const COMBOS = [
     id: 'querycache',
     directories: [
       'utils',
-      'rxdb',
+      'rx',
       'rxdb-adapter-sqlite-core',
       'rxdb-adapter-encrypted',
       'rxdb-adapter-http',
@@ -141,9 +141,9 @@ const COMBOS = [
     id: 'bindings',
     directories: [
       'utils',
-      'rxdb',
+      'rx',
       'rxdb-adapter-sqlite-core',
-      'rxdb-client-generator',
+      'rx-client-generator',
       'rxdb-plugin-graph',
       'rxdb-angular',
       'rxdb-react',
@@ -165,7 +165,7 @@ const COMBOS = [
     id: 'board-bindings',
     directories: [
       'utils',
-      'rxdb',
+      'rx',
       'rxdb-i18n',
       'rxdb-adapter-encrypted',
       'rxdb-adapter-sqlite-core',
@@ -191,15 +191,7 @@ const COMBOS = [
   },
   {
     id: 'admin-shell',
-    directories: [
-      'utils',
-      'rxdb',
-      'rxdb-i18n',
-      'rxdb-admin',
-      'rxdb-admin-angular',
-      'rxdb-admin-react',
-      'rxdb-admin-vue'
-    ],
+    directories: ['utils', 'rx', 'rxdb-i18n', 'rxdb-admin', 'rxdb-admin-angular', 'rxdb-admin-react', 'rxdb-admin-vue'],
     registryDependencies: {
       rxjs: '^7.8.2',
       react: '^19.3.0',
@@ -218,7 +210,7 @@ const COMBOS = [
     id: 'optional-peers',
     directories: [
       'utils',
-      'rxdb',
+      'rx',
       'rxdb-adapter-sqlite-core',
       'rxdb-adapter-encrypted',
       'rxdb-adapter-pglite',
@@ -234,10 +226,10 @@ const COMBOS = [
     id: 'ai-sample',
     directories: [
       'utils',
-      'rxdb',
+      'rx',
       'rxdb-adapter-pglite',
       'rxdb-plugin-history',
-      'rxdb-client-generator',
+      'rx-client-generator',
       'rxdb-plugin-tree'
     ],
     registryDependencies: { rxjs: '^7.8.2' },
@@ -250,7 +242,7 @@ const COMBOS = [
   {
     id: 'incompatible-core',
     directories: ['rxdb-adapter-encrypted'],
-    bumped: ['rxdb', 'utils'],
+    bumped: ['rx', 'utils'],
     registryDependencies: { rxjs: '^7.8.2' },
     expectInstallFailure: true
   }
@@ -416,14 +408,14 @@ const walk = directory => {
     if (!entry.isDirectory()) continue;
     const full = path.join(directory, entry.name);
     if (entry.name === '@aiao') {
-      const coreDir = path.join(full, 'rxdb');
+      const coreDir = path.join(full, 'rx');
       if (existsSync(coreDir)) copies.push(coreDir);
     }
     walk(full);
   }
 };
 walk(nodeModules);
-assert.deepEqual(copies, [path.join(nodeModules, '@aiao', 'rxdb')], 'node_modules 里核心不止一份：' + copies.join(', '));
+assert.deepEqual(copies, [path.join(nodeModules, '', 'rx')], 'node_modules 里核心不止一份：' + copies.join(', '));
 console.log('✅ 探针：入口导入、核心单实例（' + coreReal + '）通过');
 `;
   await writeFile(path.join(root, 'probe.mjs'), source);
@@ -570,7 +562,7 @@ const auditConsumer = async (combo, manager, packed, bumped) => {
       assert.ok(result.failed, `${combo.id}/${manager}: 核心版本不兼容必须安装失败，却成功了`);
       assert.match(
         result.output,
-        /@aiao\/rxdb/,
+        /@aiao\/rx/,
         `${combo.id}/${manager}: 安装失败但没有指出 @aiao/rx：\n${result.output}`
       );
       assert.match(

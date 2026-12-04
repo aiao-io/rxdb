@@ -1,6 +1,6 @@
 # ValidationService
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L101)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L101)
 
 Validation service
 Validates QueryBuilder rules and values
@@ -13,7 +13,7 @@ Validates QueryBuilder rules and values
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L107)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L107)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.t
 getRules(): ValidationRule[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L274)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L274)
 
 Gets all validation rules
 
@@ -49,7 +49,7 @@ Gets all validation rules
 registerRule(rule): void;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L260)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L260)
 
 Registers a custom validation rule
 
@@ -71,7 +71,7 @@ Registers a custom validation rule
 unregisterRule(name): boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L267)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L267)
 
 Removes a validation rule
 
@@ -93,7 +93,7 @@ Removes a validation rule
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L224)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L224)
 
 Validates a whole rule group
 
@@ -116,7 +116,7 @@ Validates a whole rule group
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/validation.service.ts#L124)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/validation.service.ts#L124)
 
 Validates a single rule
 

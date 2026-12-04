@@ -27,8 +27,8 @@ import {
   WorktreeBranchHeldError,
   WorktreeTableSet
 } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom, skip } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

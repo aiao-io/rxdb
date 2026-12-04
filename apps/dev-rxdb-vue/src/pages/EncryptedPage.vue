@@ -2,7 +2,7 @@
 import { AdapterEncryptionFacade } from '@aiao/rxdb-adapter-sqlite-core';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { EncryptedUser } from '@aiao/rxdb-test/encrypted';
+import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { injectRxDB } from '@aiao/rxdb-vue';
 import { Lock, LockOpen, Plus, RefreshCw, Trash2 } from '@lucide/vue';
 import { firstValueFrom, Subscription } from 'rxjs';

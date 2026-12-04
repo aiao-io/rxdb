@@ -10,7 +10,7 @@ function computeTooltipPosition(
 } | null;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-tooltip.ts#L11)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-tooltip.ts:11](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L11)
 
 Computes the tooltip's absolute position on the page.
 

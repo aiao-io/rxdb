@@ -4,7 +4,7 @@
 function applyListViewColumns(columns, state): ColumnDefine[];
 ```
 
-Defined in: packages/rxdb-model/dist/entity-list/list-view.d.ts:31
+Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:31
 
 Applies field order and visibility, pinning the position of the selection and action columns.
 

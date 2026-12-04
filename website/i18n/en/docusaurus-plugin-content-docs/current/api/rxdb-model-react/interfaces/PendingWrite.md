@@ -1,6 +1,6 @@
 # PendingWrite
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:51
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:51
 
 Pending operation of clipboard/batch writes
 
@@ -12,7 +12,7 @@ Pending operation of clipboard/batch writes
 col: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:53
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:53
 
 Target column index
 
@@ -24,7 +24,7 @@ Target column index
 field: string;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:59
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:59
 
 Field name of the target column
 
@@ -36,7 +36,7 @@ Field name of the target column
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:61
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:61
 
 Snapshot of the target row record (at write time)
 
@@ -48,7 +48,7 @@ Snapshot of the target row record (at write time)
 row: number;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:55
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:55
 
 Target row index
 
@@ -60,6 +60,6 @@ Target row index
 value: unknown;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/interfaces.d.ts:57
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:57
 
 Value to write

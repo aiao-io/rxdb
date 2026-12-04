@@ -12,8 +12,8 @@
  */
 
 import { RxDB, SyncType, getEntityMetadata, type IRxDBAdapter } from '@aiao/rx';
-import { Todo, TypeDemo } from '@aiao/rxdb-test/entities';
-import { ENTITIES } from '@aiao/rxdb-test/shop';
+import { Todo, TypeDemo } from '@aiao/rx-test/entities';
+import { ENTITIES } from '@aiao/rx-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { transform_row_to_entity } from '../transform.js';
 

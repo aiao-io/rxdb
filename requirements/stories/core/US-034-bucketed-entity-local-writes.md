@@ -37,7 +37,7 @@ INVEST 检查清单:
 
    本地库只经同步拉取落库，拉取写入时关闭本地触发器，所以本地没有这些修改的 `RxDBChange`，撤销/重做无从谈起。
 
-2. 本地入口不允许写。[`CatalogItem`](../../../packages/rxdb-test/entities/CatalogItem.ts) 的三项写权限都只许系统写：
+2. 本地入口不允许写。[`CatalogItem`](../../../packages/rx-test/entities/CatalogItem.ts) 的三项写权限都只许系统写：
 
    ```ts
    permissions: { create: 'system', update: 'system', delete: 'system' },
@@ -116,7 +116,7 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `packages/rxdb-test/entities/CatalogItem.ts` — 写权限
+- `packages/rx-test/entities/CatalogItem.ts` — 写权限
 - `apps/dev-rxdb-supabase/src/app/catalog/` — 商品面板的写入、撤销/重做、推送与待推数
 - `apps/dev-rxdb-supabase/supabase/catalog-demo.sql`、`docker/sql/03-business-tables.sql` — 列权限核对
 - `packages/rxdb-adapter-supabase/src/__tests__/` — 分区实体推送真栈用例

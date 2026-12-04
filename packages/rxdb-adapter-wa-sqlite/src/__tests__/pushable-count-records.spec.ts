@@ -9,8 +9,8 @@
  * 待推资格只看同步配置（`SyncType.Full` 带远端），计数全在本地，远端适配器不用真的接上。
  */
 import { RxDB, SyncType } from '@aiao/rx';
+import { Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { Todo } from '@aiao/rxdb-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';

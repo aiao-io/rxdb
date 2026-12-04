@@ -4,7 +4,7 @@
 const modelEnMessages: object;
 ```
 
-Defined in: packages/rxdb-model/dist/messages.d.ts:241
+Defined in: packages/rx-model/dist/messages.d.ts:241
 
 Built-in English catalog of the components.
 

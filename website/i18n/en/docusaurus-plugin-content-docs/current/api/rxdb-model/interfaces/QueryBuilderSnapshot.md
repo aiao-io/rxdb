@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderSnapshot⟨T⟩'
 
 # QueryBuilderSnapshot`<T>`
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L19)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:19](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L19)
 
 Query builder snapshot.
 
@@ -22,7 +22,7 @@ Query builder snapshot.
 readonly fields: readonly FieldMetadata[];
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L21)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:21](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L21)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:21](http
 readonly query: RuleGroup<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L22)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:22](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L22)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:22](http
 readonly readonly: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L25)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:25](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L25)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:25](http
 readonly state: QueryBuilderState<T>;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L20)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:20](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L20)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:20](http
 readonly valid: boolean;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L24)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:24](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L24)
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:24](http
 readonly validation: ValidationResult;
 ```
 
-Defined in: [packages/rxdb-model/src/query-builder/services/headless.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/query-builder/services/headless.ts#L23)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/query-builder/services/headless.ts#L23)

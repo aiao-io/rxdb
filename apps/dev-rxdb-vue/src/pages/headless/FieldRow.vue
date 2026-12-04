@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import type { EntityFormFieldSnapshot } from '@aiao/rxdb-model/headless';
+import type { EntityFormFieldSnapshot } from '@aiao/rx-model/headless';
 import { computed } from 'vue';
 import { fieldId, type FieldInputs } from './field-inputs';
 

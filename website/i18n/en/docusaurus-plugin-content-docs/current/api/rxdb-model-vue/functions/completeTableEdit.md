@@ -4,7 +4,7 @@
 function completeTableEdit(table): void;
 ```
 
-Defined in: packages/rxdb-model/dist/entity-table/vtable/vtable-compat.d.ts:42
+Defined in: packages/rx-model/dist/entity-table/vtable/vtable-compat.d.ts:42
 
 Completes the current cell edit
 

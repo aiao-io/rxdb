@@ -1,6 +1,6 @@
 import type { RuleGroup } from '@aiao/rx';
+import { useEntityDialog, useEntityList } from '@aiao/rx-model-react/headless';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useEntityDialog, useEntityList } from '@aiao/rxdb-model-react/headless';
 import { useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ArticleForm } from './article-form';
@@ -20,7 +20,7 @@ import { QueryPanel } from './query-panel';
 /**
  * Headless 实体示例页（`/headless`）。
  *
- * 只经 `@aiao/rxdb-model/headless` 与 `@aiao/rxdb-model-react/headless` 取状态和动作：
+ * 只经 `@aiao/rx-model/headless` 与 `@aiao/rx-model-react/headless` 取状态和动作：
  * 表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是本页自己的，不渲染任何默认组件，也不使用 Tailwind / daisyUI 类名。
  */
 export default function HeadlessPage(): React.JSX.Element {

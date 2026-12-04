@@ -4,7 +4,7 @@
 function syncHeaderSortIcon(table, click): void;
 ```
 
-Defined in: [packages/rxdb-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-model/src/entity-table/vtable/table-operations.ts#L66)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-model/src/entity-table/vtable/table-operations.ts#L66)
 
 Syncs the column header sort icon, without performing client-side sorting.
 

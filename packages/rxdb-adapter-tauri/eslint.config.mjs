@@ -23,7 +23,7 @@ export default [
           // `adapter.rxdb.versionManager` 随历史插件走，工厂得先 `use()` 它 —— 这是**套件**的
           // 依赖，不是适配器的。真放进 dependencies，每个装 tauri 适配器的人都会被迫拖一份
           // 历史插件，而适配器本身一行都没用到它。
-          ignoredDependencies: ['@aiao/rxdb-test', '@aiao/rxdb-plugin-history']
+          ignoredDependencies: ['@aiao/rx-test', '@aiao/rxdb-plugin-history']
         }
       ]
     },

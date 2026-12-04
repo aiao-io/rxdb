@@ -6,8 +6,8 @@
  * 既有 20 条用例全是 `toContain` 字符串快照，一条都没执行过。
  */
 import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
-import { Todo } from '@aiao/rxdb-test/entities';
-import { ENTITIES, User } from '@aiao/rxdb-test/shop';
+import { Todo } from '@aiao/rx-test/entities';
+import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PGliteClient } from '../../PGliteClient.js';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

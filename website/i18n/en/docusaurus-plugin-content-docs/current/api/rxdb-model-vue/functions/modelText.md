@@ -4,7 +4,7 @@
 function modelText(key, params?, i18n?): string;
 ```
 
-Defined in: packages/rxdb-model/dist/i18n.d.ts:21
+Defined in: packages/rx-model/dist/i18n.d.ts:21
 
 Reads the component catalog; the configured application catalog takes precedence.
 
