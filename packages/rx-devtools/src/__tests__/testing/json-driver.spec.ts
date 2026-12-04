@@ -4,7 +4,7 @@ import type { DevToolsConformanceSession } from '../../testing/driver.js';
 import { createScenario } from '../../testing/driver.js';
 import { createJsonConformanceDriver } from '../../testing/json-driver.js';
 import { runDevToolsWireHygieneSuite } from '../../testing/wire-hygiene.suite.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../../types.js';
 import { createDevToolsV2Message } from '../../v2/wire.js';
 
 const SESSION_ID = '9c2f7a10-58b4-4d2e-b6a7-3e1f04c9d85b';
@@ -107,7 +107,7 @@ describe('json conformance driver', () => {
       .map(frame => JSON.parse(frame) as Record<string, unknown>)
       .find(message => message['type'] === 'HANDSHAKE_ACK');
     expect(forged).toMatchObject({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       type: 'HANDSHAKE_ACK',
       direction: 'devtools-to-page'
     });

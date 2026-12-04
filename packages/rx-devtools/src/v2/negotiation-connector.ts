@@ -22,7 +22,7 @@ import { isRecord } from '../internal/guards.js';
 import type { DevToolsProviderDescriptor } from '../provider/descriptor.js';
 import { SequenceGenerator } from '../sequence.js';
 import type { AnyDevToolsMessage, DevToolsCapability } from '../types.js';
-import { RXDB_DEVTOOLS_MESSAGE, isDevToolsMessage } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE, isDevToolsMessage } from '../types.js';
 import type { DevToolsClock } from './clock.js';
 import { DEVTOOLS_PROTOCOL_VERSION_V2 } from './constants.js';
 import type { DevToolsControlPlaneErrorCode } from './errors.js';
@@ -144,7 +144,7 @@ class ConnectorNegotiation implements DevToolsConnectorNegotiation {
   receive(frame: unknown): void {
     if (this.#disposed) return;
     // v1 优先：既有 v1 帧由 connector 自身的 v1 路径处理，协商机不表态、也不计成被拒帧。
-    if (!isRecord(frame) || frame['source'] !== RXDB_DEVTOOLS_MESSAGE || isDevToolsMessage(frame)) return;
+    if (!isRecord(frame) || frame['source'] !== RX_DEVTOOLS_MESSAGE || isDevToolsMessage(frame)) return;
     if (!isDevToolsV2Envelope(frame)) {
       // 外壳都不合法时不回 ERROR：错误帧本身要靠合法外壳承载，回它只会给伪造者一个放大器。
       this.#reject();

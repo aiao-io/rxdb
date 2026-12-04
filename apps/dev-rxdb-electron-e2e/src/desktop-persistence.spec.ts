@@ -27,7 +27,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * - `rxdb-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
  *   **不叫 `databases`**：那个名字归 Chromium，里面的文件每次启动都会被它清掉（详见该常量的注释）
  * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
- * - `@0_1` —— `RxDB` 给物理库名加的 `RXDB_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
+ * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
  * - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
  *
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把

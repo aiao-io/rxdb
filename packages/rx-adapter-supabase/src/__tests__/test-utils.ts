@@ -2,11 +2,8 @@ import { getEntityMetadata, RxDBChange, RxDBSync, WorktreeTableSet } from '@aiao
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export const LOCAL_RXDB_CHANGE_TABLE = sqliteGetTableNameByMetadata(
-  getEntityMetadata(RxDBChange),
-  WorktreeTableSet.MAIN
-);
-export const LOCAL_RXDB_SYNC_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBSync), WorktreeTableSet.MAIN);
+export const LOCAL_RX_CHANGE_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN);
+export const LOCAL_RX_SYNC_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBSync), WorktreeTableSet.MAIN);
 
 /**
  * 测试默认的已登录用户（US-225：日志同步协议只对已登录身份开放，anon 拉不到日志、推不了变更）。
@@ -143,8 +140,8 @@ export async function cleanupSqliteAdapter(adapter: RxDBAdapterWaSqlite): Promis
 
     if (typeof sqlite.internalQuery === 'function') {
       await sqlite.internalQuery('DELETE FROM public$todos');
-      await sqlite.internalQuery(`DELETE FROM ${LOCAL_RXDB_CHANGE_TABLE}`);
-      await sqlite.internalQuery(`DELETE FROM ${LOCAL_RXDB_SYNC_TABLE}`);
+      await sqlite.internalQuery(`DELETE FROM ${LOCAL_RX_CHANGE_TABLE}`);
+      await sqlite.internalQuery(`DELETE FROM ${LOCAL_RX_SYNC_TABLE}`);
     }
   } catch (error) {
     console.warn('Cleanup warning:', error);

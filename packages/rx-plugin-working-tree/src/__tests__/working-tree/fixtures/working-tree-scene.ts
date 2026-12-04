@@ -17,8 +17,8 @@ import {
   EntityBase,
   getEntityMetadata,
   PropertyType,
+  RX_CHANGE_CODEC_VERSION,
   RxDB,
-  RXDB_CHANGE_CODEC_VERSION,
   RxDBBranch,
   SyncType
 } from '@aiao/rx';
@@ -247,7 +247,7 @@ export function createWorkingTreeScene(options: WorkingTreeSceneOptions = {}): W
   capability.enabled = true;
   capability.protocolVersion = COMMIT_PROTOCOL_VERSION;
   capability.schemaVersion = COMMIT_GRAPH_SCHEMA_VERSION;
-  capability.codecVersion = RXDB_CHANGE_CODEC_VERSION;
+  capability.codecVersion = RX_CHANGE_CODEC_VERSION;
   capability.enabledAt = new Date('2026-01-01T00:00:00.000Z');
   probe.seed(CommitCapabilityState, [capability]);
 

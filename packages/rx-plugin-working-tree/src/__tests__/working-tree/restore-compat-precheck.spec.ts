@@ -43,7 +43,7 @@
  *    「首个」必须是重放顺序上的首个，而且要稳定。
  */
 
-import { RXDB_CHANGE_CODEC_VERSION } from '@aiao/rx';
+import { RX_CHANGE_CODEC_VERSION } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
@@ -258,7 +258,7 @@ describe('错误内容稳定，够用户自己查下去（FR-050）', () => {
       direction: 'reverse',
       namespace: NAMESPACE,
       entity: GHOST,
-      manifest: { codecVersion: RXDB_CHANGE_CODEC_VERSION, entityResolved: false }
+      manifest: { codecVersion: RX_CHANGE_CODEC_VERSION, entityResolved: false }
     });
   });
 

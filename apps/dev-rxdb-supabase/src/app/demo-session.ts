@@ -1,4 +1,4 @@
-import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, RxDB } from '@aiao/rx';
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { joinTenant } from './catalog/catalog-remote';
@@ -48,7 +48,7 @@ export class DemoSession {
     if (!prepared) return;
     this.#sessionSubject = prepared.identity.subject;
     prepared.client.auth.onAuthStateChange((_event, session) => {
-      this.#sessionSubject = session?.user.id ?? RXDB_ANONYMOUS_SUBJECT;
+      this.#sessionSubject = session?.user.id ?? RX_ANONYMOUS_SUBJECT;
       // 切换途中的事件由切换自己收尾：成功就重新加载，失败见 switchTo 的 catch
       if (this.#sessionSubject !== prepared.identity.subject && !this.#switching()) this.#sessionMoved.set(true);
     });

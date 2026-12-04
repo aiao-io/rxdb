@@ -1,6 +1,6 @@
 import {
   getRxDBIdentityDatabaseName,
-  RXDB_ANONYMOUS_SUBJECT,
+  RX_ANONYMOUS_SUBJECT,
   RxDBError,
   RxDBIdentityMismatchError,
   sha256Hex,
@@ -265,10 +265,10 @@ export type ScopedIdentityKind = 'anon' | 'user';
  * 身份的种类
  *
  * @param identity - 调用者身份
- * @returns subject 为 `RXDB_ANONYMOUS_SUBJECT` 时是 `anon`，否则是 `user`
+ * @returns subject 为 `RX_ANONYMOUS_SUBJECT` 时是 `anon`，否则是 `user`
  */
 export function scopedIdentityKind(identity: ScopedSyncIdentity): ScopedIdentityKind {
-  return identity.subject === RXDB_ANONYMOUS_SUBJECT ? 'anon' : 'user';
+  return identity.subject === RX_ANONYMOUS_SUBJECT ? 'anon' : 'user';
 }
 
 /**

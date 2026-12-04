@@ -12,12 +12,12 @@ The lease tried to block, at runtime, an old client that "connected earlier, hun
 
 ### 1. Delete references to the following symbols
 
-| Category  | Removed symbols                                                                                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Constants | `RXDB_WRITER_PROTOCOL_VERSION` / `RXDB_WRITER_LEASE_TTL_MS` / `RXDB_WRITER_HEARTBEAT_INTERVAL_MS` / `RXDB_UPGRADE_OWNER_TTL_MS` / `RXDB_WRITER_LEASE_TABLE_NAME` / `RXDB_UPGRADE_GUARD_TABLE_NAME` |
-| Functions | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                                      |
-| Types     | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                                      |
-| Errors    | `RxDBWriterLeaseError`                                                                                                                                                                             |
+| Category  | Removed symbols                                                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Constants | `RX_WRITER_PROTOCOL_VERSION` / `RX_WRITER_LEASE_TTL_MS` / `RX_WRITER_HEARTBEAT_INTERVAL_MS` / `RX_UPGRADE_OWNER_TTL_MS` / `RX_WRITER_LEASE_TABLE_NAME` / `RX_UPGRADE_GUARD_TABLE_NAME` |
+| Functions | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                          |
+| Types     | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                          |
+| Errors    | `RxDBWriterLeaseError`                                                                                                                                                                 |
 
 ```diff
 -import { RxDBWriterLeaseError } from '@aiao/rx';

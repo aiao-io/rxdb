@@ -785,7 +785,7 @@ The version number of the underlying database engine (e.g. SQLite's `3.45.0`), f
 
 #### Remarks
 
-Unrelated to the system table waterline (`RXDB_SYSTEM_SCHEMA_VERSION`), which is RxDB's own number.
+Unrelated to the system table waterline (`RX_SYSTEM_SCHEMA_VERSION`), which is RxDB's own number.
 
 #### Implementation of
 

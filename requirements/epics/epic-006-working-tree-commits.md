@@ -620,7 +620,7 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
    [release-plan](../release-plan.md) 的执行顺序）。理由是发布门禁本身：bridge 版本**不得抬升系统版本常量**，
    而 US-305 的范围含「已有数据库的一次性初始化」，必然是 `kind=migration`；把 bridge 塞进 US-305
    会让 migration 依赖一个尚不存在的 bridge tag，形成自我死锁。桥接锚点必须落在一棵**不动
-   `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 的树**上并先行打 tag：锚点是 #55 之前的
+   `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` 的树**上并先行打 tag：锚点是 #55 之前的
    `de70a1a9`，版本 `0.0.26`，见 [release-plan 桥接锚点定案](../release-plan.md#桥接锚点定案)。
 
    US-305 在此只承接**门禁侧**（FR-030 + AC US2-14）：读取 manifest、校验 `bridge.tag` 是候选发布提交的
@@ -769,12 +769,12 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
    因此门禁另加一条**专门针对空桥**的判据，外加一条覆盖另一个失败面的判据；两条各管各的，不互为冗余：
    - **挡空桥的只有这一条**：`bridge.version` 严格新于 `LAST_INELIGIBLE_BRIDGE_VERSION`（当前 `0.0.25`）。
      真实的新桥接 tag 必然大于它，这条下限只挡伪造、不挡正常发布
-   - bridge tag 上的 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 与候选发布提交上的取值
+   - bridge tag 上的 `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` 与候选发布提交上的取值
      必须与 `systemSchemaUpgrade` / `changeCodecUpgrade` 吻合：声明升级则 bridge 必须严格更旧，
      未声明升级则必须完全相等。它挡的是「悄悄抬了 schema 却把升级位写成 `false`」——那会让发布整体绕开
      `oldBundlePolicy` 分支。
      ⚠️ **它挡不住 `v0.0.24`**：实测 `v0.0.24` 与 `v0.0.25` 的常量都是 `{systemSchemaVersion: 3, changeCodecVersion: 1}`，
-     都比 HEAD 的 `RXDB_SYSTEM_SCHEMA_VERSION`（8）更旧，所以在声明 `systemSchemaUpgrade: true` 的迁移发布里「严格更旧」对空桥恒真
+     都比 HEAD 的 `RX_SYSTEM_SCHEMA_VERSION`（8）更旧，所以在声明 `systemSchemaUpgrade: true` 的迁移发布里「严格更旧」对空桥恒真
      两条判据（以及四条 tag 钩子）**只在 `release.kind === "migration"` 分支内执行**；桥接发布自己
      （`kind=bridge`）走不到它们，别把它们当成桥接发布当下的防线；normal / bridge 的候选发布（`v<release.version>` 还没有 tag）另有一条：
      版本常量必须与上一个已发布 tag 完全相等，见 [release-plan 门禁 tag 钩子的状态](../release-plan.md#门禁-tag-钩子的状态)
@@ -843,7 +843,7 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
   [check-migration-release-gate.mjs](../../scripts/check-migration-release-gate.mjs) 已实现
   `bridgeTagExists` / `bridgeTagIsAncestor` / `bridgeTagSupportsProtocol`、真实的
   `git merge-base --is-ancestor`、锚点版本下限与 `bridgeTagVersionConstants`（从 tag 上读真实的
-  `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 并与升级位比对），并有对应单测。
+  `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` 并与升级位比对），并有对应单测。
   **US-305 MUST NOT 重写这个脚本**；它在本门禁上的交付物是「manifest 从 `kind=bridge` 翻成 `kind=migration`
   之后，这些判据真实生效」的复验与 fixture
 - **钩子接进 PR CI 归 epic-007，同样已落地**：[epic-007 的该项目标](./epic-007-public-api-gates.md)已勾选，

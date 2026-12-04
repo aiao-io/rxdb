@@ -2134,7 +2134,7 @@ The underlying database engine's version number (e.g. SQLite's `3.45.0`), used f
 
 #### Remarks
 
-Unrelated to the system table watermark number (`RXDB_SYSTEM_SCHEMA_VERSION`), which is RxDB's own number.
+Unrelated to the system table watermark number (`RX_SYSTEM_SCHEMA_VERSION`), which is RxDB's own number.
 
 #### Inherited from
 

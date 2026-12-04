@@ -177,12 +177,12 @@ jobs:
       # --excludeTaskDependencies：依赖已在上面建完，重跑 electron-package-dir 会抹掉
       # 刚配好的 SUID 助手（见 Build E2E dependencies 的注释）。
       #
-      # US-217 AC#20：`backup-restore.spec.ts` 见到 RXDB_BACKUP_EXPORT_DIR 就把本平台两个后端的归档
+      # US-217 AC#20：`backup-restore.spec.ts` 见到 RX_BACKUP_EXPORT_DIR 就把本平台两个后端的归档
       # 另存进去，下面上传给 backup-cross-os。`--skipNxCache`：e2e 是缓存目标，nx-cache-restore
       # 的前缀 restore-key 可能恢复出一份命中的结果，那样用例根本不跑、目录是空的。
       - name: Run Electron packaging smoke
         env:
-          RXDB_BACKUP_EXPORT_DIR: ${{ github.workspace }}/backup-archives
+          RX_BACKUP_EXPORT_DIR: ${{ github.workspace }}/backup-archives
         run: pnpm exec nx run dev-rxdb-electron-e2e:e2e --output-style=stream --excludeTaskDependencies --skipNxCache
 
       # 缺归档不在这里报错（if-no-files-found 默认只警告）：backup-cross-os 的用例对每个承诺组合
@@ -310,11 +310,11 @@ jobs:
       # ⚠️ `--no-bundle` 意味着这条路**不验证安装包本身**（Info.plist / MSI / NSIS）；
       # 验的是 release 二进制的启动、写入、退出、再启动，正是 AC#9 的文本所要求的。
       #
-      # US-217 AC#20：`desktop-backup-restore.spec.ts` 见到 RXDB_BACKUP_EXPORT_DIR 就把本平台的归档
+      # US-217 AC#20：`desktop-backup-restore.spec.ts` 见到 RX_BACKUP_EXPORT_DIR 就把本平台的归档
       # 另存进去；`--skipNxCache` 的理由同 electron-smoke。
       - name: Run Tauri packaging smoke
         env:
-          RXDB_BACKUP_EXPORT_DIR: ${{ github.workspace }}/backup-archives
+          RX_BACKUP_EXPORT_DIR: ${{ github.workspace }}/backup-archives
         run: pnpm exec nx run dev-rxdb-tauri-e2e:desktop-smoke --output-style=stream --skipNxCache
 
       # 两步的理由同 electron-smoke。release 二进制已内嵌前端（custom-protocol），单文件即完整产物。
@@ -372,7 +372,7 @@ jobs:
   # 产物与**全部**归档，恢复其余两个平台产出的每一份（Electron 两个后端 × 2 + Tauri × 2），
   # 恢复后以 restore 与普通模式各启动一次。不在这里重新打包：用的就是 smoke 验过的那份产物。
   #
-  # 用例由 RXDB_BACKUP_IMPORT_DIR 打开（不设时整组跳过），`--grep` / `-t` 只挑 AC#20 那组，
+  # 用例由 RX_BACKUP_IMPORT_DIR 打开（不设时整组跳过），`--grep` / `-t` 只挑 AC#20 那组，
   # 本平台的 AC#18 已在 smoke 里跑过。`--skipNxCache` 同 smoke：命中缓存就等于没验。
   #
   # 不依赖 adapter-consumer；只要一个 smoke 红了这里就不跑，desktop-gate 把 skipped 记作失败。
@@ -389,7 +389,7 @@ jobs:
     env:
       # 同 tauri-smoke：Xvfb 下 WebKitGTK 不退回软件渲染就白屏。
       WEBKIT_DISABLE_DMABUF_RENDERER: 1
-      RXDB_BACKUP_IMPORT_DIR: ${{ github.workspace }}/backup-archives
+      RX_BACKUP_IMPORT_DIR: ${{ github.workspace }}/backup-archives
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

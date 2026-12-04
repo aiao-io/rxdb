@@ -21,7 +21,7 @@
  */
 
 import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rx-devtools/testing';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { createBackgroundController, type BackgroundPort } from '../background/background-core';
 import { forwardExtensionMessage, forwardPageMessage } from '../content/bridge-core';
 
@@ -83,7 +83,7 @@ function frameOf(ledger: FrameLedger, message: unknown): string {
  */
 function initMessage(): unknown {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page',
     type: 'INIT',
     payload: null,

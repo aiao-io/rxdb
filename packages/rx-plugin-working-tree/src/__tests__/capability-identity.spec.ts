@@ -25,8 +25,8 @@ import {
   assertClaimedCapabilities,
   capabilityWatermarkName,
   parseCapabilityWatermark,
+  RX_CAPABILITY_WATERMARK_PREFIX,
   RxDB,
-  RXDB_CAPABILITY_WATERMARK_PREFIX,
   SyncType,
   UnclaimedRxDBCapabilityError
 } from '@aiao/rx';
@@ -79,7 +79,7 @@ describe('本包写出的认领行走一趟真实守卫', () => {
   const WATERMARK_NAME = capabilityWatermarkName(CONTRIBUTION);
 
   it('行名由核心编码器算出，带前缀且三段可原样解回', () => {
-    expect(WATERMARK_NAME.startsWith(RXDB_CAPABILITY_WATERMARK_PREFIX)).toBe(true);
+    expect(WATERMARK_NAME.startsWith(RX_CAPABILITY_WATERMARK_PREFIX)).toBe(true);
     // 包名自带一个 `:`（scope 的分隔符在 `@` 之后没有，但第三段本身允许含 `:`）——
     // 解码器按前两个 `:` 切，第三段取剩余全部。写死期望值而不是回比 CONTRIBUTION，
     // 是要让「谁改了编码格式」在这里当场可见。

@@ -24,7 +24,7 @@ The caller is responsible for ensuring the production bundle never executes `ini
 - The third argument of `init()` can explicitly supply `i18n` and `mutationPolicy`; for the same instance, the previous session is only torn down and re-handshaken when the options actually change.
 - The current protocol explicitly supports a single RxDB instance. A second, different instance throws before its metadata is read, mappings are modified, or listeners are registered.
 - `disconnect()` only disconnects the connector channel, cleans up listeners and the buffer; it does not call `rxdb.disconnectAll()`.
-- `DISCONNECT_RXDB` or `window.__AIAO_RXDB_DEVTOOLS__.disconnectRxdb()` requests that RxDB be shut down:
+- `DISCONNECT_RXDB` or `window.__AIAO_RX_DEVTOOLS__.disconnectRxdb()` requests that RxDB be shut down:
   - `graceful`: `disconnectAll()` succeeds, then the instance and listeners are cleaned up;
   - `forced`: graceful fails, but the local Worker terminates or the SharedWorker port closes successfully, then cleanup follows;
   - `failed`: shutdown, timeout, or forced release fails; the instance, listeners, and global helper are kept so a retry is possible;
@@ -323,8 +323,8 @@ Therefore, when adding a new message type, `types.ts` and this file must be upda
 | [DEVTOOLS\_V2\_MESSAGE\_DIRECTIONS](variables/DEVTOOLS_V2_MESSAGE_DIRECTIONS.md)                       | Directions allowed for each message; `'both'` means bidirectional.                                                                    |
 | [DEVTOOLS\_V2\_MESSAGE\_TYPES](variables/DEVTOOLS_V2_MESSAGE_TYPES.md)                                 | v2 message types.                                                                                                                     |
 | [DEVTOOLS\_WIRE\_VERSION](variables/DEVTOOLS_WIRE_VERSION.md)                                          | Version of the DevTools wire value contract.                                                                                          |
-| [RXDB\_DEVTOOLS\_MESSAGE](variables/RXDB_DEVTOOLS_MESSAGE.md)                                          | Source identifier of RxDB DevTools messages.                                                                                          |
-| [RXDB\_EVENT\_TYPES](variables/RXDB_EVENT_TYPES.md)                                                    | The event types actually subscribed to (keys whose value is `true` in RXDB\_EVENT\_SUBSCRIPTIONS).                                    |
+| [RXDB\_DEVTOOLS\_MESSAGE](variables/RX_DEVTOOLS_MESSAGE.md)                                            | Source identifier of RxDB DevTools messages.                                                                                          |
+| [RXDB\_EVENT\_TYPES](variables/RX_EVENT_TYPES.md)                                                      | The event types actually subscribed to (keys whose value is `true` in RXDB\_EVENT\_SUBSCRIPTIONS).                                    |
 
 ## Functions
 

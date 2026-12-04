@@ -8,7 +8,7 @@
  * 应用备份的地方。用例从三处核对范围：备份结果、归档里的 manifest 与条目、以及恢复到新位置之后文件本体是否还在。
  */
 import {
-  RXDB_BACKUP_SCOPE,
+  RX_BACKUP_SCOPE,
   RxDB,
   RxDBBackupArchiveReader,
   SyncType,
@@ -142,11 +142,11 @@ describe('database backup scope with external files (US-217 AC#14)', () => {
     await source.close();
 
     // 结果与归档各自声明范围：数据库在内、外置文件不在。
-    expect(result.scope).toEqual(RXDB_BACKUP_SCOPE);
+    expect(result.scope).toEqual(RX_BACKUP_SCOPE);
     expect(result.scope).toEqual({ database: 'included', externalFiles: 'excluded' });
     const archive = bytes();
     const { manifest, entries } = await readArchive(archive);
-    expect(manifest.scope).toEqual(RXDB_BACKUP_SCOPE);
+    expect(manifest.scope).toEqual(RX_BACKUP_SCOPE);
     // 条目只有逻辑转储：没有任何一项来自文件存储目录，文件本体的字节也不在归档里。
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) expect(entry.path).toMatch(/^sqlite\//);
@@ -157,8 +157,8 @@ describe('database backup scope with external files (US-217 AC#14)', () => {
     // 恢复到另一个工作区：数据库状态回来了，引用的文件本体没有。
     const target = openDesktopApp(newWorkspace());
     const restored = await (await target.adapter()).restore(new Blob([archive]).stream());
-    expect(restored.scope).toEqual(RXDB_BACKUP_SCOPE);
-    expect(restored.manifest.scope).toEqual(RXDB_BACKUP_SCOPE);
+    expect(restored.scope).toEqual(RX_BACKUP_SCOPE);
+    expect(restored.manifest.scope).toEqual(RX_BACKUP_SCOPE);
     const targetStorage = await connectedStorage(target);
     expect((await targetStorage.getMeta(meta.id))?.opfsPath).toBe(meta.opfsPath);
     await expect(targetStorage.read(meta.id)).rejects.toThrow();

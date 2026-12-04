@@ -22,7 +22,7 @@ import { Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
-import { handleSupabaseChanges, RXDB_CHANGES_TOPIC } from '../handle_supabase_change.js';
+import { handleSupabaseChanges, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
 import { SUPABASE_PAGE_SIZE } from '../pagination.js';
 import { apply_rule_group } from '../rule_group_builder.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
@@ -1370,7 +1370,7 @@ describe('supabase review regressions', () => {
       p_tables: [{ schema: 'public', table: 'todo' }]
     });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('RLS is disabled for tables: public.todo'));
-    expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+    expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
     warn.mockRestore();
   });
 
@@ -1471,7 +1471,7 @@ describe('supabase review regressions', () => {
     await adapter.connect();
 
     expect(warn).not.toHaveBeenCalled();
-    expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+    expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
     warn.mockRestore();
   });
 
@@ -1489,7 +1489,7 @@ describe('supabase review regressions', () => {
     );
 
     await expect(adapter.connect()).resolves.toBe(adapter);
-    expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+    expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
   });
 
   it('connect accepts enabled RLS when the RPC also reports rlsForced', async () => {
@@ -1510,7 +1510,7 @@ describe('supabase review regressions', () => {
     await adapter.connect();
 
     expect(warn).not.toHaveBeenCalled();
-    expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+    expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
     warn.mockRestore();
   });
 
@@ -1580,7 +1580,7 @@ describe('supabase review regressions', () => {
     await adapter.connect();
 
     expect(rpc).toHaveBeenCalledWith('rxdb_caller_buckets');
-    expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+    expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
   });
 
   describe('change notifications need a signed-in session (US-225)', () => {
@@ -1667,7 +1667,7 @@ describe('supabase review regressions', () => {
 
         expect(realtime.setAuth).toHaveBeenCalledTimes(2);
         expect(channel).toHaveBeenCalledOnce();
-        expect(channel).toHaveBeenCalledWith(RXDB_CHANGES_TOPIC, { config: { private: true } });
+        expect(channel).toHaveBeenCalledWith(RX_CHANGES_TOPIC, { config: { private: true } });
       } finally {
         await adapter.disconnect();
         info.mockRestore();
@@ -1752,9 +1752,9 @@ describe('supabase review regressions', () => {
 
     await adapter.connect();
     expect(channels.map(item => item.topic)).toEqual([
-      RXDB_CHANGES_TOPIC,
-      `${RXDB_CHANGES_TOPIC}:bucket:public`,
-      `${RXDB_CHANGES_TOPIC}:bucket:user:user-a`
+      RX_CHANGES_TOPIC,
+      `${RX_CHANGES_TOPIC}:bucket:public`,
+      `${RX_CHANGES_TOPIC}:bucket:user:user-a`
     ]);
     const oldBroadcast = handlers[0];
 
@@ -1764,9 +1764,9 @@ describe('supabase review regressions', () => {
 
     expect(removeChannel).toHaveBeenCalledTimes(3);
     expect(channels.slice(3).map(item => item.topic)).toEqual([
-      RXDB_CHANGES_TOPIC,
-      `${RXDB_CHANGES_TOPIC}:bucket:public`,
-      `${RXDB_CHANGES_TOPIC}:bucket:user:user-b`
+      RX_CHANGES_TOPIC,
+      `${RX_CHANGES_TOPIC}:bucket:public`,
+      `${RX_CHANGES_TOPIC}:bucket:user:user-b`
     ]);
 
     dispatchEvent.mockClear();
@@ -1876,9 +1876,9 @@ describe('supabase review regressions', () => {
       authCallbacks[0]('SIGNED_IN', { access_token: tokenB });
       await vi.waitFor(() => expect(channel).toHaveBeenCalledTimes(6));
       expect(topics.slice(3)).toEqual([
-        RXDB_CHANGES_TOPIC,
-        `${RXDB_CHANGES_TOPIC}:bucket:public`,
-        `${RXDB_CHANGES_TOPIC}:bucket:user:user-b`
+        RX_CHANGES_TOPIC,
+        `${RX_CHANGES_TOPIC}:bucket:public`,
+        `${RX_CHANGES_TOPIC}:bucket:user:user-b`
       ]);
     } finally {
       await adapter.disconnect();
@@ -1911,9 +1911,9 @@ describe('supabase review regressions', () => {
     }));
     const adapter = createAdapter({ realtime, channel, removeChannel, rpc }, { rlsCheck: false }, [Todo]);
     const bucketTopics = (user: string) => [
-      RXDB_CHANGES_TOPIC,
-      `${RXDB_CHANGES_TOPIC}:bucket:public`,
-      `${RXDB_CHANGES_TOPIC}:bucket:user:${user}`
+      RX_CHANGES_TOPIC,
+      `${RX_CHANGES_TOPIC}:bucket:public`,
+      `${RX_CHANGES_TOPIC}:bucket:user:${user}`
     ];
 
     await adapter.connect();
@@ -1957,8 +1957,8 @@ describe('supabase review regressions', () => {
     const unavailable: BucketsResponse = { data: null, error: { message: 'rpc unavailable' }, status: 503 };
     const malformed: BucketsResponse = { data: ['public', 42], error: null, status: 200 };
     const bucketTopics = (...buckets: string[]) => [
-      RXDB_CHANGES_TOPIC,
-      ...buckets.map(bucket => `${RXDB_CHANGES_TOPIC}:bucket:${bucket}`)
+      RX_CHANGES_TOPIC,
+      ...buckets.map(bucket => `${RX_CHANGES_TOPIC}:bucket:${bucket}`)
     ];
 
     /** 桩客户端：按建立顺序记下每个频道，caller buckets 的应答由用例随时改 */

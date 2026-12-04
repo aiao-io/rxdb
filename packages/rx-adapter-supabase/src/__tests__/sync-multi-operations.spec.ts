@@ -26,7 +26,7 @@ import {
   cleanupSqliteAdapter,
   createAuthenticatedTestClient,
   getSupabaseServiceRoleClient,
-  LOCAL_RXDB_SYNC_TABLE
+  LOCAL_RX_SYNC_TABLE
 } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -170,7 +170,7 @@ describe('多次 Pull/Push 操作测试', () => {
     ];
     for (const col of columns) {
       try {
-        await localAdapter.internalQuery(`ALTER TABLE ${LOCAL_RXDB_SYNC_TABLE} ADD COLUMN ${col};`);
+        await localAdapter.internalQuery(`ALTER TABLE ${LOCAL_RX_SYNC_TABLE} ADD COLUMN ${col};`);
       } catch {
         // 列可能已经存在，忽略错误。
       }
@@ -287,7 +287,7 @@ describe('多次 Pull/Push 操作测试', () => {
 
       // 使用直接 SQL 获取初始值。
       const initialResult = await localAdapter.internalQuery(
-        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
       const initialValue = initialResult?.results?.[0]?.rows?.[0]?.[0];
       const initialLastPullId = initialValue == null ? 0 : toNumber(initialValue);
@@ -300,7 +300,7 @@ describe('多次 Pull/Push 操作测试', () => {
       // 第一次 pull
       await rxdb.syncManager.pull();
       const afterFirstResult = await localAdapter.internalQuery(
-        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
       const afterFirstRow = afterFirstResult?.results?.[0]?.rows?.[0];
       const lastPullIdAfterFirstPull = toNumber(afterFirstRow?.[0]);
@@ -331,7 +331,7 @@ describe('多次 Pull/Push 操作测试', () => {
       // 第二次 pull
       await rxdb.syncManager.pull();
       const afterSecondResult = await localAdapter.internalQuery(
-        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
       const afterSecondRow = afterSecondResult?.results?.[0]?.rows?.[0];
       const lastPullIdAfterSecondPull = toNumber(afterSecondRow?.[0]);

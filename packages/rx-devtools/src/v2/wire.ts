@@ -24,7 +24,7 @@ import {
   isDevToolsProviderDomain
 } from '../provider/descriptor.js';
 import type { DevToolsCapability } from '../types.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../types.js';
 import { isDevToolsCapability } from './capability.js';
 import { DEVTOOLS_PROTOCOL_VERSION_V2 } from './constants.js';
 import type { DevToolsErrorPayload } from './errors.js';
@@ -194,7 +194,7 @@ export interface DevToolsV2PayloadMap {
 
 /** 单一消息类型的 v2 envelope。 */
 export interface DevToolsV2Envelope<TType extends DevToolsV2MessageType = DevToolsV2MessageType> {
-  readonly source: typeof RXDB_DEVTOOLS_MESSAGE;
+  readonly source: typeof RX_DEVTOOLS_MESSAGE;
   readonly protocol: typeof DEVTOOLS_PROTOCOL_VERSION_V2;
   readonly direction: DevToolsV2Direction;
   readonly type: TType;
@@ -212,7 +212,7 @@ export type DevToolsV2Message = {
 
 /** 外层校验通过、payload 尚未校验的 v2 消息形状。 */
 export interface DevToolsV2EnvelopeShape {
-  readonly source: typeof RXDB_DEVTOOLS_MESSAGE;
+  readonly source: typeof RX_DEVTOOLS_MESSAGE;
   readonly protocol: typeof DEVTOOLS_PROTOCOL_VERSION_V2;
   readonly direction: DevToolsV2Direction;
   readonly type: DevToolsV2MessageType;
@@ -378,7 +378,7 @@ function hasConsistentSessionId(envelope: DevToolsV2EnvelopeShape): boolean {
  */
 export function isDevToolsV2Envelope(value: unknown): value is DevToolsV2EnvelopeShape {
   if (!isRecord(value) || !hasExactKeys(value, ENVELOPE_KEYS)) return false;
-  if (value['source'] !== RXDB_DEVTOOLS_MESSAGE || value['protocol'] !== DEVTOOLS_PROTOCOL_VERSION_V2) return false;
+  if (value['source'] !== RX_DEVTOOLS_MESSAGE || value['protocol'] !== DEVTOOLS_PROTOCOL_VERSION_V2) return false;
   if (!isNonNegativeSafeInteger(value['timestamp']) || !isNonNegativeSafeInteger(value['sequence'])) return false;
 
   const type = value['type'];
@@ -434,7 +434,7 @@ export function createDevToolsV2Message<TType extends DevToolsV2MessageType>(
   options: DevToolsV2MessageOptions
 ): DevToolsV2Envelope<TType> {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     protocol: DEVTOOLS_PROTOCOL_VERSION_V2,
     direction: resolveDirection(type, options.direction),
     type,

@@ -35,7 +35,7 @@
  */
 
 import type { EntityManager, EntityMetadata } from '@aiao/rx';
-import { getEntityMetadata, PropertyType, RxDB, RXDB_CHANGE_VALUE_ENVELOPE_KEY, SyncType } from '@aiao/rx';
+import { getEntityMetadata, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY, RxDB, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';
@@ -320,7 +320,7 @@ describe('密文原样落库，不解包也不二次编码（FR-038）', () => {
     await commitOnce(scene, { units: [createUnit({ patch, inversePatch: patch })] });
 
     const secret = storedPatchOf(scene)['secret'];
-    expect(typeof secret === 'object' && secret !== null && RXDB_CHANGE_VALUE_ENVELOPE_KEY in secret).toBe(false);
+    expect(typeof secret === 'object' && secret !== null && RX_CHANGE_VALUE_ENVELOPE_KEY in secret).toBe(false);
   });
 
   it('非加密的 binary 列保持捕获时的信封形态，写入方不再解一遍', async () => {

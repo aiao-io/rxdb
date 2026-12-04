@@ -523,12 +523,12 @@ PGlite 侧**不作此要求**——它按列集把批分组，每组一条 INSER
 `RxDBOptions.identity` 让库记住它属于谁，身份对不上就拒绝打开、也不与远端交换数据。
 
 ```ts
-import { getRxDBIdentityDatabaseName, RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType } from '@aiao/rx';
+import { getRxDBIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, RxDB, SyncType } from '@aiao/rx';
 
 // 先有会话，再创建 RxDB：库名要在创建时就定下来
 const identity = {
   scope: 'https://project-a.supabase.co', // 后端标识：同一个用户在不同后端是不同的库
-  subject: session?.user.id ?? RXDB_ANONYMOUS_SUBJECT // 登录用用户 id，未登录用 anon
+  subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT // 登录用用户 id，未登录用 anon
 };
 
 const rxdb = new RxDB({

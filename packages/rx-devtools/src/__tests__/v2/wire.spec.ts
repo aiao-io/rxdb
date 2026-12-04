@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RXDB_DEVTOOLS_MESSAGE } from '../../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../../types.js';
 import {
   createDevToolsV2Message,
   DEVTOOLS_V2_MESSAGE_DIRECTIONS,
@@ -15,7 +15,7 @@ const OTHER_SESSION_ID = '00000000-0000-4000-8000-000000000001';
 /** 组装一条外层合法的 v2 消息，便于逐字段做负向用例。 */
 function envelope(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     protocol: 2,
     direction: 'panel-to-connector',
     type: 'PING',
@@ -51,7 +51,7 @@ describe('isDevToolsV2Envelope', () => {
   it('MUST reject v1 envelopes', () => {
     expect(
       isDevToolsV2Envelope({
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'devtools-to-page',
         type: 'PING',
         payload: null,

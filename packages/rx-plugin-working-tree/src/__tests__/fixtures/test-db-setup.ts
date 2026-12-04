@@ -20,8 +20,8 @@
 import type { EntityType, IRepository, RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rx';
 import {
   type IRxDBAdapter,
+  RX_CHANGE_CODEC_VERSION,
   RxDB,
-  RXDB_CHANGE_CODEC_VERSION,
   RxDBAdapterLocalBase,
   type RxDBMutationsMap,
   type SwitchBranchOptions,
@@ -75,7 +75,7 @@ export const createCapabilityStateRow = (): CommitCapabilityState => ({
   enabled: false,
   protocolVersion: COMMIT_PROTOCOL_VERSION,
   schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-  codecVersion: RXDB_CHANGE_CODEC_VERSION,
+  codecVersion: RX_CHANGE_CODEC_VERSION,
   enabledAt: null
 });
 

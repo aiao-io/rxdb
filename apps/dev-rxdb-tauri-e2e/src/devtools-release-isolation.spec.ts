@@ -90,7 +90,7 @@ describe('US-905 devtools 的 release 隔离（结构证据）', () => {
   it('DevTools 授权档模块与插件注册两侧都是 #[cfg(dev)]，release 既不读 env 也不注入全局键', () => {
     const lib = libRs();
     // 模块声明与注册两处都要带：只带一处的话，release 要么编不过（引用不存在的模块），
-    // 要么把一段读 `DEV_RXDB_DEVTOOLS*` 的代码连同那个全局键一起发给用户。
+    // 要么把一段读 `DEV_RX_DEVTOOLS*` 的代码连同那个全局键一起发给用户。
     expect(/#\[cfg\(dev\)\]\s+mod devtools_config;/.test(lib)).toBe(true);
     expect(/#\[cfg\(dev\)\]\s+let devtools_config = devtools_config::plan_or_exit\(\);/.test(lib)).toBe(true);
     expect(/#\[cfg\(dev\)\]\s+let builder = match &devtools_config/.test(lib)).toBe(true);
@@ -121,9 +121,9 @@ describe('US-905 devtools 的 release 隔离（结构证据）', () => {
     const lib = libRs();
     const config = readFileSync(join(SRC_TAURI, 'src', 'devtools_config.rs'), 'utf8');
     const envNames = [
-      'DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE',
-      'DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO',
-      'DEV_RXDB_DEVTOOLS_FORCE_VFS'
+      'DEV_RX_DEVTOOLS_PROVIDER_SOURCE',
+      'DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO',
+      'DEV_RX_DEVTOOLS_FORCE_VFS'
     ];
     // 三个档位开关都定义在被整体 #[cfg(dev)] 的 devtools_config 模块里……
     for (const name of envNames) expect(config).toContain(name);

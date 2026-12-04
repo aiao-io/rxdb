@@ -63,10 +63,10 @@ interface RxDBSlot<T extends RxDB> {
 }
 
 /** 组件树中没有 provider 时的文案。 */
-const RXDB_NOT_FOUND_MESSAGE = 'RxDB instance not found. Make sure to call provideRxDB() in your app setup.';
+const RX_NOT_FOUND_MESSAGE = 'RxDB instance not found. Make sure to call provideRxDB() in your app setup.';
 
 /** 有 provider 但数据库尚未就绪时的文案。 */
-const RXDB_NOT_READY_MESSAGE =
+const RX_NOT_READY_MESSAGE =
   'RxDB is not ready yet: the database passed to provideRxDB() has not resolved. ' +
   'Read it with useRxDBOptional() or injectRxDBRef() and render a loading state.';
 
@@ -210,7 +210,7 @@ const { injectRxDB, injectRxDBRef, injectSlot, injectSlotQuietly, provideRxDB } 
 const useRxDBRef = (): RxDBRef<RxDB> => {
   const databaseRef = injectRxDBRef();
   if (!databaseRef) {
-    throw new Error(RXDB_NOT_FOUND_MESSAGE);
+    throw new Error(RX_NOT_FOUND_MESSAGE);
   }
   return databaseRef;
 };
@@ -225,13 +225,13 @@ const useRxDBRef = (): RxDBRef<RxDB> => {
 const useRxDB = (): RxDB => {
   const slot = injectSlot();
   if (!slot) {
-    throw new Error(RXDB_NOT_FOUND_MESSAGE);
+    throw new Error(RX_NOT_FOUND_MESSAGE);
   }
   if (slot.failure.value !== undefined) {
     throw slot.failure.value;
   }
   if (!slot.db.value) {
-    throw new Error(RXDB_NOT_READY_MESSAGE);
+    throw new Error(RX_NOT_READY_MESSAGE);
   }
   return slot.db.value;
 };

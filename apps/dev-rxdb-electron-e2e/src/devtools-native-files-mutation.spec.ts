@@ -19,7 +19,7 @@ import {
  * US-904 阶段 D AC#47：面板对原生文件后端的写操作，逐字节落在插件专用根里。
  *
  * @remarks
- * **这条用例在 2026-09-04 之前无法存在。** `DEV_RXDB_DEVTOOLS_MUTATION` 那时只在主进程里
+ * **这条用例在 2026-09-04 之前无法存在。** `DEV_RX_DEVTOOLS_MUTATION` 那时只在主进程里
  * 被解析、校验然后丢掉，页内 connector 恒为库默认的 `mutationPolicy: 'omit'`——
  * 「显式允许写入」在桌面端表达不出来，写操作一律被 connector 拒掉。接线补齐后才谈得上验它。
  *
@@ -85,7 +85,7 @@ function launchApp(userDataDir: string, port: number, mutation?: string): Promis
  *
  * @remarks
  * **`mutation` 省略时必须把这个键删掉，不能只是「不写入」。** `launchEnv()` 是全量透传
- * `process.env` 的，宿主 shell 里若 `export DEV_RXDB_DEVTOOLS_MUTATION=allow`，它会顺着 spread
+ * `process.env` 的，宿主 shell 里若 `export DEV_RX_DEVTOOLS_MUTATION=allow`，它会顺着 spread
  * 漏进来，把末尾那条只读用例跑成写入档：面板真把目录和文件写到盘上，用例随即变红。判别力不会因此
  * 失效（红了就是红了），但那条红指向的是宿主环境而不是被测代码。删键是让用例对宿主环境免疫。
  *
@@ -94,13 +94,13 @@ function launchApp(userDataDir: string, port: number, mutation?: string): Promis
 function devToolsEnv(mutation: string | undefined): Record<string, string> {
   const env: Record<string, string> = {
     ...launchEnv(),
-    DEV_RXDB_DEVTOOLS: '1',
-    DEV_RXDB_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
-    DEV_RXDB_DEVTOOLS_CAPABILITY: 'full'
+    DEV_RX_DEVTOOLS: '1',
+    DEV_RX_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
+    DEV_RX_DEVTOOLS_CAPABILITY: 'full'
   };
 
-  if (mutation === undefined) delete env['DEV_RXDB_DEVTOOLS_MUTATION'];
-  else env['DEV_RXDB_DEVTOOLS_MUTATION'] = mutation;
+  if (mutation === undefined) delete env['DEV_RX_DEVTOOLS_MUTATION'];
+  else env['DEV_RX_DEVTOOLS_MUTATION'] = mutation;
 
   return env;
 }

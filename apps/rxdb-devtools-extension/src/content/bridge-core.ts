@@ -2,7 +2,7 @@ import {
   isDevToolsMessage,
   isRelayFrameTowards,
   isRelayHandshake,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type DevToolsRelayFrame
 } from '@modules/rxdb-devtools-panel/wire';
@@ -17,7 +17,7 @@ import {
  */
 export function createBridgePing(): DevToolsMessage {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page',
     type: 'PING',
     payload: null,

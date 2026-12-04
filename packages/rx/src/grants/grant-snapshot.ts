@@ -20,7 +20,7 @@ import { RxDBError } from '../RxDBError.js';
 export type RxDBGrantSource = 'app' | 'remote';
 
 /** 授权快照的全部来源 */
-export const RXDB_GRANT_SOURCES: readonly RxDBGrantSource[] = ['app', 'remote'];
+export const RX_GRANT_SOURCES: readonly RxDBGrantSource[] = ['app', 'remote'];
 
 /**
  * 调用者在一个作用域上的权限
@@ -145,8 +145,8 @@ export class RxDBGrantSnapshot {
   static known(grants: readonly RxDBGrant[], source: RxDBGrantSource, updatedAt: Date): RxDBGrantSnapshot {
     const issue = grantsIssue(grants);
     if (issue) throw new RxDBError(`授权形状不对：${issue}`);
-    if (!RXDB_GRANT_SOURCES.includes(source)) {
-      throw new RxDBError(`授权来源只能是 ${RXDB_GRANT_SOURCES.join(' / ')}，实际为 ${JSON.stringify(source)}`);
+    if (!RX_GRANT_SOURCES.includes(source)) {
+      throw new RxDBError(`授权来源只能是 ${RX_GRANT_SOURCES.join(' / ')}，实际为 ${JSON.stringify(source)}`);
     }
     return new RxDBGrantSnapshot('known', normalizeGrants(grants), source, updatedAt);
   }

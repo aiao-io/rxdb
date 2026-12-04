@@ -1,4 +1,4 @@
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsConnectorNegotiationMessage } from '@aiao/rx-devtools';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsConnectorNegotiationMessage } from '@aiao/rx-devtools';
 import { invoke } from '@tauri-apps/api/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTauriConnectorTransport } from './tauri-connector-transport';
@@ -136,7 +136,7 @@ describe('createTauriConnectorTransport', () => {
    */
   describe('会话私有信道的分流', () => {
     const v1Command = {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'GET_BRANCHES',
       payload: null,

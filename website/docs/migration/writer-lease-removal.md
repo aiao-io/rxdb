@@ -12,12 +12,12 @@ lease 想在运行时挡住「先连上、又长时间挂起、之后才恢复�
 
 ### 1. 删掉对下列符号的引用
 
-| 类别 | 移除的符号                                                                                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 常量 | `RXDB_WRITER_PROTOCOL_VERSION` / `RXDB_WRITER_LEASE_TTL_MS` / `RXDB_WRITER_HEARTBEAT_INTERVAL_MS` / `RXDB_UPGRADE_OWNER_TTL_MS` / `RXDB_WRITER_LEASE_TABLE_NAME` / `RXDB_UPGRADE_GUARD_TABLE_NAME` |
-| 函数 | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                                      |
-| 类型 | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                                      |
-| 错误 | `RxDBWriterLeaseError`                                                                                                                                                                             |
+| 类别 | 移除的符号                                                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 常量 | `RX_WRITER_PROTOCOL_VERSION` / `RX_WRITER_LEASE_TTL_MS` / `RX_WRITER_HEARTBEAT_INTERVAL_MS` / `RX_UPGRADE_OWNER_TTL_MS` / `RX_WRITER_LEASE_TABLE_NAME` / `RX_UPGRADE_GUARD_TABLE_NAME` |
+| 函数 | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                          |
+| 类型 | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                          |
+| 错误 | `RxDBWriterLeaseError`                                                                                                                                                                 |
 
 ```diff
 -import { RxDBWriterLeaseError } from '@aiao/rx';

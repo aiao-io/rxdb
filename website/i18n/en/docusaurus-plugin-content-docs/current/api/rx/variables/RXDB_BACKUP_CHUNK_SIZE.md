@@ -1,7 +1,7 @@
-# RXDB_BACKUP_CHUNK_SIZE
+# RX_BACKUP_CHUNK_SIZE
 
 ```ts
-const RXDB_BACKUP_CHUNK_SIZE: number;
+const RX_BACKUP_CHUNK_SIZE: number;
 ```
 
 Defined in: [packages/rx/src/backup/backup-archive.ts:13](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/backup/backup-archive.ts#L13)

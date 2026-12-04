@@ -21,7 +21,7 @@
  *
  * # 档位分叉（阶段 1 收尾）
  *
- * 同一个脚本跑两档：`DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE=fake` 时走 `runFake()`
+ * 同一个脚本跑两档：`DEV_RX_DEVTOOLS_PROVIDER_SOURCE=fake` 时走 `runFake()`
  * （五类操作在真实双窗口上、只换掉 connector 背后的 provider 集合走查，AC#2），
  * 否则走 `runReal()`（真实 host 的既有路线，AC#10 / #15）。档位由 Rust 的
  * `driver_init_script` 注入到同一扇窗口、排在驱动脚本之前。

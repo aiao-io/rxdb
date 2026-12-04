@@ -150,7 +150,7 @@ describe('Rust 宿主的协议握手', () => {
  * 两端版本真的对不上时的连接行为（US-210 AC#10）。
  *
  * @remarks
- * 宿主进程由 `RXDB_HOST_STDIO_PROTOCOL_VERSION` 强行报一个不同的版本号。改写只在
+ * 宿主进程由 `RX_HOST_STDIO_PROTOCOL_VERSION` 强行报一个不同的版本号。改写只在
  * stdio 测试二进制里，产品代码一行不动——见 `rust/src/bin/rxdb_host_stdio.rs` 模块头。
  * 它按 JSON 指针 `/result/protocolVersion` 改写，`handshake` 与 `open` 两族应答因此都被盖到。
  *
@@ -160,7 +160,7 @@ describe('Rust 宿主的协议握手', () => {
 describe('两端协议版本不一致', () => {
   const MISMATCHED_VERSION = DESKTOP_HOST_PROTOCOL_VERSION + 1;
   const DATABASE_NAME = 'mismatch.sqlite3';
-  const mismatchedEnv = { RXDB_HOST_STDIO_PROTOCOL_VERSION: String(MISMATCHED_VERSION) } as const;
+  const mismatchedEnv = { RX_HOST_STDIO_PROTOCOL_VERSION: String(MISMATCHED_VERSION) } as const;
 
   /** 包一层记录请求的传输层，用来断言握手失败之后**什么也没再发**。 */
   const recording = (

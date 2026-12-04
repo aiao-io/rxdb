@@ -6,10 +6,10 @@ import {
   getRxDBBackupSchemaFingerprint,
   getRxDBSystemVersionState,
   isRxDBBackupError,
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXDB_SYSTEM_SCHEMA_VERSION,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_CODEC_WATERMARK_PREFIX,
+  RX_SYSTEM_SCHEMA_VERSION,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBBackupError,
   RxDBMigration,
   WorktreeTableSet
@@ -269,10 +269,10 @@ export const readSqliteSystemVersionState = async (
     executor,
     `SELECT "name" FROM ${migrationTable} WHERE substr("name", 1, ?) = ? OR substr("name", 1, ?) = ?`,
     [
-      RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-      RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-      RXDB_CHANGE_CODEC_WATERMARK_PREFIX.length,
-      RXDB_CHANGE_CODEC_WATERMARK_PREFIX
+      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
+      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+      RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
+      RX_CHANGE_CODEC_WATERMARK_PREFIX
     ],
     otherwise
   );
@@ -298,8 +298,8 @@ export const sqliteTargetCompatibility = async (
     engine: SQLITE_BACKUP_ENGINE,
     engineCompatibility: SQLITE_BACKUP_ENGINE_COMPATIBILITY,
     extensions: await readSqliteModules(executor),
-    systemSchemaVersion: RXDB_SYSTEM_SCHEMA_VERSION,
-    changeCodecVersion: RXDB_CHANGE_CODEC_VERSION,
+    systemSchemaVersion: RX_SYSTEM_SCHEMA_VERSION,
+    changeCodecVersion: RX_CHANGE_CODEC_VERSION,
     schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
     constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
     authDomain: getRxDBBackupAuthDomain(rxdb)

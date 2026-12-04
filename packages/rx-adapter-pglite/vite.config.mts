@@ -13,11 +13,11 @@ export default defineConfig(() => {
   const workspaceRoot = path.resolve(import.meta.dirname, '../..');
   const coverageReportsDirectory = path.resolve(workspaceRoot, 'coverage/packages/rx-adapter-pglite');
   const rxdbTestRoot = path.resolve(workspaceRoot, 'packages/rx-test');
-  const nodeTestMode = process.env.RXDB_PGLITE_NODE_TEST === 'true' || process.argv.includes('--browser.enabled=false');
+  const nodeTestMode = process.env.RX_PGLITE_NODE_TEST === 'true' || process.argv.includes('--browser.enabled=false');
   const testInclude =
-    process.env.RXDB_PGLITE_TEST_FILE === undefined ?
+    process.env.RX_PGLITE_TEST_FILE === undefined ?
       ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}']
-    : [process.env.RXDB_PGLITE_TEST_FILE];
+    : [process.env.RX_PGLITE_TEST_FILE];
   // system schema migration 用例直接操作磁盘库文件，只在 Node 模式下跑。
   const testExclude = nodeTestMode ? [] : ['src/__tests__/system-schema-migration.spec.ts'];
 

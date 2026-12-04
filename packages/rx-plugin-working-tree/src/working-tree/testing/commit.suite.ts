@@ -35,7 +35,7 @@
  * `src/__tests__/commit/legacy-compat.spec.ts`，本套件不重复。
  *
  * 那条回滚用例的**判据是 `__rxdb_capability__:workingTree:…` 那一行认领行不留下**，不是核心的
- * `RXDB_SYSTEM_SCHEMA_VERSION`：抽包之后本包的迁移一步都不动核心的系统 schema 号（它归核心，
+ * `RX_SYSTEM_SCHEMA_VERSION`：抽包之后本包的迁移一步都不动核心的系统 schema 号（它归核心，
  * 今天在 6）。契约 §2.2 一度把判据写成「那个号停在 3」，已随抽包一并更正——两处说的始终是
  * 同一件事「没落地就不认领」，只是认领物从核心的号变成了本包自己的行。
  *

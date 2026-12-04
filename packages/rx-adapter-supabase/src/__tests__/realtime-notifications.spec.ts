@@ -15,7 +15,7 @@ import { Todo } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RXDB_CHANGES_EVENT, RXDB_CHANGES_TOPIC } from '../handle_supabase_change.js';
+import { RX_CHANGES_EVENT, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
@@ -39,8 +39,8 @@ async function subscribe(client: SupabaseClient): Promise<Subscription> {
   // 私有频道要先把令牌交给 Realtime 客户端，否则带着 apikey（anon 的令牌）加入
   await client.realtime.setAuth();
   const channel = client
-    .channel(RXDB_CHANGES_TOPIC, { config: { private: true } })
-    .on('broadcast', { event: RXDB_CHANGES_EVENT }, message => {
+    .channel(RX_CHANGES_TOPIC, { config: { private: true } })
+    .on('broadcast', { event: RX_CHANGES_EVENT }, message => {
       const changes: unknown = message['payload']?.changes;
       if (Array.isArray(changes)) notices.push(...(changes as Notice[]));
     });
@@ -136,7 +136,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('实时变更通知（US-225）'
       await vi.waitFor(
         () =>
           expect(remote.client.getChannels().map(channel => `${channel.subTopic}:${channel.state}`)).toContain(
-            `${RXDB_CHANGES_TOPIC}:joined`
+            `${RX_CHANGES_TOPIC}:joined`
           ),
         { timeout: 20_000, interval: 100 }
       );

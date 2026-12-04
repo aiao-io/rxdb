@@ -32,7 +32,7 @@ INVEST 检查清单:
 - **库名与登录身份无关。** `RxDBOptions.dbName` 由应用给定。demo [`setup_rxdb_wa-sqlite.ts`](../../../apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts) 取的是构建时的环境变量，同一个浏览器里换谁登录都是同一个库：
 
   ```ts
-  const dbName = resolveDatabaseName(import.meta.env.VITE_RXDB_DB_NAME);
+  const dbName = resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME);
   ```
 
 - **库不记录数据是以谁的身份同步下来的。** 同步记录只绑定远端库：[`RxDBSync.remoteBackendId`](../../../packages/rx/src/system/sync.ts) 存的是 `rxdb_backend_id()`，[`assertRemoteBackend`](../../../packages/rx-plugin-sync/src/remote-backend.ts) 比对的也是它。[`RxDBContext.userId`](../../../packages/rx/src/rxdb.interface.ts) 由应用设置，只用来填 `createdBy` / `updatedBy`。

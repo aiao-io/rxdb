@@ -100,7 +100,7 @@ This database has an RxDB capability enabled that this process has not claimed; 
 ```
 
 This guard is the key benefit of extracting this package out of the core: it replaces the old approach of bumping
-`RXDB_SYSTEM_SCHEMA_VERSION` to lock out old clients, and it **works for third-party plugins too** —
+`RX_SYSTEM_SCHEMA_VERSION` to lock out old clients, and it **works for third-party plugins too** —
 the package name is written into the watermark row by the plugin itself, so the core does not need to know it.
 
 ## System tables

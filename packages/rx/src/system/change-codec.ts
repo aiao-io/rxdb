@@ -27,15 +27,15 @@ import type { EntityMetadata } from '../entity/metadata.interface.js';
  * 当前编/解码协议的版本号。
  *
  * 任何对外序列化结构（`{codecVersion, schemaVersion, type, value}`）都会带这两个版本，
- * 与 {@link RXDB_CHANGE_CODEC_VERSION} 不一致时一律视为不兼容、抛出
+ * 与 {@link RX_CHANGE_CODEC_VERSION} 不一致时一律视为不兼容、抛出
  * {@link UnsupportedRxDBChangeVersionError}。
  */
-export const RXDB_CHANGE_CODEC_VERSION = 1 as const;
-export const RXDB_CHANGE_SCHEMA_VERSION = 1 as const;
+export const RX_CHANGE_CODEC_VERSION = 1 as const;
+export const RX_CHANGE_SCHEMA_VERSION = 1 as const;
 /** 编码后 entityId 的固定前缀，便于反序列化时判断"是不是已被编码"。 */
-export const RXDB_CHANGE_ENTITY_ID_PREFIX = '__rxdb_change_id__:' as const;
+export const RX_CHANGE_ENTITY_ID_PREFIX = '__rxdb_change_id__:' as const;
 /** patch 内某个字段是 `bigint` / `binary` 编码值时使用的 key。 */
-export const RXDB_CHANGE_VALUE_ENVELOPE_KEY = '$rxdbChangeValue' as const;
+export const RX_CHANGE_VALUE_ENVELOPE_KEY = '$rxdbChangeValue' as const;
 
 const IDENTITY_MAGIC = Uint8Array.of(0xff, 0x52, 0x58);
 const IDENTITY_VERSION = 1;
@@ -84,8 +84,8 @@ type EncodedEntityId = Readonly<{
 }>;
 
 /**
- * 解码时遇到的版本号与 {@link RXDB_CHANGE_CODEC_VERSION} /
- * {@link RXDB_CHANGE_SCHEMA_VERSION} 不一致时抛出。
+ * 解码时遇到的版本号与 {@link RX_CHANGE_CODEC_VERSION} /
+ * {@link RX_CHANGE_SCHEMA_VERSION} 不一致时抛出。
  *
  * - `codecVersion`：编/解码协议升级时变动；
  * - `schemaVersion`：`patch` 字段的语义升级时变动。
@@ -131,7 +131,7 @@ export class UnsupportedRxDBEntityIdentityVersionError extends Error {
  * 静默通过解码路径会让数据后续 crash 在更远的地方。
  */
 const assertSupportedVersion = (value: { codecVersion?: unknown; schemaVersion?: unknown }): void => {
-  if (value.codecVersion !== RXDB_CHANGE_CODEC_VERSION || value.schemaVersion !== RXDB_CHANGE_SCHEMA_VERSION) {
+  if (value.codecVersion !== RX_CHANGE_CODEC_VERSION || value.schemaVersion !== RX_CHANGE_SCHEMA_VERSION) {
     throw new UnsupportedRxDBChangeVersionError(value.codecVersion, value.schemaVersion);
   }
 };
@@ -238,25 +238,25 @@ const encodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
   if (type === PropertyType.bigint) {
     if (typeof value !== 'bigint') throw new TypeError('RxDB bigint change value must be a bigint');
     encoded = {
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
-      schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
+      schemaVersion: RX_CHANGE_SCHEMA_VERSION,
       type: 'bigint',
       value: value.toString()
     };
   } else {
     encoded = {
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
-      schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
+      schemaVersion: RX_CHANGE_SCHEMA_VERSION,
       type: 'binary',
       value: bytesToHex(copyBinary(value))
     };
   }
-  return { [RXDB_CHANGE_VALUE_ENVELOPE_KEY]: encoded };
+  return { [RX_CHANGE_VALUE_ENVELOPE_KEY]: encoded };
 };
 
 const getEncodedChangeValue = (value: unknown): EncodedChangeValue | undefined => {
-  if (typeof value !== 'object' || value === null || !(RXDB_CHANGE_VALUE_ENVELOPE_KEY in value)) return undefined;
-  const encoded = Reflect.get(value, RXDB_CHANGE_VALUE_ENVELOPE_KEY);
+  if (typeof value !== 'object' || value === null || !(RX_CHANGE_VALUE_ENVELOPE_KEY in value)) return undefined;
+  const encoded = Reflect.get(value, RX_CHANGE_VALUE_ENVELOPE_KEY);
   if (typeof encoded !== 'object' || encoded === null) throw new TypeError('Invalid RxDB change value envelope');
   assertSupportedVersion(encoded as { codecVersion?: unknown; schemaVersion?: unknown });
   const type = Reflect.get(encoded, 'type');
@@ -343,21 +343,21 @@ export const decodeRxDBChangePatch = (
  *
  * （「字符串走原始通道」是 {@link getRxDBChangeEntityIdQueryValues} 的行为，不是这里的。）
  *
- * 加上前缀 {@link RXDB_CHANGE_ENTITY_ID_PREFIX} 是为了**防止碰撞**：
+ * 加上前缀 {@link RX_CHANGE_ENTITY_ID_PREFIX} 是为了**防止碰撞**：
  * `1` 和 `'1'` 在某些 NoSQL 存储里会合并成同一个 JSON key，
  * 加上前缀后两个都会被独立编码。
  */
 export const encodeRxDBChangeEntityId = (id: RxDBEntityId): string => {
   const encoded: EncodedEntityId = {
-    codecVersion: RXDB_CHANGE_CODEC_VERSION,
-    schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+    codecVersion: RX_CHANGE_CODEC_VERSION,
+    schemaVersion: RX_CHANGE_SCHEMA_VERSION,
     type:
       typeof id === 'string' ? 'string'
       : typeof id === 'number' ? 'number'
       : 'bigint',
     value: String(id)
   };
-  return RXDB_CHANGE_ENTITY_ID_PREFIX + JSON.stringify(encoded);
+  return RX_CHANGE_ENTITY_ID_PREFIX + JSON.stringify(encoded);
 };
 
 /**
@@ -383,10 +383,10 @@ export const getRxDBChangeEntityIdQueryValues = (ids: readonly RxDBEntityId[]): 
 export const decodeRxDBChangeEntityId = (value: unknown): RxDBEntityId => {
   if (typeof value === 'number' || typeof value === 'bigint') return value;
   if (typeof value !== 'string') throw new TypeError('Invalid RxDB change entityId');
-  if (!value.startsWith(RXDB_CHANGE_ENTITY_ID_PREFIX)) return value;
+  if (!value.startsWith(RX_CHANGE_ENTITY_ID_PREFIX)) return value;
   let encoded: unknown;
   try {
-    encoded = JSON.parse(value.slice(RXDB_CHANGE_ENTITY_ID_PREFIX.length));
+    encoded = JSON.parse(value.slice(RX_CHANGE_ENTITY_ID_PREFIX.length));
   } catch (cause) {
     throw new TypeError('Invalid RxDB change entityId envelope', { cause });
   }

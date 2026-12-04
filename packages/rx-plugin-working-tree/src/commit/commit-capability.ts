@@ -3,7 +3,7 @@
  *
  * @remarks
  * 这里有三个不相干的号：{@link COMMIT_PROTOCOL_VERSION}（命令层协议）、
- * {@link COMMIT_GRAPH_SCHEMA_VERSION}（提交图物理形状）、`RXDB_CHANGE_CODEC_VERSION`
+ * {@link COMMIT_GRAPH_SCHEMA_VERSION}（提交图物理形状）、`RX_CHANGE_CODEC_VERSION`
  * （patch 编解码）。它们各自独立演进，因此比对逐个进行、报错也各报各的号——
  * 合成一句「版本不兼容」之后，用户无从判断该升客户端还是该跑迁移。
  *
@@ -16,7 +16,7 @@
 import type { RxDBCapabilityVersionKind, TransactionExecutor } from '@aiao/rx';
 import {
   getEntityMetadata,
-  RXDB_CHANGE_CODEC_VERSION,
+  RX_CHANGE_CODEC_VERSION,
   RxDBError,
   sqlBooleanLiteral,
   sqlStringLiteral,
@@ -78,7 +78,7 @@ const COMMIT_GRAPH_SCHEMA_KIND: RxDBCapabilityVersionKind = {
 export const SUPPORTED_COMMIT_CAPABILITY_VERSIONS: CommitCapabilityVersions = {
   protocolVersion: COMMIT_PROTOCOL_VERSION,
   schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-  codecVersion: RXDB_CHANGE_CODEC_VERSION
+  codecVersion: RX_CHANGE_CODEC_VERSION
 };
 
 /**
@@ -182,7 +182,7 @@ export const assertSupportedCommitCapability = (info: CommitCapabilityInfo): voi
   if (info.schemaVersion !== supported.schemaVersion) {
     throw new UnsupportedRxDBSystemVersionError(COMMIT_GRAPH_SCHEMA_KIND, info.schemaVersion, supported.schemaVersion);
   }
-  // 第三个号是**核心的**（`RXDB_CHANGE_CODEC_VERSION`），所以报的是核心号名、不带能力归因：
+  // 第三个号是**核心的**（`RX_CHANGE_CODEC_VERSION`），所以报的是核心号名、不带能力归因：
   // codec 对不上时该升的是 `@aiao/rx` 本身，指向本插件只会把人带偏。
   if (info.codecVersion !== supported.codecVersion) {
     throw new UnsupportedRxDBSystemVersionError('change codec', info.codecVersion, supported.codecVersion);

@@ -120,7 +120,7 @@ describe('RxDB 配置冻结边界', () => {
     expect(Object.isFrozen(rxdb.config.sync.local)).toBe(true);
   });
 
-  // 构造函数原地改名并冻结调用方对象：模块级常量 RXDB_OPTIONS 被多次 new 是很自然的写法
+  // 构造函数原地改名并冻结调用方对象：模块级常量 RX_OPTIONS 被多次 new 是很自然的写法
   // （测试工具、多工作区应用、SSR），第二次构造会在给已冻结的 dbName 赋值时抛 TypeError。
   it('同一个 options 对象可以构造多个实例', () => {
     const shared: RxDBOptions = {

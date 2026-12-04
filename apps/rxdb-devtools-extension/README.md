@@ -69,10 +69,10 @@ pnpm nx serve dev-rxdb-electron
 
 # ③ 终端 2：带四个开关启动 Electron，指向 ① 的产物（在仓库根目录跑）
 env -u ELECTRON_RUN_AS_NODE \
-  DEV_RXDB_DEVTOOLS=1 \
-  DEV_RXDB_DEVTOOLS_EXTENSION="$PWD/apps/rxdb-devtools-extension/dist-desktop-dev" \
-  DEV_RXDB_DEVTOOLS_CAPABILITY=full \
-  DEV_RXDB_DEVTOOLS_MUTATION=allow \
+  DEV_RX_DEVTOOLS=1 \
+  DEV_RX_DEVTOOLS_EXTENSION="$PWD/apps/rxdb-devtools-extension/dist-desktop-dev" \
+  DEV_RX_DEVTOOLS_CAPABILITY=full \
+  DEV_RX_DEVTOOLS_MUTATION=allow \
   ./node_modules/.bin/electron dist/apps/dev-rxdb-electron --serve
 ```
 
@@ -100,12 +100,12 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 
 由 [`devtools-extension.ts`](../dev-rxdb-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
 
-| 变量                           | 取值                         | 含义                                      |
-| ------------------------------ | ---------------------------- | ----------------------------------------- |
-| `DEV_RXDB_DEVTOOLS`            | 逐字 `1`                     | 总开关；不是 `1` 就一步都不往下走         |
-| `DEV_RXDB_DEVTOOLS_EXTENSION`  | **绝对路径**                 | unpacked 扩展目录，即 `dist-desktop-dev/` |
-| `DEV_RXDB_DEVTOOLS_CAPABILITY` | `none` / `readonly` / `full` | 本次运行的能力档                          |
-| `DEV_RXDB_DEVTOOLS_MUTATION`   | 逐字 `allow`，省略即只读     | 写入开关；要在面板里改文件才需要          |
+| 变量                         | 取值                         | 含义                                      |
+| ---------------------------- | ---------------------------- | ----------------------------------------- |
+| `DEV_RX_DEVTOOLS`            | 逐字 `1`                     | 总开关；不是 `1` 就一步都不往下走         |
+| `DEV_RX_DEVTOOLS_EXTENSION`  | **绝对路径**                 | unpacked 扩展目录，即 `dist-desktop-dev/` |
+| `DEV_RX_DEVTOOLS_CAPABILITY` | `none` / `readonly` / `full` | 本次运行的能力档                          |
+| `DEV_RX_DEVTOOLS_MUTATION`   | 逐字 `allow`，省略即只读     | 写入开关；要在面板里改文件才需要          |
 
 一个开关都不设时（正式启动路径）**一个扩展都不加载**，产物里也没有扩展源码与加载路径——运行时闸门与 `electron-builder.json` 的构建期排除各挡一半，由 `devtools-extension-loading.spec.ts` 守住。
 
@@ -136,7 +136,7 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 
 - **面板 tab 根本找不到**：DevTools 的 `TabbedPane` 会把放不下的 tab **移出 DOM**，只挂在「»」下拉里。先把窗口放宽（e2e 里是 `setSize(1600, 1000)`）再找。
 - **注入失败是完全无声的**：service worker 的日志在生产构建里全关，Chromium 的安装警告也不落 stderr。唯一能看见真因的通道是在 `panel.html` 帧里直接调 `chrome.scripting.executeScript`，错误消息当场就有。
-- **别用 `window.__AIAO_RXDB_DEVTOOLS_BRIDGE__` 判断桥注没注进去**：`chrome.scripting` 在**隔离世界**执行，从主世界看这个值永远是 false，这个观测口径是错的。
+- **别用 `window.__AIAO_RX_DEVTOOLS_BRIDGE__` 判断桥注没注进去**：`chrome.scripting` 在**隔离世界**执行，从主世界看这个值永远是 false，这个观测口径是错的。
 
 ## 已知限制
 

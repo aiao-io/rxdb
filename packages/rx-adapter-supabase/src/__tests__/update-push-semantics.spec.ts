@@ -16,7 +16,7 @@ import { Todo } from '@aiao/rx-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
-import { createAuthenticatedTestClient, LOCAL_RXDB_SYNC_TABLE } from './test-utils.js';
+import { createAuthenticatedTestClient, LOCAL_RX_SYNC_TABLE } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || '';
@@ -36,7 +36,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）
   async function readLastPushedChangeId(): Promise<number> {
     const branch = await rxdb.versionManager.getCurrentBranch();
     const result = await localAdapter.internalQuery(
-      `SELECT lastPushedChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = 'public:Todo:${branch.id}'`
+      `SELECT lastPushedChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = 'public:Todo:${branch.id}'`
     );
     const value = result?.results?.[0]?.rows?.[0]?.[0];
     return typeof value === 'number' ? value : 0;

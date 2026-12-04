@@ -181,7 +181,7 @@ describe('RxDB change codec', () => {
 
   it('reports the identity version axis by name when the identity format is unsupported', () => {
     // identity 的版本字节与 change codec / schema 是**三条不同的轴**，只是当前都取 1。
-    // 从前这里抛的是 `UnsupportedRxDBChangeVersionError(version, RXDB_CHANGE_SCHEMA_VERSION)`：
+    // 从前这里抛的是 `UnsupportedRxDBChangeVersionError(version, RX_CHANGE_SCHEMA_VERSION)`：
     // 第一个参数叫 codecVersion 却收着 identity 版本，第二个是常量、永远不是失败原因 ——
     // 排查的人会被引到 schema 上去。断言消息内容而非仅类型，就是为了钉住这一点。
     // 0xff 0x52 0x58 = IDENTITY_MAGIC；第 4 字节是版本（这里故意写 9）；0x6e = number tag。

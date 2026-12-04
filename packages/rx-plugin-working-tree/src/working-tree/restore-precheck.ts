@@ -27,7 +27,7 @@
  */
 
 import type { EntityMetadata, TransactionExecutor } from '@aiao/rx';
-import { RXDB_CHANGE_CODEC_VERSION, RxDBError } from '@aiao/rx';
+import { RX_CHANGE_CODEC_VERSION, RxDBError } from '@aiao/rx';
 import { CommitChangeSet } from '../commit/commit-change-set.entity.js';
 import { loadCommitsByIds, readCommitBranchRef } from '../commit/list-commits.js';
 import { readActiveBranchToken } from './capture-runtime.js';
@@ -97,7 +97,7 @@ export type RestoreReplayDirection = 'reverse';
  * 把它报出来只会让用户拿两个来源不明的数字互相印证。
  */
 export interface RestoreVersionManifest {
-  /** 当前客户端的 change codec 版本；等于 `RXDB_CHANGE_CODEC_VERSION` */
+  /** 当前客户端的 change codec 版本；等于 `RX_CHANGE_CODEC_VERSION` */
   readonly codecVersion: number;
 
   /** 该 ChangeSet 的目标实体在当前客户端解析得到吗 */
@@ -270,7 +270,7 @@ export const findFirstReplayIncompatibility = async (
       direction: 'reverse',
       namespace: unresolved.namespace,
       entity: unresolved.entity,
-      manifest: { codecVersion: RXDB_CHANGE_CODEC_VERSION, entityResolved: false }
+      manifest: { codecVersion: RX_CHANGE_CODEC_VERSION, entityResolved: false }
     };
   }
   return undefined;

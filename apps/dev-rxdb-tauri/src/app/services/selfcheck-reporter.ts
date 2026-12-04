@@ -57,7 +57,7 @@ export interface SelfCheckOutcome {
    * 备份 / 恢复探针的结果（US-217 AC#18）；只有 `ok` 时有值。
    *
    * @remarks
-   * 允许 `null` 的理由同 {@link SelfCheckOutcome.webview}：没设 `DEV_RXDB_TAURI_BACKUP_PROBE` 时它本来就不该跑。
+   * 允许 `null` 的理由同 {@link SelfCheckOutcome.webview}：没设 `DEV_RX_TAURI_BACKUP_PROBE` 时它本来就不该跑。
    */
   readonly backup?: BackupProbeResult | null;
 }

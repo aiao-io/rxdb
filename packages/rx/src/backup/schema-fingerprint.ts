@@ -28,7 +28,7 @@ export const schemaFingerprintInput = (entities: readonly EntityType[]): Record<
  * 计算实体结构指纹。
  *
  * @remarks
- * 系统实体不参与：系统表结构由 `RXDB_SYSTEM_SCHEMA_VERSION` 单独把关。与实体声明顺序无关；
+ * 系统实体不参与：系统表结构由 `RX_SYSTEM_SCHEMA_VERSION` 单独把关。与实体声明顺序无关；
  * 字段约束、字面默认值、关系、索引、外键、特性开关变化都会改变指纹，展示文案和函数默认值不会。
  *
  * @param entities - 实体类（可混入系统实体）

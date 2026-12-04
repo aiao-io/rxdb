@@ -210,7 +210,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
   再开始本故事的 system schema 迁移发布。
   **锚点合法性不止于「是祖先」**：`v0.0.24` 及更早的 tag 也是祖先、也含系统迁移面的四个文件，却早于工作树桥接改造。
   因此 `bridge.version` MUST 严格新于 `LAST_INELIGIBLE_BRIDGE_VERSION`，且 bridge tag 上的
-  `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` MUST 与本次发布的升级位吻合
+  `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` MUST 与本次发布的升级位吻合
   （声明升级则严格更旧，未声明升级则完全相等）。这两条判据**已在
   [check-migration-release-gate.mjs](../../../scripts/check-migration-release-gate.mjs) 中实现并有单测**，
   本故事 MUST NOT 重写该脚本，只负责在真实 tag 与真实清单上复验。
@@ -328,7 +328,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 | `packages/rx-plugin-working-tree/src/commit/`           | A    | commit 图、HEAD 与分支引用（`write-commit.ts`、`commit-log.ts`、`commit-graph-guard.ts`）                                                                           |
 | `packages/rx-plugin-working-tree/src/commit/`           | A    | commit 元数据表（`commit.entity.ts`、`commit-branch-ref.entity.ts`、`commit-change-set.entity.ts`）                                                                 |
 | `packages/rx-plugin-working-tree/src/`                  | B    | 首次启用迁移、baseline、`WorkingTreeActivationState`（`commit/enable-migration.ts`、`migrations/0004-working-tree-commits.ts`、`working-tree/activation-state.ts`） |
-| `packages/rx/src/system/migration.ts`                   | B    | `RXDB_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
+| `packages/rx/src/system/migration.ts`                   | B    | `RX_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                           |
 | `requirements/migration-release.json`                   | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
 | `packages/rx-plugin-working-tree/src/__tests__/`        | A/B  | 核心回归套件                                                                                                                                                        |
 | `requirements/api-baseline/rx-plugin-working-tree.json` | A/B  | 新增公开类型登记                                                                                                                                                    |

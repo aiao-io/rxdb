@@ -75,7 +75,7 @@ pr: null
 - 状态：Open → Fixed
 - 结论：属实，P2 维持。单条与批量写入实际都经数据库级 `sync` 驱动的 `localAdapter$` / `remoteAdapter$` 落地，`resolveBatchPrimaryAdapter` 却只按实体生效配置找适配器名：两侧都没声明的 `{ type: SyncType.None }` 覆盖在纯同类批量里误报缺适配器，混进继承库级配置的实体又被「批内第一个非空 selection」放行。
 - 改动：`packages/rx/src/entity/primary-adapter.ts` 新增 `entityPrimaryAdapter`：主端仍按生效配置判定（单条 `Repository.primary$` 用的同一个 `selectPrimaryAdapterKind`，不改），适配器名缺省时取数据库级同侧；适配器名逐个实体判，批内任一实体缺失即抛 `RxDBMissingPrimaryAdapterError` 并只点名缺失的实体，不再拿批内别的实体顶。
-- 验证：修复前红：`packages/rx` 下 `npx vitest run src/__tests__/entity/primary-adapter.sync-disabled.spec.ts --coverage.enabled=false` → 3 failed / 1 passed（纯同类批量、逐个点名缺失、EntityManager 三种保存形态；混批守卫本就通过）；修复后 4 条与原 `primary-adapter.spec.ts`、`entity-manager.spec.ts` 全绿；PGlite `packages/rx-adapter-pglite` 下 `RXDB_PGLITE_NODE_TEST=true npx vitest run src/__tests__/write-back.spec.ts --browser.enabled=false` 的 SyncDisabled 三种保存形态真实写库通过。
+- 验证：修复前红：`packages/rx` 下 `npx vitest run src/__tests__/entity/primary-adapter.sync-disabled.spec.ts --coverage.enabled=false` → 3 failed / 1 passed（纯同类批量、逐个点名缺失、EntityManager 三种保存形态；混批守卫本就通过）；修复后 4 条与原 `primary-adapter.spec.ts`、`entity-manager.spec.ts` 全绿；PGlite `packages/rx-adapter-pglite` 下 `RX_PGLITE_NODE_TEST=true npx vitest run src/__tests__/write-back.spec.ts --browser.enabled=false` 的 SyncDisabled 三种保存形态真实写库通过。
 - 剩余事项：线索（未改，Repository 主端判定属 G03 所有权）：数据库级只有 remote 时，两侧都没声明的 None 覆盖实体主端被判成 local，单条 `save()` 会挂在永不发射的 `localAdapter$` 上（批量照旧报缺适配器），None 覆盖在 remote-only 库上的预期落点需维护者确认。整包回归见随后的复核事件。
 
 ### EV-01a1c084f8bc71fb947bd822858f8e2f：复核

@@ -9,7 +9,7 @@
  * 两个方向都逐块走：备份时 sink 的每一次 `write` 就是一次追加，恢复时 source 的每一次 `pull` 就是一次
  * 按偏移读取。一次交出整份归档就把 AC#9 的「流」验成了一块 `ArrayBuffer`。
  *
- * 是否跑、跑哪一半由 Rust 侧的 `DEV_RXDB_TAURI_BACKUP_PROBE` 决定；本模块不判定模式，只执行。
+ * 是否跑、跑哪一半由 Rust 侧的 `DEV_RX_TAURI_BACKUP_PROBE` 决定；本模块不判定模式，只执行。
  *
  * @module backup-probe
  */

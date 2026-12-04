@@ -96,7 +96,7 @@ import { sha256Hex } from './system/sha256.js';
 import { CORE_SYSTEM_ENTITIES, isSystemEntity, registerSystemEntities } from './system/system-entities.js';
 import { WorktreeTableSet } from './system/worktree-table-set.js';
 import type { TransactionExecutor } from './transaction/transaction-executor.interface.js';
-import { RXDB_DB_NAME_SUFFIX, RXDB_VERSION } from './version.js';
+import { RX_DB_NAME_SUFFIX, RX_VERSION } from './version.js';
 export type { IRepositoryConfig } from './rxdb.types.js';
 
 /**
@@ -554,7 +554,7 @@ export class RxDB {
   }
 
   get version() {
-    return RXDB_VERSION;
+    return RX_VERSION;
   }
 
   get config() {
@@ -690,11 +690,11 @@ export class RxDB {
   constructor(options: RxDBOptions) {
     // 持有自有副本而非调用方对象：原地改名 + 冻结会让调用方读到被改过的 dbName，
     // 同一个 options 常量构造第二个实例时更会在给已冻结属性赋值处抛 TypeError。
-    // 后缀取自 {@link RXDB_DB_NAME_SUFFIX} 而非 `this.version`：库名是用户数据的物理地址，
+    // 后缀取自 {@link RX_DB_NAME_SUFFIX} 而非 `this.version`：库名是用户数据的物理地址，
     // 不能跟着版本号漂。见该常量的 @remarks。
     this.#config = {
       ...options,
-      dbName: `${options.dbName}@${RXDB_DB_NAME_SUFFIX}`,
+      dbName: `${options.dbName}@${RX_DB_NAME_SUFFIX}`,
       entities: [...options.entities]
     };
     // 身份声明在构造时就校验并取自有副本：形状不对不等到连接才发现，之后改调用方的对象也影响不到本实例

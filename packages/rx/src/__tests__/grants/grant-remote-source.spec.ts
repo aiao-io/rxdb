@@ -15,7 +15,7 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { RxDBGrantSnapshot, type RxDBGrant } from '../../grants/grant-snapshot.js';
-import { RXDB_GRANT_STATE_ID, RxDBGrantState } from '../../grants/grant-state.js';
+import { RX_GRANT_STATE_ID, RxDBGrantState } from '../../grants/grant-state.js';
 import { RxDB } from '../../RxDB.js';
 import { NetworkOfflineError, RxDBError } from '../../RxDBError.js';
 import { RxDBIdentityMismatchError, type RxDBIdentity } from '../../system/identity-binding.js';
@@ -138,7 +138,7 @@ describe('refresh()', () => {
     expect(rxdb.grants.snapshot.source).toBe('remote');
     expect(rxdb.grants.snapshot.has('tenant:a', 'edit')).toBe(true);
     expect(state.create).toHaveBeenCalledWith(
-      expect.objectContaining({ id: RXDB_GRANT_STATE_ID, source: 'remote', grants: rxdb.grants.snapshot.grants })
+      expect.objectContaining({ id: RX_GRANT_STATE_ID, source: 'remote', grants: rxdb.grants.snapshot.grants })
     );
   });
 
@@ -244,7 +244,7 @@ describe('本地读回不盖掉更新的远端快照', () => {
     const fresh = rxdb.grants.snapshot;
     local.stubEntityRepository(RxDBGrantState, [
       Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
-        id: RXDB_GRANT_STATE_ID,
+        id: RX_GRANT_STATE_ID,
         source: 'remote',
         grants: [{ scope: 'tenant:a', permissions: ['read'] }],
         updatedAt: new Date(0)
@@ -261,7 +261,7 @@ describe('本地读回不盖掉更新的远端快照', () => {
     await rxdb.grants.refresh();
     local.stubEntityRepository(RxDBGrantState, [
       Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
-        id: RXDB_GRANT_STATE_ID,
+        id: RX_GRANT_STATE_ID,
         source: 'remote',
         grants: [{ scope: 'tenant:a', permissions: ['read'] }],
         updatedAt: new Date(Date.now() + 60_000)
@@ -383,7 +383,7 @@ describe('交错的刷新：后开始的那次胜出', () => {
   it('共享本地库的另一个实例刚写下更新的一行：不改写它，内存采用库里那一份', async () => {
     const { rxdb, local } = setup();
     const newer = Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
-      id: RXDB_GRANT_STATE_ID,
+      id: RX_GRANT_STATE_ID,
       source: 'remote',
       grants: READ_ONLY,
       updatedAt: new Date(Date.now() + 60_000)

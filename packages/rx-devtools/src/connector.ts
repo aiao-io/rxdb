@@ -8,7 +8,7 @@ import {
   type EntityIndex,
   type EntityRegistry
 } from './connector-entity-info.js';
-import { RXDB_EVENT_TYPES, toEventRecord, type EventRecord } from './connector-events.js';
+import { RX_EVENT_TYPES, toEventRecord, type EventRecord } from './connector-events.js';
 import { maskEncryptedDocument, maskEncryptedEvent, type ConnectorMaskContext } from './connector-mask.js';
 import {
   CONNECTOR_MUTATION_POLICY,
@@ -37,7 +37,7 @@ import {
   DEVTOOLS_PROTOCOL_VERSION,
   isDevToolsCommandMessage,
   isDevToolsMessage,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type AnyDevToolsMessage,
   type DevToolsCapability,
   type DevToolsCommandMessage,
@@ -59,7 +59,7 @@ export type {
   DevToolsVersionManager,
   GetEntityMetadataFn
 } from './connector-types.js';
-export { RXDB_EVENT_TYPES };
+export { RX_EVENT_TYPES };
 
 const DEFAULT_OPTIONS: Required<Omit<DevToolsOptions, 'transport' | 'i18n'>> = {
   maxBufferSize: 100,
@@ -103,7 +103,7 @@ const OPAQUE_ORIGIN = 'null' as const;
  */
 const WINDOW_BUS_ALLOWED_COMMAND = 'PING' as const satisfies DevToolsCommandMessage['type'];
 
-const DEVTOOLS_GLOBAL_KEY = '__AIAO_RXDB_DEVTOOLS__' as const;
+const DEVTOOLS_GLOBAL_KEY = '__AIAO_RX_DEVTOOLS__' as const;
 const QUERY_SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
 /**
@@ -221,8 +221,8 @@ export class DevToolsConnector {
    * 不注册任何监听。opaque origin 且未开启 {@link DevToolsOptions.allowOpaqueOrigin}
    * 时打一次 warning 并把连接器降为停用 —— 详见 {@link DevToolsOptions.allowOpaqueOrigin}。
    *
-   * 副作用：注册 `window` 的 message 监听、订阅 {@link RXDB_EVENT_TYPES} 全部事件、
-   * 在 `window.__AIAO_RXDB_DEVTOOLS__` 上挂断开 helper、并立刻发出一次握手。
+   * 副作用：注册 `window` 的 message 监听、订阅 {@link RX_EVENT_TYPES} 全部事件、
+   * 在 `window.__AIAO_RX_DEVTOOLS__` 上挂断开 helper、并立刻发出一次握手。
    * 全部由 {@link disconnect} 撤销。
    */
   init(
@@ -303,7 +303,7 @@ export class DevToolsConnector {
     if (!this.#opaqueOriginWarned) {
       this.#opaqueOriginWarned = true;
       console.warn(
-        `[${RXDB_DEVTOOLS_MESSAGE}] 当前文档处于 opaque origin（location.origin === 'null'），` +
+        `[${RX_DEVTOOLS_MESSAGE}] 当前文档处于 opaque origin（location.origin === 'null'），` +
           `以它为 targetOrigin 的 postMessage 会静默失败，连接器已停用。` +
           `确需在此环境调试请显式设置 DevToolsOptions.allowOpaqueOrigin = true（消息将以 '*' 广播）。`
       );
@@ -462,7 +462,7 @@ export class DevToolsConnector {
     if (this.#windowBusCommandWarned) return;
     this.#windowBusCommandWarned = true;
     console.warn(
-      `[${RXDB_DEVTOOLS_MESSAGE}] 收到从 window 总线发来的 ${type} 命令并已丢弃。` +
+      `[${RX_DEVTOOLS_MESSAGE}] 收到从 window 总线发来的 ${type} 命令并已丢弃。` +
         `协议 v${DEVTOOLS_PROTOCOL_VERSION} 起，握手之后的命令必须走 HANDSHAKE 消息随附的 MessagePort。` +
         `请升级 DevTools 扩展。`
     );
@@ -528,7 +528,7 @@ export class DevToolsConnector {
     const result = await this.#disconnectRxdbInstance();
     this.#postMessage(
       createMessage(
-        'DISCONNECT_RXDB_RESULT',
+        'DISCONNECT_RX_RESULT',
         'page-to-devtools',
         {
           requestId: payload.requestId,
@@ -802,13 +802,7 @@ export class DevToolsConnector {
     // 只判「有没有 init 过」。`entityManager` 在真实 `RxDB` 上是构造期就赋值的必填成员，
     // 再加一层 `!rxdb.entityManager` 是给鸭子类型留的兜底 —— 而 init 的入参现在就是真类型。
     if (!rxdb) {
-      this.#replyEntityData(
-        payload.entityName,
-        'RxDB 未初始化',
-        [],
-        { errorCode: 'RXDB_NOT_READY' },
-        payload.namespace
-      );
+      this.#replyEntityData(payload.entityName, 'RxDB 未初始化', [], { errorCode: 'RX_NOT_READY' }, payload.namespace);
       return;
     }
 
@@ -1007,7 +1001,7 @@ export class DevToolsConnector {
   #subscribeToEvents(rxdb: DevToolsRxDB): void {
     if (this.#options.capabilities === 'none') return;
 
-    for (const eventType of RXDB_EVENT_TYPES) {
+    for (const eventType of RX_EVENT_TYPES) {
       const listener = (event: RxDBEvent): void => this.#onRxDBEvent(event);
       rxdb.addEventListener(eventType, listener);
       this.#eventListeners.set(eventType, listener);

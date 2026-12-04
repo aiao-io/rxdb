@@ -58,8 +58,8 @@ const LAST_INELIGIBLE_BRIDGE_VERSION = '0.0.25';
 // 系统版本常量的声明位置与取值口径；`bridgeTagVersionConstants` 钩子按同一口径从 tag 上读。
 export const SYSTEM_SCHEMA_VERSION_SOURCE = 'packages/rx/src/system/migration.ts';
 export const CHANGE_CODEC_VERSION_SOURCE = 'packages/rx/src/system/change-codec.ts';
-const SYSTEM_SCHEMA_VERSION_PATTERN = /export const RXDB_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/;
-const CHANGE_CODEC_VERSION_PATTERN = /export const RXDB_CHANGE_CODEC_VERSION\s*=\s*(\d+)/;
+const SYSTEM_SCHEMA_VERSION_PATTERN = /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/;
+const CHANGE_CODEC_VERSION_PATTERN = /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/;
 
 /**
  * 从两份源码文本里解析系统版本常量。

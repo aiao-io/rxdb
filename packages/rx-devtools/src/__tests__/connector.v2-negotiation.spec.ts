@@ -5,7 +5,7 @@ import { createDevToolsDesktopSettingsProvider } from '../native/settings-provid
 import type { DevToolsProviderDescriptor, DevToolsProviderDomain } from '../provider/descriptor.js';
 import type { DevToolsChunkSink, DevToolsChunkSource, DevToolsProvider } from '../provider/types.js';
 import { createFakeProviders } from '../testing/fake-providers.js';
-import { createMessage, RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { createMessage, RX_DEVTOOLS_MESSAGE } from '../types.js';
 import { DEVTOOLS_PROTOCOL_VERSION_V2 } from '../v2/constants.js';
 import type { DevToolsProviderRegistry } from '../v2/endpoint.js';
 import type { DevToolsV2Envelope, DevToolsV2MessageType } from '../v2/wire.js';
@@ -110,7 +110,7 @@ describe('DevToolsConnector v2 negotiation', () => {
 
     // 只支持 v1 的面板碰到未知 `type` 会直接丢弃，而它需要这条握手才知道页面上有 connector。
     // 把任何 v2 帧插到它前面都会让既有面板看不见本页。
-    expect(posted[0]).toMatchObject({ source: RXDB_DEVTOOLS_MESSAGE, type: 'HANDSHAKE' });
+    expect(posted[0]).toMatchObject({ source: RX_DEVTOOLS_MESSAGE, type: 'HANDSHAKE' });
     expect(isDevToolsV2Message(posted[0])).toBe(false);
     expect(framesOf('HANDSHAKE')).toHaveLength(0);
   });

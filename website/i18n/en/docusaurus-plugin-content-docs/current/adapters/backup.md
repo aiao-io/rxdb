@@ -44,7 +44,7 @@ An in-memory target is only promised to be usable within the current instance: t
 The archive is a streaming container (`backup-archive`) defined by the `@aiao/rx` core and shared by both adapter families:
 
 - An 8-byte magic `RXDBBAK\x01`, followed by a frame sequence of `type (1 byte) + length (4-byte big-endian) + payload`: manifest → one entry-header frame plus data frames per entry → end marker.
-- Data frames never exceed `RXDB_BACKUP_CHUNK_SIZE` (64 KiB) and JSON frames never exceed 64 KiB; readers reject oversized frames. This is where the memory bound on both ends comes from: the codec layer never holds more than one frame plus one chunk of the input stream.
+- Data frames never exceed `RX_BACKUP_CHUNK_SIZE` (64 KiB) and JSON frames never exceed 64 KiB; readers reject oversized frames. This is where the memory bound on both ends comes from: the codec layer never holds more than one frame plus one chunk of the input stream.
 - The end marker records the entry count, the file byte count, and the SHA-256 of **all archive bytes before the end marker**. The digest is only known once the end is reached, so restore must first write the data into a discardable staging area and can only commit after `end`.
 - Input that runs out before the end marker reports `truncated_archive`; bytes after the end marker report `corrupt_archive`.
 
@@ -332,10 +332,10 @@ From `@aiao/rx` (archive container and error classification, shared by both ends
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | stable error classification; branch on `code` only, `message` is human-readable only                  |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | streaming archive writer / reader; call order `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXDB_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                                           |
+| `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                                           |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest validation and compatibility decision                                                        |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                                         |
-| `RXDB_BACKUP_FORMAT` / `RXDB_BACKUP_FORMAT_VERSION` / `RXDB_BACKUP_SCOPE`     | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                         |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                         |
 
 ## Boundaries and guarantees
 

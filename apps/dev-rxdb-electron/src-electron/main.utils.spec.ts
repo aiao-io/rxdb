@@ -164,7 +164,7 @@ describe('shouldHideWindow', () => {
   // 变量名是跨进程契约：主进程读它，e2e 的 packaged-app.ts 写它。
   // 改名不会让任何单测变红，只会让窗口重新弹出来 —— 所以在这里把字面量钉住。
   it('环境变量名保持不变', () => {
-    expect(HIDE_WINDOW_ENV).toBe('DEV_RXDB_ELECTRON_HIDE_WINDOW');
+    expect(HIDE_WINDOW_ENV).toBe('DEV_RX_ELECTRON_HIDE_WINDOW');
   });
 });
 
@@ -174,14 +174,14 @@ describe('resolveEntryUrl', () => {
     expect(resolveEntryUrl({})).toBe(APP_ENTRY_URL);
   });
 
-  it('DEV_RXDB_PGLITE=1 追加 pglite=1', () => {
-    expect(resolveEntryUrl({ DEV_RXDB_PGLITE: '1' })).toBe(`${APP_ENTRY_URL}?pglite=1`);
+  it('DEV_RX_PGLITE=1 追加 pglite=1', () => {
+    expect(resolveEntryUrl({ DEV_RX_PGLITE: '1' })).toBe(`${APP_ENTRY_URL}?pglite=1`);
   });
 
   // US-217 AC#18：备份 / 恢复探针与后端选择互相独立，两个开关同时生效。
   it.each(['backup', 'restore'])('备份探针模式 %s 原样带给 renderer', mode => {
     expect(resolveEntryUrl({ [BACKUP_PROBE_ENV]: mode })).toBe(`${APP_ENTRY_URL}?backup-probe=${mode}`);
-    expect(resolveEntryUrl({ DEV_RXDB_PGLITE: '1', [BACKUP_PROBE_ENV]: mode })).toBe(
+    expect(resolveEntryUrl({ DEV_RX_PGLITE: '1', [BACKUP_PROBE_ENV]: mode })).toBe(
       `${APP_ENTRY_URL}?pglite=1&backup-probe=${mode}`
     );
   });
@@ -192,7 +192,7 @@ describe('resolveEntryUrl', () => {
   });
 
   it('探针环境变量名保持不变', () => {
-    expect(BACKUP_PROBE_ENV).toBe('DEV_RXDB_BACKUP_PROBE');
+    expect(BACKUP_PROBE_ENV).toBe('DEV_RX_BACKUP_PROBE');
   });
 });
 

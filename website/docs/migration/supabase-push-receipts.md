@@ -97,7 +97,7 @@ abstract mergeChanges(
 
 ## 系统模式 6 → 7
 
-`RXDB_SYSTEM_SCHEMA_VERSION` 从 6 升到 7，对应的正是上一节那两个新列：`RxDBChange` 补 `rejectedAt`（可空时间戳）与 `rejection`（可空 JSON）。两个本地适配器的 `migrateSystemSchema()` 都按「列不存在才 `ADD COLUMN`」的幂等写法补列，旧行不回填两列（保持 `null`）。这一步在 `connect()` 时自动跑，不需要手工迁移脚本；唯一要注意的是**不要跳过小版本连续升级**——如果中间直接从更早的系统模式版本升级，`migrateSystemSchema()` 仍会按顺序把中间的几次结构变更一并补齐。
+`RX_SYSTEM_SCHEMA_VERSION` 从 6 升到 7，对应的正是上一节那两个新列：`RxDBChange` 补 `rejectedAt`（可空时间戳）与 `rejection`（可空 JSON）。两个本地适配器的 `migrateSystemSchema()` 都按「列不存在才 `ADD COLUMN`」的幂等写法补列，旧行不回填两列（保持 `null`）。这一步在 `connect()` 时自动跑，不需要手工迁移脚本；唯一要注意的是**不要跳过小版本连续升级**——如果中间直接从更早的系统模式版本升级，`migrateSystemSchema()` 仍会按顺序把中间的几次结构变更一并补齐。
 
 ## 升级顺序：先 SQL，再客户端
 

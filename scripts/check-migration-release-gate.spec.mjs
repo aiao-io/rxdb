@@ -490,8 +490,8 @@ test('bridge 与 oldBundlePolicy 必须是对象', () => {
 // `42/merge`，会让每个 PR 都红在一条与发布无关的假失败上。
 
 test('parseVersionConstants 按真实声明取值，缺任一份即 null', () => {
-  const schema = 'export const RXDB_SYSTEM_SCHEMA_VERSION = 3 as const;';
-  const codec = 'export const RXDB_CHANGE_CODEC_VERSION = 1 as const;';
+  const schema = 'export const RX_SYSTEM_SCHEMA_VERSION = 3 as const;';
+  const codec = 'export const RX_CHANGE_CODEC_VERSION = 1 as const;';
 
   assert.deepEqual(parseVersionConstants(schema, codec), { systemSchemaVersion: 3, changeCodecVersion: 1 });
   assert.equal(parseVersionConstants(schema, null), null);

@@ -62,7 +62,7 @@ pub fn is_windows_reserved_device_name(name: &str) -> bool {
 ///
 /// 允许集是白名单而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，
 /// 于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，不需要逐一枚举攻击形态。
-/// `@` 必须在集合内：RxDB 的本地库名恒为 `<dbName>@<RXDB_DB_NAME_SUFFIX>`。
+/// `@` 必须在集合内：RxDB 的本地库名恒为 `<dbName>@<RX_DB_NAME_SUFFIX>`。
 /// [`is_windows_reserved_device_name`] 是唯一必须补的黑名单——那类名字合法却不指向文件。
 pub fn validate_database_name(database_name: &str) -> HostResult<()> {
     let invalid = |message: String| HostError::new(ErrorCode::InvalidDatabaseName, message);

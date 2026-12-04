@@ -20,7 +20,7 @@ import {
   cleanupSqliteAdapter,
   createAuthenticatedTestClient,
   getSupabaseServiceRoleClient,
-  LOCAL_RXDB_SYNC_TABLE
+  LOCAL_RX_SYNC_TABLE
 } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -128,20 +128,18 @@ describe('Pull/Push 数据完整性测试', () => {
     ];
     for (const col of columns) {
       try {
-        await localAdapter.internalQuery(`ALTER TABLE ${LOCAL_RXDB_SYNC_TABLE} ADD COLUMN ${col};`);
+        await localAdapter.internalQuery(`ALTER TABLE ${LOCAL_RX_SYNC_TABLE} ADD COLUMN ${col};`);
       } catch {
         //
       }
     }
 
     // 验证表结构
-    await localAdapter.internalQuery(`PRAGMA table_info(${LOCAL_RXDB_SYNC_TABLE});`);
+    await localAdapter.internalQuery(`PRAGMA table_info(${LOCAL_RX_SYNC_TABLE});`);
 
     // 测试直接 UPDATE
     try {
-      await localAdapter.internalQuery(
-        `UPDATE ${LOCAL_RXDB_SYNC_TABLE} SET lastPushedChangeId = 999 WHERE id = 'test';`
-      );
+      await localAdapter.internalQuery(`UPDATE ${LOCAL_RX_SYNC_TABLE} SET lastPushedChangeId = 999 WHERE id = 'test';`);
     } catch {
       //
     }
@@ -203,7 +201,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 使用直接 SQL 查询验证（绕过实体缓存）。
       const directResult = await localAdapter.internalQuery(
-        `SELECT lastPushedChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPushedChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
       const updatedLastPushedId = directResult?.results?.[0]?.rows?.[0]?.[0];
 
@@ -318,7 +316,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 使用直接 SQL 获取初始值。
       const initialResult = await localAdapter.internalQuery(
-        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
       const rawInitialLastPullId = initialResult?.results?.[0]?.rows?.[0]?.[0];
       const initialLastPullId = typeof rawInitialLastPullId === 'number' ? rawInitialLastPullId : 0;
@@ -332,7 +330,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 使用直接 SQL 查询验证（绕过实体缓存）
       const updatedResult = await localAdapter.internalQuery(
-        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RXDB_SYNC_TABLE} WHERE id = '${repoSyncId}'`
+        `SELECT lastPullRemoteChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = '${repoSyncId}'`
       );
 
       // 从查询结果提取值（结构：results[0].rows[0] = [value]）。

@@ -950,11 +950,11 @@
         "kind": "value"
       },
       {
-        "name": "RXDB_DEVTOOLS_MESSAGE",
+        "name": "RX_DEVTOOLS_MESSAGE",
         "kind": "value"
       },
       {
-        "name": "RXDB_EVENT_TYPES",
+        "name": "RX_EVENT_TYPES",
         "kind": "value"
       },
       {

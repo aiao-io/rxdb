@@ -14,7 +14,7 @@
 //! # 变量与 Electron 逐字同名
 //!
 //! 同一件事在两个宿主上叫两个名字，是文档与肌肉记忆同时出错的来源。少的那一个是
-//! `DEV_RXDB_DEVTOOLS_EXTENSION`：它是 Chrome CRX 路径专有的，Tauri 这边没有扩展可加载。
+//! `DEV_RX_DEVTOOLS_EXTENSION`：它是 Chrome CRX 路径专有的，Tauri 这边没有扩展可加载。
 //!
 //! # 配错了必须立刻死
 //!
@@ -28,22 +28,22 @@ use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Wry;
 
 /// 总开关；值必须逐字为 `1`。
-pub const ENABLE_ENV: &str = "DEV_RXDB_DEVTOOLS";
+pub const ENABLE_ENV: &str = "DEV_RX_DEVTOOLS";
 
 /// 本次运行的能力档；`none` / `readonly` / `full` 三选一。
-pub const CAPABILITY_ENV: &str = "DEV_RXDB_DEVTOOLS_CAPABILITY";
+pub const CAPABILITY_ENV: &str = "DEV_RX_DEVTOOLS_CAPABILITY";
 
 /// 写入开关；只有逐字 `allow` 才开写，省略即只读。
-pub const MUTATION_ENV: &str = "DEV_RXDB_DEVTOOLS_MUTATION";
+pub const MUTATION_ENV: &str = "DEV_RX_DEVTOOLS_MUTATION";
 
 /// provider 源档位（US-905 阶段 1 收尾）；`real` / `fake`，省略即真实宿主。
-pub const PROVIDER_SOURCE_ENV: &str = "DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE";
+pub const PROVIDER_SOURCE_ENV: &str = "DEV_RX_DEVTOOLS_PROVIDER_SOURCE";
 
 /// fake 档的 snapshot 场景；`ok` / `busy` / `expired` / `too_large`，省略即 `ok`。
-pub const SNAPSHOT_SCENARIO_ENV: &str = "DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO";
+pub const SNAPSHOT_SCENARIO_ENV: &str = "DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO";
 
 /// wa-sqlite 后端/VFS 强制开关（AC#6 三态证据）；`opfs` / `idb` / `unavailable`。
-pub const FORCE_VFS_ENV: &str = "DEV_RXDB_DEVTOOLS_FORCE_VFS";
+pub const FORCE_VFS_ENV: &str = "DEV_RX_DEVTOOLS_FORCE_VFS";
 
 /// 页面上承载这份配置的全局键。
 ///

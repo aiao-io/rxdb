@@ -1,7 +1,7 @@
 import { throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DevToolsConnector, getDevToolsConnector, resetDevToolsConnector } from '../connector.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../types.js';
 import {
   captureRemotePort,
   createPostMessageSpy,
@@ -60,7 +60,7 @@ describe('DevToolsConnector', () => {
   /** 经握手交出的私有端口把命令送进连接器 —— 这是协议 v2 下命令唯一的合法入口。 */
   function dispatchMessage(type: string, payload: unknown = null): void {
     sendToConnector({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type,
       payload,
@@ -90,7 +90,7 @@ describe('DevToolsConnector', () => {
     });
 
     expect(() => connector.init(createMockRxDB())).not.toThrow();
-    expect(warnSpy).toHaveBeenCalledWith(`[${RXDB_DEVTOOLS_MESSAGE}] Failed to post message:`, error);
+    expect(warnSpy).toHaveBeenCalledWith(`[${RX_DEVTOOLS_MESSAGE}] Failed to post message:`, error);
   });
 
   describe('init', () => {
@@ -100,7 +100,7 @@ describe('DevToolsConnector', () => {
 
       expect(postMessageSpy).toHaveBeenCalled();
       const msg = postMessageSpy.mock.calls[0][0];
-      expect(msg.source).toBe(RXDB_DEVTOOLS_MESSAGE);
+      expect(msg.source).toBe(RX_DEVTOOLS_MESSAGE);
       expect(msg.type).toBe('HANDSHAKE');
       expect(msg.direction).toBe('page-to-devtools');
       expect(msg.payload).toEqual({ protocolVersion: 2, capabilities: 'full' });
@@ -230,7 +230,7 @@ describe('DevToolsConnector', () => {
       await vi.waitFor(() => {
         expect(postMessageSpy).toHaveBeenCalledWith(
           expect.objectContaining({
-            type: 'DISCONNECT_RXDB_RESULT',
+            type: 'DISCONNECT_RX_RESULT',
             direction: 'page-to-devtools',
             payload: { requestId: 'req-1', success: true, error: null, status: 'graceful' }
           })
@@ -245,7 +245,7 @@ describe('DevToolsConnector', () => {
 
     it('MUST ignore messages from wrong direction', () => {
       sendToConnector({
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'page-to-devtools',
         type: 'HANDSHAKE_ACK'
       });
@@ -257,7 +257,7 @@ describe('DevToolsConnector', () => {
         source: {} as Window,
         origin: location.origin,
         data: {
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'devtools-to-page',
           type: 'PING'
         }
@@ -273,7 +273,7 @@ describe('DevToolsConnector', () => {
           source: window,
           origin: location.origin,
           data: {
-            source: RXDB_DEVTOOLS_MESSAGE,
+            source: RX_DEVTOOLS_MESSAGE,
             direction: 'devtools-to-page',
             type,
             payload: null,
@@ -296,7 +296,7 @@ describe('DevToolsConnector', () => {
         source: window,
         origin: location.origin,
         data: {
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'devtools-to-page',
           type: 'PING',
           payload: null,
@@ -447,7 +447,7 @@ describe('DevToolsConnector', () => {
       // 于是「命令到达时 #rxdbInstance 为 null」是真实可达状态，不是假想分支。
       send('DISCONNECT_RXDB', { requestId: 'req-detach' });
       await vi.waitFor(() => {
-        const results = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RXDB_RESULT');
+        const results = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RX_RESULT');
         expect(results).toHaveLength(1);
       });
 
@@ -460,7 +460,7 @@ describe('DevToolsConnector', () => {
         entityName: 'User',
         error: 'RxDB 未初始化',
         data: [],
-        _meta: { errorCode: 'RXDB_NOT_READY' }
+        _meta: { errorCode: 'RX_NOT_READY' }
       });
     });
 
@@ -703,7 +703,7 @@ describe('DevToolsConnector', () => {
 
         sendCommand('DISCONNECT_RXDB', { requestId: 'req-detach' });
         await vi.waitFor(() => {
-          expect(postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RXDB_RESULT')).toHaveLength(1);
+          expect(postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RX_RESULT')).toHaveLength(1);
         });
 
         sendCommand(type, payload);
@@ -740,7 +740,7 @@ describe('DevToolsConnector', () => {
       dispatchMessage('PING');
 
       stalePort({
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'devtools-to-page',
         type: 'HANDSHAKE_ACK',
         payload: null,

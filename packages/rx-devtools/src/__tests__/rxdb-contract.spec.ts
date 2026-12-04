@@ -26,8 +26,8 @@ import type {
   DevToolsVersionManager,
   GetEntityMetadataFn
 } from '../connector.js';
-import { DevToolsConnector, RXDB_EVENT_TYPES } from '../connector.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { DevToolsConnector, RX_EVENT_TYPES } from '../connector.js';
+import { RX_DEVTOOLS_MESSAGE } from '../types.js';
 import {
   createPostMessageSpy,
   installChannelStub,
@@ -63,7 +63,7 @@ describe('rxdb contract', () => {
   /** 完成握手，把连接器从「缓冲」切到「直发」—— 出站断言必须在这之后做。 */
   function ackHandshake(): void {
     sendToConnector({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'HANDSHAKE_ACK',
       payload: null,
@@ -128,13 +128,13 @@ describe('rxdb contract', () => {
 
       const subscribed = new Set(addEventListener.mock.calls.map(([type]) => type));
 
-      expect([...subscribed].sort()).toEqual([...RXDB_EVENT_TYPES].sort());
+      expect([...subscribed].sort()).toEqual([...RX_EVENT_TYPES].sort());
     });
 
     // US-023 AC#31：穷尽性断言对「新事件被填成 false」是绿的 —— 清单里有键就算表过态。
     // 远端失效是 QueryCache 诊断的关键一环，必须显式钉成转发。
     //
-    // 断言落在**出站消息**上，不落在 `RXDB_EVENT_SUBSCRIPTIONS.REMOTE_ENTITY_INVALIDATED === true`：
+    // 断言落在**出站消息**上，不落在 `RX_EVENT_SUBSCRIPTIONS.REMOTE_ENTITY_INVALIDATED === true`：
     // 后者只是在读回配置表自己写的那一格，转发链上任何一环断掉（订阅没建、遮罩把它吃了、
     // 序列化丢了 eventType）它都照绿。这里走的是真实链路 ——
     // 真 `RxDB` 派发 → 连接器监听 → 遮罩 → 序列化 → 传输层。
@@ -161,15 +161,15 @@ describe('rxdb contract', () => {
       // 都必须能在真实实例上完成一次「派发 → 收到」闭环。
       const rxdb = createRxDB();
       const received: string[] = [];
-      for (const type of RXDB_EVENT_TYPES) rxdb.addEventListener(type, event => received.push(event.type));
+      for (const type of RX_EVENT_TYPES) rxdb.addEventListener(type, event => received.push(event.type));
 
-      for (const type of RXDB_EVENT_TYPES) {
+      for (const type of RX_EVENT_TYPES) {
         // 本条测的是**事件名**，不是 payload 形状：`entities: []` 只是为了让
         // RxDB 内部那个读 `event.entities` 的 QueryManager 监听器能走完。
         rxdb.dispatchEvent({ type, entities: [] } as unknown as RxDBEvent);
       }
 
-      expect(received).toEqual([...RXDB_EVENT_TYPES]);
+      expect(received).toEqual([...RX_EVENT_TYPES]);
     });
 
     it('MUST detach every listener it attached on disconnect', () => {
@@ -179,7 +179,7 @@ describe('rxdb contract', () => {
       connector.init(rxdb, getEntityMetadata);
       connector.disconnect();
 
-      expect(removeEventListener.mock.calls.map(([type]) => type).sort()).toEqual([...RXDB_EVENT_TYPES].sort());
+      expect(removeEventListener.mock.calls.map(([type]) => type).sort()).toEqual([...RX_EVENT_TYPES].sort());
     });
   });
 
@@ -211,7 +211,7 @@ describe('rxdb contract', () => {
       postMessageSpy.mockClear();
 
       sendToConnector({
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'devtools-to-page',
         type: 'INSPECT_DB',
         payload: null,

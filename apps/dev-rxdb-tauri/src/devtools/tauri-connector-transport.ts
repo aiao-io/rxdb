@@ -1,7 +1,7 @@
 import {
   DEVTOOLS_PROTOCOL_VERSION_V2,
   isDevToolsMessage,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type DevToolsConnectorTransport
 } from '@aiao/rx-devtools';
 import { invoke } from '@tauri-apps/api/core';
@@ -113,7 +113,7 @@ export function createTauriConnectorTransport(): DevToolsConnectorTransport {
         .listen('devtools:peer-gone', () => {
           if (sessionId === null) return;
           callback({
-            source: RXDB_DEVTOOLS_MESSAGE,
+            source: RX_DEVTOOLS_MESSAGE,
             protocol: DEVTOOLS_PROTOCOL_VERSION_V2,
             direction: 'panel-to-connector',
             type: 'DISCONNECT',

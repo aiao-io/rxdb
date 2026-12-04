@@ -5,7 +5,7 @@
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
  * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
-import { RXDB_BACKUP_FORMAT } from '@aiao/rx';
+import { RX_BACKUP_FORMAT } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteBackupEngineObjects, SqliteBackupHarness } from '../testing.js';
@@ -108,7 +108,7 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
         it(`restores a ${sourceKind} backup into an empty ${targetKind} target`, async () => {
           const { source, out, result, adapter: sourceAdapter } = await backupSeeded(sourceKind);
           expect(out.closed()).toBe(true);
-          expect(result.manifest.format).toBe(RXDB_BACKUP_FORMAT);
+          expect(result.manifest.format).toBe(RX_BACKUP_FORMAT);
           expect(result.manifest.adapter.name).toBe(harness.adapterName);
           expect(result.manifest.adapter.storage).toBe(sourceKind === 'memory' ? 'memory' : harness.persistentLabel);
           expect(result.manifest.adapter.extensions).toEqual(fts5 ? ['fts5'] : []);

@@ -30,7 +30,7 @@ Field names masked in this result.
 errorCode?:
   | "ENTITY_NOT_FOUND"
   | "ENTITY_AMBIGUOUS"
-  | "RXDB_NOT_READY"
+  | "RX_NOT_READY"
   | "KEYRING_LOCKED";
 ```
 

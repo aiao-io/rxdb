@@ -14,7 +14,7 @@ import {
   RemoteEntityRef,
   RemoteMergeResult,
   RuleGroup,
-  RXDB_ANONYMOUS_SUBJECT
+  RX_ANONYMOUS_SUBJECT
 } from '@aiao/rx';
 import { SupabaseConfigError, SupabaseDataError } from './errors.js';
 import type { PostgrestErrorBody } from './postgrest-error.js';
@@ -141,7 +141,7 @@ const SERVICE_ROLE_IDENTITY = 'service_role';
  *
  * @param token - 此刻随请求发出的令牌
  * @returns 已登录用户为令牌的 `sub`；`service_role` 令牌为 `service_role`；
- *   其余（没有令牌、anon key、新式 publishable key、读不出载荷）在服务端都是匿名角色，一律 {@link RXDB_ANONYMOUS_SUBJECT}
+ *   其余（没有令牌、anon key、新式 publishable key、读不出载荷）在服务端都是匿名角色，一律 {@link RX_ANONYMOUS_SUBJECT}
  * @throws {@link SupabaseConfigError} 令牌声称是已登录角色却没有 `sub`：无法判断是谁，不猜
  *
  * @remarks
@@ -150,7 +150,7 @@ const SERVICE_ROLE_IDENTITY = 'service_role';
 export function identityOfAccessToken(token: string | null | undefined): string {
   const claims = readJwtClaims(token);
   const role = claims?.['role'];
-  if (typeof role !== 'string' || role === 'anon') return RXDB_ANONYMOUS_SUBJECT;
+  if (typeof role !== 'string' || role === 'anon') return RX_ANONYMOUS_SUBJECT;
   const subject = claims?.['sub'];
   if (typeof subject === 'string' && subject.length > 0) return subject;
   if (role === 'service_role') return SERVICE_ROLE_IDENTITY;

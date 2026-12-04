@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearDatabase } from './clear-database';
 
 type DevToolsWindow = Window & {
-  __AIAO_RXDB_DEVTOOLS__?: {
+  __AIAO_RX_DEVTOOLS__?: {
     disconnectRxdb: () => Promise<{ error: string | null; success: boolean }>;
   };
 };
 
-const IDB_DELETE_REGISTRY_KEY = '__AIAO_RXDB_DEVTOOLS_IDB_DELETES__';
+const IDB_DELETE_REGISTRY_KEY = '__AIAO_RX_DEVTOOLS_IDB_DELETES__';
 
 type DeleteRequestStub = {
   error: DOMException | null;
@@ -21,7 +21,7 @@ function createDeleteRequest(): DeleteRequestStub {
 }
 
 function connectRxdbHelper(): void {
-  (window as DevToolsWindow).__AIAO_RXDB_DEVTOOLS__ = {
+  (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
     disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
   };
 }
@@ -38,13 +38,13 @@ describe('clearDatabase', () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     localStorage.clear();
-    delete (window as DevToolsWindow).__AIAO_RXDB_DEVTOOLS__;
+    delete (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__;
     delete (globalThis as Record<string, unknown>)[IDB_DELETE_REGISTRY_KEY];
   });
 
   it('skips unnamed IndexedDB databases', async () => {
     const devtoolsWindow = window as DevToolsWindow;
-    devtoolsWindow.__AIAO_RXDB_DEVTOOLS__ = {
+    devtoolsWindow.__AIAO_RX_DEVTOOLS__ = {
       disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
     };
 
@@ -189,7 +189,7 @@ describe('clearDatabase', () => {
 
   it('retries transient OPFS lock errors', async () => {
     vi.useFakeTimers();
-    (window as DevToolsWindow).__AIAO_RXDB_DEVTOOLS__ = {
+    (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
       disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
     };
     const locked = new DOMException('locked', 'NoModificationAllowedError');
@@ -214,7 +214,7 @@ describe('clearDatabase', () => {
 
   it('ignores only temporary OPFS proxy locks and reports hard failures', async () => {
     vi.useFakeTimers();
-    (window as DevToolsWindow).__AIAO_RXDB_DEVTOOLS__ = {
+    (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
       disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
     };
     const removeEntry = vi.fn().mockRejectedValue(new DOMException('locked', 'NoModificationAllowedError'));

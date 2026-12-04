@@ -73,11 +73,11 @@ I18n 面板显示当前语言、可用语言、消息目录的来源与覆盖优
 
 Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CRX 装进 Tauri」，而是**调试窗口**模型：`dev-rxdb-tauri` 在显式开发配置下创建一个标签固定的 `rxdb-devtools` WebView 窗口，加载与 Chrome 扩展同源的面板；release 产物里这段窗口 bootstrap、专用 command 与只服务该 label 的 capability 都不存在（`#[cfg(dev)]` 编译隔离）。
 
-主 WebView 与调试窗口之间是一条**版本化、双向、严格校验的定向 transport**：消息绑定 session、sender 身份、主窗口 label、调试窗口 label 与 provider owner，承载握手、实体查询、全部 `RXDB_EVENT_TYPES`、分支操作、Storage 元数据与版本化 provider 消息。调试窗口不是第二个 RxDB writer——它不直接打开 SQLite，也没有 Tauri SQL / filesystem 原始权限；能力全部经主 WebView 里的 connector 转发，由 capability / descriptor / mutation policy 三层约束。
+主 WebView 与调试窗口之间是一条**版本化、双向、严格校验的定向 transport**：消息绑定 session、sender 身份、主窗口 label、调试窗口 label 与 provider owner，承载握手、实体查询、全部 `RX_EVENT_TYPES`、分支操作、Storage 元数据与版本化 provider 消息。调试窗口不是第二个 RxDB writer——它不直接打开 SQLite，也没有 Tauri SQL / filesystem 原始权限；能力全部经主 WebView 里的 connector 转发，由 capability / descriptor / mutation policy 三层约束。
 
 - **原生存储集成**：SQLite provider（`createDevToolsRxdbDatabaseProvider`）直连应用 RxDB 实例；native files provider（`createDevToolsNativeFilesProvider`）只暴露 storage 插件的逻辑根，支持浏览、刷新、上传、下载、新建目录与删除；两个桌面宿主共用同一个 settings provider（`createDevToolsDesktopSettingsProvider(runtime)`），数据库下载恒回 `export_unsupported`。
 - **VFS 三态映射**：wa-sqlite demo 按运行时**真实选中**的后端声明 `files: opfs` / `settings: idb` 或结构化 unavailable，`runtime: tauri` 只用于显示，不据 adapter 名或平台猜行为。
-- **idb 档走 dedicated Worker**：idb 强制档（`DEV_RXDB_DEVTOOLS_FORCE_VFS=idb`）走与 opfs 档同形态的 dedicated Worker（`resolveWaSqliteIdbTransport`）；生产路径（未强制、浏览器回落 IDB）保留 SharedWorker 让多标签页共享同一条连接。win32 上模块 SharedWorker 的 worker 脚本不开始，实测挂到 60s 看门狗只报 `timedOut`，所以强制档不经过它。
+- **idb 档走 dedicated Worker**：idb 强制档（`DEV_RX_DEVTOOLS_FORCE_VFS=idb`）走与 opfs 档同形态的 dedicated Worker（`resolveWaSqliteIdbTransport`）；生产路径（未强制、浏览器回落 IDB）保留 SharedWorker 让多标签页共享同一条连接。win32 上模块 SharedWorker 的 worker 脚本不开始，实测挂到 60s 看门狗只报 `timedOut`，所以强制档不经过它。
 - **快照与错误**：1001+ 条目走有界 immutable snapshot，遵守从请求进入起算的 deadline（`snapshot_busy` / `snapshot_too_large` / `snapshot_expired`）；错误响应保留稳定类别，不泄漏绝对路径、SQL 绑定值、加密字段或文件内容。
 
 ### Electron：dev 变体扩展与桌面调试流程（US-906）
@@ -113,7 +113,7 @@ VS Code 集成终端会以纯 Node 启动 electron（任何 Electron 宿主都�
 
 打包产物（不带 `--serve`）即使加载了 dev 变体扩展，面板也会**说明原因**（当前页面协议不在扩展可注入的 scheme 集内），状态仍为 `unsupported`——原因文案对所有宿主成立，不写死 Electron。
 
-dev 配置的四个 env 开关：`DEV_RXDB_DEVTOOLS`、`DEV_RXDB_DEVTOOLS_EXTENSION`、`DEV_RXDB_DEVTOOLS_CAPABILITY`、`DEV_RXDB_DEVTOOLS_MUTATION`；production 模式不设任何 `DEV_RXDB_DEVTOOLS*` 时一个扩展都不加载。
+dev 配置的四个 env 开关：`DEV_RX_DEVTOOLS`、`DEV_RX_DEVTOOLS_EXTENSION`、`DEV_RX_DEVTOOLS_CAPABILITY`、`DEV_RX_DEVTOOLS_MUTATION`；production 模式不设任何 `DEV_RX_DEVTOOLS*` 时一个扩展都不加载。
 
 ### bigint / binary 的展示（US-903）
 

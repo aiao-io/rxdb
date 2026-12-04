@@ -32,8 +32,8 @@
 import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
 import {
   getEntityMetadata,
+  RX_CHANGE_CODEC_VERSION,
   RxDB,
-  RXDB_CHANGE_CODEC_VERSION,
   SyncType,
   UnsupportedRxDBSystemVersionError,
   WorktreeTableSet
@@ -82,7 +82,7 @@ function createCapabilityRow(
   row.enabled = false;
   row.protocolVersion = COMMIT_PROTOCOL_VERSION;
   row.schemaVersion = COMMIT_GRAPH_SCHEMA_VERSION;
-  row.codecVersion = RXDB_CHANGE_CODEC_VERSION;
+  row.codecVersion = RX_CHANGE_CODEC_VERSION;
   row.enabledAt = null;
   return Object.assign(row, overrides);
 }
@@ -227,7 +227,7 @@ describe('提交能力启用（FR-037）', () => {
     expect(SUPPORTED_COMMIT_CAPABILITY_VERSIONS).toEqual({
       protocolVersion: COMMIT_PROTOCOL_VERSION,
       schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-      codecVersion: RXDB_CHANGE_CODEC_VERSION
+      codecVersion: RX_CHANGE_CODEC_VERSION
     });
   });
 
@@ -282,7 +282,7 @@ describe('提交能力启用（FR-037）', () => {
       enabled: true,
       protocolVersion: COMMIT_PROTOCOL_VERSION,
       schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-      codecVersion: RXDB_CHANGE_CODEC_VERSION
+      codecVersion: RX_CHANGE_CODEC_VERSION
     });
     expect(info.enabledAt).toBeInstanceOf(Date);
     expect(info.enabledAt?.getTime()).toBeGreaterThanOrEqual(before);
@@ -302,7 +302,7 @@ describe('提交能力启用（FR-037）', () => {
       enabled: true,
       protocolVersion: COMMIT_PROTOCOL_VERSION,
       schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
       enabledAt
     });
     expect(row.enabledAt).toBe(enabledAt);
@@ -314,7 +314,7 @@ describe('提交能力启用（FR-037）', () => {
     const mismatches: readonly (readonly [string, Partial<CommitCapabilityState>])[] = [
       ['protocolVersion', { protocolVersion: COMMIT_PROTOCOL_VERSION + 1 }],
       ['schemaVersion', { schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION + 1 }],
-      ['codecVersion', { codecVersion: RXDB_CHANGE_CODEC_VERSION + 1 }]
+      ['codecVersion', { codecVersion: RX_CHANGE_CODEC_VERSION + 1 }]
     ];
 
     for (const [field, overrides] of mismatches) {
@@ -381,7 +381,7 @@ describe('提交能力启用（FR-037）', () => {
       enabled: true,
       protocolVersion: COMMIT_PROTOCOL_VERSION,
       schemaVersion: COMMIT_GRAPH_SCHEMA_VERSION,
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
       enabledAt: new Date('2020-01-01T00:00:00.000Z')
     };
 

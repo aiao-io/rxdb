@@ -21,8 +21,8 @@ import {
   getRxDBIdentityDatabaseName,
   getRxDBIdentityKey,
   identityWatermarkName,
-  RXDB_ANONYMOUS_SUBJECT,
-  RXDB_IDENTITY_WATERMARK_PREFIX,
+  RX_ANONYMOUS_SUBJECT,
+  RX_IDENTITY_WATERMARK_PREFIX,
   RxDBIdentityMismatchError,
   type RxDBIdentity
 } from '../../system/identity-binding.js';
@@ -43,7 +43,7 @@ describe('身份键', () => {
 
   it('身份不同、后端不同，键都不同', () => {
     const keys = new Set([
-      getRxDBIdentityKey(identityOf(RXDB_ANONYMOUS_SUBJECT)),
+      getRxDBIdentityKey(identityOf(RX_ANONYMOUS_SUBJECT)),
       getRxDBIdentityKey(identityOf(USER_A)),
       getRxDBIdentityKey(identityOf(USER_B)),
       getRxDBIdentityKey(identityOf(USER_A, 'https://project-b.supabase.co'))
@@ -66,7 +66,7 @@ describe('身份键', () => {
 
 describe('按身份算库名', () => {
   it('anon、A、B 三个名字互不相同；重复计算结果不变；不含用户 id 原文', () => {
-    const names = [RXDB_ANONYMOUS_SUBJECT, USER_A, USER_B].map(subject =>
+    const names = [RX_ANONYMOUS_SUBJECT, USER_A, USER_B].map(subject =>
       getRxDBIdentityDatabaseName('todo', identityOf(subject))
     );
     expect(new Set(names).size).toBe(3);
@@ -110,7 +110,7 @@ describe('库内绑定的核对', () => {
   const keyB = getRxDBIdentityKey(identityOf(USER_B));
 
   it('行名带前缀，能原样读回身份键', () => {
-    expect(identityWatermarkName(keyA)).toBe(`${RXDB_IDENTITY_WATERMARK_PREFIX}${keyA}`);
+    expect(identityWatermarkName(keyA)).toBe(`${RX_IDENTITY_WATERMARK_PREFIX}${keyA}`);
   });
 
   it('没有声明身份：不核对，返回 false', () => {
@@ -173,8 +173,8 @@ describe('与远端交换数据前的核对', () => {
 
   it('未登录声明为 anon，远端报告 anon：放行', async () => {
     await expect(
-      assertCallerIdentity(identityOf(RXDB_ANONYMOUS_SUBJECT), {
-        callerIdentity: async () => remoteIdentity(RXDB_ANONYMOUS_SUBJECT)
+      assertCallerIdentity(identityOf(RX_ANONYMOUS_SUBJECT), {
+        callerIdentity: async () => remoteIdentity(RX_ANONYMOUS_SUBJECT)
       })
     ).resolves.toBeUndefined();
   });
@@ -195,7 +195,7 @@ describe('与远端交换数据前的核对', () => {
 
   it('登录用户的库遇到未登录的会话：同样拒绝', async () => {
     await expect(
-      assertCallerIdentity(identityOf(USER_A), { callerIdentity: async () => remoteIdentity(RXDB_ANONYMOUS_SUBJECT) })
+      assertCallerIdentity(identityOf(USER_A), { callerIdentity: async () => remoteIdentity(RX_ANONYMOUS_SUBJECT) })
     ).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
   });
 

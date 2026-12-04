@@ -8,7 +8,7 @@ import type { DbInfo, DbModelInfo, EntityData, EntityErrorKind, EntityModel } fr
 const ENTITY_ERROR_KINDS: Readonly<Record<DevToolsEntityErrorCode, EntityErrorKind>> = {
   ENTITY_NOT_FOUND: 'entity-not-found',
   ENTITY_AMBIGUOUS: 'entity-ambiguous',
-  RXDB_NOT_READY: 'rxdb-not-ready',
+  RX_NOT_READY: 'rxdb-not-ready',
   KEYRING_LOCKED: 'keyring-locked'
 };
 

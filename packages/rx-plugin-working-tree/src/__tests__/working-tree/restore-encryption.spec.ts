@@ -38,7 +38,7 @@
  * CAS 与会话终态（T102）。
  */
 
-import { RXDB_CHANGE_CODEC_VERSION, RXDB_CHANGE_SCHEMA_VERSION, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
+import { RX_CHANGE_CODEC_VERSION, RX_CHANGE_SCHEMA_VERSION, RX_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
@@ -89,9 +89,9 @@ const THUMB_BEFORE_HEX = 'cafebabe';
 
 /** 把一段 hex 包成 change-codec 的 `$rxdbChangeValue` 信封——不加密 binary 列的落库形态。 */
 const binaryEnvelope = (hex: string): Record<string, unknown> => ({
-  [RXDB_CHANGE_VALUE_ENVELOPE_KEY]: {
-    codecVersion: RXDB_CHANGE_CODEC_VERSION,
-    schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+  [RX_CHANGE_VALUE_ENVELOPE_KEY]: {
+    codecVersion: RX_CHANGE_CODEC_VERSION,
+    schemaVersion: RX_CHANGE_SCHEMA_VERSION,
     type: 'binary',
     value: hex
   }

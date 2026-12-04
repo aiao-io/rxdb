@@ -294,7 +294,7 @@ export interface IRxDBAdapter {
    * 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
    *
    * @remarks
-   * 与系统表水位号（`RXDB_SYSTEM_SCHEMA_VERSION`）无关，那是 RxDB 自己的号。
+   * 与系统表水位号（`RX_SYSTEM_SCHEMA_VERSION`）无关，那是 RxDB 自己的号。
    */
   version(): Promise<string>;
 

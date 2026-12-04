@@ -1,4 +1,4 @@
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ const invokeMock = vi.mocked(invoke);
 
 /** 一条经得起 `isDevToolsMessage` 的 v1 帧。 */
 const v1Frame = (): DevToolsMessage => ({
-  source: RXDB_DEVTOOLS_MESSAGE,
+  source: RX_DEVTOOLS_MESSAGE,
   direction: 'page-to-devtools',
   type: 'DB_INFO',
   payload: null,
@@ -64,7 +64,7 @@ describe('TauriTransportService', () => {
 
   /**
    * v1 车道：`subscribe` 只交付经 `isDevToolsMessage` 过滤的帧；
-   * v2 帧（不含 `source: RXDB_DEVTOOLS_MESSAGE`）不进这条车道。
+   * v2 帧（不含 `source: RX_DEVTOOLS_MESSAGE`）不进这条车道。
    */
   it('subscribe 只交付 v1 帧，v2 帧不进 v1 车道', async () => {
     const { service, onFrame } = await connectAndGrabListener();
@@ -108,7 +108,7 @@ describe('TauriTransportService', () => {
     const [command, args] = invokeMock.mock.calls[0] as [string, { payload: string }];
     expect(command).toBe('devtools_message');
     const sent = JSON.parse(args.payload) as DevToolsMessage;
-    expect(sent.source).toBe(RXDB_DEVTOOLS_MESSAGE);
+    expect(sent.source).toBe(RX_DEVTOOLS_MESSAGE);
     expect(sent.direction).toBe('devtools-to-page');
     expect(sent.type).toBe('PING');
   });

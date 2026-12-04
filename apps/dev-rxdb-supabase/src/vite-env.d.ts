@@ -8,8 +8,8 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_KEY?: string;
-  readonly VITE_RXDB_DB_NAME?: string;
-  readonly VITE_RXDB_USER_ID?: string;
+  readonly VITE_RX_DB_NAME?: string;
+  readonly VITE_RX_USER_ID?: string;
 }
 
 interface ImportMeta {

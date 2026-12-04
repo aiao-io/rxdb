@@ -9,7 +9,7 @@
 
 import type { EntityType } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RXDB_EVENT_TYPES } from '../../connector-events.js';
+import { RX_EVENT_TYPES } from '../../connector-events.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../../connector-types.js';
 import type { DevToolsProviderResult } from '../../provider/types.js';
 import { createDevToolsRxdbDatabaseProvider } from '../../rxdb/database-provider.js';
@@ -190,15 +190,15 @@ describe('RxDB database provider（AC#46）', () => {
     expect(result.error.message).toBeUndefined();
   });
 
-  it('events 订阅全部 RXDB_EVENT_TYPES 并逐类派发', async () => {
+  it('events 订阅全部 RX_EVENT_TYPES 并逐类派发', async () => {
     const provider = create();
     const result = expectOk(await provider.invoke('events', {}));
 
-    expect(result['eventTypes']).toBe(RXDB_EVENT_TYPES.length);
-    expect(listenerCount(rxdb)).toBe(RXDB_EVENT_TYPES.length);
+    expect(result['eventTypes']).toBe(RX_EVENT_TYPES.length);
+    expect(listenerCount(rxdb)).toBe(RX_EVENT_TYPES.length);
 
-    for (const type of RXDB_EVENT_TYPES) rxdb.emit(type, { type });
-    expect(emitted.map(entry => entry.eventType)).toEqual([...RXDB_EVENT_TYPES]);
+    for (const type of RX_EVENT_TYPES) rxdb.emit(type, { type });
+    expect(emitted.map(entry => entry.eventType)).toEqual([...RX_EVENT_TYPES]);
 
     provider.dispose();
     expect(listenerCount(rxdb)).toBe(0);
@@ -225,7 +225,7 @@ describe('RxDB database provider（AC#46）', () => {
     await provider.invoke('events', {});
     await provider.invoke('events', {});
 
-    expect(listenerCount(rxdb)).toBe(RXDB_EVENT_TYPES.length);
+    expect(listenerCount(rxdb)).toBe(RX_EVENT_TYPES.length);
     provider.dispose();
   });
 
@@ -350,7 +350,7 @@ describe('RxDB database provider（AC#46）', () => {
         { id: 'n1', body: '[encrypted]', title: 'new' }
       ]);
       expect(listenerCount(oldDb)).toBe(0);
-      expect(listenerCount(newDb)).toBe(RXDB_EVENT_TYPES.length);
+      expect(listenerCount(newDb)).toBe(RX_EVENT_TYPES.length);
 
       oldDb.emit('ENTITY_LOCAL_CREATE', articleCreated('from-old'));
       expect(emitted).toEqual([]);
@@ -375,7 +375,7 @@ describe('RxDB database provider（AC#46）', () => {
 
       expect(emitted).toEqual([]);
       expect(listenerCount(oldDb)).toBe(0);
-      expect(listenerCount(newDb)).toBe(RXDB_EVENT_TYPES.length);
+      expect(listenerCount(newDb)).toBe(RX_EVENT_TYPES.length);
 
       newDb.emit('ENTITY_LOCAL_CREATE', articleCreated('from-new'));
       expect(emitted.map(entry => entry.eventType)).toEqual(['ENTITY_LOCAL_CREATE']);
@@ -394,7 +394,7 @@ describe('RxDB database provider（AC#46）', () => {
 
       state.current = newDb;
       expectOk(await provider.invoke('inspect', {}));
-      expect(listenerCount(newDb)).toBe(RXDB_EVENT_TYPES.length);
+      expect(listenerCount(newDb)).toBe(RX_EVENT_TYPES.length);
 
       provider.dispose();
       expect(listenerCount(newDb)).toBe(0);

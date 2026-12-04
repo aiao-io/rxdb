@@ -78,7 +78,7 @@ use serde_json::{json, Value};
 type Out = Arc<Mutex<std::io::Stdout>>;
 
 /// 设置后把应答里的协议版本换成该值，制造真实的版本不匹配。见模块头。
-const PROTOCOL_VERSION_OVERRIDE_ENV: &str = "RXDB_HOST_STDIO_PROTOCOL_VERSION";
+const PROTOCOL_VERSION_OVERRIDE_ENV: &str = "RX_HOST_STDIO_PROTOCOL_VERSION";
 
 /// 读取协议版本改写开关。
 ///

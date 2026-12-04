@@ -25,16 +25,16 @@ import type { DevToolsCapability } from '@aiao/rx-devtools';
 import { isDevToolsCapability, type DevToolsMutationPolicy } from '@aiao/rx-devtools';
 
 /** 总开关；值必须逐字为 `'1'`。 */
-export const DEVTOOLS_ENABLE_ENV = 'DEV_RXDB_DEVTOOLS';
+export const DEVTOOLS_ENABLE_ENV = 'DEV_RX_DEVTOOLS';
 
 /** unpacked 扩展目录的绝对路径。 */
-export const DEVTOOLS_EXTENSION_PATH_ENV = 'DEV_RXDB_DEVTOOLS_EXTENSION';
+export const DEVTOOLS_EXTENSION_PATH_ENV = 'DEV_RX_DEVTOOLS_EXTENSION';
 
 /** 本次运行的能力档；`none` / `readonly` / `full` 三选一。 */
-export const DEVTOOLS_CAPABILITY_ENV = 'DEV_RXDB_DEVTOOLS_CAPABILITY';
+export const DEVTOOLS_CAPABILITY_ENV = 'DEV_RX_DEVTOOLS_CAPABILITY';
 
 /** 写入开关；只有逐字 `'allow'` 才开写，省略即只读。 */
-export const DEVTOOLS_MUTATION_ENV = 'DEV_RXDB_DEVTOOLS_MUTATION';
+export const DEVTOOLS_MUTATION_ENV = 'DEV_RX_DEVTOOLS_MUTATION';
 
 /**
  * 把能力档带进渲染进程的启动参数前缀。

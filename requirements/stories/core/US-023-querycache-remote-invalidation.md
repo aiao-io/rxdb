@@ -475,7 +475,7 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 | [apps/dev-rxdb-http-e2e/src/](../../../apps/dev-rxdb-http-e2e/src/)                                                               | C     | 双 context 收敛用例 + 关掉开关的对照用例                                                                |
 | [apps/dev-rxdb-http/project.json](../../../apps/dev-rxdb-http/project.json)                                                       | C     | `anyComponentStyle` 警告预算 4kb → 5kb：面板样式把 `app.scss` 顶到 4.24kB（错误线仍是 8kb）             |
 
-<!-- 不列 requirements/api-baseline/rx-devtools.json：`RXDB_EVENT_SUBSCRIPTIONS` / `RXDB_EVENT_TYPES` 未经 connector.ts 再导出，公共 API 面不变 -->
+<!-- 不列 requirements/api-baseline/rx-devtools.json：`RX_EVENT_SUBSCRIPTIONS` / `RX_EVENT_TYPES` 未经 connector.ts 再导出，公共 API 面不变 -->
 
 ## References
 

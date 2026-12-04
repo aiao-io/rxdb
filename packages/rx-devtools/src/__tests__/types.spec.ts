@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   createMessage,
   isDevToolsMessage,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type AnyDevToolsMessage,
   type SerializedEvent
 } from '../types.js';
 
 const VALID_ENVELOPE = {
-  source: RXDB_DEVTOOLS_MESSAGE,
+  source: RX_DEVTOOLS_MESSAGE,
   direction: 'devtools-to-page',
   timestamp: 1,
   sequence: 0
@@ -19,16 +19,16 @@ function command(type: string, payload: unknown): Record<string, unknown> {
 }
 
 describe('types', () => {
-  describe('RXDB_DEVTOOLS_MESSAGE', () => {
+  describe('RX_DEVTOOLS_MESSAGE', () => {
     it('MUST be @aiao/rx-devtools', () => {
-      expect(RXDB_DEVTOOLS_MESSAGE).toBe('@aiao/rx-devtools');
+      expect(RX_DEVTOOLS_MESSAGE).toBe('@aiao/rx-devtools');
     });
   });
 
   describe('isDevToolsMessage', () => {
     it('MUST return true for valid message', () => {
       const msg: AnyDevToolsMessage = {
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'page-to-devtools',
         type: 'HANDSHAKE',
         payload: null,
@@ -70,7 +70,7 @@ describe('types', () => {
     it('MUST accept v2 handshake payload', () => {
       expect(
         isDevToolsMessage({
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'page-to-devtools',
           type: 'HANDSHAKE',
           payload: { protocolVersion: 2, capabilities: 'full' },
@@ -83,7 +83,7 @@ describe('types', () => {
     it('MUST reject a v2 handshake payload carrying a stale sessionToken', () => {
       expect(
         isDevToolsMessage({
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'page-to-devtools',
           type: 'HANDSHAKE',
           payload: { protocolVersion: 2, capabilities: 'full', sessionToken: 'abc' },
@@ -96,7 +96,7 @@ describe('types', () => {
     it('MUST still accept a v1 handshake payload so the peer can diagnose the version skew', () => {
       expect(
         isDevToolsMessage({
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'page-to-devtools',
           type: 'HANDSHAKE',
           payload: { protocolVersion: 1, capabilities: 'full' },
@@ -170,7 +170,7 @@ describe('types', () => {
         isDevToolsMessage({
           ...VALID_ENVELOPE,
           direction: 'page-to-devtools',
-          type: 'DISCONNECT_RXDB_RESULT',
+          type: 'DISCONNECT_RX_RESULT',
           payload: { requestId: 'request-1', success, error, status }
         })
       ).toBe(true);
@@ -187,7 +187,7 @@ describe('types', () => {
         isDevToolsMessage({
           ...VALID_ENVELOPE,
           direction: 'page-to-devtools',
-          type: 'DISCONNECT_RXDB_RESULT',
+          type: 'DISCONNECT_RX_RESULT',
           payload: { requestId: 'request-1', ...partial }
         })
       ).toBe(false);
@@ -241,14 +241,11 @@ describe('types', () => {
         }
       ],
       ['DB_MODEL_INFO', { entities: [{ name: 'User', namespace: 'public', model: { fields: [] }, extra: true }] }],
-      ['DISCONNECT_RXDB_RESULT', { requestId: '', success: true, error: null, status: 'graceful' }],
-      ['DISCONNECT_RXDB_RESULT', { requestId: 'request-1', success: 'yes', error: null, status: 'graceful' }],
-      ['DISCONNECT_RXDB_RESULT', { requestId: 'request-1', success: false, error: 1, status: 'failed' }],
-      ['DISCONNECT_RXDB_RESULT', { requestId: 'request-1', success: false, error: 'failed', status: 'unknown' }],
-      [
-        'DISCONNECT_RXDB_RESULT',
-        { requestId: 'request-1', success: true, error: null, status: 'graceful', extra: true }
-      ],
+      ['DISCONNECT_RX_RESULT', { requestId: '', success: true, error: null, status: 'graceful' }],
+      ['DISCONNECT_RX_RESULT', { requestId: 'request-1', success: 'yes', error: null, status: 'graceful' }],
+      ['DISCONNECT_RX_RESULT', { requestId: 'request-1', success: false, error: 1, status: 'failed' }],
+      ['DISCONNECT_RX_RESULT', { requestId: 'request-1', success: false, error: 'failed', status: 'unknown' }],
+      ['DISCONNECT_RX_RESULT', { requestId: 'request-1', success: true, error: null, status: 'graceful', extra: true }],
       ['DB_INFO', []],
       ['ENTITY_DATA', []],
       ['BRANCHES', {}]
@@ -263,7 +260,7 @@ describe('types', () => {
       42,
       true,
       {},
-      { source: RXDB_DEVTOOLS_MESSAGE },
+      { source: RX_DEVTOOLS_MESSAGE },
       { ...command('PING', null), direction: 'sideways' },
       { ...command('PING', null), type: 'UNKNOWN' },
       { ...VALID_ENVELOPE, type: 'PING' },
@@ -310,7 +307,7 @@ describe('types', () => {
       const before = Date.now();
       const msg = createMessage('HANDSHAKE', 'page-to-devtools', null, 1);
 
-      expect(msg.source).toBe(RXDB_DEVTOOLS_MESSAGE);
+      expect(msg.source).toBe(RX_DEVTOOLS_MESSAGE);
       expect(msg.direction).toBe('page-to-devtools');
       expect(msg.type).toBe('HANDSHAKE');
       expect(msg.payload).toBeNull();
@@ -354,7 +351,7 @@ describe('types', () => {
       const disconnect = createMessage('DISCONNECT', 'page-to-devtools', null, 6);
       const disconnectRxdb = createMessage('DISCONNECT_RXDB', 'devtools-to-page', { requestId: 'req-1' }, 7);
       const disconnectRxdbResult = createMessage(
-        'DISCONNECT_RXDB_RESULT',
+        'DISCONNECT_RX_RESULT',
         'page-to-devtools',
         { requestId: 'req-1', success: true, error: null, status: 'graceful' },
         8
@@ -366,7 +363,7 @@ describe('types', () => {
       expect(clear.type).toBe('CLEAR');
       expect(disconnect.type).toBe('DISCONNECT');
       expect(disconnectRxdb.type).toBe('DISCONNECT_RXDB');
-      expect(disconnectRxdbResult.type).toBe('DISCONNECT_RXDB_RESULT');
+      expect(disconnectRxdbResult.type).toBe('DISCONNECT_RX_RESULT');
     });
 
     it('MUST create a valid message recognized by isDevToolsMessage', () => {

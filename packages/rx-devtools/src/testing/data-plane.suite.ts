@@ -37,7 +37,7 @@ import {
   isDevToolsProviderDescriptorSet
 } from '../provider/descriptor.js';
 import { isMaxTransferBytes, resolveNegotiatedTransferLimit } from '../provider/limits.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../types.js';
 import { DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT, DEVTOOLS_PROTOCOL_VERSION_V2 } from '../v2/constants.js';
 import { mapPlatformError } from '../v2/error-mapping.js';
 import { isRedactedErrorMessage } from '../v2/errors.js';
@@ -119,7 +119,7 @@ function rawFrame(
   overrides: Readonly<Record<string, unknown>> = {}
 ): DevToolsWireFrame {
   return JSON.stringify({
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     protocol: DEVTOOLS_PROTOCOL_VERSION_V2,
     direction: 'panel-to-connector',
     type,

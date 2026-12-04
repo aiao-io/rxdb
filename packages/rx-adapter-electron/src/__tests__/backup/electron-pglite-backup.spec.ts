@@ -6,7 +6,7 @@
  * adapter 把 host 的能力如实写进归档、把 host 的拒绝归一成备份契约的错误码，并且在拒绝时
  * 不碰调用方的输出流。
  */
-import { RXDB_BACKUP_FORMAT, RxDBBackupError, type RxDB } from '@aiao/rx';
+import { RX_BACKUP_FORMAT, RxDBBackupError, type RxDB } from '@aiao/rx';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DesktopPGliteClient } from '../../pglite/desktop-pglite-client.js';
@@ -72,7 +72,7 @@ describe('RxDBAdapterElectronPGlite.backup', { timeout: PGLITE_TEST_TIMEOUT }, (
     const result = await adapter.backup(out.sink);
 
     expect(out.closed()).toBe(true);
-    expect(result.manifest.format).toBe(RXDB_BACKUP_FORMAT);
+    expect(result.manifest.format).toBe(RX_BACKUP_FORMAT);
     // 存储标签描述源后端：桌面 host 上是一棵数据目录，而不是浏览器的 idb / memory。
     expect(result.manifest.adapter).toMatchObject({
       name: 'pglite-electron',

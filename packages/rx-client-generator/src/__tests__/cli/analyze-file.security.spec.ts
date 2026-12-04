@@ -32,7 +32,7 @@ describe('analyzeFile metadata safety', () => {
   };
 
   it('never executes decorator metadata expressions', async () => {
-    const marker = '__RXDB_CLIENT_GENERATOR_EXECUTED_METADATA__';
+    const marker = '__RX_CLIENT_GENERATOR_EXECUTED_METADATA__';
     Reflect.deleteProperty(globalThis, marker);
     const filePath = await createEntityFile(`
       import { Entity } from '@aiao/rx';

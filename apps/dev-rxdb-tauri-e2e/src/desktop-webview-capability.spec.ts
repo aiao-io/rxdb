@@ -54,7 +54,7 @@ const PROBE_BODY = Buffer.from('rxdb-webview-probe');
 
 /** 一个可关闭的本地探针服务，外加它各条路由被真的打中过几次。 */
 interface ProbeServer {
-  /** 传给 `DEV_RXDB_TAURI_PROBE_BASE_URL` 的根地址，末尾不带 `/`。 */
+  /** 传给 `DEV_RX_TAURI_PROBE_BASE_URL` 的根地址，末尾不带 `/`。 */
   readonly baseUrl: string;
   /** 各条路由收到的请求数。 */
   readonly hits: Map<string, number>;

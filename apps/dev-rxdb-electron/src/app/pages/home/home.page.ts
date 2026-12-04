@@ -62,7 +62,7 @@ export default class HomePage implements OnInit, OnDestroy {
    * 逐类派发全部 RxDB 事件后，已派发的类型数（未点过为 `null`）。
    *
    * @remarks
-   * US-904 阶段 D AC#46：DevTools 面板要能显示**全部** `RXDB_EVENT_TYPES`，
+   * US-904 阶段 D AC#46：DevTools 面板要能显示**全部** `RX_EVENT_TYPES`，
    * 而本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` 这些永远不会自然发生。
    * 这个按钮是唯一能把事件全集送上真实链路的入口，见 {@link dispatchEveryRxDBEvent}。
    */

@@ -24,7 +24,7 @@ Determines whether the library has already stopped at the current watermark; bot
 
 The single gate of each adapter's `migrateSystemSchema()`: `true` returns directly, `false` runs that whole block of **idempotent** repair.
 Because it is idempotent, one stopped at 4, one stopped at 5, and a brand-new `0` share the same path — adapters do not need to branch per version
-(see the notes on watermark 6 in [RXDB\_SYSTEM\_SCHEMA\_VERSION](../variables/RXDB_SYSTEM_SCHEMA_VERSION.md)).
+(see the notes on watermark 6 in [RXDB\_SYSTEM\_SCHEMA\_VERSION](../variables/RX_SYSTEM_SCHEMA_VERSION.md)).
 
 Uses **equality** rather than `>=`: when the library is newer than the process, returning `false` here would push it into the migration path,
 while that DDL only knows how to catch up to the current watermark. That case is blocked earlier by [assertSupportedRxDBSystemVersions](assertSupportedRxDBSystemVersions.md);

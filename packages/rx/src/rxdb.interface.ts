@@ -86,7 +86,7 @@ export interface RxDBOptions {
    * 数据库名称
    *
    * @remarks
-   * 同一物理 SQLite 文件的命名空间。RxDB 会自动追加 `@<RXDB_DB_NAME_SUFFIX>`
+   * 同一物理 SQLite 文件的命名空间。RxDB 会自动追加 `@<RX_DB_NAME_SUFFIX>`
    * 后缀以避免版本演进时与旧库冲突 —— 业务方传进来的就是用户可读的"逻辑名"。
    */
   dbName: string;
@@ -174,7 +174,7 @@ export interface RxDBOptions {
    * 不提供自动改绑：身份不匹配只有一种处置，就是换到该身份自己的库，库名用
    * `getRxDBIdentityDatabaseName()` 按身份算。
    *
-   * 构造时校验并取自有副本；两个字段都必须是非空字符串，未登录要显式写 `RXDB_ANONYMOUS_SUBJECT`。
+   * 构造时校验并取自有副本；两个字段都必须是非空字符串，未登录要显式写 `RX_ANONYMOUS_SUBJECT`。
    * 防的是误混，不是保密：本地库不加密时，能读浏览器存储的人仍然读得到每个身份的库。
    */
   identity?: RxDBIdentity;

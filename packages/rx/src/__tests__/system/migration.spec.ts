@@ -9,15 +9,15 @@
 import { describe, expect, it } from 'vitest';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import { getEntityMetadata } from '../../rxdb-utils.js';
-import { RXDB_CHANGE_CODEC_VERSION } from '../../system/change-codec.js';
+import { RX_CHANGE_CODEC_VERSION } from '../../system/change-codec.js';
 import {
   assertSupportedRxDBSystemVersions,
   getRxDBSystemVersionState,
   isCurrentRxDBSystemVersion,
-  RXDB_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXDB_SYSTEM_SCHEMA_VERSION,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+  RX_CHANGE_CODEC_WATERMARK_PREFIX,
+  RX_SYSTEM_SCHEMA_VERSION,
+  RX_SYSTEM_SCHEMA_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBMigration,
   UnsupportedRxDBSystemVersionError
 } from '../../system/migration.js';
@@ -28,7 +28,7 @@ describe('RxDBMigration', () => {
     //
     // 下面那些验的是「给定当前版本，判定函数是否自洽」，写死会在下一次 bump 时把「当前版本」
     // 测成「历史版本」——断言仍然绿，但已经不再验证 bump 后的契约。这一条验的是**当前值本身**，
-    // 只有写死才成立：`RXDB_SYSTEM_SCHEMA_WATERMARK` 是模板字符串拼出来的，bump 之后它自动
+    // 只有写死才成立：`RX_SYSTEM_SCHEMA_WATERMARK` 是模板字符串拼出来的，bump 之后它自动
     // 跟着变，正因为自动，**忘记 bump** 也一样自动——整份代码没有任何一处会因为常量停在旧值而
     // 编译失败，而停住的后果是既有库永远不进升级路径，且没有任何报错。
     //
@@ -36,22 +36,22 @@ describe('RxDBMigration', () => {
     // 强迫那次改动被人看见一次。上一次是 8 → 9：`RxDBSync` 补 `remoteBackendId`，
     // 游标与它所属的远端身份同行存放。
     it('系统 schema 版本常量与水位行停在当前值', () => {
-      expect(RXDB_SYSTEM_SCHEMA_VERSION).toBe(9);
-      expect(RXDB_SYSTEM_SCHEMA_WATERMARK).toBe(`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}9`);
+      expect(RX_SYSTEM_SCHEMA_VERSION).toBe(9);
+      expect(RX_SYSTEM_SCHEMA_WATERMARK).toBe(`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}9`);
     });
 
     // 版本号取自常量而非写死：写死会在下一次 bump 时把「当前版本」测成「历史版本」，
     // 断言仍然绿但已经不再验证 bump 后的契约
     it('同时识别 system schema 与 change codec 当前版本', () => {
       const state = getRxDBSystemVersionState([
-        `${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION}`,
-        `${RXDB_CHANGE_CODEC_WATERMARK_PREFIX}${RXDB_CHANGE_CODEC_VERSION}`,
+        `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION}`,
+        `${RX_CHANGE_CODEC_WATERMARK_PREFIX}${RX_CHANGE_CODEC_VERSION}`,
         'application_migration'
       ]);
 
       expect(state).toEqual({
-        schemaVersion: RXDB_SYSTEM_SCHEMA_VERSION,
-        codecVersion: RXDB_CHANGE_CODEC_VERSION
+        schemaVersion: RX_SYSTEM_SCHEMA_VERSION,
+        codecVersion: RX_CHANGE_CODEC_VERSION
       });
       expect(isCurrentRxDBSystemVersion(state)).toBe(true);
       expect(() => assertSupportedRxDBSystemVersions(state)).not.toThrow();
@@ -65,8 +65,8 @@ describe('RxDBMigration', () => {
     });
 
     it.each([
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION + 1}`, 'system schema'],
-      [`${RXDB_CHANGE_CODEC_WATERMARK_PREFIX}${RXDB_CHANGE_CODEC_VERSION + 1}`, 'change codec']
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION + 1}`, 'system schema'],
+      [`${RX_CHANGE_CODEC_WATERMARK_PREFIX}${RX_CHANGE_CODEC_VERSION + 1}`, 'change codec']
     ])('高版本水位 %s 必须 fail-fast', (watermark, expectedKind) => {
       const state = getRxDBSystemVersionState([watermark]);
 
@@ -79,7 +79,7 @@ describe('RxDBMigration', () => {
     });
 
     it('损坏的保留水位不得降级成 legacy', () => {
-      expect(() => getRxDBSystemVersionState([`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}next`])).toThrow(
+      expect(() => getRxDBSystemVersionState([`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}next`])).toThrow(
         UnsupportedRxDBSystemVersionError
       );
     });

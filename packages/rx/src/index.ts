@@ -248,10 +248,10 @@ export * from './system/capability-watermark.js';
 // 本地库与身份的绑定（US-035）。只导出应用要用的：声明身份的类型、未登录的身份值、按身份算库名、
 // 身份对不上时抛的错。键的算法、水位行名与两处核对是核心与同步插件之间的内部约定，不进公开面。
 export {
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_ENTITY_ID_PREFIX,
-  RXDB_CHANGE_SCHEMA_VERSION,
-  RXDB_CHANGE_VALUE_ENVELOPE_KEY,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_ENTITY_ID_PREFIX,
+  RX_CHANGE_SCHEMA_VERSION,
+  RX_CHANGE_VALUE_ENVELOPE_KEY,
   UnsupportedRxDBChangeVersionError,
   UnsupportedRxDBEntityIdentityVersionError,
   decodeRxDBChangeEntityId,
@@ -267,7 +267,7 @@ export {
 } from './system/change-codec.js';
 export * from './system/change.js';
 export {
-  RXDB_ANONYMOUS_SUBJECT,
+  RX_ANONYMOUS_SUBJECT,
   RxDBIdentityMismatchError,
   getRxDBIdentityDatabaseName,
   type RxDBIdentity

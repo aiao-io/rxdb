@@ -12,7 +12,7 @@
  * 1. DevTools 的 `TabbedPane` 会把**放不下的 tab 移出 DOM**，只挂在「»」下拉里。应用窗口默认
  *    900px，bottom 模式下主 tab 条只显示前 9 个内置 tab，扩展面板一律读不到——那会被误读成
  *    「面板没登记」，而它其实一直都登记着。所以 {@link attachPanel} 先 `setSize(1600, 1000)`。
- * 2. `chrome.scripting` 在**隔离世界**执行。用主世界的 `window.__AIAO_RXDB_DEVTOOLS_BRIDGE__`
+ * 2. `chrome.scripting` 在**隔离世界**执行。用主世界的 `window.__AIAO_RX_DEVTOOLS_BRIDGE__`
  *    判断「桥有没有注进去」永远是 false，那个观测口径是错的。要判断连没连上，读面板正文。
  * 3. **`--no-sandbox` 会让扩展 `devtools_page` 一行脚本都不执行**，`panels.create` 从未被调用，
  *    面板因此永不进 tab 条 —— 表征就是本文件 {@link attachPanel} 末尾那句「始终没有出现扩展

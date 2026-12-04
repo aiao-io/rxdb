@@ -34,12 +34,12 @@ pnpm nx run dev-rxdb-http-server:reset     # 删数据目录 → 重建空库 �
 
 ### 环境变量
 
-| 变量                         | 默认           | 说明                                            |
-| ---------------------------- | -------------- | ----------------------------------------------- |
-| `RXDB_HTTP_DEMO_PORT`        | `4301`         | 端口                                            |
-| `RXDB_HTTP_DEMO_DB`          | `.data/pglite` | pglite 数据目录。e2e 用临时目录，**不碰**开发库 |
-| `RXDB_HTTP_DEMO_EXPOSE_ETAG` | 开（`0` 关）   | 是否回 `Access-Control-Expose-Headers: ETag`    |
-| `NODE_ENV`                   | —              | `production` 时不注册 `__control/*`             |
+| 变量                       | 默认           | 说明                                            |
+| -------------------------- | -------------- | ----------------------------------------------- |
+| `RX_HTTP_DEMO_PORT`        | `4301`         | 端口                                            |
+| `RX_HTTP_DEMO_DB`          | `.data/pglite` | pglite 数据目录。e2e 用临时目录，**不碰**开发库 |
+| `RX_HTTP_DEMO_EXPOSE_ETAG` | 开（`0` 关）   | 是否回 `Access-Control-Expose-Headers: ETag`    |
+| `NODE_ENV`                 | —              | `production` 时不注册 `__control/*`             |
 
 ## 端点
 

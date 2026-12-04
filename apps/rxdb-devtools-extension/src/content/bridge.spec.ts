@@ -1,5 +1,5 @@
 import { createDevToolsV2Message, isDevToolsMessage as isStrictDevToolsMessage } from '@aiao/rx-devtools';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createBridgePing,
@@ -16,7 +16,7 @@ import {
  */
 function message(direction: 'page-to-devtools' | 'devtools-to-page') {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction,
     type: direction === 'page-to-devtools' ? ('HANDSHAKE' as const) : ('PING' as const),
     payload: null,
@@ -84,7 +84,7 @@ describe('createBridgePing', () => {
 
   it('是发往页面的 PING', () => {
     expect(createBridgePing()).toMatchObject({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'PING',
       payload: null

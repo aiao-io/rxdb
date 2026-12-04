@@ -3,10 +3,10 @@
  * 所有 background、content、devtools 脚本共用的核心类型
  */
 
-export { RXDB_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
+export { RX_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
 import {
   isDevToolsMessage as isCoreDevToolsMessage,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type MessageType as CoreMessageType
 } from '@aiao/rx-devtools';
 
@@ -36,7 +36,7 @@ export type ExtensionMessageType = CoreMessageType | ExtensionOnlyMessageType;
  * @typeParam T - `payload` 的具体类型
  */
 export interface DevToolsMessage<T = unknown> {
-  source: typeof RXDB_DEVTOOLS_MESSAGE;
+  source: typeof RX_DEVTOOLS_MESSAGE;
   direction: 'page-to-devtools' | 'devtools-to-page';
   type: ExtensionMessageType;
   payload: T;
@@ -84,7 +84,7 @@ function hasExactEnvelopeKeys(value: Record<string, unknown>): boolean {
 
 function hasValidEnvelope(value: Record<string, unknown>): boolean {
   if (!hasExactEnvelopeKeys(value)) return false;
-  if (value['source'] !== RXDB_DEVTOOLS_MESSAGE) return false;
+  if (value['source'] !== RX_DEVTOOLS_MESSAGE) return false;
   if (value['direction'] !== 'page-to-devtools' && value['direction'] !== 'devtools-to-page') return false;
   if (!isNonNegativeSafeInteger(value['timestamp']) || !isNonNegativeSafeInteger(value['sequence'])) return false;
   if (Object.hasOwn(value, 'tabId') && !isPositiveSafeInteger(value['tabId'])) return false;

@@ -1,7 +1,7 @@
 import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
-import { handleSupabaseChanges, RXDB_CHANGES_EVENT, RXDB_CHANGES_TOPIC } from '../handle_supabase_change.js';
+import { handleSupabaseChanges, RX_CHANGES_EVENT, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
 import type { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 
 type AdapterMock = RxDBAdapterSupabase & {
@@ -49,8 +49,8 @@ function dispatched(adapter: AdapterMock) {
 
 describe('handleSupabaseChanges', () => {
   it('频道与事件名与参考 SQL 的 realtime.send 一致', () => {
-    expect(RXDB_CHANGES_TOPIC).toBe('rxdb:changes');
-    expect(RXDB_CHANGES_EVENT).toBe('changes');
+    expect(RX_CHANGES_TOPIC).toBe('rxdb:changes');
+    expect(RX_CHANGES_EVENT).toBe('changes');
   });
 
   describe('前置守卫（Guard）', () => {

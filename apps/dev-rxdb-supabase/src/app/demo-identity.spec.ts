@@ -1,10 +1,10 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { currentIdentityChoice, describeIdentity, IDENTITY_CHOICES } from './demo-identity';
 import { DEMO_ACCOUNTS, type DemoSessionIdentity } from './supabase-session';
 
 const USER_ID = '00000000-0000-4000-8000-0000000000a1';
-const visitor: DemoSessionIdentity = { kind: 'visitor', subject: RXDB_ANONYMOUS_SUBJECT, email: null };
+const visitor: DemoSessionIdentity = { kind: 'visitor', subject: RX_ANONYMOUS_SUBJECT, email: null };
 const anonymousUser: DemoSessionIdentity = { kind: 'anonymous', subject: USER_ID, email: null };
 const alice: DemoSessionIdentity = { kind: 'account', subject: USER_ID, email: DEMO_ACCOUNTS[0].email };
 const stranger: DemoSessionIdentity = { kind: 'account', subject: USER_ID, email: 'someone@example.org' };

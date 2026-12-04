@@ -20,10 +20,10 @@ import {
   decodeRxDBEntityIdentity,
   encodeRxDBChangePatch,
   encodeRxDBEntityIdentity,
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_ENTITY_ID_PREFIX,
-  RXDB_CHANGE_SCHEMA_VERSION,
-  RXDB_CHANGE_VALUE_ENVELOPE_KEY,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_ENTITY_ID_PREFIX,
+  RX_CHANGE_SCHEMA_VERSION,
+  RX_CHANGE_VALUE_ENVELOPE_KEY,
   UnsupportedRxDBChangeVersionError,
   UnsupportedRxDBEntityIdentityVersionError
 } from '../../system/change-codec.js';
@@ -53,15 +53,15 @@ const resolveEntityMetadata = (entity: string, namespace: string): EntityMetadat
 
 /** 按当前版本造一个合法信封，再由各用例按需破坏其中一个字段。 */
 const envelope = (fields: Record<string, unknown>) => ({
-  [RXDB_CHANGE_VALUE_ENVELOPE_KEY]: {
-    codecVersion: RXDB_CHANGE_CODEC_VERSION,
-    schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+  [RX_CHANGE_VALUE_ENVELOPE_KEY]: {
+    codecVersion: RX_CHANGE_CODEC_VERSION,
+    schemaVersion: RX_CHANGE_SCHEMA_VERSION,
     ...fields
   }
 });
 
 /** entityId 信封是「前缀 + JSON」，这里只负责拼，合法性由用例决定。 */
-const entityIdEnvelope = (payload: unknown) => RXDB_CHANGE_ENTITY_ID_PREFIX + JSON.stringify(payload);
+const entityIdEnvelope = (payload: unknown) => RX_CHANGE_ENTITY_ID_PREFIX + JSON.stringify(payload);
 
 describe('encodeRxDBChangePatch 的二进制入参形态', () => {
   it('接受 ArrayBuffer，并与入参解耦', () => {
@@ -115,7 +115,7 @@ describe('encodeRxDBChangePatch 的二进制入参形态', () => {
 
 describe('decodeRxDBChangePatch 的信封校验', () => {
   it('信封位上不是对象时抛错', () => {
-    expect(() => decodeRxDBChangePatch(metadata, { amount: { [RXDB_CHANGE_VALUE_ENVELOPE_KEY]: 'nope' } })).toThrow(
+    expect(() => decodeRxDBChangePatch(metadata, { amount: { [RX_CHANGE_VALUE_ENVELOPE_KEY]: 'nope' } })).toThrow(
       'Invalid RxDB change value envelope'
     );
   });
@@ -178,7 +178,7 @@ describe('decodeRxDBChangeEntityId', () => {
   it('带前缀但 JSON 解不开时抛错，并保留原始异常作为 cause', () => {
     let caught: unknown;
     try {
-      decodeRxDBChangeEntityId(`${RXDB_CHANGE_ENTITY_ID_PREFIX}{oops`);
+      decodeRxDBChangeEntityId(`${RX_CHANGE_ENTITY_ID_PREFIX}{oops`);
     } catch (error) {
       caught = error;
     }
@@ -197,7 +197,7 @@ describe('decodeRxDBChangeEntityId', () => {
 
   it('版本对不上时抛 UnsupportedRxDBChangeVersionError', () => {
     const stale = entityIdEnvelope({
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
       schemaVersion: 0,
       type: 'string',
       value: 'x'
@@ -210,8 +210,8 @@ describe('decodeRxDBChangeEntityId', () => {
     [
       'payload 不是字符串',
       {
-        codecVersion: RXDB_CHANGE_CODEC_VERSION,
-        schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+        codecVersion: RX_CHANGE_CODEC_VERSION,
+        schemaVersion: RX_CHANGE_SCHEMA_VERSION,
         type: 'string',
         value: 1
       }
@@ -219,8 +219,8 @@ describe('decodeRxDBChangeEntityId', () => {
     [
       '未知的 type',
       {
-        codecVersion: RXDB_CHANGE_CODEC_VERSION,
-        schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+        codecVersion: RX_CHANGE_CODEC_VERSION,
+        schemaVersion: RX_CHANGE_SCHEMA_VERSION,
         type: 'uuid',
         value: 'x'
       }
@@ -231,8 +231,8 @@ describe('decodeRxDBChangeEntityId', () => {
 
   it('number 型 payload 不是有限数时抛错，而不是返回 NaN', () => {
     const notFinite = entityIdEnvelope({
-      codecVersion: RXDB_CHANGE_CODEC_VERSION,
-      schemaVersion: RXDB_CHANGE_SCHEMA_VERSION,
+      codecVersion: RX_CHANGE_CODEC_VERSION,
+      schemaVersion: RX_CHANGE_SCHEMA_VERSION,
       type: 'number',
       value: 'not-a-number'
     });

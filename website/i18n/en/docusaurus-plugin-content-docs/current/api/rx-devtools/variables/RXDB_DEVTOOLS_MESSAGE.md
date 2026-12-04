@@ -1,7 +1,7 @@
-# RXDB_DEVTOOLS_MESSAGE
+# RX_DEVTOOLS_MESSAGE
 
 ```ts
-const RXDB_DEVTOOLS_MESSAGE: '@aiao/rx-devtools';
+const RX_DEVTOOLS_MESSAGE: '@aiao/rx-devtools';
 ```
 
 Defined in: [types.ts:10](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/types.ts#L10)

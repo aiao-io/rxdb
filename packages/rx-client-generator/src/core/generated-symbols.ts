@@ -8,7 +8,7 @@ import type { MethodDeclarationStructure, OptionalKind, PropertyDeclarationStruc
 const NAMESPACE_PUBLIC = 'public';
 const REPOSITORY_TYPE_REPOSITORY = 'Repository';
 // `EntityBase`（基类签名）与 `ENTITY_STATIC_TYPES`（静态类型成员）每个声明文件都会导入
-const FIXED_RXDB_TYPE_IMPORTS = ['ENTITY_STATIC_TYPES', 'EntityBase', 'EntityType', 'IEntity', 'RuleGroupBase', 'UUID'];
+const FIXED_RX_TYPE_IMPORTS = ['ENTITY_STATIC_TYPES', 'EntityBase', 'EntityType', 'IEntity', 'RuleGroupBase', 'UUID'];
 const FIXED_RXJS_TYPE_IMPORTS = ['Observable'];
 
 interface GeneratedSymbol {
@@ -152,7 +152,7 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
   scopes.forEach(([scope, scopeMetadata]) => {
     const addImport = (symbol: string, source: string): void =>
       table.add({ entity: symbol, kind: 'declaration import', scope, source, symbol });
-    FIXED_RXDB_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxDB import "${symbol}"`));
+    FIXED_RX_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxDB import "${symbol}"`));
     FIXED_RXJS_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxJS import "${symbol}"`));
     // 插件基类接口（如树的 `ITreeEntity`）不是固定的 RxDB 导入：它随生成器的
     // `entityBaseModuleSpecifier` 从插件包取，只有该作用域里确实有这类实体时才占名。
@@ -164,9 +164,7 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
     entityInterfaces.forEach(symbol => addImport(symbol, `entity base interface import "${symbol}"`));
     // 插件基类（`extends` 的第一项）同样按名导入；与固定导入同名同源的（核心 `EntityBase`）不重复占名
     baseClassImports(generator, scopeMetadata)
-      .filter(
-        ({ module, symbol }) => module !== DEFAULT_ENTITY_BASE_MODULE || !FIXED_RXDB_TYPE_IMPORTS.includes(symbol)
-      )
+      .filter(({ module, symbol }) => module !== DEFAULT_ENTITY_BASE_MODULE || !FIXED_RX_TYPE_IMPORTS.includes(symbol))
       .forEach(({ symbol }) => addImport(symbol, `entity base class import "${symbol}"`));
   });
 };

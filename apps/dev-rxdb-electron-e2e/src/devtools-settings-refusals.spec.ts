@@ -59,10 +59,10 @@ function launchApp(userDataDir: string, port: number): Promise<ElectronApplicati
     args: [`--user-data-dir=${userDataDir}`, '--serve', `--port=${String(port)}`, ...PANEL_LOCALE_ARGS],
     env: {
       ...launchEnv(),
-      DEV_RXDB_DEVTOOLS: '1',
-      DEV_RXDB_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
-      DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-      DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+      DEV_RX_DEVTOOLS: '1',
+      DEV_RX_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
+      DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+      DEV_RX_DEVTOOLS_MUTATION: 'allow'
     }
   });
 }

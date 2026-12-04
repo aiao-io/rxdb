@@ -22,10 +22,10 @@
  * 能力认领水位行的名字前缀
  *
  * @remarks
- * 与 `RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX` / `RXDB_CHANGE_CODEC_WATERMARK_PREFIX` 互不重叠，
+ * 与 `RX_SYSTEM_SCHEMA_WATERMARK_PREFIX` / `RX_CHANGE_CODEC_WATERMARK_PREFIX` 互不重叠，
  * 因此 `readWatermarkVersion()` 读不到这些行、`runMigrations()` 的已执行名字集合也不会与它们撞名。
  */
-export const RXDB_CAPABILITY_WATERMARK_PREFIX = '__rxdb_capability__:' as const;
+export const RX_CAPABILITY_WATERMARK_PREFIX = '__rxdb_capability__:' as const;
 
 /** 一次能力认领：谁（`packageSpecifier`）在这个库上启用了哪个能力（`capability`）的哪一版。 */
 export interface RxDBCapabilityClaim {
@@ -70,7 +70,7 @@ export class UnclaimedRxDBCapabilityError extends Error {
  * @returns `rxdb_migration."name"` 的行名
  */
 export function capabilityWatermarkName(claim: RxDBCapabilityClaim): string {
-  return `${RXDB_CAPABILITY_WATERMARK_PREFIX}${claim.capability}:${claim.version}:${claim.packageSpecifier}`;
+  return `${RX_CAPABILITY_WATERMARK_PREFIX}${claim.capability}:${claim.version}:${claim.packageSpecifier}`;
 }
 
 /**
@@ -88,9 +88,9 @@ export function capabilityWatermarkName(claim: RxDBCapabilityClaim): string {
  * 「不认识，跳过」，而跳过正是这道守卫存在的唯一失败形态。
  */
 export function parseCapabilityWatermark(name: string): RxDBCapabilityClaim | undefined {
-  if (!name.startsWith(RXDB_CAPABILITY_WATERMARK_PREFIX)) return undefined;
+  if (!name.startsWith(RX_CAPABILITY_WATERMARK_PREFIX)) return undefined;
 
-  const body = name.slice(RXDB_CAPABILITY_WATERMARK_PREFIX.length);
+  const body = name.slice(RX_CAPABILITY_WATERMARK_PREFIX.length);
   const capabilityEnd = body.indexOf(':');
   const versionEnd = capabilityEnd === -1 ? -1 : body.indexOf(':', capabilityEnd + 1);
   if (versionEnd === -1) {

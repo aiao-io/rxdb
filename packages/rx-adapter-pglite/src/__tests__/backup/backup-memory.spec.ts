@@ -9,7 +9,7 @@
  * 「同规模空闲数据库」的基线，不计入新增。
  */
 import {
-  RXDB_BACKUP_CHUNK_SIZE,
+  RX_BACKUP_CHUNK_SIZE,
   RxDBBackupArchiveReader,
   RxDBBackupArchiveWriter,
   type RxDBBackupManifest
@@ -143,7 +143,7 @@ describe('PGlite backup / restore stream with bounded buffering (AC#9)', () => {
       expect(meter.written).toBe(sizes[index]);
       expect(meter.mismatches).toBe(0);
       // 源端复用一块读缓冲，写入器把它拷成一帧交给流，读取器凑齐一帧就交出：在途最多两块。
-      expect(meter.maxLead).toBeLessThanOrEqual(2 * RXDB_BACKUP_CHUNK_SIZE);
+      expect(meter.maxLead).toBeLessThanOrEqual(2 * RX_BACKUP_CHUNK_SIZE);
     }
     expect(meters[1].maxLead).toBe(meters[0].maxLead);
   }, 120_000);

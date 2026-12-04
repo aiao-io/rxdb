@@ -12,7 +12,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 只能由真实打包产物满足：`--serve` 下数据根落在开发目录、单测里 host 与 renderer 同进程，
  * 都验不到「进程整个退出、重新拉起，PGlite 数据目录里的内容还在」。
  *
- * 后端选择经 `DEV_RXDB_PGLITE=1` 传入：main 读到后把 `?pglite=1` 追加到入口 URL，
+ * 后端选择经 `DEV_RX_PGLITE=1` 传入：main 读到后把 `?pglite=1` 追加到入口 URL，
  * renderer 的 `setup_rxdb.ts` 据此把桌面候选换成 PGlite 身份（adapter `pglite-electron`、
  * 库名 `desktop_demo_pg`）。SQLite 候选与 PGlite 候选共用同一条桌面宿主探针，因此这里
  * 还要断言 `rxdb-backend` 确实是 `pglite-electron`——否则「计数从 1 涨到 2」可能在 SQLite
@@ -56,9 +56,9 @@ async function withPackagedApp<T>(userDataDir: string, use: (page: Page) => Prom
   const app = await electron.launch({
     executablePath: resolveExecutable(),
     args: [`--user-data-dir=${userDataDir}`],
-    // `DEV_RXDB_PGLITE=1` 让本次运行选 PGlite 桌面后端；其余照 `launchEnv()` 剥掉
+    // `DEV_RX_PGLITE=1` 让本次运行选 PGlite 桌面后端；其余照 `launchEnv()` 剥掉
     // `ELECTRON_RUN_AS_NODE` 并隐藏窗口。
-    env: { ...launchEnv(), DEV_RXDB_PGLITE: '1' }
+    env: { ...launchEnv(), DEV_RX_PGLITE: '1' }
   });
   try {
     const page = await app.firstWindow();

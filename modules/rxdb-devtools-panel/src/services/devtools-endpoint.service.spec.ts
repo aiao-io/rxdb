@@ -1,7 +1,7 @@
 import { createDevToolsV2Message, createSessionId } from '@aiao/rx-devtools';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it } from 'vitest';
 import { FakeDevToolsTransport } from '../testing/fake-transport';
 import { DEVTOOLS_TRANSPORT } from '../transport/devtools-transport';
@@ -56,7 +56,7 @@ describe('DevToolsEndpointService（平台中立 v2 端点接线）', () => {
     // 走 `emitFrame` 而不是 `emit`：端点订阅的是**原始帧**车道（`subscribeFrames`），
     // v1 车道那条经 `isDevToolsMessage` 过滤，根本到不了协商机。
     const legacyHandshake = {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type: 'HANDSHAKE',
       payload: null,
@@ -104,7 +104,7 @@ describe('DevToolsEndpointService（平台中立 v2 端点接线）', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     const first = service.resolve();
     transport.emitFrame({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type: 'HANDSHAKE',
       payload: null,

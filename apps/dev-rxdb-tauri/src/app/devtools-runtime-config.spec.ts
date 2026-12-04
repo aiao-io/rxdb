@@ -5,7 +5,7 @@
  * 这一侧只有两件事可测，但两件都只会在运行时以「授权档不对」的形态暴露，编译器一句话都不说：
  *
  * 1. **挂载键两端一致**——Rust 的注入脚本与页面读的是同一个字符串。写错了页面永远读不到配置，
- *    表现为「设了 `DEV_RXDB_DEVTOOLS_MUTATION=allow` 却还是只读」，而那与「档位没生效」
+ *    表现为「设了 `DEV_RX_DEVTOOLS_MUTATION=allow` 却还是只读」，而那与「档位没生效」
  *    在现象上完全一样。
  * 2. **没有配置时返回空对象**——不是一份默认档。空对象让调用点用展开语法把「没配置」表达成
  *    完全不传那两个键，交回库自己的默认值；在这里编一个默认值就是第二个真相源。
@@ -25,17 +25,17 @@ describe('DevTools 授权档的页内读取', () => {
 
   it('三个环境变量与 Electron 侧逐字同名', () => {
     // 同一件事在两个宿主上叫两个名字，是文档与肌肉记忆同时出错的来源。
-    expect(RUST_SOURCE).toContain('pub const ENABLE_ENV: &str = "DEV_RXDB_DEVTOOLS";');
-    expect(RUST_SOURCE).toContain('pub const CAPABILITY_ENV: &str = "DEV_RXDB_DEVTOOLS_CAPABILITY";');
-    expect(RUST_SOURCE).toContain('pub const MUTATION_ENV: &str = "DEV_RXDB_DEVTOOLS_MUTATION";');
+    expect(RUST_SOURCE).toContain('pub const ENABLE_ENV: &str = "DEV_RX_DEVTOOLS";');
+    expect(RUST_SOURCE).toContain('pub const CAPABILITY_ENV: &str = "DEV_RX_DEVTOOLS_CAPABILITY";');
+    expect(RUST_SOURCE).toContain('pub const MUTATION_ENV: &str = "DEV_RX_DEVTOOLS_MUTATION";');
   });
 
   it('三个档位环境变量在 Rust 侧逐字为这些名字（US-905 阶段 1 收尾）', () => {
     // 档位名由 e2e 的 env 数组原样喂给进程，页面读的是注入后的 JSON——两处都只写字面量，
     // 只能像授权档一样在这里把 Rust 源码钉住。
-    expect(RUST_SOURCE).toContain('pub const PROVIDER_SOURCE_ENV: &str = "DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE";');
-    expect(RUST_SOURCE).toContain('pub const SNAPSHOT_SCENARIO_ENV: &str = "DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO";');
-    expect(RUST_SOURCE).toContain('pub const FORCE_VFS_ENV: &str = "DEV_RXDB_DEVTOOLS_FORCE_VFS";');
+    expect(RUST_SOURCE).toContain('pub const PROVIDER_SOURCE_ENV: &str = "DEV_RX_DEVTOOLS_PROVIDER_SOURCE";');
+    expect(RUST_SOURCE).toContain('pub const SNAPSHOT_SCENARIO_ENV: &str = "DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO";');
+    expect(RUST_SOURCE).toContain('pub const FORCE_VFS_ENV: &str = "DEV_RX_DEVTOOLS_FORCE_VFS";');
   });
 
   it('驱动档位键与授权键是两把不同的全局键', () => {

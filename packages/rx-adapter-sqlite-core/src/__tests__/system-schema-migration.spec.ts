@@ -1,8 +1,8 @@
 import {
-  RXDB_CHANGE_CODEC_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_VERSION,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+  RX_CHANGE_CODEC_WATERMARK,
+  RX_SYSTEM_SCHEMA_VERSION,
+  RX_SYSTEM_SCHEMA_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDB,
   RxDBChange,
   RxDBMigration,
@@ -87,7 +87,7 @@ const createMigrationClient = (
       return result(sql);
     }
     if (sql.includes('INSERT INTO') && typeof bindings[0] === 'string') {
-      if (bindings[0] === RXDB_CHANGE_CODEC_WATERMARK && state.failCodecWatermarkOnce) {
+      if (bindings[0] === RX_CHANGE_CODEC_WATERMARK && state.failCodecWatermarkOnce) {
         state.failCodecWatermarkOnce = false;
         throw new Error('injected watermark failure');
       }
@@ -157,7 +157,7 @@ describe('SQLite system schema migration', () => {
 
     await adapter.migrateSystemSchema();
 
-    expect(state.committedWatermarks).toEqual(new Set([RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK]));
+    expect(state.committedWatermarks).toEqual(new Set([RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK]));
     expect(state.sql.some(sql => sql.includes('CREATE TRIGGER'))).toBe(true);
     const writesAfterFirstMigration = state.sql.filter(sql => sql.includes('INSERT INTO')).length;
     const triggerCreatesAfterFirstMigration = state.sql.filter(sql => sql.includes('CREATE TRIGGER')).length;
@@ -172,7 +172,7 @@ describe('SQLite system schema migration', () => {
     // 由当前版本推算「未来版本」，而不是写死数字 —— 写死的话下一次版本号 bump
     // 会让这个 fixture 变成「当前版本」，fail-fast 契约被悄悄跳过而测试仍然绿
     const { client, state } = createMigrationClient([
-      `${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION + 1}`
+      `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION + 1}`
     ]);
     const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
     await adapter.connect();
@@ -194,7 +194,7 @@ describe('SQLite system schema migration', () => {
     expect(state.sql).toContain('ROLLBACK;');
 
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
-    expect(state.committedWatermarks).toEqual(new Set([RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK]));
+    expect(state.committedWatermarks).toEqual(new Set([RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK]));
   });
 
   it('独占锁失败时中止，业务 trigger 不启动', async () => {
@@ -206,15 +206,15 @@ describe('SQLite system schema migration', () => {
     await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(RxDBSystemMigrationLockError);
 
     expect(state.sql.at(-1)).toContain('BEGIN EXCLUSIVE');
-    expect(state.sql.some(sql => sql.includes('CREATE TRIGGER') || sql.includes(RXDB_SYSTEM_SCHEMA_WATERMARK))).toBe(
+    expect(state.sql.some(sql => sql.includes('CREATE TRIGGER') || sql.includes(RX_SYSTEM_SCHEMA_WATERMARK))).toBe(
       false
     );
   });
   // US-218 FR-021：模式 7 给 RxDBChange 加 rejectedAt / rejection 两列（可空、无默认值，旧行自然为 NULL）。
   it('模式 6 的库升级后给 RxDBChange 补上可空的 rejectedAt、rejection', async () => {
     const { client, state } = createMigrationClient([
-      `${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
-      RXDB_CHANGE_CODEC_WATERMARK
+      `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
+      RX_CHANGE_CODEC_WATERMARK
     ]);
     const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
     await adapter.connect();
@@ -226,12 +226,12 @@ describe('SQLite system schema migration', () => {
     );
     expect(addColumns).toHaveLength(2);
     for (const sql of addColumns) expect(sql).not.toMatch(/NOT NULL|DEFAULT/i);
-    expect(state.committedWatermarks).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(state.committedWatermarks).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
   });
 
   it('模式 7 升级时先补表集来源列，再重建触发器；重复迁移不重复加列', async () => {
     const { client, state } = createMigrationClient(
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}7`, RXDB_CHANGE_CODEC_WATERMARK],
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}7`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
@@ -243,7 +243,7 @@ describe('SQLite system schema migration', () => {
     expect(addition).toBeGreaterThanOrEqual(0);
     expect(state.sql[addition]).not.toMatch(/NOT NULL|DEFAULT/i);
     expect(trigger).toBeGreaterThan(addition);
-    expect(state.committedWatermarks).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(state.committedWatermarks).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
 
     await adapter.migrateSystemSchema();
     expect(state.sql.filter(sql => sql.includes('ADD COLUMN "tableSetSuffix"'))).toHaveLength(1);
@@ -251,7 +251,7 @@ describe('SQLite system schema migration', () => {
 
   it('模式 8 的库升级后给 RxDBSync 补上可空的 remoteBackendId', async () => {
     const { client, state } = createMigrationClient(
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RXDB_CHANGE_CODEC_WATERMARK],
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection', 'rxdb$rxdb_change.tableSetSuffix']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
@@ -263,12 +263,12 @@ describe('SQLite system schema migration', () => {
     expect(additions).toHaveLength(1);
     expect(additions[0]).not.toMatch(/NOT NULL|DEFAULT/i);
     expect(state.sql.some(sql => /ADD COLUMN "(rejectedAt|rejection|tableSetSuffix)"/.test(sql))).toBe(false);
-    expect(state.committedWatermarks).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(state.committedWatermarks).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
   });
 
   it('remoteBackendId 已在、水位线仍停在模式 8 时不重复加列', async () => {
     const { client, state } = createMigrationClient(
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RXDB_CHANGE_CODEC_WATERMARK],
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
       [
         'rxdb$rxdb_change.rejectedAt',
         'rxdb$rxdb_change.rejection',
@@ -284,12 +284,12 @@ describe('SQLite system schema migration', () => {
     expect(state.sql.some(sql => /ADD COLUMN "(remoteBackendId|rejectedAt|rejection|tableSetSuffix)"/.test(sql))).toBe(
       false
     );
-    expect(state.committedWatermarks).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(state.committedWatermarks).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
   });
 
   it('两列已在、水位线仍停在模式 6 时重复迁移不报错也不重复加列', async () => {
     const { client, state } = createMigrationClient(
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`, RXDB_CHANGE_CODEC_WATERMARK],
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
     );
     const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
@@ -298,6 +298,6 @@ describe('SQLite system schema migration', () => {
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
 
     expect(state.sql.some(sql => /ADD COLUMN "(rejectedAt|rejection)"/.test(sql))).toBe(false);
-    expect(state.committedWatermarks).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(state.committedWatermarks).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
   });
 });

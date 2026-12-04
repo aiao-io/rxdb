@@ -128,7 +128,7 @@ Web Lock 先释放、同步访问句柄后关闭，于是新页面落进上面�
   1. 适配器内重试：`sqliteLoad()` 外包一层，只对 `NoModificationAllowedError`（或它导致的 `sqlite3_open_v2`
      失败，需确认错误能否区分）做指数退避，总时长有上限；重试前确保上一次失败的连接已清理。
   2. 上游 VFS：在 `#requestAccessHandle()` 里对这个错误等待重试。要改依赖或打补丁，不首选。
-- **e2e 怎么占住句柄**：同一浏览器上下文的另一个标签页起 blob Worker，对 `<库名>@<RXDB_DB_NAME_SUFFIX>.sqlite` 开同步访问句柄；
+- **e2e 怎么占住句柄**：同一浏览器上下文的另一个标签页起 blob Worker，对 `<库名>@<RX_DB_NAME_SUFFIX>.sqlite` 开同步访问句柄；
   本页面的库名经 sessionStorage 定成已知值。先等应用第一次打开撞上占用（VFS 把 `NoModificationAllowedError` 打到控制台）再放开。
   Angular 的 e2e 端口强制 IDB（失败现场归档要读同一个库），不走 OPFS，它的连接失败提示由组件测试覆盖。
 - **为什么不是用例问题**：失败的是应用本身打不开库，真实用户刷新页面同样会碰到；用例只是恰好在写入收尾时刷新。

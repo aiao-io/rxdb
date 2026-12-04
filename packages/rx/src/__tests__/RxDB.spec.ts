@@ -17,7 +17,7 @@ import {
 import { RxDBOptions } from '../rxdb.interface.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBMigration } from '../system/migration.js';
-import { RXDB_DB_NAME_SUFFIX } from '../version.js';
+import { RX_DB_NAME_SUFFIX } from '../version.js';
 import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
@@ -145,7 +145,7 @@ describe('RxDB', () => {
       expect(rxdb).toBeDefined();
       // config 是 options 的副本：dbName 加了库名后缀，entities 另起一份注册表
       expect(rxdb.config).not.toBe(rxdbOptions);
-      expect(rxdb.config.dbName).toBe(`${rxdbOptions.dbName}@${RXDB_DB_NAME_SUFFIX}`);
+      expect(rxdb.config.dbName).toBe(`${rxdbOptions.dbName}@${RX_DB_NAME_SUFFIX}`);
       expect(rxdb.config.sync).toEqual(rxdbOptions.sync);
       expect(rxdb.config.entities).toContain(TestUser);
       expect(rxdb.schemaManager).toBeDefined();

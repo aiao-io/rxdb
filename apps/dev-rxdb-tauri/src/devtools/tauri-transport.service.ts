@@ -3,7 +3,7 @@ import type { DevToolsTransport } from '@modules/rxdb-devtools-panel';
 import {
   isDevToolsMessage,
   logger,
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type ExtensionMessageType
 } from '@modules/rxdb-devtools-panel/wire';
@@ -72,7 +72,7 @@ export class TauriTransportService implements DevToolsTransport, OnDestroy {
   /** 发送一条控制消息到页面。 */
   sendMessage(type: ExtensionMessageType, payload?: unknown): void {
     const message: DevToolsMessage = {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type,
       payload: payload ?? null,

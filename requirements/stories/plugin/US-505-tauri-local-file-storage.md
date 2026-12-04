@@ -297,7 +297,7 @@ webview 窗口语义因此不影响 AC#9，无需验证。
   做真实网络，绝不触发原生对话框；摘要算法与 `storage-probe.ts` 共用导出的 `sha256Hex`，
   两条探针必须逐字节同一个口径。经 `rxdb-initializer.ts` 的 `probeWebview` 手柄接入，
   探针失败落 `status: 'failed'` 而不是让 initializer reject（TAURI-01：一 reject 就白窗口）
-- `apps/dev-rxdb-tauri/src-tauri/src/selfcheck.rs` — 自检报告 schema v2（+`storage` +`webview`）与可选第三环境变量 `DEV_RXDB_TAURI_PROBE_BASE_URL`；原有「两个变量必须成对」
+- `apps/dev-rxdb-tauri/src-tauri/src/selfcheck.rs` — 自检报告 schema v2（+`storage` +`webview`）与可选第三环境变量 `DEV_RX_TAURI_PROBE_BASE_URL`；原有「两个变量必须成对」
   的铁律不动，第三个单独校验，未开自检却设了它即配置错误（退出码 3）
 - `apps/dev-rxdb-tauri-e2e/` — 共享 project，由 US-210 创建；本故事拥有
   `desktop-file-storage.spec.ts`（AC#1 / #3）、`desktop-webview-capability.spec.ts`

@@ -639,7 +639,7 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
   - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 
-这道守卫是本包从核心抽出来之后的核心收益：它接替了原先靠抬升 `RXDB_SYSTEM_SCHEMA_VERSION` 来锁旧客户端的做法，且**对第三方插件同样有效**——包名是插件自己写进水位行的，核心不需要认识它。
+这道守卫是本包从核心抽出来之后的核心收益：它接替了原先靠抬升 `RX_SYSTEM_SCHEMA_VERSION` 来锁旧客户端的做法，且**对第三方插件同样有效**——包名是插件自己写进水位行的，核心不需要认识它。
 
 ## 系统表
 

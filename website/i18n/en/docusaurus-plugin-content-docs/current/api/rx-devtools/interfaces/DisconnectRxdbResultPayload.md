@@ -8,7 +8,7 @@ The result payload of disconnecting an RxDB instance.
 
 The three fields are not independent: `status` determines `success` and `error`.
 `failed` ⇒ `success === false` and `error` is non-empty; all other statuses ⇒ `success === true` and `error === null`.
-This matrix is enforced by [isDevToolsMessage](../functions/isDevToolsMessage.md) at the protocol boundary; see its `DISCONNECT_RXDB_RESULT` branch.
+This matrix is enforced by [isDevToolsMessage](../functions/isDevToolsMessage.md) at the protocol boundary; see its `DISCONNECT_RX_RESULT` branch.
 
 ## Properties
 

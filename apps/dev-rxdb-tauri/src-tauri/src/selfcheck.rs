@@ -35,17 +35,17 @@ use tauri::{AppHandle, Manager};
 use aiao_rxdb_tauri::commands::DesktopHost;
 
 /// 报告 JSON 的绝对路径；它的存在即自检模式的开关。
-pub const REPORT_PATH_ENV: &str = "DEV_RXDB_TAURI_SELFCHECK_REPORT";
+pub const REPORT_PATH_ENV: &str = "DEV_RX_TAURI_SELFCHECK_REPORT";
 
 /// 应用数据根目录覆盖；必须是绝对路径且目录已存在。
-pub const APP_DATA_DIR_ENV: &str = "DEV_RXDB_TAURI_APP_DATA_DIR";
+pub const APP_DATA_DIR_ENV: &str = "DEV_RX_TAURI_APP_DATA_DIR";
 
 /// webview 能力探针要打的本地 HTTP 服务根地址（US-505 AC#6）；**可选**。
 ///
 /// 不设它就是不跑 webview 探针 —— 那条探针要发真实跨源请求，而正常启动时没有服务在那头。
 /// 它**不参与**上面两个变量的成对规则：它是自检模式内部的一个开关，而不是第三个必需项。
 /// 但反过来不成立，见 [`plan_from_env`]。
-pub const PROBE_BASE_URL_ENV: &str = "DEV_RXDB_TAURI_PROBE_BASE_URL";
+pub const PROBE_BASE_URL_ENV: &str = "DEV_RX_TAURI_PROBE_BASE_URL";
 
 /// 是否跑 DevTools 双 WebView 握手探针（US-905 阶段 1 AC#2）；**可选**，存在即开启。
 ///
@@ -58,7 +58,7 @@ pub const PROBE_BASE_URL_ENV: &str = "DEV_RXDB_TAURI_PROBE_BASE_URL";
 /// 要么去 catch 一个 command-not-found，那是拿异常当控制流。
 ///
 /// 与 [`PROBE_BASE_URL_ENV`] 同规则：没开自检却设了它，是配置错误而不是「顺带开一下」。
-pub const DEVTOOLS_PROBE_ENV: &str = "DEV_RXDB_TAURI_DEVTOOLS_PROBE";
+pub const DEVTOOLS_PROBE_ENV: &str = "DEV_RX_TAURI_DEVTOOLS_PROBE";
 
 /// 备份 / 恢复探针的模式（US-217 AC#18）：`backup` 或 `restore`；**可选**，须与 [`BACKUP_ARCHIVE_ENV`] 成对。
 ///
@@ -68,13 +68,13 @@ pub const DEVTOOLS_PROBE_ENV: &str = "DEV_RXDB_TAURI_DEVTOOLS_PROBE";
 /// 交回测试进程」的做法在这里无路可走。于是 renderer 经 [`rxdb_selfcheck_backup_archive_append`] /
 /// [`rxdb_selfcheck_backup_archive_read`] 逐块写读一个由 e2e 指定、落在应用数据目录之外的文件。
 /// 逐块而不是整块：一次交出整份归档就把 AC#9 的「流」验成了一块 `ArrayBuffer`。
-pub const BACKUP_PROBE_ENV: &str = "DEV_RXDB_TAURI_BACKUP_PROBE";
+pub const BACKUP_PROBE_ENV: &str = "DEV_RX_TAURI_BACKUP_PROBE";
 
 /// 备份归档的绝对路径；须与 [`BACKUP_PROBE_ENV`] 成对。
 ///
 /// `backup` 模式下它必须**尚不存在**（探针逐块追加），`restore` 模式下它必须是已存在的文件，
 /// 见 [`SelfCheckPlan::ensure_backup_archive`]。
-pub const BACKUP_ARCHIVE_ENV: &str = "DEV_RXDB_TAURI_BACKUP_ARCHIVE";
+pub const BACKUP_ARCHIVE_ENV: &str = "DEV_RX_TAURI_BACKUP_ARCHIVE";
 
 /// 单次读归档的块大小上限。
 ///
@@ -423,7 +423,7 @@ pub struct BackupProbePlan {
     pub archive_path: PathBuf,
 }
 
-/// 归档声明的范围（US-217 AC#14）：取值是 `RXDB_BACKUP_SCOPE` 的字面量，由 e2e 做等值断言。
+/// 归档声明的范围（US-217 AC#14）：取值是 `RX_BACKUP_SCOPE` 的字面量，由 e2e 做等值断言。
 ///
 /// 字段是字符串而不是枚举：这里只是**搬运** renderer 读到的声明，不替它判定——判定在 e2e 侧，
 /// Rust 这边若把未知值拒在反序列化上，诊断就退化成一次看门狗超时。

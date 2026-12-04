@@ -11,7 +11,7 @@ import {
   FindOneOrFailOptions,
   FindOptions
 } from '../repository/query-options.interface.js';
-import { RXDB_CHANGE_CODEC_VERSION } from './change-codec.js';
+import { RX_CHANGE_CODEC_VERSION } from './change-codec.js';
 import { RxDBMigrationOrderByField, RxDBMigrationRuleGroup, RxDBMigrationStaticTypes } from './types.js';
 
 /**
@@ -58,7 +58,7 @@ import { RxDBMigrationOrderByField, RxDBMigrationRuleGroup, RxDBMigrationStaticT
  * 与水位行停在当前值」把它钉死就是为了这个——那是同一节里唯一写死版本号的一条，
  * 不要顺手改成取常量。
  */
-export const RXDB_SYSTEM_SCHEMA_VERSION = 9 as const;
+export const RX_SYSTEM_SCHEMA_VERSION = 9 as const;
 
 /**
  * 系统表结构水位行的名字前缀
@@ -74,36 +74,35 @@ export const RXDB_SYSTEM_SCHEMA_VERSION = 9 as const;
  * 改了等于既有库的水位行集体失踪，{@link isCurrentRxDBSystemVersion} 会把一个已经是最新的库
  * 判成需要迁移，并在补记时撞上唯一索引。
  */
-export const RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rxdb_system_schema__:' as const;
+export const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rxdb_system_schema__:' as const;
 
 /**
  * 变更编解码版本水位行的名字前缀
  *
  * @remarks
- * 与 {@link RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX} 同一套机制、同一条「发布后不可改」的约束，
+ * 与 {@link RX_SYSTEM_SCHEMA_WATERMARK_PREFIX} 同一套机制、同一条「发布后不可改」的约束，
  * 但两个号**必须各占一行**：codec 版本管的是 `rxdb_change` 里已落盘负载的解码方式，
  * 没有迁移阶梯（旧客户端读不懂新负载，只能升客户端）；schema 版本管的是表结构，落后可补。
  * 合成一行就没法让 {@link UnsupportedRxDBSystemVersionError} 回答「该升客户端还是该跑迁移」。
  */
-export const RXDB_CHANGE_CODEC_WATERMARK_PREFIX = '__rxdb_change_codec__:' as const;
+export const RX_CHANGE_CODEC_WATERMARK_PREFIX = '__rxdb_change_codec__:' as const;
 
 /**
  * 当前系统表结构水位行的完整名字，适配器 `migrateSystemSchema()` 补记时写入这一条
  *
  * @remarks
- * 由前缀与 {@link RXDB_SYSTEM_SCHEMA_VERSION} 模板拼接而成，因此 bump 版本号会自动带着它走——
- * 这也是「常量停在旧值不会让任何一处编译失败」的来源，见 {@link RXDB_SYSTEM_SCHEMA_VERSION} 的说明。
+ * 由前缀与 {@link RX_SYSTEM_SCHEMA_VERSION} 模板拼接而成，因此 bump 版本号会自动带着它走——
+ * 这也是「常量停在旧值不会让任何一处编译失败」的来源，见 {@link RX_SYSTEM_SCHEMA_VERSION} 的说明。
  */
-export const RXDB_SYSTEM_SCHEMA_WATERMARK =
-  `${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION}` as const;
+export const RX_SYSTEM_SCHEMA_WATERMARK = `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION}` as const;
 
 /**
  * 当前变更编解码水位行的完整名字
  *
  * @remarks
- * 版本号取自 `change-codec.ts` 的 `RXDB_CHANGE_CODEC_VERSION`，与本文件的 schema 版本各自演进。
+ * 版本号取自 `change-codec.ts` 的 `RX_CHANGE_CODEC_VERSION`，与本文件的 schema 版本各自演进。
  */
-export const RXDB_CHANGE_CODEC_WATERMARK = `${RXDB_CHANGE_CODEC_WATERMARK_PREFIX}${RXDB_CHANGE_CODEC_VERSION}` as const;
+export const RX_CHANGE_CODEC_WATERMARK = `${RX_CHANGE_CODEC_WATERMARK_PREFIX}${RX_CHANGE_CODEC_VERSION}` as const;
 
 /**
  * 从迁移记录里读出来的两个版本号
@@ -287,11 +286,11 @@ export const getRxDBSystemVersionState = (migrationNames: Iterable<string>): RxD
   for (const name of migrationNames) {
     schemaVersion = Math.max(
       schemaVersion,
-      readWatermarkVersion(name, RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX, 'system schema', RXDB_SYSTEM_SCHEMA_VERSION) ?? 0
+      readWatermarkVersion(name, RX_SYSTEM_SCHEMA_WATERMARK_PREFIX, 'system schema', RX_SYSTEM_SCHEMA_VERSION) ?? 0
     );
     codecVersion = Math.max(
       codecVersion,
-      readWatermarkVersion(name, RXDB_CHANGE_CODEC_WATERMARK_PREFIX, 'change codec', RXDB_CHANGE_CODEC_VERSION) ?? 0
+      readWatermarkVersion(name, RX_CHANGE_CODEC_WATERMARK_PREFIX, 'change codec', RX_CHANGE_CODEC_VERSION) ?? 0
     );
   }
   return { schemaVersion, codecVersion };
@@ -309,11 +308,11 @@ export const getRxDBSystemVersionState = (migrationNames: Iterable<string>): RxD
  * 在这里拦住会让所有需要升级的库都打不开。
  */
 export const assertSupportedRxDBSystemVersions = (state: RxDBSystemVersionState): void => {
-  if (state.schemaVersion > RXDB_SYSTEM_SCHEMA_VERSION) {
-    throw new UnsupportedRxDBSystemVersionError('system schema', state.schemaVersion, RXDB_SYSTEM_SCHEMA_VERSION);
+  if (state.schemaVersion > RX_SYSTEM_SCHEMA_VERSION) {
+    throw new UnsupportedRxDBSystemVersionError('system schema', state.schemaVersion, RX_SYSTEM_SCHEMA_VERSION);
   }
-  if (state.codecVersion > RXDB_CHANGE_CODEC_VERSION) {
-    throw new UnsupportedRxDBSystemVersionError('change codec', state.codecVersion, RXDB_CHANGE_CODEC_VERSION);
+  if (state.codecVersion > RX_CHANGE_CODEC_VERSION) {
+    throw new UnsupportedRxDBSystemVersionError('change codec', state.codecVersion, RX_CHANGE_CODEC_VERSION);
   }
 };
 
@@ -326,14 +325,14 @@ export const assertSupportedRxDBSystemVersions = (state: RxDBSystemVersionState)
  * @remarks
  * 各适配器 `migrateSystemSchema()` 唯一的门：`true` 直接返回，`false` 走那一整块**幂等**修复。
  * 因为幂等，停在 4、停在 5、和全新的 `0` 共用同一条路径，适配器不需要按版本分支
- * （见 {@link RXDB_SYSTEM_SCHEMA_VERSION} 里 6 号水位的说明）。
+ * （见 {@link RX_SYSTEM_SCHEMA_VERSION} 里 6 号水位的说明）。
  *
  * 用**相等**而不是 `>=`：库比进程新时这里返回 `false` 会把它推进迁移路径，
  * 而那份 DDL 只认得往当前水位补。该情况由 {@link assertSupportedRxDBSystemVersions} 在更早处拦掉，
  * 两者必须成对调用。
  */
 export const isCurrentRxDBSystemVersion = (state: RxDBSystemVersionState): boolean =>
-  state.schemaVersion === RXDB_SYSTEM_SCHEMA_VERSION && state.codecVersion === RXDB_CHANGE_CODEC_VERSION;
+  state.schemaVersion === RX_SYSTEM_SCHEMA_VERSION && state.codecVersion === RX_CHANGE_CODEC_VERSION;
 
 /**
  * 数据库迁移记录

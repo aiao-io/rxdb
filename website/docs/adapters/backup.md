@@ -44,7 +44,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 归档是 `@aiao/rx` 核心定义的流式容器（`backup-archive`），两种 adapter 共用：
 
 - 8 字节魔数 `RXDBBAK\x01`，其后是 `类型(1 字节) + 长度(4 字节大端) + 载荷` 的帧序列：manifest → 每个条目一个条目头帧加若干数据帧 → 结束标记。
-- 数据帧不超过 `RXDB_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；读取方拒绝超限帧——这是两端内存上界的来源：编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
+- 数据帧不超过 `RX_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；读取方拒绝超限帧——这是两端内存上界的来源：编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
 - 结束标记记录条目数、文件字节数，以及结束标记之前**全部归档字节**的 SHA-256。摘要只有读到结尾才知道，因此恢复时必须先把数据写进可丢弃的暂存区，`end` 之后才能提交。
 - 输入在结束标记之前耗尽报 `truncated_archive`；结束标记之后还有字节报 `corrupt_archive`。
 
@@ -332,10 +332,10 @@ await adapter.restore(archiveStream, {
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | 稳定错误分类；只按 `code` 分支，`message` 仅供人读                                      |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | 流式归档写入 / 读取器；调用顺序 `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXDB_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                             |
+| `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                             |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest 校验与兼容性判定                                                               |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                           |
-| `RXDB_BACKUP_FORMAT` / `RXDB_BACKUP_FORMAT_VERSION` / `RXDB_BACKUP_SCOPE`     | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`           |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`           |
 
 ## 边界与承诺
 

@@ -300,7 +300,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
      * AC#13 的授权矩阵一半：写入必须是**这一次运行**被显式打开的。
      *
      * @remarks
-     * 缺省档（不设任何 `DEV_RXDB_DEVTOOLS*`）是 `capability: full` + `mutationPolicy: omit`，
+     * 缺省档（不设任何 `DEV_RX_DEVTOOLS*`）是 `capability: full` + `mutationPolicy: omit`，
      * 所以这一跑里写入被拒。拒绝码与「这个操作压根没声明」相同（共享包的 `authorizeOperation`
      * 刻意不区分，免得对端据此枚举 provider 目录）——**判别力因此不在码上，在磁盘上**：
      * 下面那条断言盘上一个目录都没落。这也顺带证明了缺省档确实是只读的。
@@ -410,7 +410,7 @@ describe('dev 产物里的两个真实 WebView（US-905 阶段 1 AC#1 / AC#2）'
  * 开了授权档的那一跑（US-905 阶段 2，AC#13 的授权矩阵另一半）。
  *
  * @remarks
- * 这一跑是 C2 那条注入链路的**唯一真实证据**：`DEV_RXDB_DEVTOOLS*` 三个环境变量 → Rust 的
+ * 这一跑是 C2 那条注入链路的**唯一真实证据**：`DEV_RX_DEVTOOLS*` 三个环境变量 → Rust 的
  * `devtools_config` 插件 → `js_init_script` 在页面脚本之前写下全局键 → 页内 connector 定档。
  * 单测只能证明每一段自己的规则，证不了这条链在真实窗口里接得上；而它接不上的表现，
  * 恰好与「写入本来就该被拒」一模一样——所以必须有这一跑，上面那条只读用例才有判别力。
@@ -437,9 +437,9 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
       profile: 'debug',
       // 三个变量与 Electron 侧逐字同名；`_MUTATION` 只认 `allow`，省略即只读。
       env: {
-        DEV_RXDB_DEVTOOLS: '1',
-        DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-        DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+        DEV_RX_DEVTOOLS: '1',
+        DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+        DEV_RX_DEVTOOLS_MUTATION: 'allow'
       }
     });
     expect(run.report.status, because(run)).toBe('ok');
@@ -598,9 +598,9 @@ describe('开了写入授权的那一跑（US-905 阶段 2）', () => {
 
 /** 授权档的三个环境变量；两次启动逐字相同，差别只在「第几次跑」。 */
 const AUTHORIZED_ENV: Readonly<Record<string, string>> = Object.freeze({
-  DEV_RXDB_DEVTOOLS: '1',
-  DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-  DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+  DEV_RX_DEVTOOLS: '1',
+  DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+  DEV_RX_DEVTOOLS_MUTATION: 'allow'
 });
 
 /**

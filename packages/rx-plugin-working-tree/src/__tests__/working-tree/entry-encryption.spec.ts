@@ -41,8 +41,8 @@ import {
   ACTIVE_BRANCH_KEY,
   getEntityMetadata,
   PropertyType,
+  RX_CHANGE_VALUE_ENVELOPE_KEY,
   RxDB,
-  RXDB_CHANGE_VALUE_ENVELOPE_KEY,
   RxDBBranch,
   SyncType
 } from '@aiao/rx';
@@ -338,7 +338,7 @@ describe('密文原样落条目，不解包也不二次编码（FR-045）', () =
     await stage.capture(captured({ patch, inversePatch: patch }));
 
     const secret = storedPatchOf(stage)['secret'];
-    expect(typeof secret === 'object' && secret !== null && RXDB_CHANGE_VALUE_ENVELOPE_KEY in secret).toBe(false);
+    expect(typeof secret === 'object' && secret !== null && RX_CHANGE_VALUE_ENVELOPE_KEY in secret).toBe(false);
   });
 
   it('非加密的 binary 列保持捕获时的信封形态，捕获不再解一遍', async () => {

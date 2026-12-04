@@ -7,10 +7,10 @@ import { Entity } from '../entity/entity.decorator.js';
 import { PropertyType } from '../entity/metadata-options.interface.js';
 
 /** 授权快照那一行的主键：一个库只有一份快照 */
-export const RXDB_GRANT_STATE_ID = 'current' as const;
+export const RX_GRANT_STATE_ID = 'current' as const;
 
 /**
- * 授权快照的落库行：单行，主键恒为 {@link RXDB_GRANT_STATE_ID}
+ * 授权快照的落库行：单行，主键恒为 {@link RX_GRANT_STATE_ID}
  *
  * @remarks
  * 「未取到」就是没有这一行；「已取到、一项授权都没有」是 `grants` 为空数组的一行，两者不能混。
@@ -35,7 +35,7 @@ export const RXDB_GRANT_STATE_ID = 'current' as const;
   ]
 })
 export class RxDBGrantState {
-  /** 恒为 {@link RXDB_GRANT_STATE_ID} */
+  /** 恒为 {@link RX_GRANT_STATE_ID} */
   id!: string;
   /** 快照来源（`RxDBGrantSource`），读回时校验 */
   source!: string;

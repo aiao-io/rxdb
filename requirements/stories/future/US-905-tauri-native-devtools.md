@@ -75,7 +75,7 @@ US-210 SQLite host / US-505 native file host
 - `dev-rxdb-tauri` 在显式开发配置下创建唯一 `rxdb-devtools` WebView window，并加载共享 panel；关闭配置时
   不注册窗口、快捷入口或调试权限
 - 在主 WebView connector 与调试 WebView 之间实现定向 v2 transport，绑定 session、sender identity、
-  主窗口 label、调试窗口 label 和 provider owner；承载现有握手、实体查询、全部 `RXDB_EVENT_TYPES`、
+  主窗口 label、调试窗口 label 和 provider owner；承载现有握手、实体查询、全部 `RX_EVENT_TYPES`、
   branch、Storage metadata 与版本化 provider 消息，不复制第二套业务协议
 - 使用 US-904 阶段 B 的共享 fake `database` / `files` / `settings` providers 和 fixtures，验证所有消息、限额、
   capability/descriptor/mutation policy、transfer、snapshot、错误与生命周期，不复制 Tauri 私有 wire
@@ -90,7 +90,7 @@ US-210 SQLite host / US-505 native file host
 
 **阶段 2 — 真实原生 provider**
 
-- Tauri SQLite provider 通过主 WebView connector 查询实体、全部 `RXDB_EVENT_TYPES`、branch 与
+- Tauri SQLite provider 通过主 WebView connector 查询实体、全部 `RX_EVENT_TYPES`、branch 与
   Storage metadata；调试窗口不直接打开数据库
 - Tauri native files provider 只暴露插件专用逻辑根，支持浏览、刷新、上传、下载、新建目录和删除，
   原样复用 US-904 阶段 B 的 RFC 4648 base64 transfer 状态机，provider 声明真实 `maxTransferBytes`，覆盖边界
@@ -137,7 +137,7 @@ US-210 SQLite host / US-505 native file host
 
 | #   | 前置条件                                                   | 操作                                                   | 预期结果                                                                                                                                          | 状态 |
 | --- | ---------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 9   | 应用通过 US-210 使用应用作用域 SQLite                      | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RXDB_EVENT_TYPES` 和 branch 与主窗口一致；调试窗口不打开数据库、不创建 OPFS/IDB fallback                                              | ✅   |
+| 9   | 应用通过 US-210 使用应用作用域 SQLite                      | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RX_EVENT_TYPES` 和 branch 与主窗口一致；调试窗口不打开数据库、不创建 OPFS/IDB fallback                                                | ✅   |
 | 10  | 应用通过 US-505 使用 native files 并显式允许 mutation      | 浏览并执行正常/零字节/边界大小上传下载、新建目录、删除 | 只操作插件根，字节一致；UI 仅用 `runtime: tauri` 显示来源；全程流式，失败/取消/超时无半写文件或孤儿 metadata                                      | ✅   |
 | 11  | 1001 条以上 metadata/files、两类缺失和在途上传             | 读取完整诊断 snapshot                                  | 从请求进入起算的共享 deadline（US-904 阶段 B）覆盖等锁/物化/重试；不漏尾页或误报临时状态；busy/too-large/expired 与共享错误一致                   | ✅   |
 | 12  | 打开 Settings                                              | 尝试数据库下载和未声明的清理                           | 下载禁用且强制命令返回 `export_unsupported`；未声明能力返回 `provider_unsupported`，不读取 SQLite/WAL、OPFS/IDB 或其他应用目录                    | ✅   |
@@ -166,11 +166,11 @@ AC 表的「状态」列是唯一口径：17 条 AC 全部 ✅。
 阶段 1 三条 AC 的证据全部落在打包产物上的真实双窗口走查：
 
 - **AC#2**（fake providers 五类操作走真实双窗口）：`apps/dev-rxdb-tauri-e2e/src/devtools-provider-gear.spec.ts`，
-  由 dev-only 档位 `DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE=fake` 把共享 `DevToolsFakeProviderSet` 装配进主窗口
+  由 dev-only 档位 `DEV_RX_DEVTOOLS_PROVIDER_SOURCE=fake` 把共享 `DevToolsFakeProviderSet` 装配进主窗口
   connector，经真实 `invoke` / `emit_to` 中继到调试窗口，由 `devtools_driver.js` 的 `runFake()` 分叉走查查询、
   事件、授权、transfer、snapshot 五类。五类里换掉的只是 connector 背后的 provider，中继、wire 校验、面板协商
   与能力镜像都是真的。fake 档覆盖 full+ok、只读授权半边，以及 snapshot 的 busy / too_large / expired 三场景。
-- **AC#6**（VFS 三态映射）：同文件新增三档 `DEV_RXDB_DEVTOOLS_FORCE_VFS=opfs|idb|unavailable` 的 process-level
+- **AC#6**（VFS 三态映射）：同文件新增三档 `DEV_RX_DEVTOOLS_FORCE_VFS=opfs|idb|unavailable` 的 process-level
   走查。`opfs` 档面板 descriptors 报 `files: opfs` + `settings: opfs`；`idb` 档报 `settings: idb` 且 `files` 不宣告
   （无文件根，是现状行为）；`unavailable` 档应用库诚实失败——打开即抛、报 failed + 退出码 1、devtools 探针根本没跑。
   强制档只改 `setup_rxdb_wa-sqlite.ts` 的后端选择与 runtime 传递，映射语义仍由 `selectWaSqliteBackend` 纯函数与

@@ -7,7 +7,7 @@ type MessageType =
   | 'EVENT'
   | 'DISCONNECT'
   | 'DISCONNECT_RXDB'
-  | 'DISCONNECT_RXDB_RESULT'
+  | 'DISCONNECT_RX_RESULT'
   | 'CLEAR'
   | 'PING'
   | 'INSPECT_DB'

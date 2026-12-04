@@ -23,9 +23,9 @@ import { RxDBError } from '../../RxDBError.js';
 import {
   getRxDBIdentityKey,
   identityWatermarkName,
-  RXDB_ANONYMOUS_SUBJECT,
-  RXDB_IDENTITY_CLAIM_NAME,
-  RXDB_IDENTITY_WATERMARK_PREFIX,
+  RX_ANONYMOUS_SUBJECT,
+  RX_IDENTITY_CLAIM_NAME,
+  RX_IDENTITY_WATERMARK_PREFIX,
   RxDBIdentityMismatchError,
   type RxDBIdentity
 } from '../../system/identity-binding.js';
@@ -198,7 +198,7 @@ const open = (adapter: MemoryLocalAdapter, identity?: RxDBIdentity, entities: En
 };
 
 const identityRows = (names: readonly string[]): string[] =>
-  names.filter(name => name.startsWith(RXDB_IDENTITY_WATERMARK_PREFIX));
+  names.filter(name => name.startsWith(RX_IDENTITY_WATERMARK_PREFIX));
 
 afterEach(async () => {
   await Promise.all(Array.from(databases, database => database.disconnectAll()));
@@ -302,7 +302,7 @@ describe('既有库：换了身份', () => {
   });
 
   it('库已绑定 anon，登录后仍用这个库：同样拒绝', async () => {
-    const adapter = new MemoryLocalAdapter([nameOf(RXDB_ANONYMOUS_SUBJECT)]);
+    const adapter = new MemoryLocalAdapter([nameOf(RX_ANONYMOUS_SUBJECT)]);
 
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).rejects.toBeInstanceOf(
       RxDBIdentityMismatchError
@@ -322,7 +322,7 @@ describe('既有库：换了身份', () => {
 // 库属于谁说不清，与身份对不上同样处理：连接失败，读路径也撤回
 describe('既有库：身份认领残缺', () => {
   it('竞争行在、绑定行不在：拒绝连接，不补写绑定，仓储读不到库里的行', async () => {
-    const adapter = new MemoryLocalAdapter(['0001-init', RXDB_IDENTITY_CLAIM_NAME]);
+    const adapter = new MemoryLocalAdapter(['0001-init', RX_IDENTITY_CLAIM_NAME]);
     const database = open(adapter, identityOf(USER_B), [IdentityProbe]);
 
     await expect(database.connect(adapter.name)).rejects.toThrow('identity claim is incomplete');
@@ -366,9 +366,9 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
     const adapter = new MemoryLocalAdapter(['0001-init']);
     let raced = false;
     adapter.beforeCreate = name => {
-      if (raced || name !== RXDB_IDENTITY_CLAIM_NAME) return;
+      if (raced || name !== RX_IDENTITY_CLAIM_NAME) return;
       raced = true;
-      adapter.names.push(RXDB_IDENTITY_CLAIM_NAME, nameOf(USER_A));
+      adapter.names.push(RX_IDENTITY_CLAIM_NAME, nameOf(USER_A));
     };
 
     await expect(open(adapter, identityOf(USER_B)).connect(adapter.name)).rejects.toBeInstanceOf(
@@ -378,9 +378,9 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
     expect(raced).toBe(true);
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
     // B 自己一条身份行、一条竞争行都没写下
-    expect(
-      adapter.appended.filter(name => name === RXDB_IDENTITY_CLAIM_NAME || identityRows([name]).length > 0)
-    ).toEqual([]);
+    expect(adapter.appended.filter(name => name === RX_IDENTITY_CLAIM_NAME || identityRows([name]).length > 0)).toEqual(
+      []
+    );
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).resolves.toBe(adapter);
   });
 
@@ -388,9 +388,9 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
     const adapter = new MemoryLocalAdapter(['0001-init']);
     let raced = false;
     adapter.beforeCreate = name => {
-      if (raced || name !== RXDB_IDENTITY_CLAIM_NAME) return;
+      if (raced || name !== RX_IDENTITY_CLAIM_NAME) return;
       raced = true;
-      adapter.names.push(RXDB_IDENTITY_CLAIM_NAME, nameOf(USER_A));
+      adapter.names.push(RX_IDENTITY_CLAIM_NAME, nameOf(USER_A));
     };
 
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).resolves.toBe(adapter);
@@ -415,7 +415,7 @@ describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
     await undeclared.disconnectAll();
 
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
-    expect(adapter.names).toContain(RXDB_IDENTITY_CLAIM_NAME);
+    expect(adapter.names).toContain(RX_IDENTITY_CLAIM_NAME);
     await expect(open(adapter, identityOf(USER_B)).connect(adapter.name)).rejects.toBeInstanceOf(
       RxDBIdentityMismatchError
     );
@@ -436,7 +436,7 @@ describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
   });
 
   it('库已绑定别的身份：抛身份不匹配，一行不写', async () => {
-    const adapter = new MemoryLocalAdapter([RXDB_IDENTITY_CLAIM_NAME, nameOf(USER_A)]);
+    const adapter = new MemoryLocalAdapter([RX_IDENTITY_CLAIM_NAME, nameOf(USER_A)]);
     const undeclared = open(adapter);
     await undeclared.connect(adapter.name);
     // 打开既有库时引导会补写指纹行；这里只看绑定本身写了什么

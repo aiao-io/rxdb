@@ -82,8 +82,8 @@ describe('RV-030 —— 非法 request-target 不能终止服务进程', () => {
       env: {
         ...process.env,
         NODE_ENV: 'production',
-        RXDB_HTTP_DEMO_PORT: String(port),
-        RXDB_HTTP_DEMO_DB: join(workdir, 'data')
+        RX_HTTP_DEMO_PORT: String(port),
+        RX_HTTP_DEMO_DB: join(workdir, 'data')
       },
       stdio: ['ignore', 'pipe', 'pipe']
     });

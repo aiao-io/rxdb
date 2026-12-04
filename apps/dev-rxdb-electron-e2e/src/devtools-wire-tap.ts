@@ -25,7 +25,7 @@
 import { expect, Page } from '@playwright/test';
 
 /**
- * v2 帧的 `source` 标记，与 `packages/rx-devtools/src/types.ts` 的 `RXDB_DEVTOOLS_MESSAGE` 一致。
+ * v2 帧的 `source` 标记，与 `packages/rx-devtools/src/types.ts` 的 `RX_DEVTOOLS_MESSAGE` 一致。
  *
  * @remarks
  * 写死而不 import——与 `packaged-app.ts` / `devtools-restart-persistence.spec.ts` 里那些常量同一个
@@ -59,7 +59,7 @@ export interface WireEnvelope {
 }
 
 /** 录制器挂在被检查页上的键。带前缀是为了在页面自己的全局里一眼可辨。 */
-const TAP_KEY = '__RXDB_E2E_WIRE_TAP__';
+const TAP_KEY = '__RX_E2E_WIRE_TAP__';
 
 /**
  * 录制器保留的最大帧数。

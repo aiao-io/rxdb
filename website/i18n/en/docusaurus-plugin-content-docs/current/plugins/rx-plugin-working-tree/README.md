@@ -639,7 +639,7 @@ This database enables an RxDB capability the current process has not claimed; wi
   - workingTree v1 —— install @aiao/rx-plugin-working-tree
 ```
 
-This guard is the core benefit of extracting this package from core: it replaces the old practice of locking out old clients by raising `RXDB_SYSTEM_SCHEMA_VERSION`, and it **works for third-party plugins too** — the package name is written into the watermark row by the plugin itself, and core does not need to know it.
+This guard is the core benefit of extracting this package from core: it replaces the old practice of locking out old clients by raising `RX_SYSTEM_SCHEMA_VERSION`, and it **works for third-party plugins too** — the package name is written into the watermark row by the plugin itself, and core does not need to know it.
 
 ## System tables
 

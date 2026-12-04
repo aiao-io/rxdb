@@ -27,7 +27,7 @@
 
 import type { EntityType, RxDBEvent, RxDBEventMap } from '@aiao/rx';
 import { createEntityRegistry, resolveEntityKey, type EntityRegistry } from '../connector-entity-info.js';
-import { RXDB_EVENT_TYPES, toEventRecord } from '../connector-events.js';
+import { RX_EVENT_TYPES, toEventRecord } from '../connector-events.js';
 import { maskEncryptedDocument, maskEncryptedEvent, type ConnectorMaskContext } from '../connector-mask.js';
 import { serializeDocument } from '../connector-runtime.js';
 import type { Subscription } from '../connector-subscribe-once.js';
@@ -227,7 +227,7 @@ export function createDevToolsRxdbDatabaseProvider(
 
   function subscribe(rxdb: DevToolsRxDB): void {
     subscribedTo = rxdb;
-    for (const eventType of RXDB_EVENT_TYPES) {
+    for (const eventType of RX_EVENT_TYPES) {
       const listener = (event: RxDBEvent): void => onRxDBEvent(rxdb, event);
       rxdb.addEventListener(eventType, listener);
       listeners.set(eventType, listener);

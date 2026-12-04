@@ -72,7 +72,7 @@ describe('localBackends', () => {
 });
 
 /**
- * US-905 AC#6 的三态实测要跑在打包窗口里，靠的是 `DEV_RXDB_DEVTOOLS_FORCE_VFS` 强制档：
+ * US-905 AC#6 的三态实测要跑在打包窗口里，靠的是 `DEV_RX_DEVTOOLS_FORCE_VFS` 强制档：
  * 强制档生效时 wa-sqlite 候选必须在 Tauri 窗口里也胜出，桌面候选让路。
  *
  * @remarks

@@ -7,11 +7,11 @@ import {
   EntityBase,
   getEntityMetadata,
   PropertyType,
+  RX_CHANGE_CODEC_WATERMARK,
+  RX_SYSTEM_SCHEMA_VERSION,
+  RX_SYSTEM_SCHEMA_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDB,
-  RXDB_CHANGE_CODEC_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_VERSION,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBChange,
   RxDBConstraintDriftError,
   RxDBMigration,
@@ -165,8 +165,8 @@ const getChangeRejectionColumns = async (
  */
 const markSystemSchemaVersion6 = async (adapter: RxDBAdapterPGlite): Promise<void> => {
   await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_migration" ("name") VALUES ($1::text), ($2::text)`, [
-    `${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
-    RXDB_CHANGE_CODEC_WATERMARK
+    `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
+    RX_CHANGE_CODEC_WATERMARK
   ]);
 };
 
@@ -381,8 +381,8 @@ describe('PGlite system schema migration', () => {
     const legacyCreatedAt = new Date(Date.now() + 60_000);
     await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_change"`);
     await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" IN ($1, $2)`, [
-      RXDB_SYSTEM_SCHEMA_WATERMARK,
-      RXDB_CHANGE_CODEC_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK,
+      RX_CHANGE_CODEC_WATERMARK
     ]);
     await initial.adapter.internalQuery(
       `ALTER TABLE "rxdb"."rxdb_change" ALTER COLUMN "entityId" TYPE uuid USING "entityId"::uuid`
@@ -434,7 +434,7 @@ describe('PGlite system schema migration', () => {
     );
     expect(change.rows[0]?.entityId).toBe('550e8400-e29b-41d4-a716-446655440000');
     const firstWatermarks = await getWatermarks(adapter);
-    expect(firstWatermarks.map(row => row.name)).toEqual([RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK]);
+    expect(firstWatermarks.map(row => row.name)).toEqual([RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK]);
 
     await adapter.migrateSystemSchema();
 
@@ -467,8 +467,8 @@ describe('PGlite system schema migration', () => {
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
     expect(await getEntityIdColumnType(adapter)).toBe('text');
     expect((await getWatermarks(adapter)).map(row => row.name)).toEqual([
-      RXDB_SYSTEM_SCHEMA_WATERMARK,
-      RXDB_CHANGE_CODEC_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK,
+      RX_CHANGE_CODEC_WATERMARK
     ]);
   });
 
@@ -521,8 +521,8 @@ describe('PGlite system schema migration', () => {
     await expect(migrator.migrateSystemSchema()).resolves.toBeUndefined();
     expect(await getEntityIdColumnType(migrator)).toBe('text');
     expect((await getWatermarks(migrator)).map(row => row.name)).toEqual([
-      RXDB_SYSTEM_SCHEMA_WATERMARK,
-      RXDB_CHANGE_CODEC_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK,
+      RX_CHANGE_CODEC_WATERMARK
     ]);
     expect(await getBusinessChangeTriggers(migrator)).toEqual([`${legacyTodoTableName}_change_trigger`]);
 
@@ -564,11 +564,11 @@ describe('PGlite system schema migration', () => {
       $$ LANGUAGE plpgsql
     `);
     await initial.adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
-      RXDB_SYSTEM_SCHEMA_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK
     ]);
     await initial.adapter.internalQuery(
       `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1::text, now())`,
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION - 1}`]
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
     );
     await initial.rxdb.disconnectAll();
     databases.delete(initial.rxdb);
@@ -786,11 +786,11 @@ describe('PGlite system schema migration', () => {
     /** 把系统模式水位退回上一版，让 migrateSystemSchema 整条重跑 */
     const rewindSystemSchema = async (adapter: RxDBAdapterPGlite): Promise<void> => {
       await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
-        RXDB_SYSTEM_SCHEMA_WATERMARK
+        RX_SYSTEM_SCHEMA_WATERMARK
       ]);
       await adapter.internalQuery(
         `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1::text, now())`,
-        [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RXDB_SYSTEM_SCHEMA_VERSION - 1}`]
+        [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
       );
     };
 
@@ -852,7 +852,7 @@ describe('PGlite system schema migration', () => {
 
       await expect(adapter.migrateSystemSchema()).rejects.toThrow(/持有键/);
 
-      expect((await getWatermarks(adapter)).map(row => row.name)).not.toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+      expect((await getWatermarks(adapter)).map(row => row.name)).not.toContain(RX_SYSTEM_SCHEMA_WATERMARK);
     });
   });
 
@@ -862,7 +862,7 @@ describe('PGlite system schema migration', () => {
     const adapter = await createLegacyDatabase();
     await adapter.internalQuery(
       `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
-      ['__rxdb_system_schema__:7', RXDB_CHANGE_CODEC_WATERMARK]
+      ['__rxdb_system_schema__:7', RX_CHANGE_CODEC_WATERMARK]
     );
 
     await adapter.migrateSystemSchema();
@@ -877,7 +877,7 @@ describe('PGlite system schema migration', () => {
     );
     expect(changes.rows).toEqual([{ tableSetSuffix: null }]);
     const watermarks = await getWatermarks(adapter);
-    expect(watermarks.map(row => row.name)).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect(watermarks.map(row => row.name)).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
 
     await adapter.migrateSystemSchema();
     expect(await getWatermarks(adapter)).toEqual(watermarks);
@@ -896,7 +896,7 @@ describe('PGlite system schema migration', () => {
     );
     await adapter.internalQuery(
       `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1, now()), ($2, now())`,
-      [`${RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RXDB_CHANGE_CODEC_WATERMARK]
+      [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK]
     );
 
     await adapter.migrateSystemSchema();
@@ -911,10 +911,10 @@ describe('PGlite system schema migration', () => {
       `SELECT "lastPullRemoteChangeId", "remoteBackendId" FROM "rxdb"."rxdb_sync"`
     );
     expect(rows.rows).toEqual([{ lastPullRemoteChangeId: 42, remoteBackendId: null }]);
-    expect((await getWatermarks(adapter)).map(row => row.name)).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect((await getWatermarks(adapter)).map(row => row.name)).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
 
     await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
-      RXDB_SYSTEM_SCHEMA_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK
     ]);
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
     expect((await readBackendIdColumn()).rows).toHaveLength(1);
@@ -934,7 +934,7 @@ describe('PGlite system schema migration', () => {
       `SELECT "rejectedAt", "rejection" FROM "rxdb"."rxdb_change"`
     );
     expect(rows.rows).toEqual([{ rejectedAt: null, rejection: null }]);
-    expect((await getWatermarks(adapter)).map(watermark => watermark.name)).toContain(RXDB_SYSTEM_SCHEMA_WATERMARK);
+    expect((await getWatermarks(adapter)).map(watermark => watermark.name)).toContain(RX_SYSTEM_SCHEMA_WATERMARK);
   });
 
   it('两列已在、水位线仍停在模式 6 时重复迁移不报错', async () => {
@@ -943,7 +943,7 @@ describe('PGlite system schema migration', () => {
     await adapter.migrateSystemSchema();
     // 退回模式 6 的水位线，模拟「列已补上、水位线未写」的库再走一遍升级。
     await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
-      RXDB_SYSTEM_SCHEMA_WATERMARK
+      RX_SYSTEM_SCHEMA_WATERMARK
     ]);
 
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();

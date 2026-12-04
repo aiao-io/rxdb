@@ -16,7 +16,7 @@
  */
 import {
   isRxDBBackupError,
-  RXDB_BACKUP_CHUNK_SIZE,
+  RX_BACKUP_CHUNK_SIZE,
   RxDBBackupArchiveReader,
   type RxDB,
   type RxDBBackupTrailer
@@ -285,7 +285,7 @@ describe('RxDBAdapterElectronPGlite.backup over the host channel', { timeout: PG
     expect(out.closed()).toBe(true);
     expect(channel.stats.maxInFlight).toBe(1);
     expect(channel.stats.largestBuffer).toBeGreaterThan(0);
-    expect(channel.stats.largestBuffer).toBeLessThanOrEqual(RXDB_BACKUP_CHUNK_SIZE);
+    expect(channel.stats.largestBuffer).toBeLessThanOrEqual(RX_BACKUP_CHUNK_SIZE);
     expect(await readTrailer(out.bytes())).toEqual({
       entries: result.entries,
       bytes: result.bytes,
@@ -495,7 +495,7 @@ describe('restoreElectronPGliteDatabase over the host channel', { timeout: PGLIT
     await restore;
     expect(channel.stats.maxInFlight).toBe(1);
     expect(channel.stats.largestBuffer).toBeGreaterThan(0);
-    expect(channel.stats.largestBuffer).toBeLessThanOrEqual(RXDB_BACKUP_CHUNK_SIZE);
+    expect(channel.stats.largestBuffer).toBeLessThanOrEqual(RX_BACKUP_CHUNK_SIZE);
     expect(await readAll(host, dbName)).toEqual(SEEDED_NOTES);
   });
 

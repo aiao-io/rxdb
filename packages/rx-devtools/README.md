@@ -24,7 +24,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 - `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
 - 当前协议明确只支持一个 RxDB 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
 - `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rxdb.disconnectAll()`。
-- `DISCONNECT_RXDB` 或 `window.__AIAO_RXDB_DEVTOOLS__.disconnectRxdb()` 会请求关闭 RxDB：
+- `DISCONNECT_RXDB` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectRxdb()` 会请求关闭 RxDB：
   - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
   - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
   - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；

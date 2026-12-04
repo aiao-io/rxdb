@@ -14,7 +14,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 const E2E_DB_NAME_STORAGE_KEY = '__aiao_e2e_db_name__';
 
 /**
- * 库名对应的 OPFS 库文件：RxDB 给库名追加 `@<RXDB_DB_NAME_SUFFIX>`（`packages/rx/src/version.ts`，非公开导出），
+ * 库名对应的 OPFS 库文件：RxDB 给库名追加 `@<RX_DB_NAME_SUFFIX>`（`packages/rx/src/version.ts`，非公开导出），
  * sqlite-wasm 适配器再加 `.sqlite`。
  */
 const opfsFileOf = (dbName: string): string => `${dbName}@0_1.sqlite`;

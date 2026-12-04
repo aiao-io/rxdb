@@ -1,7 +1,7 @@
-# RXDB_SYSTEM_SCHEMA_VERSION
+# RX_SYSTEM_SCHEMA_VERSION
 
 ```ts
-const RXDB_SYSTEM_SCHEMA_VERSION: 9;
+const RX_SYSTEM_SCHEMA_VERSION: 9;
 ```
 
 Defined in: [packages/rx/src/system/migration.ts:61](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/migration.ts#L61)

@@ -1,4 +1,4 @@
-import { RxDB, RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, RxDB } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoSession } from './demo-session';
@@ -14,8 +14,8 @@ type AuthListener = (event: string, session: { user: { id: string } } | null) =>
 function setup() {
   const listeners: AuthListener[] = [];
   mocks.getPreparedSession.mockReturnValue({
-    session: { kind: 'visitor', subject: RXDB_ANONYMOUS_SUBJECT, email: null },
-    identity: { scope: 'http://localhost:55000', subject: RXDB_ANONYMOUS_SUBJECT },
+    session: { kind: 'visitor', subject: RX_ANONYMOUS_SUBJECT, email: null },
+    identity: { scope: 'http://localhost:55000', subject: RX_ANONYMOUS_SUBJECT },
     client: { auth: { onAuthStateChange: vi.fn((listener: AuthListener) => listeners.push(listener)) } },
     databaseName: 'dev-rxdb-supabase-visitor'
   });

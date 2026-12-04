@@ -20,7 +20,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { RXDB_DEVTOOLS_MESSAGE, createMessage } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE, createMessage } from '../types.js';
 import {
   DEVTOOLS_MAX_INFLIGHT_TRANSFERS,
   DEVTOOLS_MAX_TRANSFER_TOMBSTONES,
@@ -59,7 +59,7 @@ function legacyHandshakeFrame(): DevToolsWireFrame {
 /** 外壳合法、payload 不合法的 `PROTOCOL_HELLO`；`createDevToolsV2Message` 造不出来，只能手写。 */
 function malformedHelloFrame(supportedVersions: unknown): DevToolsWireFrame {
   return JSON.stringify({
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     protocol: DEVTOOLS_PROTOCOL_VERSION_V2,
     direction: 'panel-to-connector',
     type: 'PROTOCOL_HELLO',

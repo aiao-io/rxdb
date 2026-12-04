@@ -22,7 +22,7 @@ pr: null
 ## 问题与影响
 
 门禁要求核心导出以 `Commit*` / `WorkingTree*` / `Worktree*` 前缀（`api-surface.mjs:320` 的 `corePrefixes`）；
-本分支新增的 4 个核心导出 `RxDBIdentity`、`RXDB_ANONYMOUS_SUBJECT`、`getRxDBIdentityDatabaseName`、`RxDBIdentityMismatchError`
+本分支新增的 4 个核心导出 `RxDBIdentity`、`RX_ANONYMOUS_SUBJECT`、`getRxDBIdentityDatabaseName`、`RxDBIdentityMismatchError`
 不满足前缀，由同一个 PR 在 `corePrefixExceptions` 逐名豁免（附 US-035 理由注释），`main` 上没有这 4 个名字。
 形态是「自查自放」：每个 PR 都能给自己扩例外，命名门禁对核心导出失去约束力；后续提交 b1fa00d1 又补登了 3 个 US-226 名字，
 说明例外清单在持续增长。
@@ -34,7 +34,7 @@ pr: null
 快照 `b739b164a7dec9093c2e27c124563fd99a250400`：
 
 - `scripts/audit/api-surface.mjs:320`：`corePrefixes` 仍为 `['Commit','WorkingTree','Worktree']`。
-- `scripts/audit/api-surface.mjs:566-573`：`corePrefixExceptions` 含 `'RxDBIdentity'`、`'RXDB_ANONYMOUS_SUBJECT'`、`'getRxDBIdentityDatabaseName'`、`'RxDBIdentityMismatchError'`，附「US-035 本地库与身份的绑定」理由注释。
+- `scripts/audit/api-surface.mjs:566-573`：`corePrefixExceptions` 含 `'RxDBIdentity'`、`'RX_ANONYMOUS_SUBJECT'`、`'getRxDBIdentityDatabaseName'`、`'RxDBIdentityMismatchError'`，附「US-035 本地库与身份的绑定」理由注释。
 - `scripts/audit/api-surface.mjs:612-632`：`auditNaming` 仍按前缀 + 逐名例外判定。
 - `git show main:scripts/audit/api-surface.mjs`：无这 4 个名字，例外确由本分支扩写。
 

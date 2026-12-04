@@ -29,7 +29,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDB, RXDB_CHANGE_CODEC_VERSION, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
+import { RX_CHANGE_CODEC_VERSION, RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
@@ -124,7 +124,7 @@ function createScene(capability: { enabled: boolean } | null): Scene {
     row.enabled = capability.enabled;
     row.protocolVersion = COMMIT_PROTOCOL_VERSION;
     row.schemaVersion = COMMIT_GRAPH_SCHEMA_VERSION;
-    row.codecVersion = RXDB_CHANGE_CODEC_VERSION;
+    row.codecVersion = RX_CHANGE_CODEC_VERSION;
     row.enabledAt = capability.enabled ? new Date('2026-01-01T00:00:00.000Z') : null;
     probe.seed(CommitCapabilityState, [row]);
   }

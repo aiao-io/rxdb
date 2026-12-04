@@ -2,7 +2,7 @@
  * fake 档的固定 provider 装配（US-905 阶段 1 AC#2）。
  *
  * @remarks
- * `DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE=fake` 时，连接器不再装配真实桌面后端，而是把这一组
+ * `DEV_RX_DEVTOOLS_PROVIDER_SOURCE=fake` 时，连接器不再装配真实桌面后端，而是把这一组
  * fake provider 当作整份 registry 注入（`providerRegistry` 注入口）。档位矩阵——源档、
  * snapshot 场景、VFS 强制——全部由 Rust 侧的 env 面控制，这里剩下的每个值因此都是
  * AC#2 / AC#6 判据的**固定前提**，不做成可配置：

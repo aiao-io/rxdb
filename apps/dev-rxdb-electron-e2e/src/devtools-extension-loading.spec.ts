@@ -24,10 +24,10 @@ import { EXTENSION_DIST, launchEnv, resolveExecutable } from './packaged-app';
 
 /** dev 模式必须显式给全的四个变量，与 `devtools-extension.ts` 一一对应。 */
 const DEV_ENV = {
-  DEV_RXDB_DEVTOOLS: '1',
-  DEV_RXDB_DEVTOOLS_EXTENSION: EXTENSION_DIST,
-  DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-  DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+  DEV_RX_DEVTOOLS: '1',
+  DEV_RX_DEVTOOLS_EXTENSION: EXTENSION_DIST,
+  DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+  DEV_RX_DEVTOOLS_MUTATION: 'allow'
 } as const;
 
 /** 每次启动用独立的 userData 目录，避免复用旧库让断言不可解释。 */

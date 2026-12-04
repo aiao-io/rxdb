@@ -86,7 +86,7 @@ pr: null
   - 远端契约：`packages/rx/src/rxdb-adapter.ts` 的 `RxDBAdapterRemoteBase` 新增抽象方法 `backendId()`；`RxDBAdapterHttp` 抛 `HttpChangelogUnsupportedError`；
   - Supabase：`docker/sql/01-rxdb-system-tables.sql` 新增单行表 `rxdb_backend`；`02-rxdb-sync-functions.sql` 新增 `rxdb_backend_id()` 与 `TRUNCATE rxdb_change` 时换身份的触发器
     `rxdb_change_rotate_backend_id`；`production/rxdb-change-grants.sql` 收回客户端对 `rxdb_backend` 的写权限；适配器实现 `backendId()`，不缓存；
-  - 本地：`RxDBSync.remoteBackendId`（可空），`RXDB_SYSTEM_SCHEMA_VERSION` 8 → 9；sqlite-core 与 PGlite 的 `migrateSystemSchema()` 把补列逻辑泛化成按实体补可空列，给 `rxdb_sync` 补上新列；
+  - 本地：`RxDBSync.remoteBackendId`（可空），`RX_SYSTEM_SCHEMA_VERSION` 8 → 9；sqlite-core 与 PGlite 的 `migrateSystemSchema()` 把补列逻辑泛化成按实体补可空列，给 `rxdb_sync` 补上新列；
   - 同步插件：新增 `remote-backend.ts`（`RemoteBackendMismatchError`、只读比对、比对加绑定、改绑、新记录盖章）；`SyncManager` 八个交换数据的入口先比对再绑定旧记录，
     新增 `rebindRemoteBackend()`；`checkRepositoryUpdates` 碰远端之前只读比对；分支物化来源的 `freezeIntent` / `pages` 碰远端之前比对；四处新建同步记录盖上已核实的身份；
   - 回归：`remote-reset.spec.ts` 改为以 service_role 换掉远端身份并抬高游标，断言拉取、推送、待拉计数都抛 `RemoteBackendMismatchError`、错误进 `lastError`，

@@ -5,10 +5,10 @@ import {
   getRxDBBackupConstraintFingerprint,
   getRxDBBackupSchemaFingerprint,
   getRxDBSystemVersionState,
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXDB_SYSTEM_SCHEMA_VERSION,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_CODEC_WATERMARK_PREFIX,
+  RX_SYSTEM_SCHEMA_VERSION,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBBackupError,
   RxDBMigration,
   WorktreeTableSet,
@@ -111,10 +111,10 @@ export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise
     `SELECT "name" FROM ${migrationTable}
      WHERE left("name", $1::integer) = $2::text OR left("name", $3::integer) = $4::text`,
     [
-      RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-      RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-      RXDB_CHANGE_CODEC_WATERMARK_PREFIX.length,
-      RXDB_CHANGE_CODEC_WATERMARK_PREFIX
+      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
+      RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+      RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
+      RX_CHANGE_CODEC_WATERMARK_PREFIX
     ]
   );
   return getRxDBSystemVersionState(result.rows.map(row => row.name));
@@ -167,8 +167,8 @@ export const pgliteTargetCompatibility = async (
     engine: PGLITE_BACKUP_ENGINE,
     engineCompatibility: engine.compatibility,
     extensions: pgliteBackupExtensions(options),
-    systemSchemaVersion: RXDB_SYSTEM_SCHEMA_VERSION,
-    changeCodecVersion: RXDB_CHANGE_CODEC_VERSION,
+    systemSchemaVersion: RX_SYSTEM_SCHEMA_VERSION,
+    changeCodecVersion: RX_CHANGE_CODEC_VERSION,
     schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
     constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
     authDomain: getRxDBBackupAuthDomain(rxdb)

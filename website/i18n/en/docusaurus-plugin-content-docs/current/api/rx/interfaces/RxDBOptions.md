@@ -37,7 +37,7 @@ Database name.
 
 #### Remarks
 
-The namespace of the same physical SQLite file. RxDB automatically appends an `@<RXDB_DB_NAME_SUFFIX>`
+The namespace of the same physical SQLite file. RxDB automatically appends an `@<RX_DB_NAME_SUFFIX>`
 suffix to avoid colliding with older databases as versions evolve — what the business side passes in is the user-readable "logical name".
 
 ---

@@ -11,7 +11,7 @@ number / bigint all carry the prefix, the version number and a type tag, and the
 
 ("Strings go through the raw channel" is the behavior of [getRxDBChangeEntityIdQueryValues](getRxDBChangeEntityIdQueryValues.md), not of this function.)
 
-The [RXDB\_CHANGE\_ENTITY\_ID\_PREFIX](../variables/RXDB_CHANGE_ENTITY_ID_PREFIX.md) prefix is added to **prevent collisions**:
+The [RXDB\_CHANGE\_ENTITY\_ID\_PREFIX](../variables/RX_CHANGE_ENTITY_ID_PREFIX.md) prefix is added to **prevent collisions**:
 `1` and `'1'` merge into the same JSON key in some NoSQL stores;
 with the prefix, both are encoded independently.
 

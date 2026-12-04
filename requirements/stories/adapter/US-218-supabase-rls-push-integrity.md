@@ -190,7 +190,7 @@ INVEST 检查清单:
   - [`RxDBAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
   - 测试夹具 [`sync-override.ts`](../../../packages/rx-test/src/cross-framework-fixtures/sync-override.ts) 是本地适配器，不受影响。
 
-  rejected 落在本地 `RxDBChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RXDB_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。
+  rejected 落在本地 `RxDBChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RX_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。
 
 - **SQL 回归不在 CI 里**：`run-supabase-sql-security-regressions.sh` 没有接入任何 nx target，需要手工对一个运行中的 Supabase 容器执行
   （默认容器名 `supabase-db`，用 `SUPABASE_DB_CONTAINER` 覆盖）。阶段 A 的门禁靠它，PR 描述里需要贴实跑输出；

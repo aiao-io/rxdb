@@ -1,4 +1,4 @@
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 
 /** inspected window 脚本异步执行结果的协议消息类型。 */
 export const INSPECTED_WINDOW_SCRIPT_RESULT = 'INSPECTED_WINDOW_SCRIPT_RESULT' as const;
@@ -30,7 +30,7 @@ export function serializeFunctionWithResult(
   args: readonly unknown[] = []
 ): string {
   const fnString = fn.toString();
-  const source = JSON.stringify(RXDB_DEVTOOLS_MESSAGE);
+  const source = JSON.stringify(RX_DEVTOOLS_MESSAGE);
   const type = JSON.stringify(INSPECTED_WINDOW_SCRIPT_RESULT);
   const serializedRequestId = JSON.stringify(requestId);
   const serializedArgs = JSON.stringify(args);

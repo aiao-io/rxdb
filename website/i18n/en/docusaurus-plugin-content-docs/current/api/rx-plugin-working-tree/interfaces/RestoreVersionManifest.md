@@ -18,7 +18,7 @@ readonly codecVersion: number;
 
 Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:101](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L101)
 
-The current client's change codec version; equals `RXDB_CHANGE_CODEC_VERSION`
+The current client's change codec version; equals `RX_CHANGE_CODEC_VERSION`
 
 ---
 

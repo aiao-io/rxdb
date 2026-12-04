@@ -1,4 +1,4 @@
-import { createDevToolsV2Message, createMessage, RXDB_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
+import { createDevToolsV2Message, createMessage, RX_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
 import { describe, expect, it } from 'vitest';
 import { isRelayFrameTowards, isRelayHandshake, relayDirectionOf } from './relay';
 
@@ -100,7 +100,7 @@ describe('isRelayHandshake', () => {
   it('不认下行帧与其它类型', () => {
     expect(isRelayHandshake(createMessage('PING', 'devtools-to-page', null, 1))).toBe(false);
     expect(isRelayHandshake(v2Frame('HANDSHAKE_ACK'))).toBe(false);
-    expect(isRelayHandshake({ source: RXDB_DEVTOOLS_MESSAGE, type: 'HANDSHAKE' })).toBe(false);
+    expect(isRelayHandshake({ source: RX_DEVTOOLS_MESSAGE, type: 'HANDSHAKE' })).toBe(false);
   });
 });
 

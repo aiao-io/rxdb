@@ -149,10 +149,10 @@ export const isAllowedNavigation = (targetUrl: string, currentUrl: string | unde
  * `main.utils.spec.ts` 里有一条把字面量钉死的用例 —— 改名不会让任何行为变红，
  * 只会让窗口重新弹出来。
  *
- * 取值只认 `'1'`，于是 `DEV_RXDB_ELECTRON_HIDE_WINDOW=0` 天然就是「这次我要看着窗口跑」
+ * 取值只认 `'1'`，于是 `DEV_RX_ELECTRON_HIDE_WINDOW=0` 天然就是「这次我要看着窗口跑」
  * 的逃生口（见 `launchEnv()` 的 `??=`）。
  */
-export const HIDE_WINDOW_ENV = 'DEV_RXDB_ELECTRON_HIDE_WINDOW';
+export const HIDE_WINDOW_ENV = 'DEV_RX_ELECTRON_HIDE_WINDOW';
 
 /**
  * 本次启动是否隐藏窗口。
@@ -170,7 +170,7 @@ export const shouldHideWindow = (env: Record<string, string | undefined>): boole
  * renderer 的 `backup-probe.ts` 据此在页面全局上挂出探针。与 {@link HIDE_WINDOW_ENV} 同为跨进程契约：
  * e2e 的 `backup-restore.spec.ts` 写同一份字面量，`main.utils.spec.ts` 把它钉死。
  */
-export const BACKUP_PROBE_ENV = 'DEV_RXDB_BACKUP_PROBE';
+export const BACKUP_PROBE_ENV = 'DEV_RX_BACKUP_PROBE';
 
 /** {@link BACKUP_PROBE_ENV} 认得的取值。 */
 const BACKUP_PROBE_MODES: ReadonlySet<string> = new Set(['backup', 'restore']);
@@ -188,8 +188,8 @@ const BACKUP_PROBE_MODES: ReadonlySet<string> = new Set(['backup', 'restore']);
  */
 export const resolveEntryUrl = (env: Record<string, string | undefined>): string => {
   const query = new URLSearchParams();
-  // US-208 AC#10：`DEV_RXDB_PGLITE=1` 让本次运行选 PGlite 桌面后端。
-  if (env['DEV_RXDB_PGLITE'] === '1') query.set('pglite', '1');
+  // US-208 AC#10：`DEV_RX_PGLITE=1` 让本次运行选 PGlite 桌面后端。
+  if (env['DEV_RX_PGLITE'] === '1') query.set('pglite', '1');
   const probe = env[BACKUP_PROBE_ENV];
   if (probe !== undefined && probe !== '') {
     if (!BACKUP_PROBE_MODES.has(probe)) {

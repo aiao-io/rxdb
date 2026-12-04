@@ -22,7 +22,7 @@ export {
   /** 页面侧连接器：订阅 RxDB 事件、应答 DevTools 命令。 */
   DevToolsConnector,
   /** 连接器订阅的 RxDB 事件类型清单（已剔除会重复上报的事件）。 */
-  RXDB_EVENT_TYPES,
+  RX_EVENT_TYPES,
   /** 获取或创建全局唯一连接器；同一页多次调用返回同一实例。 */
   getDevToolsConnector,
   /** 重置全局连接器（先断开旧实例）；仅用于测试与热重载。 */
@@ -49,7 +49,7 @@ export {
   /** 线协议版本号，随握手一并告知 DevTools。 */
   DEVTOOLS_PROTOCOL_VERSION,
   /** 消息来源标识符，用于在同源 message 洪流中筛出本协议的消息。 */
-  RXDB_DEVTOOLS_MESSAGE,
+  RX_DEVTOOLS_MESSAGE,
   /** 按 `type` 推导 `direction` / `payload` 的消息工厂。 */
   createMessage,
   /** 判断已校验消息是否为允许进入页面处理器的命令（**不是**权限检查）。 */

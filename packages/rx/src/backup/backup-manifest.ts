@@ -1,7 +1,7 @@
 import { RxDBBackupError } from './backup-error.js';
 import {
-  RXDB_BACKUP_FORMAT,
-  RXDB_BACKUP_FORMAT_VERSION,
+  RX_BACKUP_FORMAT,
+  RX_BACKUP_FORMAT_VERSION,
   type RxDBBackupCompatibility,
   type RxDBBackupManifest
 } from './backup.interface.js';
@@ -75,8 +75,8 @@ const parseEncryption = (root: Json): RxDBBackupManifest['encryption'] => {
  */
 export const parseRxDBBackupManifest = (value: unknown): RxDBBackupManifest => {
   if (!isObject(value)) throw invalid('manifest', value);
-  const format = literalAt(value, 'format', 'format', RXDB_BACKUP_FORMAT);
-  const formatVersion = literalAt(value, 'formatVersion', 'formatVersion', RXDB_BACKUP_FORMAT_VERSION);
+  const format = literalAt(value, 'format', 'format', RX_BACKUP_FORMAT);
+  const formatVersion = literalAt(value, 'formatVersion', 'formatVersion', RX_BACKUP_FORMAT_VERSION);
   const createdAt = stringAt(value, 'createdAt', 'createdAt', ISO_TIMESTAMP);
   const scope = objectAt(value, 'scope', 'scope');
   const adapter = objectAt(value, 'adapter', 'adapter');

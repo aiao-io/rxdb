@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  RXDB_BACKUP_CHUNK_SIZE,
+  RX_BACKUP_CHUNK_SIZE,
   RxDBBackupArchiveReader,
   RxDBBackupArchiveWriter,
   type RxDBBackupArchiveItem
@@ -85,8 +85,8 @@ const expectBackupError = async (promise: Promise<unknown>, code: RxDBBackupErro
 const FILES: ReadonlyArray<[string, Uint8Array]> = [
   ['base/1/empty', new Uint8Array(0)],
   ['base/1/one', Uint8Array.of(42)],
-  ['base/1/exact', patternBytes(RXDB_BACKUP_CHUNK_SIZE, 3)],
-  ['base/1/over', patternBytes(RXDB_BACKUP_CHUNK_SIZE + 1, 5)],
+  ['base/1/exact', patternBytes(RX_BACKUP_CHUNK_SIZE, 3)],
+  ['base/1/over', patternBytes(RX_BACKUP_CHUNK_SIZE + 1, 5)],
   ['global/big', patternBytes(200_000, 11)]
 ];
 
@@ -131,15 +131,15 @@ describe('RxDBBackupArchiveWriter / Reader 往返', () => {
     expect(back.trailer).toEqual(trailer);
   });
 
-  it('数据帧不超过 RXDB_BACKUP_CHUNK_SIZE，即便调用方一次写入更大的块', async () => {
+  it('数据帧不超过 RX_BACKUP_CHUNK_SIZE，即便调用方一次写入更大的块', async () => {
     const sink = collectingSink();
     await writeSample(sink.stream, 300_000);
     const back = await readAll(sourceOf(sink.bytes()));
-    expect(back.maxDataFrame).toBe(RXDB_BACKUP_CHUNK_SIZE);
-    expect(Math.max(...sink.chunks.map(chunk => chunk.length))).toBeLessThanOrEqual(RXDB_BACKUP_CHUNK_SIZE + 5);
+    expect(back.maxDataFrame).toBe(RX_BACKUP_CHUNK_SIZE);
+    expect(Math.max(...sink.chunks.map(chunk => chunk.length))).toBeLessThanOrEqual(RX_BACKUP_CHUNK_SIZE + 5);
   });
 
-  it.each([1, 7, RXDB_BACKUP_CHUNK_SIZE + 3])('输入流按 %i 字节切片不影响解析', async pieceSize => {
+  it.each([1, 7, RX_BACKUP_CHUNK_SIZE + 3])('输入流按 %i 字节切片不影响解析', async pieceSize => {
     const bytes = await sampleArchive();
     const back = await readAll(sourceOf(bytes, pieceSize));
     expect(back.files.get('global/big')).toEqual(FILES[4][1]);
@@ -410,7 +410,7 @@ describe('RxDBBackupArchiveReader 损坏分类（AC#6）', () => {
     ]);
     await expectRead(bytes, 'corrupt_archive', 'frame');
     await expectRead(
-      buildArchive([manifestFrame, ...fileBody('a', new Uint8Array(RXDB_BACKUP_CHUNK_SIZE + 1))]),
+      buildArchive([manifestFrame, ...fileBody('a', new Uint8Array(RX_BACKUP_CHUNK_SIZE + 1))]),
       'corrupt_archive',
       'frame'
     );

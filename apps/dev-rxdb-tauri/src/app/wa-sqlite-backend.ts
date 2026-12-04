@@ -27,7 +27,7 @@ export function selectWaSqliteBackend(opfsAvailable: boolean, sharedWorkerAvaila
 /**
  * 把 VFS 强制档映射成后端决策（US-905 AC#6 三态实测）。
  *
- * @param forced - 注入的强制档（`DEV_RXDB_DEVTOOLS_FORCE_VFS`）
+ * @param forced - 注入的强制档（`DEV_RX_DEVTOOLS_FORCE_VFS`）
  * @returns 对应后端；`unavailable` 直接透传，让建库诚实失败
  *
  * @remarks
@@ -73,7 +73,7 @@ export type WaSqliteIdbTransport = 'dedicated' | 'shared';
  * 见 devtools-provider-gear.spec.ts）——强制档不需要承担生产路径的传输风险。
  * 未强制（浏览器无 OPFS 回落到 IDB 的生产路径）保留 SharedWorker，让多标签页共享同一条连接。
  *
- * @param forced - 注入的强制档（`DEV_RXDB_DEVTOOLS_FORCE_VFS`）
+ * @param forced - 注入的强制档（`DEV_RX_DEVTOOLS_FORCE_VFS`）
  * @returns 传输形态；纯映射不探测，与 {@link resolveForcedBackend} 同一取舍
  */
 export function resolveWaSqliteIdbTransport(forced: DevToolsForcedVfs | undefined): WaSqliteIdbTransport {

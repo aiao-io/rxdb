@@ -79,7 +79,7 @@ corepack pnpm nx run dev-rxdb-electron:electron-build
 文件名三段各有出处，改任意一段都会挪动落点：
 
 - `desktop_demo` —— demo 传给 RxDB 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
-- `@0_1` —— RxDB 给物理库名加的 `RXDB_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，已永久冻结）
+- `@0_1` —— RxDB 给物理库名加的 `RX_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，已永久冻结）
 - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
 
 `<userData>` 由 Electron 按平台推导，目录名取 `package.json` 的 `productName`（`DevRxDBElectron`），
@@ -118,14 +118,14 @@ corepack pnpm nx e2e dev-rxdb-electron-e2e
 该 target 依赖 `electron-package-dir`（`--dir` 解包产物），Playwright 直接拉起真实可执行文件。
 
 跑一轮会把产物连开三次，因此**窗口默认隐藏**：`packaged-app.ts` 的 `launchEnv()` 会传入
-`DEV_RXDB_ELECTRON_HIDE_WINDOW=1`，主进程据此以 `show: false` 建窗，并关掉后台节流
+`DEV_RX_ELECTRON_HIDE_WINDOW=1`，主进程据此以 `show: false` 建窗，并关掉后台节流
 （不关的话 Chromium 会把不可见页面的 rAF 停掉，Playwright 的可操作性检查会全部超时）。
 macOS 上同时调用 `app.dock.hide()`，避免应用启动时切走焦点与菜单栏。
 
 排查失败用例需要肉眼看窗口时，显式关掉这个开关：
 
 ```bash
-DEV_RXDB_ELECTRON_HIDE_WINDOW=0 corepack pnpm nx e2e dev-rxdb-electron-e2e
+DEV_RX_ELECTRON_HIDE_WINDOW=0 corepack pnpm nx e2e dev-rxdb-electron-e2e
 ```
 
 该变量只影响窗口是否显示，不改变加载路径、协议与存储位置。

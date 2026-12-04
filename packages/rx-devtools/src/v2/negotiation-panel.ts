@@ -22,7 +22,7 @@
 import { isRecord } from '../internal/guards.js';
 import { SequenceGenerator } from '../sequence.js';
 import type { AnyDevToolsMessage, HandshakeAckMessage } from '../types.js';
-import { RXDB_DEVTOOLS_MESSAGE, createMessage, isDevToolsMessage } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE, createMessage, isDevToolsMessage } from '../types.js';
 import type { DevToolsCancelTimer, DevToolsClock } from './clock.js';
 import { DEVTOOLS_NEGOTIATION_WINDOW_MS, DEVTOOLS_PROTOCOL_VERSION_V2 } from './constants.js';
 import type { DevToolsErrorPayload } from './errors.js';
@@ -87,7 +87,7 @@ const DEFAULT_SUPPORTED_VERSIONS: readonly number[] = [DEVTOOLS_PROTOCOL_VERSION
 
 /** v1 与 v2 帧共有的来源标记；据此把「不是发给本协议的帧」与「被拒帧」分开计数。 */
 function claimsThisProtocol(frame: unknown): frame is Record<string, unknown> {
-  return isRecord(frame) && frame['source'] === RXDB_DEVTOOLS_MESSAGE;
+  return isRecord(frame) && frame['source'] === RX_DEVTOOLS_MESSAGE;
 }
 
 function isLegacyHandshake(frame: unknown): frame is AnyDevToolsMessage {

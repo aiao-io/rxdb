@@ -7,10 +7,10 @@ import {
   getRxDBSystemVersionState,
   isCurrentRxDBSystemVersion,
   MAIN_BRANCH_ID,
-  RXDB_CHANGE_CODEC_WATERMARK,
-  RXDB_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+  RX_CHANGE_CODEC_WATERMARK,
+  RX_CHANGE_CODEC_WATERMARK_PREFIX,
+  RX_SYSTEM_SCHEMA_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBBranch,
   RxDBChange,
   RxDBMigration,
@@ -313,10 +313,10 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
           `SELECT "name" FROM ${migrationTable}
            WHERE left("name", $1::integer) = $2::text OR left("name", $3::integer) = $4::text`,
           [
-            RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-            RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-            RXDB_CHANGE_CODEC_WATERMARK_PREFIX.length,
-            RXDB_CHANGE_CODEC_WATERMARK_PREFIX
+            RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
+            RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+            RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
+            RX_CHANGE_CODEC_WATERMARK_PREFIX
           ]
         );
         const state = getRxDBSystemVersionState(watermarkResult.rows.map(row => row.name));
@@ -405,7 +405,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         await ensureBranchActiveKey(tx, branchMetadata, existingTables);
         await rebuildWorktreeTableSetTriggers(tx, host, branchMetadata, existingTables);
 
-        for (const watermark of [RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK]) {
+        for (const watermark of [RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK]) {
           await tx.query(
             `INSERT INTO ${migrationTable} ("name", "executedAt")
              SELECT $1::text, now()

@@ -10,7 +10,7 @@
  * - 令牌不属于已登录用户时是 `anon`，与 `RxDBOptions.identity.subject` 的未登录口径一致。
  */
 
-import { RXDB_ANONYMOUS_SUBJECT, type RxDB } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, type RxDB } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError } from '../errors.js';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
@@ -49,7 +49,7 @@ describe('callerIdentity', () => {
   ])('令牌不属于已登录用户（%s）：返回 anon', async (_label, token) => {
     const { adapter } = createAdapter(token);
 
-    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RXDB_ANONYMOUS_SUBJECT });
+    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
   });
 
   it('service_role 令牌没有 sub：返回 service_role，不冒充用户也不冒充 anon', async () => {
@@ -87,7 +87,7 @@ describe('callerIdentity', () => {
     await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: USER_B });
 
     realtime.accessTokenValue = testJwt({ role: 'anon' });
-    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RXDB_ANONYMOUS_SUBJECT });
+    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
   });
 
   it('每次回答之前先让客户端取最新令牌（realtime.setAuth）', async () => {
@@ -110,7 +110,7 @@ describe('身份的 scope', () => {
     const client = { realtime, supabaseUrl: 'https://project-a.supabase.co/' };
     const adapter = new RxDBAdapterSupabase({} as RxDB, { client: client as never });
 
-    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RXDB_ANONYMOUS_SUBJECT });
+    await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
   });
 
   it('配置的 supabaseUrl 与客户端的项目不一致：构造时拒绝，不猜是哪个项目', () => {
@@ -139,7 +139,7 @@ describe('syncIdentity', () => {
     await expect(adapter.syncIdentity()).resolves.toEqual(await adapter.callerIdentity());
 
     realtime.accessTokenValue = testJwt({ role: 'anon' });
-    await expect(adapter.syncIdentity()).resolves.toEqual({ scope: SCOPE, subject: RXDB_ANONYMOUS_SUBJECT });
+    await expect(adapter.syncIdentity()).resolves.toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
   });
 
   it('与 callerIdentity 同一编码：声称已登录却没有 sub 时拒绝回答，不退回 anon', async () => {

@@ -101,7 +101,7 @@ const requireBinary = (): string => {
  *
  * @param root - 数据库根目录，宿主会在其下建 `rxdb-data/`
  * @param env - 追加到宿主进程的环境变量，用于打开宿主自己的测试开关
- *   （目前只有 `RXDB_HOST_STDIO_PROTOCOL_VERSION`，见 `rust/src/bin/rxdb_host_stdio.rs`）。
+ *   （目前只有 `RX_HOST_STDIO_PROTOCOL_VERSION`，见 `rust/src/bin/rxdb_host_stdio.rs`）。
  *   省略即完全继承当前进程的环境。
  * @returns 进程句柄与两个 Tauri API 替身
  */

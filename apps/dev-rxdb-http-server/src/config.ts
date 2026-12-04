@@ -74,13 +74,13 @@ const readPositiveInt = (raw: string | undefined, fallback: number): number => {
   return parsed;
 };
 
-/** 端口：`RXDB_HTTP_DEMO_PORT` > {@link DEFAULT_PORT}。 */
+/** 端口：`RX_HTTP_DEMO_PORT` > {@link DEFAULT_PORT}。 */
 export const resolvePort = (env: NodeJS.ProcessEnv = process.env): number =>
-  readPositiveInt(env['RXDB_HTTP_DEMO_PORT'], DEFAULT_PORT);
+  readPositiveInt(env['RX_HTTP_DEMO_PORT'], DEFAULT_PORT);
 
-/** 数据目录（pglite dataDir）：`RXDB_HTTP_DEMO_DB` > {@link DEFAULT_DATA_DIR}。 */
+/** 数据目录（pglite dataDir）：`RX_HTTP_DEMO_DB` > {@link DEFAULT_DATA_DIR}。 */
 export const resolveDataDir = (env: NodeJS.ProcessEnv = process.env): string => {
-  const raw = env['RXDB_HTTP_DEMO_DB'];
+  const raw = env['RX_HTTP_DEMO_DB'];
   return raw === undefined || raw === '' ? DEFAULT_DATA_DIR : resolve(raw);
 };
 
@@ -88,11 +88,11 @@ export const resolveDataDir = (env: NodeJS.ProcessEnv = process.env): string => 
  * 是否回 `Access-Control-Expose-Headers: ETag`。
  *
  * @remarks
- * demo 默认**开**（AC#11）。设 `RXDB_HTTP_DEMO_EXPOSE_ETAG=0` 关掉，复现 AC#10 那条
+ * demo 默认**开**（AC#11）。设 `RX_HTTP_DEMO_EXPOSE_ETAG=0` 关掉，复现 AC#10 那条
  * 「跨源读不到 ETag，条件请求静默失效」的已知症状。运行期也能用 `POST __control/cors` 切换。
  */
 export const resolveExposeEtag = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  env['RXDB_HTTP_DEMO_EXPOSE_ETAG'] !== '0';
+  env['RX_HTTP_DEMO_EXPOSE_ETAG'] !== '0';
 
 /** `__control` 端点只在非 production 注册——它们显式不属于协议（见故事同名小节）。 */
 export const resolveControlEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>

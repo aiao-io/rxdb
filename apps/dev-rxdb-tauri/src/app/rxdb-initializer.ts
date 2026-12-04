@@ -107,7 +107,7 @@ export interface LocalDatabaseStartup {
    *
    * @remarks
    * 返回 `null` 表示这次不跑——与 {@link probeWebview} 同一形态：开关在 Rust 侧
-   * （`DEV_RXDB_TAURI_DEVTOOLS_PROBE`），**正常启动与 release 产物走的就是这条路**。
+   * （`DEV_RX_TAURI_DEVTOOLS_PROBE`），**正常启动与 release 产物走的就是这条路**。
    * release 里根本没有调试窗口，跑它只会白等一个预算。
    */
   readonly probeDevTools: () => Promise<DevToolsProbeResult | null>;
@@ -117,7 +117,7 @@ export interface LocalDatabaseStartup {
    * 备份 / 恢复探针（US-217 AC#18）。
    *
    * @remarks
-   * `mode()` 给 `null` 表示这次不跑——开关在 Rust 侧（`DEV_RXDB_TAURI_BACKUP_PROBE`），**正常启动走的就是这条路**。
+   * `mode()` 给 `null` 表示这次不跑——开关在 Rust 侧（`DEV_RX_TAURI_BACKUP_PROBE`），**正常启动走的就是这条路**。
    * `backup` / `restore` 收的是 `openDatabase()` 交出来的同一个实例（TAURI-07 同理）。
    */
   readonly backupProbe: {

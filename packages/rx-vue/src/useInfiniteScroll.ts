@@ -51,7 +51,7 @@ interface PageHandle<T> {
   readonly loadId: number | undefined;
 }
 
-const RXDB_NOT_PROVIDED_MESSAGE = 'RxDB not provided. Make sure to call provideRxDB() in parent component.';
+const RX_NOT_PROVIDED_MESSAGE = 'RxDB not provided. Make sure to call provideRxDB() in parent component.';
 
 interface CursorRepository<T extends EntityType> {
   findByCursor: (options: EntityStaticType<T, 'findByCursorOptions'>) => Observable<InstanceType<T>[]>;
@@ -137,7 +137,7 @@ export function useInfiniteScroll<T extends EntityType>(
 ): InfiniteScrollResource<InstanceType<T>> {
   const databaseRef = injectRxDBRef();
   if (!databaseRef) {
-    throw new Error(RXDB_NOT_PROVIDED_MESSAGE);
+    throw new Error(RX_NOT_PROVIDED_MESSAGE);
   }
 
   const pages = shallowRef<InstanceType<T>[][]>([]);

@@ -91,10 +91,10 @@ function launchApp(userDataDir: string, extensionDist: string, port: number): Pr
     args: [`--user-data-dir=${userDataDir}`, '--serve', `--port=${String(port)}`],
     env: {
       ...launchEnv(),
-      DEV_RXDB_DEVTOOLS: '1',
-      DEV_RXDB_DEVTOOLS_EXTENSION: extensionDist,
-      DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-      DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+      DEV_RX_DEVTOOLS: '1',
+      DEV_RX_DEVTOOLS_EXTENSION: extensionDist,
+      DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+      DEV_RX_DEVTOOLS_MUTATION: 'allow'
     }
   });
 }

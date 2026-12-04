@@ -2,10 +2,10 @@ import {
   EntityMetadata,
   getEntityMetadata,
   PropertyType,
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_ENTITY_ID_PREFIX,
-  RXDB_CHANGE_SCHEMA_VERSION,
-  RXDB_CHANGE_VALUE_ENVELOPE_KEY,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_ENTITY_ID_PREFIX,
+  RX_CHANGE_SCHEMA_VERSION,
+  RX_CHANGE_VALUE_ENVELOPE_KEY,
   RxDBChange,
   WorktreeTableSet
 } from '@aiao/rx';
@@ -157,8 +157,8 @@ export function generate_trigger_sql(entityMetadata: EntityMetadata, options: Tr
     : idProperty.type === PropertyType.number || idProperty.type === PropertyType.integer ? 'number'
     : 'string';
   const entityIdEnvelopePrefix =
-    RXDB_CHANGE_ENTITY_ID_PREFIX +
-    `{"codecVersion":${RXDB_CHANGE_CODEC_VERSION},"schemaVersion":${RXDB_CHANGE_SCHEMA_VERSION},` +
+    RX_CHANGE_ENTITY_ID_PREFIX +
+    `{"codecVersion":${RX_CHANGE_CODEC_VERSION},"schemaVersion":${RX_CHANGE_SCHEMA_VERSION},` +
     `"type":"${idType}","value":`;
   // 主键物理列名可被 columnName 改写，NEW. / OLD. 上的引用跟着走（与 sqlite-core 的 SQLC-014 同口径）；
   // 与其余列一样先过标识符校验：函数体由 $$ 包裹，列名里不能混进能截断它的字符
@@ -172,9 +172,9 @@ export function generate_trigger_sql(entityMetadata: EntityMetadata, options: Tr
     const value = pair.type === PropertyType.bigint ? `${reference}::text` : `encode(${reference}, 'hex')`;
     return (
       `CASE WHEN ${reference} IS NULL THEN 'null'::jsonb ELSE jsonb_build_object(` +
-      `'${escapeSqlString(RXDB_CHANGE_VALUE_ENVELOPE_KEY)}', jsonb_build_object(` +
-      `'codecVersion', ${RXDB_CHANGE_CODEC_VERSION}, ` +
-      `'schemaVersion', ${RXDB_CHANGE_SCHEMA_VERSION}, ` +
+      `'${escapeSqlString(RX_CHANGE_VALUE_ENVELOPE_KEY)}', jsonb_build_object(` +
+      `'codecVersion', ${RX_CHANGE_CODEC_VERSION}, ` +
+      `'schemaVersion', ${RX_CHANGE_SCHEMA_VERSION}, ` +
       `'type', '${type}', ` +
       `'value', ${value})) END`
     );

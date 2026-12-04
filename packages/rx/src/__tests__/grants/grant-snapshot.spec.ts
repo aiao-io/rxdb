@@ -10,7 +10,7 @@ import { firstValueFrom, take, toArray } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { RxDBGrantSnapshot, type RxDBGrant } from '../../grants/grant-snapshot.js';
-import { RXDB_GRANT_STATE_ID, RxDBGrantState } from '../../grants/grant-state.js';
+import { RX_GRANT_STATE_ID, RxDBGrantState } from '../../grants/grant-state.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError, RxDBReadOnlyError } from '../../RxDBError.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
@@ -137,13 +137,13 @@ describe('RxDBGrants 应用设入（AC#11）', () => {
     expect(adapter.transaction).toHaveBeenCalledTimes(1);
     expect(stateRepository.create).toHaveBeenCalledTimes(1);
     expect(stateRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ id: RXDB_GRANT_STATE_ID, source: 'app', grants: rxdb.grants.snapshot.grants })
+      expect.objectContaining({ id: RX_GRANT_STATE_ID, source: 'app', grants: rxdb.grants.snapshot.grants })
     );
   });
 
   it('那一行已经在：改写它，不再新建', async () => {
     const existing = Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
-      id: RXDB_GRANT_STATE_ID,
+      id: RX_GRANT_STATE_ID,
       source: 'app',
       grants: [],
       updatedAt: new Date(0)
@@ -224,7 +224,7 @@ describe('RxDBGrants 从本地库读回（AC#10 核心一侧）', () => {
 
   const storedRow = (fields: Record<string, unknown>) =>
     Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
-      id: RXDB_GRANT_STATE_ID,
+      id: RX_GRANT_STATE_ID,
       updatedAt: new Date(0),
       ...fields
     });

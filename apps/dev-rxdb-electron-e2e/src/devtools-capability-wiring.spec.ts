@@ -17,8 +17,8 @@ import {
  * US-904 阶段 D AC#45 / AC#49：本次运行的授权配置真的到得了页内 connector。
  *
  * @remarks
- * **这条 e2e 补的是一个此前根本不成立的接线。** `DEV_RXDB_DEVTOOLS_CAPABILITY` 与
- * `DEV_RXDB_DEVTOOLS_MUTATION` 原先只在主进程里被解析、校验，然后**丢掉**：没有任何一条
+ * **这条 e2e 补的是一个此前根本不成立的接线。** `DEV_RX_DEVTOOLS_CAPABILITY` 与
+ * `DEV_RX_DEVTOOLS_MUTATION` 原先只在主进程里被解析、校验，然后**丢掉**：没有任何一条
  * 路把它们送到渲染进程，页内 connector 恒为库默认的 `capabilities: 'full'` +
  * `mutationPolicy: 'omit'`。表征是两条开关看着像在工作、实际对授权毫无影响——
  * 「显式允许写入」在桌面端表达不出来，AC#47 因此一直没法验。
@@ -63,7 +63,7 @@ function launchApp(
  *
  * @remarks
  * **`mutation` 省略时必须把这个键删掉，不能只是「不写入」。** `launchEnv()` 是全量透传
- * `process.env` 的，宿主 shell 里若 `export DEV_RXDB_DEVTOOLS_MUTATION=allow`（README 教的是
+ * `process.env` 的，宿主 shell 里若 `export DEV_RX_DEVTOOLS_MUTATION=allow`（README 教的是
  * per-command 前缀，但调试时顺手 export 一次很常见），它会顺着 spread 漏进来，把只读用例跑成
  * 写入档。判别力不会因此失效——下面两条只读用例都逐字断言 `mutationPolicy: 'omit'`，泄漏当场变红
  * ——但那条红指向的是宿主环境而不是被测代码，查起来很费时间。删键是让用例对宿主环境免疫。
@@ -73,13 +73,13 @@ function launchApp(
 function devToolsEnv(capability: string, mutation: string | undefined): Record<string, string> {
   const env: Record<string, string> = {
     ...launchEnv(),
-    DEV_RXDB_DEVTOOLS: '1',
-    DEV_RXDB_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
-    DEV_RXDB_DEVTOOLS_CAPABILITY: capability
+    DEV_RX_DEVTOOLS: '1',
+    DEV_RX_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
+    DEV_RX_DEVTOOLS_CAPABILITY: capability
   };
 
-  if (mutation === undefined) delete env['DEV_RXDB_DEVTOOLS_MUTATION'];
-  else env['DEV_RXDB_DEVTOOLS_MUTATION'] = mutation;
+  if (mutation === undefined) delete env['DEV_RX_DEVTOOLS_MUTATION'];
+  else env['DEV_RX_DEVTOOLS_MUTATION'] = mutation;
 
   return env;
 }

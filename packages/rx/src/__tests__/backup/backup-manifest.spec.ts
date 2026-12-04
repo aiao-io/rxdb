@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { RxDBBackupError, type RxDBBackupErrorCode } from '../../backup/backup-error.js';
 import { assertRxDBBackupCompatible, parseRxDBBackupManifest } from '../../backup/backup-manifest.js';
 import type { RxDBBackupCompatibility } from '../../backup/backup.interface.js';
-import { RXDB_BACKUP_SCOPE } from '../../backup/backup.interface.js';
+import { RX_BACKUP_SCOPE } from '../../backup/backup.interface.js';
 import { sampleManifest } from './fixtures/archive.js';
 
 const expectThrows = (fn: () => unknown, code: RxDBBackupErrorCode, field?: string) => {
@@ -60,8 +60,8 @@ describe('parseRxDBBackupManifest', () => {
   });
 
   it('范围声明与冻结常量一致（AC#14）', () => {
-    expect(sampleManifest().scope).toEqual(RXDB_BACKUP_SCOPE);
-    expect(Object.isFrozen(RXDB_BACKUP_SCOPE)).toBe(true);
+    expect(sampleManifest().scope).toEqual(RX_BACKUP_SCOPE);
+    expect(Object.isFrozen(RX_BACKUP_SCOPE)).toBe(true);
   });
 
   it.each([

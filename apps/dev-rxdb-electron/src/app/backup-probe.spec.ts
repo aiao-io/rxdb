@@ -1,5 +1,5 @@
 import {
-  RXDB_BACKUP_SCOPE,
+  RX_BACKUP_SCOPE,
   RxDBBackupError,
   type RxDB,
   type RxDBBackupManifest,
@@ -15,8 +15,8 @@ import {
 } from './backup-probe';
 
 /** 探针只转交结果，不解读 manifest 的内容；给一份形状对得上的即可。 */
-const MANIFEST = { scope: RXDB_BACKUP_SCOPE } as unknown as RxDBBackupManifest;
-const RESULT = { manifest: MANIFEST, scope: RXDB_BACKUP_SCOPE } as unknown as RxDBBackupResult & RxDBRestoreResult;
+const MANIFEST = { scope: RX_BACKUP_SCOPE } as unknown as RxDBBackupManifest;
+const RESULT = { manifest: MANIFEST, scope: RX_BACKUP_SCOPE } as unknown as RxDBBackupResult & RxDBRestoreResult;
 const DATABASE = {} as RxDB;
 
 /** 跨过恢复读块大小的负载：解码后必须逐字节回到 `ops.restore` 手里。 */
@@ -90,7 +90,7 @@ describe('installBackupProbe', () => {
       status: 'ok',
       archive: toBase64(ARCHIVE),
       byteLength: ARCHIVE.byteLength,
-      scope: RXDB_BACKUP_SCOPE,
+      scope: RX_BACKUP_SCOPE,
       manifest: MANIFEST
     });
   });
@@ -136,7 +136,7 @@ describe('installBackupProbe', () => {
     expect(probe.mode).toBe('restore');
     expect(await probe.restore(toBase64(ARCHIVE))).toEqual({
       status: 'ok',
-      scope: RXDB_BACKUP_SCOPE,
+      scope: RX_BACKUP_SCOPE,
       manifest: MANIFEST
     });
     await gate;

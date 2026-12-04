@@ -16,7 +16,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rx';
-import { decodeRxDBChangePatch, encodeRxDBChangePatch, PropertyType, RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
+import { decodeRxDBChangePatch, encodeRxDBChangePatch, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   decodeWorkingTreePatch,
@@ -63,7 +63,7 @@ const target = { namespace: 'public', entity: 'Asset' } as const;
 
 /** 该值是否被套上了 `change-codec` 的特殊类型信封。 */
 const hasValueEnvelope = (value: unknown): boolean =>
-  typeof value === 'object' && value !== null && RXDB_CHANGE_VALUE_ENVELOPE_KEY in value;
+  typeof value === 'object' && value !== null && RX_CHANGE_VALUE_ENVELOPE_KEY in value;
 
 describe('工作树 patch codec', () => {
   it('产物与 change-codec 逐字节一致（同一份实现，不是第二份）', () => {

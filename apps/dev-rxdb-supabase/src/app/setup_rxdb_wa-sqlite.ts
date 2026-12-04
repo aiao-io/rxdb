@@ -57,7 +57,7 @@ export async function prepareSupabaseSession(): Promise<void> {
   const client = createClient(config.url, config.key);
   const session = await readSessionIdentity(client.auth);
   const identity: RxDBIdentity = { scope: config.scope, subject: session.subject };
-  const databaseName = getRxDBIdentityDatabaseName(resolveDatabaseName(import.meta.env.VITE_RXDB_DB_NAME), identity);
+  const databaseName = getRxDBIdentityDatabaseName(resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME), identity);
   prepared = { client, identity, session, databaseName, followed: new FollowedCategories(localStorage, databaseName) };
 }
 
@@ -68,12 +68,12 @@ function overrideSessionOf(session: PreparedSession): DemoSyncOverrideSession {
 
 export default () => {
   if (rxdb) return rxdb;
-  const dbName = prepared?.databaseName ?? resolveDatabaseName(import.meta.env.VITE_RXDB_DB_NAME);
+  const dbName = prepared?.databaseName ?? resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME);
   rxdb = new RxDB({
     dbName,
     ...(prepared ? { identity: prepared.identity } : {}),
     context: {
-      userId: getOrCreateUserId(import.meta.env.VITE_RXDB_USER_ID, localStorage, () => crypto.randomUUID())
+      userId: getOrCreateUserId(import.meta.env.VITE_RX_USER_ID, localStorage, () => crypto.randomUUID())
     },
     // 订单演示的实体按「子在前」注册，让全量推送顺带守住 US-037 的外键顺序
     entities: [Todo, CatalogItem, PublicCatalogItem, ...ORDER_ENTITIES],

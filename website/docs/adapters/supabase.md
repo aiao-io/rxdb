@@ -384,17 +384,17 @@ rxdb.use(rxDBPluginQueryCache);
 
 ### 为每个身份创建本地库
 
-用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RXDB_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
+用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RX_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
 
 ```ts
-import { RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
 import { scopedDatabaseName } from '@aiao/rx-plugin-sync';
 
 const supabaseUrl = 'https://your-project.supabase.co';
 const identity: RxDBIdentity = {
   // 与适配器 callerIdentity() 报告的同口径：项目 URL 的 origin，不带尾斜杠和路径
   scope: new URL(supabaseUrl).origin,
-  subject: session?.user.id ?? RXDB_ANONYMOUS_SUBJECT
+  subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT
 };
 
 const rxdb = new RxDB({

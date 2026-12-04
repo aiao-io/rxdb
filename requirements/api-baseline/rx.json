@@ -1894,63 +1894,63 @@
         "kind": "both"
       },
       {
-        "name": "RXDB_ANONYMOUS_SUBJECT",
+        "name": "RX_ANONYMOUS_SUBJECT",
         "kind": "value"
       },
       {
-        "name": "RXDB_BACKUP_CHUNK_SIZE",
+        "name": "RX_BACKUP_CHUNK_SIZE",
         "kind": "value"
       },
       {
-        "name": "RXDB_BACKUP_FORMAT",
+        "name": "RX_BACKUP_FORMAT",
         "kind": "value"
       },
       {
-        "name": "RXDB_BACKUP_FORMAT_VERSION",
+        "name": "RX_BACKUP_FORMAT_VERSION",
         "kind": "value"
       },
       {
-        "name": "RXDB_BACKUP_SCOPE",
+        "name": "RX_BACKUP_SCOPE",
         "kind": "value"
       },
       {
-        "name": "RXDB_CAPABILITY_WATERMARK_PREFIX",
+        "name": "RX_CAPABILITY_WATERMARK_PREFIX",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_CODEC_VERSION",
+        "name": "RX_CHANGE_CODEC_VERSION",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_CODEC_WATERMARK",
+        "name": "RX_CHANGE_CODEC_WATERMARK",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_CODEC_WATERMARK_PREFIX",
+        "name": "RX_CHANGE_CODEC_WATERMARK_PREFIX",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_ENTITY_ID_PREFIX",
+        "name": "RX_CHANGE_ENTITY_ID_PREFIX",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_SCHEMA_VERSION",
+        "name": "RX_CHANGE_SCHEMA_VERSION",
         "kind": "value"
       },
       {
-        "name": "RXDB_CHANGE_VALUE_ENVELOPE_KEY",
+        "name": "RX_CHANGE_VALUE_ENVELOPE_KEY",
         "kind": "value"
       },
       {
-        "name": "RXDB_SYSTEM_SCHEMA_VERSION",
+        "name": "RX_SYSTEM_SCHEMA_VERSION",
         "kind": "value"
       },
       {
-        "name": "RXDB_SYSTEM_SCHEMA_WATERMARK",
+        "name": "RX_SYSTEM_SCHEMA_WATERMARK",
         "kind": "value"
       },
       {
-        "name": "RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX",
+        "name": "RX_SYSTEM_SCHEMA_WATERMARK_PREFIX",
         "kind": "value"
       },
       {

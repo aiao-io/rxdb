@@ -22,7 +22,7 @@ A 64-digit hexadecimal SHA-256.
 
 ## Remarks
 
-System entities do not take part: the system table structure is gated separately by `RXDB_SYSTEM_SCHEMA_VERSION`. Independent of entity declaration order; changes to field constraints, literal defaults, relations, indexes, foreign keys, or feature switches alter the fingerprint, while display text and function defaults do not.
+System entities do not take part: the system table structure is gated separately by `RX_SYSTEM_SCHEMA_VERSION`. Independent of entity declaration order; changes to field constraints, literal defaults, relations, indexes, foreign keys, or feature switches alter the fingerprint, while display text and function defaults do not.
 
 ## Example
 

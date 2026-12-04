@@ -1,8 +1,8 @@
 import {
   ACTIVE_BRANCH_KEY,
   AmbiguousActiveBranchError,
-  RXDB_CHANGE_CODEC_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
+  RX_CHANGE_CODEC_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK,
   RxDBBranch,
   RxDBChange,
   RxDBMigration,
@@ -22,7 +22,7 @@ import type { AdapterFactory } from './adapter-factory.js';
 import { Todo } from './fixtures/Todo.js';
 import { SUITE_DEADLINE_MS, create_worktree_table_set, drop_worktree_table_set } from './test-utils.js';
 
-const currentWatermarks = [RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK] as const;
+const currentWatermarks = [RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK] as const;
 
 const placeholders = currentWatermarks.map(() => '?').join(', ');
 
@@ -185,7 +185,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       await adapter.internalQuery(`
         CREATE TRIGGER ${failureTrigger}
         BEFORE INSERT ON ${migrationTable}
-        WHEN NEW."name" = '${RXDB_CHANGE_CODEC_WATERMARK}'
+        WHEN NEW."name" = '${RX_CHANGE_CODEC_WATERMARK}'
         BEGIN
           SELECT RAISE(ABORT, 'injected codec watermark failure');
         END;

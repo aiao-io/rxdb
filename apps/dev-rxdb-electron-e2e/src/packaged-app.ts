@@ -253,7 +253,7 @@ export async function serveRendererDist(
  * 重新弹出来 —— 所以两侧各有一条钉字面量的用例：主进程侧在 `main.utils.spec.ts`，
  * 本侧在 `electron-smoke.spec.ts` 的「窗口不显示」。
  */
-export const HIDE_WINDOW_ENV = 'DEV_RXDB_ELECTRON_HIDE_WINDOW';
+export const HIDE_WINDOW_ENV = 'DEV_RX_ELECTRON_HIDE_WINDOW';
 
 /**
  * 启动打包产物时传给子进程的环境变量。
@@ -262,7 +262,7 @@ export const HIDE_WINDOW_ENV = 'DEV_RXDB_ELECTRON_HIDE_WINDOW';
  * **窗口默认隐藏**：一轮 e2e 要把产物连开三次，每次都会在 macOS 上抢焦点、切菜单栏。
  * 隐藏后渲染进程照常加载，Playwright 走 CDP 也照常操作（主进程那侧同时关掉了
  * 后台节流，否则 rAF 停摆会让可操作性检查全部超时）。
- * 用 `??=` 而不是直接赋值：`DEV_RXDB_ELECTRON_HIDE_WINDOW=0 pnpm nx e2e dev-rxdb-electron-e2e`
+ * 用 `??=` 而不是直接赋值：`DEV_RX_ELECTRON_HIDE_WINDOW=0 pnpm nx e2e dev-rxdb-electron-e2e`
  * 就是「这次我要看着窗口跑」的逃生口，排查失败用例时用得上。
  *
  * 必须显式传入，不能让 Playwright 继承 `process.env`：**任何 Electron 宿主都会给自己

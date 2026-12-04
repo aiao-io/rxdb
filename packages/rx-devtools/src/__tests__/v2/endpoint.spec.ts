@@ -6,7 +6,7 @@ import { createFakeClock } from '../../testing/fake-clock.js';
 import type { DevToolsFakeProviderSet } from '../../testing/fake-providers.js';
 import { createFakeProviders } from '../../testing/fake-providers.js';
 import type { AnyDevToolsMessage, DevToolsCapability } from '../../types.js';
-import { RXDB_DEVTOOLS_MESSAGE, createMessage } from '../../types.js';
+import { RX_DEVTOOLS_MESSAGE, createMessage } from '../../types.js';
 import type { DevToolsMutationPolicy } from '../../v2/authorization.js';
 import { encodeCanonicalBase64 } from '../../v2/base64.js';
 import {
@@ -612,7 +612,7 @@ describe('connector endpoint session teardown (AC#51)', () => {
  */
 function malformed(harness: Harness, type: DevToolsV2MessageType, payload: unknown, sessionId?: string): unknown {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     protocol: DEVTOOLS_PROTOCOL_VERSION_V2,
     direction: 'panel-to-connector',
     type,

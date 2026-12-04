@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DevToolsConnector } from '../connector.js';
 import type { DisconnectStatus } from '../types.js';
-import { RXDB_DEVTOOLS_MESSAGE } from '../types.js';
+import { RX_DEVTOOLS_MESSAGE } from '../types.js';
 import {
   createPostMessageSpy,
   installChannelStub,
@@ -19,7 +19,7 @@ interface PostedMessage {
   payload: unknown;
 }
 
-const DEVTOOLS_GLOBAL_KEY = '__AIAO_RXDB_DEVTOOLS__' as const;
+const DEVTOOLS_GLOBAL_KEY = '__AIAO_RX_DEVTOOLS__' as const;
 type DevtoolsWindow = Window & {
   [DEVTOOLS_GLOBAL_KEY]?: { disconnectRxdb(timeoutMs?: number): Promise<DisconnectResult> };
 };
@@ -39,7 +39,7 @@ function dispatchRaw(data: unknown): void {
 
 function dispatchCommand(type: string, payload: unknown): void {
   dispatchRaw({
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page',
     type,
     payload,
@@ -95,7 +95,7 @@ describe('DevToolsConnector boundaries', () => {
     postMessageSpy.mockClear();
 
     dispatchRaw({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'DISCONNECT_RXDB',
       payload: { requestId: 'request-1' },
@@ -105,7 +105,7 @@ describe('DevToolsConnector boundaries', () => {
     await Promise.resolve();
 
     expect(disconnectAll).not.toHaveBeenCalled();
-    expect(postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT')).toHaveLength(0);
+    expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')).toHaveLength(0);
   });
 
   it.each([0, -1, 1001, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '10', null, undefined])(
@@ -773,14 +773,14 @@ describe('DevToolsConnector boundaries', () => {
     expect(getGlobalHelper()).toBeUndefined();
   });
 
-  it('MUST report truthful graceful and not-connected statuses in DISCONNECT_RXDB_RESULT', async () => {
+  it('MUST report truthful graceful and not-connected statuses in DISCONNECT_RX_RESULT', async () => {
     connector.init(createMockRxDB());
     postMessageSpy.mockClear();
 
     dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-1' });
 
     await vi.waitFor(() => {
-      expect(postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT')[0]?.payload).toEqual({
+      expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')[0]?.payload).toEqual({
         requestId: 'request-1',
         success: true,
         error: null,
@@ -792,7 +792,7 @@ describe('DevToolsConnector boundaries', () => {
     dispatchCommand('DISCONNECT_RXDB', { requestId: 'request-2' });
 
     await vi.waitFor(() => {
-      expect(postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT')[0]?.payload).toEqual({
+      expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')[0]?.payload).toEqual({
         requestId: 'request-2',
         success: true,
         error: null,
@@ -845,7 +845,7 @@ describe('DevToolsConnector boundaries', () => {
       source: window,
       origin: 'https://evil.example',
       data: {
-        source: RXDB_DEVTOOLS_MESSAGE,
+        source: RX_DEVTOOLS_MESSAGE,
         direction: 'devtools-to-page',
         type: 'PING',
         payload: null,
@@ -1450,7 +1450,7 @@ describe('DevToolsConnector boundaries', () => {
       await Promise.resolve();
 
       expect(rxdb.disconnectAll).not.toHaveBeenCalled();
-      expect(postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT')).toHaveLength(0);
+      expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')).toHaveLength(0);
     });
 
     it('MUST drop readonly commands at the none tier while keeping the transport alive', () => {
@@ -1493,7 +1493,7 @@ describe('DevToolsConnector boundaries', () => {
         source: window,
         origin: location.origin,
         data: {
-          source: RXDB_DEVTOOLS_MESSAGE,
+          source: RX_DEVTOOLS_MESSAGE,
           direction: 'devtools-to-page',
           type: 'INSPECT_DB',
           payload: null,
@@ -1536,9 +1536,9 @@ describe('DevToolsConnector boundaries', () => {
       expect(secondResult).toEqual(firstResult);
 
       // 每个 requestId 仍各回一条：合流的是执行，不是应答。
-      await vi.waitFor(() => expect(postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT')).toHaveLength(2));
+      await vi.waitFor(() => expect(postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT')).toHaveLength(2));
       expect(
-        postedMessages(postMessageSpy, 'DISCONNECT_RXDB_RESULT').map(
+        postedMessages(postMessageSpy, 'DISCONNECT_RX_RESULT').map(
           message => (message.payload as { requestId: string }).requestId
         )
       ).toEqual(['request-1', 'request-2']);

@@ -47,8 +47,8 @@ import type { EntityManager, EntityPropertyMetadata, EntityType } from '@aiao/rx
 import {
   getEntityMetadata,
   PropertyType,
+  RX_CHANGE_CODEC_VERSION,
   RxDB,
-  RXDB_CHANGE_CODEC_VERSION,
   RxDBBranch,
   RxDBChange,
   SyncType
@@ -201,7 +201,7 @@ function createScene(): Scene {
   capability.enabled = false;
   capability.protocolVersion = COMMIT_PROTOCOL_VERSION;
   capability.schemaVersion = COMMIT_GRAPH_SCHEMA_VERSION;
-  capability.codecVersion = RXDB_CHANGE_CODEC_VERSION;
+  capability.codecVersion = RX_CHANGE_CODEC_VERSION;
   capability.enabledAt = null;
   probe.seed(CommitCapabilityState, [capability]);
 

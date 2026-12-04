@@ -28,7 +28,7 @@ import { PGliteRepository } from './repository/PGliteRepository.js';
 import { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 
 const MAX_ROW_IDS_PER_QUERY = 200;
-const RXDB_SYSTEM_TABLES = new Set(['rxdb_change', 'rxdb_branch', 'rxdb_migration']);
+const RX_SYSTEM_TABLES = new Set(['rxdb_change', 'rxdb_branch', 'rxdb_migration']);
 
 type EntityId = RxDBEntityId;
 type EventEntity = EntityData & { id: EntityId };
@@ -39,7 +39,7 @@ const rowIdKey = (rowId: EntityId) => String(rowId);
 const getTableNameInfo = (tableName: string): [string, string] => {
   const sep = tableName.indexOf('$');
   if (sep !== -1) return [tableName.slice(0, sep), tableName.slice(sep + 1)];
-  if (RXDB_SYSTEM_TABLES.has(tableName)) return ['rxdb', tableName];
+  if (RX_SYSTEM_TABLES.has(tableName)) return ['rxdb', tableName];
   return ['public', tableName];
 };
 

@@ -14,16 +14,16 @@ import type { CallerIdentityReporter } from '../system/identity-binding.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import {
   grantsIssue,
-  RXDB_GRANT_SOURCES,
+  RX_GRANT_SOURCES,
   RxDBGrantSnapshot,
   type RxDBGrant,
   type RxDBGrantSource
 } from './grant-snapshot.js';
-import { RXDB_GRANT_STATE_ID, RxDBGrantState } from './grant-state.js';
+import { RX_GRANT_STATE_ID, RxDBGrantState } from './grant-state.js';
 
 /** 按主键读那一行 */
 const STATE_BY_ID: FindOptions<typeof RxDBGrantState> = {
-  where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: RXDB_GRANT_STATE_ID }] },
+  where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: RX_GRANT_STATE_ID }] },
   limit: 1
 };
 
@@ -34,8 +34,7 @@ interface GrantStateFields {
   readonly updatedAt: Date;
 }
 
-const isGrantSource = (value: unknown): value is RxDBGrantSource =>
-  RXDB_GRANT_SOURCES.includes(value as RxDBGrantSource);
+const isGrantSource = (value: unknown): value is RxDBGrantSource => RX_GRANT_SOURCES.includes(value as RxDBGrantSource);
 
 /** 能报告授权的远端：实现了 `RxDBAdapterRemoteBase.callerGrants()` */
 interface CallerGrantsReporter extends CallerIdentityReporter {
@@ -286,7 +285,7 @@ export class RxDBGrants {
     const [existing] = await repository.find(STATE_BY_ID);
     if (existing === undefined) {
       const row = Object.assign(this.#rxdb.entityManager.instantiate(RxDBGrantState), {
-        id: RXDB_GRANT_STATE_ID,
+        id: RX_GRANT_STATE_ID,
         ...fields
       });
       await repository.create(row);

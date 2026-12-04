@@ -1,12 +1,12 @@
 /**
  * 归档格式标识。
  */
-export const RXDB_BACKUP_FORMAT = 'rxdb-backup' as const;
+export const RX_BACKUP_FORMAT = 'rxdb-backup' as const;
 
 /**
  * 当前归档格式版本。读到其他值一律拒绝，不做猜测性兼容。
  */
-export const RXDB_BACKUP_FORMAT_VERSION = 1 as const;
+export const RX_BACKUP_FORMAT_VERSION = 1 as const;
 
 /**
  * 备份范围声明（AC#14）。
@@ -25,7 +25,7 @@ export interface RxDBBackupScope {
 /**
  * 冻结的备份范围常量。
  */
-export const RXDB_BACKUP_SCOPE: RxDBBackupScope = Object.freeze({
+export const RX_BACKUP_SCOPE: RxDBBackupScope = Object.freeze({
   database: 'included',
   externalFiles: 'excluded'
 });
@@ -34,8 +34,8 @@ export const RXDB_BACKUP_SCOPE: RxDBBackupScope = Object.freeze({
  * 归档元数据。写在归档最前面，恢复时在写入目标之前完成兼容性校验。
  */
 export interface RxDBBackupManifest {
-  readonly format: typeof RXDB_BACKUP_FORMAT;
-  readonly formatVersion: typeof RXDB_BACKUP_FORMAT_VERSION;
+  readonly format: typeof RX_BACKUP_FORMAT;
+  readonly formatVersion: typeof RX_BACKUP_FORMAT_VERSION;
   /** 快照捕获时间（ISO 8601）。 */
   readonly createdAt: string;
   readonly scope: RxDBBackupScope;

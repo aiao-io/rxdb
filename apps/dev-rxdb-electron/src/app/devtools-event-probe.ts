@@ -121,7 +121,7 @@ function everyEvent(): readonly RxDBEvent[] {
  * @remarks
  * ## 为什么必须是「派发」而不是「做操作」
  *
- * AC#46 要的是「逐类派发事件」并核对**全部** `RXDB_EVENT_TYPES`。本 demo 没有远端，
+ * AC#46 要的是「逐类派发事件」并核对**全部** `RX_EVENT_TYPES`。本 demo 没有远端，
  * 真实操作至多产生实体与事务那十来类；`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` /
  * `ENTITY_REMOTE_*` / `MERGE_BRANCH_*` 在这里永远不会自然发生。要覆盖全集，只能显式派发。
  *

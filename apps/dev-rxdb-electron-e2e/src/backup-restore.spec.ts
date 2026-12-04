@@ -12,7 +12,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * restore 模式启动、恢复、连接 → 再以普通模式重启一次。每一段都只能由真实产物满足：快照经 renderer / host
  * 的公共契约与流传输出来，归档落在应用数据目录之外，恢复之后的库由同一个打包应用照常读写。
  *
- * 驱动经 `DEV_RXDB_BACKUP_PROBE`：main 把它追加为入口 URL 的 `backup-probe`，renderer 的
+ * 驱动经 `DEV_RX_BACKUP_PROBE`：main 把它追加为入口 URL 的 `backup-probe`，renderer 的
  * `LocalDatabaseService` 据此在连接前挂出 {@link PROBE_KEY} 探针（`apps/dev-rxdb-electron/src/app/backup-probe.ts`）。
  * restore 模式下连接压到恢复成功之后——恢复的目标必须是尚未连接的空库。
  *
@@ -25,10 +25,10 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  */
 
 /** 设了它，备份用例把归档另存一份到这个目录，供其他平台恢复。 */
-const EXPORT_DIR_ENV = 'RXDB_BACKUP_EXPORT_DIR';
+const EXPORT_DIR_ENV = 'RX_BACKUP_EXPORT_DIR';
 
 /** 设了它，跨 OS 用例从这个目录读其他平台的归档；不设就整组跳过。 */
-const IMPORT_DIR_ENV = 'RXDB_BACKUP_IMPORT_DIR';
+const IMPORT_DIR_ENV = 'RX_BACKUP_IMPORT_DIR';
 
 /** 支持矩阵承诺的跨 OS 组合：任一平台产出的归档都能在其余平台恢复。 */
 const CROSS_OS_PLATFORMS: readonly NodeJS.Platform[] = ['linux', 'darwin', 'win32'];
@@ -40,7 +40,7 @@ const archiveName = (platform: NodeJS.Platform, adapter: string): string => `${p
 const PROBE_KEY = '__aiaoRxdbBackupProbe__';
 
 /** 与 `main.utils.ts` 的 `BACKUP_PROBE_ENV` 一致。 */
-const PROBE_ENV = 'DEV_RXDB_BACKUP_PROBE';
+const PROBE_ENV = 'DEV_RX_BACKUP_PROBE';
 
 /** 归档的范围声明（AC#14）：只含数据库，外置文件须另行备份。 */
 const DATABASE_ONLY = { database: 'included', externalFiles: 'excluded' };
@@ -55,7 +55,7 @@ interface Backend {
 /** 两个桌面后端；落盘位置的出处见 `desktop-persistence.spec.ts` 与 `desktop-persistence-pglite.spec.ts`。 */
 const BACKENDS: readonly Backend[] = [
   { adapter: 'sqlite-electron', env: {}, dataPath: join('rxdb-data', 'desktop_demo@0_1.sqlite3') },
-  { adapter: 'pglite-electron', env: { DEV_RXDB_PGLITE: '1' }, dataPath: join('rxdb-pglite', 'desktop_demo_pg') }
+  { adapter: 'pglite-electron', env: { DEV_RX_PGLITE: '1' }, dataPath: join('rxdb-pglite', 'desktop_demo_pg') }
 ];
 
 type ProbeOutcome =

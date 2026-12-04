@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { INSPECTED_WINDOW_SCRIPT_RESULT } from '@modules/rxdb-devtools-panel';
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InspectedPageAccessService, permissionPatternForUrl } from './inspected-page-access.service';
 import { PortService } from './port.service';
@@ -20,7 +20,7 @@ class PortStub {
 
   emitScriptResult(payload: unknown): void {
     this.listener?.({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type: INSPECTED_WINDOW_SCRIPT_RESULT,
       payload,

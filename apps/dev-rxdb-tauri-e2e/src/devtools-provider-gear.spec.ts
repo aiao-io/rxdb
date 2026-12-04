@@ -12,9 +12,9 @@ import { runSelfCheck, type DevToolsNativeProbe, type SelfCheckRun } from './pac
  * @remarks
  * # 三个档位面从哪来
  *
- * 一次 e2e 进程 = 一档：`DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE`（real|fake）、
- * `DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO`（ok|busy|expired|too_large，fake 档专属）、
- * `DEV_RXDB_DEVTOOLS_FORCE_VFS`（opfs|idb|unavailable，real 档专属）。三者由 Rust 的
+ * 一次 e2e 进程 = 一档：`DEV_RX_DEVTOOLS_PROVIDER_SOURCE`（real|fake）、
+ * `DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO`（ok|busy|expired|too_large，fake 档专属）、
+ * `DEV_RX_DEVTOOLS_FORCE_VFS`（opfs|idb|unavailable，real 档专属）。三者由 Rust 的
  * `devtools_config` 校验后，以**两把全局键**分别在主窗口与调试窗口注入：
  * 主窗口的 connector 定档，调试窗口里的 wire 驱动按档走查（`devtools_driver.js` 的
  * `runReal()` / `runFake()` 分叉）。
@@ -55,17 +55,17 @@ import { runSelfCheck, type DevToolsNativeProbe, type SelfCheckRun } from './pac
 
 /** fake 档底子：开关 + 能力档 + 源档；各 describe 在上面叠场景或写入开关。 */
 const FAKE_ENV: Readonly<Record<string, string>> = Object.freeze({
-  DEV_RXDB_DEVTOOLS: '1',
-  DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-  DEV_RXDB_DEVTOOLS_PROVIDER_SOURCE: 'fake'
+  DEV_RX_DEVTOOLS: '1',
+  DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+  DEV_RX_DEVTOOLS_PROVIDER_SOURCE: 'fake'
 });
 
 /** VFS 强制档底子：开关 + 能力档 + 后端；源档省略即真实宿主。 */
 const vfsEnv = (vfs: 'opfs' | 'idb' | 'unavailable'): Readonly<Record<string, string>> =>
   Object.freeze({
-    DEV_RXDB_DEVTOOLS: '1',
-    DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-    DEV_RXDB_DEVTOOLS_FORCE_VFS: vfs
+    DEV_RX_DEVTOOLS: '1',
+    DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+    DEV_RX_DEVTOOLS_FORCE_VFS: vfs
   });
 
 /** 一次自检启动的全部可观察结果与它的清理手柄。 */
@@ -159,7 +159,7 @@ const nativeOf = (run: SelfCheckRun): DevToolsNativeProbe => {
 
 describe('fake 档全授权 + ok 场景：五类操作在真实双窗口上走查（US-905 AC#2）', () => {
   const run = describeBoot(
-    { ...FAKE_ENV, DEV_RXDB_DEVTOOLS_MUTATION: 'allow', DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO: 'ok' },
+    { ...FAKE_ENV, DEV_RX_DEVTOOLS_MUTATION: 'allow', DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO: 'ok' },
     'gear-full'
   );
   beforeAll(() => {
@@ -214,7 +214,7 @@ describe('fake 档全授权 + ok 场景：五类操作在真实双窗口上走�
 });
 
 describe('fake 档只读（US-905 AC#2 的授权半边）', () => {
-  const run = describeBoot({ ...FAKE_ENV, DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO: 'ok' }, 'gear-ro');
+  const run = describeBoot({ ...FAKE_ENV, DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO: 'ok' }, 'gear-ro');
   beforeAll(() => {
     expect(run().report.status, because(run())).toBe('ok');
   }, 180_000);
@@ -237,7 +237,7 @@ describe('fake 档只读（US-905 AC#2 的授权半边）', () => {
 });
 
 describe('fake 档 busy 场景：epoch 重试耗尽后答 snapshot_busy', () => {
-  const run = describeBoot({ ...FAKE_ENV, DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO: 'busy' }, 'gear-busy');
+  const run = describeBoot({ ...FAKE_ENV, DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO: 'busy' }, 'gear-busy');
   beforeAll(() => {
     expect(run().report.status, because(run())).toBe('ok');
   }, 180_000);
@@ -248,7 +248,7 @@ describe('fake 档 busy 场景：epoch 重试耗尽后答 snapshot_busy', () => 
 });
 
 describe('fake 档 too_large 场景：超记录上限答 snapshot_too_large', () => {
-  const run = describeBoot({ ...FAKE_ENV, DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO: 'too_large' }, 'gear-large');
+  const run = describeBoot({ ...FAKE_ENV, DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO: 'too_large' }, 'gear-large');
   beforeAll(() => {
     expect(run().report.status, because(run())).toBe('ok');
   }, 180_000);
@@ -259,7 +259,7 @@ describe('fake 档 too_large 场景：超记录上限答 snapshot_too_large', ()
 });
 
 describe('fake 档 expired 场景：首页交付后 idle 立即到期，旧 cursor 答 snapshot_expired', () => {
-  const run = describeBoot({ ...FAKE_ENV, DEV_RXDB_DEVTOOLS_SNAPSHOT_SCENARIO: 'expired' }, 'gear-expired');
+  const run = describeBoot({ ...FAKE_ENV, DEV_RX_DEVTOOLS_SNAPSHOT_SCENARIO: 'expired' }, 'gear-expired');
   beforeAll(() => {
     expect(run().report.status, because(run())).toBe('ok');
   }, 180_000);

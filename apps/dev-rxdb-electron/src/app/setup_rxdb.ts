@@ -34,7 +34,7 @@ export const ELECTRON_PGLITE_ADAPTER_NAME = 'pglite-electron';
  * 本次运行是否显式请求 PGlite 桌面后端。
  *
  * @remarks
- * 判据是入口 URL 的 `?pglite=1`（由 main 侧读 `DEV_RXDB_PGLITE=1` 后追加）。用 URL 而不是
+ * 判据是入口 URL 的 `?pglite=1`（由 main 侧读 `DEV_RX_PGLITE=1` 后追加）。用 URL 而不是
  * 直接读 `process.env`，是因为 `localBackends` 跑在渲染进程，`process.env` 不存在；而 `runtime`
  * 就是 `globalThis`，`location.search` 在 bootstrap 时已经可读。测试里传 mock `runtime` 不带
  * `location`，于是恒回 `false`、恒选 SQLite —— 这一层判定因此不破坏既有候选表用例。

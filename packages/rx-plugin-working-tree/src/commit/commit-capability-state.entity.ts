@@ -20,7 +20,7 @@ export const COMMIT_CAPABILITY_STATE_ID = 'default';
  * @remarks
  * 描述的是**命令层协议**——`commit` / `restore` / `discard` / `switchBranch` 这组入口的
  * 参数与 CAS 语义。它与 {@link COMMIT_GRAPH_SCHEMA_VERSION}（图的物理形状）、
- * `RXDB_CHANGE_CODEC_VERSION`（patch 的编解码）分三个号，是因为三者会各自独立演进：
+ * `RX_CHANGE_CODEC_VERSION`（patch 的编解码）分三个号，是因为三者会各自独立演进：
  * 只加一个可选入参不动表结构时，只有本号该 +1。合成一个号意味着任何一处变动都把
  * 另外两处的既有库判成不兼容。
  */
@@ -30,7 +30,7 @@ export const COMMIT_PROTOCOL_VERSION = 1;
  * 提交图结构版本
  *
  * @remarks
- * 与 `RXDB_SYSTEM_SCHEMA_VERSION` **不是**同一个号：后者覆盖 RxDB 全部系统表，
+ * 与 `RX_SYSTEM_SCHEMA_VERSION` **不是**同一个号：后者覆盖 RxDB 全部系统表，
  * 任何一张系统表的形状变动都会推高它；本号只跟着提交图自己的物理形状走。
  */
 export const COMMIT_GRAPH_SCHEMA_VERSION = 1;
@@ -109,7 +109,7 @@ export class CommitCapabilityState {
   schemaVersion!: number;
 
   /**
-   * 与 `RXDB_CHANGE_CODEC_VERSION` 对齐的编解码版本
+   * 与 `RX_CHANGE_CODEC_VERSION` 对齐的编解码版本
    *
    * @remarks
    * 不一致时按既有 `UnsupportedRxDBSystemVersionError` 口径拒绝，**不做降级读取**。

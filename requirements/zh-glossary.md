@@ -193,7 +193,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 认领执行权   | `runMigrations()` / `MIGRATION_CLAIM_RETRIES`（`system/migration-runner.ts`） | 通过唯一键 `INSERT` 竞争迁移执行权；冲突时整批回滚并重试              |
 | 同步水位线   | `RxDBAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`        | 某个实体已处理到的远程 change ID，不包含该 ID 本身                    |
 | 迁移执行标记 | `rxdb_migration.name`                                                         | 已成功执行的迁移名称集合，不等同于同步水位线                          |
-| 系统版本标记 | `RXDB_SYSTEM_SCHEMA_WATERMARK` / `RXDB_CHANGE_CODEC_WATERMARK`                | 固定的系统 schema 或 change codec 版本，不等同于远程游标              |
+| 系统版本标记 | `RX_SYSTEM_SCHEMA_WATERMARK` / `RX_CHANGE_CODEC_WATERMARK`                    | 固定的系统 schema 或 change codec 版本，不等同于远程游标              |
 | 就绪门       | `RxDBAdapterSqliteBase.ready()`                                               | `connect()` 完成、表结构就绪后才放行的等待门                          |
 
 “首次出现”按模块或 API 符号计算。不要在规范中写易失效的行号；代码移动后只需确认锚点仍存在。

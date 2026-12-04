@@ -21,7 +21,7 @@ const USAGE = `Usage: node src/main.ts <serve|seed|reset> [...]
   seed    往现有库写入 ${SEED_ROW_COUNT} 行确定性种子数据
   reset   删掉数据目录并重建空库（不是 DELETE FROM）
 
-环境变量：RXDB_HTTP_DEMO_PORT / RXDB_HTTP_DEMO_DB / RXDB_HTTP_DEMO_EXPOSE_ETAG`;
+环境变量：RX_HTTP_DEMO_PORT / RX_HTTP_DEMO_DB / RX_HTTP_DEMO_EXPOSE_ETAG`;
 
 const runSeed = async (dataDir: string): Promise<void> => {
   const store = await createRxdbRecipeStore(dataDir);

@@ -12,7 +12,7 @@
  * @module @aiao/rx-devtools/connector-transport
  */
 
-import { isDevToolsMessage, RXDB_DEVTOOLS_MESSAGE } from './types.js';
+import { isDevToolsMessage, RX_DEVTOOLS_MESSAGE } from './types.js';
 import type { DevToolsConnectorNegotiationMessage } from './v2/negotiation-connector.js';
 
 /** opaque origin（`location.origin === 'null'`）；与 connector 里的判据同源。 */
@@ -84,7 +84,7 @@ export function createWindowConnectorTransport(): DevToolsConnectorTransport {
         const targetOrigin = location.origin === OPAQUE_ORIGIN ? '*' : location.origin;
         window.postMessage(message, targetOrigin, transfer);
       } catch (error) {
-        console.warn(`[${RXDB_DEVTOOLS_MESSAGE}] Failed to post message:`, error);
+        console.warn(`[${RX_DEVTOOLS_MESSAGE}] Failed to post message:`, error);
       }
     },
 

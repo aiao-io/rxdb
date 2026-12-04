@@ -97,7 +97,7 @@ The framework side reads the latest round's rejection list through `SyncState.la
 
 ## System schema 6 → 7
 
-`RXDB_SYSTEM_SCHEMA_VERSION` goes from 6 to 7, corresponding exactly to the two new columns from the previous section: `RxDBChange` gains `rejectedAt` (nullable timestamp) and `rejection` (nullable JSON). Both local adapters' `migrateSystemSchema()` add the columns with the idempotent "`ADD COLUMN` only when the column does not exist" form; old rows are not backfilled (both stay `null`). This step runs automatically at `connect()` — no manual migration script; the only caveat is **do not skip minor versions when upgrading consecutively** — if you jump from a much earlier system schema version, `migrateSystemSchema()` still applies each intermediate structural change in order.
+`RX_SYSTEM_SCHEMA_VERSION` goes from 6 to 7, corresponding exactly to the two new columns from the previous section: `RxDBChange` gains `rejectedAt` (nullable timestamp) and `rejection` (nullable JSON). Both local adapters' `migrateSystemSchema()` add the columns with the idempotent "`ADD COLUMN` only when the column does not exist" form; old rows are not backfilled (both stay `null`). This step runs automatically at `connect()` — no manual migration script; the only caveat is **do not skip minor versions when upgrading consecutively** — if you jump from a much earlier system schema version, `migrateSystemSchema()` still applies each intermediate structural change in order.
 
 ## Upgrade order: SQL first, then the client
 

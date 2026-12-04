@@ -1,7 +1,7 @@
-# RXDB_EVENT_TYPES
+# RX_EVENT_TYPES
 
 ```ts
-const RXDB_EVENT_TYPES: readonly (keyof RxDBEventMap)[];
+const RX_EVENT_TYPES: readonly (keyof RxDBEventMap)[];
 ```
 
 Defined in: [connector-events.ts:47](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx-devtools/src/connector-events.ts#L47)

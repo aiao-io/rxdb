@@ -338,7 +338,7 @@ Tauri 侧比 Electron 侧多一个薄弱环节。拒绝动作本身在共享层�
   这条用例就退化成一句空话，而它正是为了盯住改名之后的漂移才存在的。
 
 **「版本真不一致时的行为」这一半也已关闭**：`rxdb_host_stdio` 认一个环境变量
-（`RXDB_HOST_STDIO_PROTOCOL_VERSION`），设了就把应答里的 `protocolVersion` 换掉，于是两端版本
+（`RX_HOST_STDIO_PROTOCOL_VERSION`），设了就把应答里的 `protocolVersion` 换掉，于是两端版本
 **真的**对不上。改写只在这个测试替身里——产品代码出现「版本可配置」的分支，等于给线协议开了
 一个降级口子，而版本号存在的意义正是不许降级。改写按 JSON 指针 `/result/protocolVersion` 下手而不是
 按 `kind` 分支，于是后来新增的 `handshake` 应答自动被盖到。

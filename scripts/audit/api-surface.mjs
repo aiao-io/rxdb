@@ -454,10 +454,10 @@ const NAMING = {
     'createSha256',
     'isRxDBBackupError',
     'parseRxDBBackupManifest',
-    'RXDB_BACKUP_CHUNK_SIZE',
-    'RXDB_BACKUP_FORMAT',
-    'RXDB_BACKUP_FORMAT_VERSION',
-    'RXDB_BACKUP_SCOPE',
+    'RX_BACKUP_CHUNK_SIZE',
+    'RX_BACKUP_FORMAT',
+    'RX_BACKUP_FORMAT_VERSION',
+    'RX_BACKUP_SCOPE',
     'RxDBBackupArchiveItem',
     'RxDBBackupArchiveReader',
     'RxDBBackupArchiveWriter',
@@ -568,7 +568,7 @@ const NAMING = {
     // 只登记应用必须用到的四个：声明身份的类型、未登录的身份值、按身份算库名、身份对不上时抛的错。
     // 键的算法、水位行名与两处核对是核心与同步插件之间的内部约定，不进公开面。
     'RxDBIdentity',
-    'RXDB_ANONYMOUS_SUBJECT',
+    'RX_ANONYMOUS_SUBJECT',
     'getRxDBIdentityDatabaseName',
     'RxDBIdentityMismatchError',
     // US-226 待推数的计数口径：同一事务的变更算一条记录，不在事务里的各算一条。数的是核心的变更日志

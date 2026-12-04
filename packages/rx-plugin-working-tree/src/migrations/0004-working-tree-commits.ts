@@ -12,7 +12,7 @@
  */
 
 import {
-  RXDB_CHANGE_CODEC_VERSION,
+  RX_CHANGE_CODEC_VERSION,
   RxDBBranch,
   type EntityManager,
   type EntityType,
@@ -78,7 +78,7 @@ export function createWorkingTreeCommitsInitialRows(
   capability.enabled = false;
   capability.protocolVersion = COMMIT_PROTOCOL_VERSION;
   capability.schemaVersion = COMMIT_GRAPH_SCHEMA_VERSION;
-  capability.codecVersion = RXDB_CHANGE_CODEC_VERSION;
+  capability.codecVersion = RX_CHANGE_CODEC_VERSION;
   capability.enabledAt = null;
   rows.push(capability);
 
@@ -101,7 +101,7 @@ export function createWorkingTreeCommitsInitialRows(
  * 六个后端各自的建表器负责方言。两个后端的
  * `CREATE TABLE` 都**没有** `IF NOT EXISTS`，挡重复下发的是 `#ensureSystemTables` 里那次
  * `isTableExisted` 探测（见该方法的 `@remarks`）。
- * 本迁移只写 §8 第 2–3 步的初始行，并且**必须**排在水位线写下 `RXDB_SYSTEM_SCHEMA_WATERMARK`（`system/migration.ts`）
+ * 本迁移只写 §8 第 2–3 步的初始行，并且**必须**排在水位线写下 `RX_SYSTEM_SCHEMA_WATERMARK`（`system/migration.ts`）
  * **之前**——顺序反了，这里一失败就会留下「标成当前版本、初始行却没写」的库：旧客户端被
  * `UnsupportedRxDBSystemVersionError` 拒之门外，新能力也没拿到。
  *

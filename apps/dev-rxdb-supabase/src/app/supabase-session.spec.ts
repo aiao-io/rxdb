@@ -1,4 +1,4 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   DEMO_ACCOUNTS,
@@ -35,7 +35,7 @@ describe('readSessionIdentity', () => {
 
     await expect(readSessionIdentity(auth)).resolves.toEqual({
       kind: 'visitor',
-      subject: RXDB_ANONYMOUS_SUBJECT,
+      subject: RX_ANONYMOUS_SUBJECT,
       email: null
     });
     expect(auth.signInAnonymously).not.toHaveBeenCalled();

@@ -118,7 +118,7 @@ demo 的完整路径：
   （常量 `DESKTOP_DEMO_DB_NAME`）。浏览器预览那份叫 `test_6`，**两个后端刻意不同名**：
   它们写的是两份永不互通的数据，同名会让「现在连的是哪个库」无从回答（US-207 E9），
   这条已由 `selectLocalBackend` 的候选表校验强制
-- `@0_1` —— RxDB 给物理库名追加的 `RXDB_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，**已永久冻结**，
+- `@0_1` —— RxDB 给物理库名追加的 `RX_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，**已永久冻结**，
   它是用户数据的物理地址，改一个字符等于让既有数据凭空消失）
 - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`（`packages/rx-adapter-sqlite-core`）
 

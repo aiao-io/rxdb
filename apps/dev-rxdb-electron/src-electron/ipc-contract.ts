@@ -74,7 +74,7 @@ export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';
  * @remarks
  * 这两项此前**只在主进程里校验完就丢掉了**：`resolveDevToolsDevConfig()` 解析出
  * `capability` / `mutationPolicy`，但没有任何一条路把它们送到页内 connector，于是
- * `DEV_RXDB_DEVTOOLS_CAPABILITY` / `_MUTATION` 对授权毫无影响，connector 恒为库默认的
+ * `DEV_RX_DEVTOOLS_CAPABILITY` / `_MUTATION` 对授权毫无影响，connector 恒为库默认的
  * `full` + `omit`——「显式允许写入」在桌面端根本表达不出来。本接口补的就是这一段。
  */
 export interface DevToolsRuntimeConfig {

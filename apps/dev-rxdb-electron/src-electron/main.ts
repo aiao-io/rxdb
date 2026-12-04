@@ -52,7 +52,7 @@ const requireDesktopHost = (): DesktopHostBridge =>
  * 开发态 DevTools 扩展的总开关环境变量名；与 `devtools-extension.ts` 的 `DEVTOOLS_ENABLE_ENV`
  * 逐字一致。main.ts 必须在动态 import 之前先做这道闸，所以这里内联一份（ELEC-15 同款理由）。
  */
-const DEVTOOLS_ENABLE_ENV = 'DEV_RXDB_DEVTOOLS';
+const DEVTOOLS_ENABLE_ENV = 'DEV_RX_DEVTOOLS';
 
 /**
  * 开发态加载工作区那一个 unpacked DevTools 扩展（US-904 阶段 D AC#45）。
@@ -72,7 +72,7 @@ async function loadDevToolsExtensionInDevMode(): Promise<void> {
   const config = resolveDevToolsDevConfig(process.env, path.isAbsolute);
   if (config === undefined) return;
 
-  // 档位与写入开关此前解析完就丢了，页内 connector 拿不到，`DEV_RXDB_DEVTOOLS_CAPABILITY`
+  // 档位与写入开关此前解析完就丢了，页内 connector 拿不到，`DEV_RX_DEVTOOLS_CAPABILITY`
   // / `_MUTATION` 对授权毫无影响。这里把它们编码成渲染进程启动参数，由 preload 同步读出。
   // 必须在 createWindow **之前**赋值：additionalArguments 是建窗时定死的。
   devToolsLaunchArgs = devToolsLaunchArguments(config);

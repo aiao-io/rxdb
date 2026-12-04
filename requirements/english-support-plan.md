@@ -374,7 +374,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 - 先追加 code 和结构化上下文，再逐组迁移 message，避免一次性改动所有错误文本。
 - 为关键错误建立错误码清单、英文说明和中文界面映射。
 
-`RxDBMissingPluginError` 已提供 `RXDB_PLUGIN_MISSING`。调用方可以读取 `entity`、`packageName` 和 `registration`，定位缺少注册的实体和插件。完整清单见[核心包 README](../packages/rx/README.md#public-contracts)。
+`RxDBMissingPluginError` 已提供 `RX_PLUGIN_MISSING`。调用方可以读取 `entity`、`packageName` 和 `registration`，定位缺少注册的实体和插件。完整清单见[核心包 README](../packages/rx/README.md#public-contracts)。
 
 #### 完成条件
 

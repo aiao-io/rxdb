@@ -1,4 +1,4 @@
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   INSPECTED_WINDOW_SCRIPT_RESULT,
@@ -12,7 +12,7 @@ function message(type: DevToolsMessage['type'], payload: unknown): DevToolsMessa
     direction: 'page-to-devtools',
     payload,
     sequence: 0,
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     timestamp: 0,
     type
   };

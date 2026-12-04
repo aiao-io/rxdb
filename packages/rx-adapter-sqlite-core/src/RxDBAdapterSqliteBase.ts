@@ -27,11 +27,11 @@ import {
   hasRxDBBackupWebLocks,
   isCurrentRxDBSystemVersion,
   MAIN_BRANCH_ID,
+  RX_CHANGE_CODEC_WATERMARK,
+  RX_CHANGE_CODEC_WATERMARK_PREFIX,
+  RX_SYSTEM_SCHEMA_WATERMARK,
+  RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDB,
-  RXDB_CHANGE_CODEC_WATERMARK,
-  RXDB_CHANGE_CODEC_WATERMARK_PREFIX,
-  RXDB_SYSTEM_SCHEMA_WATERMARK,
-  RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
   RxDBAdapterLocalBase,
   RxDBBackupError,
   RxDBBranch,
@@ -1079,10 +1079,10 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
           `SELECT "name" FROM ${migrationTable}
            WHERE substr("name", 1, ?) = ? OR substr("name", 1, ?) = ?`,
           [
-            RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
-            RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-            RXDB_CHANGE_CODEC_WATERMARK_PREFIX.length,
-            RXDB_CHANGE_CODEC_WATERMARK_PREFIX
+            RX_SYSTEM_SCHEMA_WATERMARK_PREFIX.length,
+            RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
+            RX_CHANGE_CODEC_WATERMARK_PREFIX.length,
+            RX_CHANGE_CODEC_WATERMARK_PREFIX
           ]
         );
         const watermarkNames = watermarkResult.results
@@ -1145,7 +1145,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
           await ensureBranchActiveKey(client);
           await rebuildWorktreeTableSetTriggers(client, this);
 
-          for (const watermark of [RXDB_SYSTEM_SCHEMA_WATERMARK, RXDB_CHANGE_CODEC_WATERMARK]) {
+          for (const watermark of [RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK]) {
             await client.execute(
               `INSERT INTO ${migrationTable} ("name", "executedAt")
                SELECT ?, ${SQLITE_NOW_ISO_SQL}

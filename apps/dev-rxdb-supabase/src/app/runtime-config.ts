@@ -76,7 +76,7 @@ export function readSupabaseConfig(env: RuntimeEnv): SupabaseRuntimeConfig {
 /**
  * 取得当前浏览器的用户标识：显式配置 > 已存储 > 新建并持久化。
  *
- * @param configuredUserId - `VITE_RXDB_USER_ID`，留空则走存储
+ * @param configuredUserId - `VITE_RX_USER_ID`，留空则走存储
  * @param storage - 持久化载体（生产传 `localStorage`）
  * @param createId - 新建 id 的方式（生产传 `crypto.randomUUID`）
  *
@@ -101,7 +101,7 @@ export function getOrCreateUserId(
 /**
  * 解析本地数据库名。
  *
- * @param configuredName - `VITE_RXDB_DB_NAME`；空白视为未配置
+ * @param configuredName - `VITE_RX_DB_NAME`；空白视为未配置
  * @returns 配置值，或默认库名
  */
 export function resolveDatabaseName(configuredName: string | undefined): string {

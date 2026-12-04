@@ -42,7 +42,7 @@ interface RxDBHolder {
   readonly optional: () => RxDB | undefined;
 }
 
-const RXDB_HOLDER = new InjectionToken<RxDBHolder>('RXDB_HOLDER');
+const RX_HOLDER = new InjectionToken<RxDBHolder>('RX_HOLDER');
 
 /**
  * 解析 source 并接管（或不接管）它的生命周期。
@@ -127,9 +127,9 @@ const createHolder = (source: RxDBSource, destroyRef: DestroyRef): RxDBHolder =>
  */
 export const provideRxDB = (source: RxDBSource): EnvironmentProviders =>
   makeEnvironmentProviders([
-    { provide: RXDB_HOLDER, useFactory: () => createHolder(source, inject(DestroyRef)) },
-    provideAppInitializer(() => inject(RXDB_HOLDER).ready()),
-    { provide: RxDB, useFactory: () => inject(RXDB_HOLDER).require() }
+    { provide: RX_HOLDER, useFactory: () => createHolder(source, inject(DestroyRef)) },
+    provideAppInitializer(() => inject(RX_HOLDER).ready()),
+    { provide: RxDB, useFactory: () => inject(RX_HOLDER).require() }
   ]);
 
 /**
@@ -154,4 +154,4 @@ export const useRxDB = (): RxDB => inject(RxDB);
  * 渲染 loading 态。没有 {@link provideRxDB} 时同样返回 `undefined` 而不抛错。
  * 必须在注入上下文中调用。
  */
-export const useRxDBOptional = (): RxDB | undefined => inject(RXDB_HOLDER, { optional: true })?.optional();
+export const useRxDBOptional = (): RxDB | undefined => inject(RX_HOLDER, { optional: true })?.optional();

@@ -6,7 +6,7 @@ The working tree and commit history (epic-006) were extracted from `@aiao/rx` co
 
 ## Why split
 
-The working tree is a capability that "only exists once installed": ten tables plus a write-capture layer are pure cost to a database that never uses them. Before the split, core bore that cost, and the only way core could lock out old clients was to bump `RXDB_SYSTEM_SCHEMA_VERSION` — a small working-tree-side change forced **all** old clients to refuse connection, locking out databases that never installed the feature along with the rest.
+The working tree is a capability that "only exists once installed": ten tables plus a write-capture layer are pure cost to a database that never uses them. Before the split, core bore that cost, and the only way core could lock out old clients was to bump `RX_SYSTEM_SCHEMA_VERSION` — a small working-tree-side change forced **all** old clients to refuse connection, locking out databases that never installed the feature along with the rest.
 
 After the split: databases without this package cost **zero** — system tables, capture, and the codec all ship with the package; locking out old clients is taken over by the "unclaimed capability guard", which only locks databases that **enabled the capability** (see section 4), and works for third-party plugins too.
 
@@ -64,7 +64,7 @@ Behavior comparison (old → new):
 
 | Scenario                                                                  | Old (built into core + version lock)                                       | New (plugin + capability guard)                                                                        |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Any working-tree-side change                                              | Bumps `RXDB_SYSTEM_SCHEMA_VERSION`, **all** old clients locked out         | Only databases that enabled the capability are locked                                                  |
+| Any working-tree-side change                                              | Bumps `RX_SYSTEM_SCHEMA_VERSION`, **all** old clients locked out           | Only databases that enabled the capability are locked                                                  |
 | A client without the plugin opens an enabled database                     | Blocked by coincidence of the version number (and everything else with it) | Refused by name, with the package to install reported                                                  |
 | A database that never enabled the working tree, client without the plugin | Behavior unchanged                                                         | **Zero cost**: no tables, no capture, no guard triggered                                               |
 | Third-party plugins also need to lock old clients                         | No such mechanism                                                          | The package name is written into the watermark row by the plugin itself; core does not need to know it |

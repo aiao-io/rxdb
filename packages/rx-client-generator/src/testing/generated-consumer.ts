@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { SourceFile } from '../core/ts-morph-browser.js';
 import { runTypeScriptCompiler } from './typescript-compiler.js';
 
-const RXDB_PACKAGE = '@aiao/rx';
+const RX_PACKAGE = '@aiao/rx';
 
 /**
  * 一个插件桩包的描述。
@@ -81,7 +81,7 @@ const renderRxDBDeclaration = (name: string): string => {
 };
 
 const renderRxDBStub = (sourceFiles: readonly SourceFile[], coreReexports: ReadonlySet<string>): string => {
-  const imports = collectImports(sourceFiles, RXDB_PACKAGE);
+  const imports = collectImports(sourceFiles, RX_PACKAGE);
   // 插件基类 `extends EntityBase`：插件桩包要 import 得到它，核心桩包就必须导出它。
   const missing = [...coreReexports].filter(name => !imports.includes(name)).sort();
   const declarations = [...missing, ...imports].map(renderRxDBDeclaration);
@@ -94,7 +94,7 @@ const renderPluginStub = (sourceFiles: readonly SourceFile[], stub: GeneratedCon
   return [
     "import type { Observable } from 'rxjs';",
     ...(reexports.length > 0 ?
-      [`import type { ${reexports.join(', ')} } from '${RXDB_PACKAGE}';`, `export type { ${reexports.join(', ')} };`]
+      [`import type { ${reexports.join(', ')} } from '${RX_PACKAGE}';`, `export type { ${reexports.join(', ')} };`]
     : []),
     ...imports.map(name => stub.declarations?.[name] ?? renderRxDBDeclaration(name))
   ].join('\n');
@@ -144,7 +144,7 @@ export const compileGeneratedConsumer = async (
         })
     );
     await Promise.all([
-      writePackage(root, RXDB_PACKAGE, renderRxDBStub(sourceFiles, coreReexports)),
+      writePackage(root, RX_PACKAGE, renderRxDBStub(sourceFiles, coreReexports)),
       ...pluginStubs.map(stub => writePackage(root, stub.moduleSpecifier, renderPluginStub(sourceFiles, stub))),
       writePackage(root, 'rxjs', 'export interface Observable<T> { readonly value?: T; }'),
       writeFile(path.join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' })),

@@ -1,4 +1,4 @@
-import { RXDB_ANONYMOUS_SUBJECT } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** 会话相关函数用到的认证能力子集，便于测试替身。 */
@@ -19,7 +19,7 @@ export type DemoIdentityKind = 'visitor' | 'anonymous' | 'account';
 /** 会话属于谁。本地库按 `subject` 命名并绑定（US-035）。 */
 export interface DemoSessionIdentity {
   readonly kind: DemoIdentityKind;
-  /** `RxDBIdentity.subject`：访客是 {@link RXDB_ANONYMOUS_SUBJECT}，登录身份是用户 id */
+  /** `RxDBIdentity.subject`：访客是 {@link RX_ANONYMOUS_SUBJECT}，登录身份是用户 id */
   readonly subject: string;
   /** 账号的邮箱；访客与匿名用户没有 */
   readonly email: string | null;
@@ -72,7 +72,7 @@ export async function readSessionIdentity(auth: Pick<SupabaseSessionAuth, 'getSe
   const { data, error } = await auth.getSession();
   if (error) throw error;
   const user = data.session?.user;
-  if (!user) return { kind: 'visitor', subject: RXDB_ANONYMOUS_SUBJECT, email: null };
+  if (!user) return { kind: 'visitor', subject: RX_ANONYMOUS_SUBJECT, email: null };
   return { kind: user.is_anonymous ? 'anonymous' : 'account', subject: user.id, email: user.email ?? null };
 }
 

@@ -4,7 +4,7 @@
  * @remarks
  * 守卫要防的事故没有任何编译期形态：一个装过工作树插件的库，被一个**没装**该插件的客户端打开，
  * 那 10 张表照样在，写原语却一层拦截都没有——用户编辑安静地绕过写捕获，工作树与真实数据分叉。
- * 今天挡住它的是 `RXDB_SYSTEM_SCHEMA_VERSION` 这个全库性的闸门（旧客户端一律拒之门外）；
+ * 今天挡住它的是 `RX_SYSTEM_SCHEMA_VERSION` 这个全库性的闸门（旧客户端一律拒之门外）；
  * 抽包之后闸门归零，只剩这道按能力归因的守卫。
  *
  * 因此本文件的断言集中在两件事上：**行名能原样往返**（写进去的包名要能被读出来报给用户），
@@ -17,7 +17,7 @@ import {
   capabilityWatermarkName,
   MalformedRxDBCapabilityWatermarkError,
   parseCapabilityWatermark,
-  RXDB_CAPABILITY_WATERMARK_PREFIX,
+  RX_CAPABILITY_WATERMARK_PREFIX,
   UnclaimedRxDBCapabilityError
 } from '../../system/capability-watermark.js';
 
@@ -30,7 +30,7 @@ const CLAIM = {
 describe('能力认领水位的行名编解码', () => {
   it('行名带前缀，三段按 capability:version:packageSpecifier 拼', () => {
     expect(capabilityWatermarkName(CLAIM)).toBe(
-      `${RXDB_CAPABILITY_WATERMARK_PREFIX}workingTree:1:@aiao/rx-plugin-working-tree`
+      `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:1:@aiao/rx-plugin-working-tree`
     );
   });
 
@@ -49,11 +49,11 @@ describe('能力认领水位的行名编解码', () => {
   });
 
   it.each([
-    ['缺第三段', `${RXDB_CAPABILITY_WATERMARK_PREFIX}workingTree:1`],
-    ['版本非正整数', `${RXDB_CAPABILITY_WATERMARK_PREFIX}workingTree:0:@pkg`],
-    ['版本不是数字', `${RXDB_CAPABILITY_WATERMARK_PREFIX}workingTree:next:@pkg`],
-    ['能力名为空', `${RXDB_CAPABILITY_WATERMARK_PREFIX}:1:@pkg`],
-    ['包名为空', `${RXDB_CAPABILITY_WATERMARK_PREFIX}workingTree:1:`]
+    ['缺第三段', `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:1`],
+    ['版本非正整数', `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:0:@pkg`],
+    ['版本不是数字', `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:next:@pkg`],
+    ['能力名为空', `${RX_CAPABILITY_WATERMARK_PREFIX}:1:@pkg`],
+    ['包名为空', `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:1:`]
   ])('带前缀但读不懂的行抛错而不是跳过（%s）', (_label, name) => {
     expect(() => parseCapabilityWatermark(name)).toThrow(MalformedRxDBCapabilityWatermarkError);
   });

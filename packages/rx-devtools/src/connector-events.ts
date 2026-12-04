@@ -14,7 +14,7 @@ import type { RxDBEvent, RxDBEventMap } from '@aiao/rx';
  * - `REMOTE_CHANGES_PENDING`：上游有这个常量但**不在 `RxDBEventMap` 里**，
  *   因此是结构性排除 —— 想加也加不进来，加了就编译不过。
  */
-export const RXDB_EVENT_SUBSCRIPTIONS = {
+export const RX_EVENT_SUBSCRIPTIONS = {
   ENTITY_LOCAL_NEW: true,
   ENTITY_LOCAL_CREATE: true,
   ENTITY_LOCAL_UPDATE: true,
@@ -43,10 +43,10 @@ export const RXDB_EVENT_SUBSCRIPTIONS = {
   CAPABILITY_ENABLED: true
 } as const satisfies Record<keyof RxDBEventMap, boolean>;
 
-/** 实际订阅的事件类型（{@link RXDB_EVENT_SUBSCRIPTIONS} 中值为 `true` 的键）。 */
-export const RXDB_EVENT_TYPES: readonly (keyof RxDBEventMap)[] = (
-  Object.keys(RXDB_EVENT_SUBSCRIPTIONS) as (keyof RxDBEventMap)[]
-).filter(type => RXDB_EVENT_SUBSCRIPTIONS[type]);
+/** 实际订阅的事件类型（{@link RX_EVENT_SUBSCRIPTIONS} 中值为 `true` 的键）。 */
+export const RX_EVENT_TYPES: readonly (keyof RxDBEventMap)[] = (
+  Object.keys(RX_EVENT_SUBSCRIPTIONS) as (keyof RxDBEventMap)[]
+).filter(type => RX_EVENT_SUBSCRIPTIONS[type]);
 
 /**
  * 事件在遮罩 / 序列化路径上的记录视图。

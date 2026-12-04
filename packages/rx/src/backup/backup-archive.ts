@@ -10,7 +10,7 @@ import type { RxDBBackupManifest, RxDBBackupTrailer } from './backup.interface.j
  * 写入方把任意大小的输入切成不超过它的帧，读取方拒绝更大的帧——这是两端内存上界的来源：
  * 无论数据库多大，编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
  */
-export const RXDB_BACKUP_CHUNK_SIZE = 64 * 1024;
+export const RX_BACKUP_CHUNK_SIZE = 64 * 1024;
 
 /** manifest / 条目头 / 结束标记这类 JSON 帧的上限。 */
 const MAX_JSON_FRAME = 64 * 1024;
@@ -185,7 +185,7 @@ export class RxDBBackupArchiveWriter {
   }
 
   /**
-   * 写当前文件的一段数据；超过 {@link RXDB_BACKUP_CHUNK_SIZE} 的输入会被切成多帧。
+   * 写当前文件的一段数据；超过 {@link RX_BACKUP_CHUNK_SIZE} 的输入会被切成多帧。
    * 输入缓冲区只读不改，返回后调用方可以复用。
    *
    * @param bytes - 数据
@@ -193,8 +193,8 @@ export class RxDBBackupArchiveWriter {
   writeData(bytes: Uint8Array): Promise<void> {
     return this.#guard('open', async () => {
       if (bytes.length > this.#remaining) throw this.#misuse('data exceeds the declared entry size');
-      for (let offset = 0; offset < bytes.length; offset += RXDB_BACKUP_CHUNK_SIZE) {
-        const piece = bytes.subarray(offset, offset + RXDB_BACKUP_CHUNK_SIZE);
+      for (let offset = 0; offset < bytes.length; offset += RX_BACKUP_CHUNK_SIZE) {
+        const piece = bytes.subarray(offset, offset + RX_BACKUP_CHUNK_SIZE);
         await this.#emit(encodeFrame(FRAME_DATA, piece), true);
         this.#remaining -= piece.length;
         this.#bytes += piece.length;
@@ -287,7 +287,7 @@ const parseTrailer = (payload: Uint8Array): RxDBBackupTrailer => {
 };
 
 const frameLimit = (type: number): number => {
-  if (type === FRAME_DATA) return RXDB_BACKUP_CHUNK_SIZE;
+  if (type === FRAME_DATA) return RX_BACKUP_CHUNK_SIZE;
   if (type === FRAME_MANIFEST || type === FRAME_ENTRY || type === FRAME_TRAILER) return MAX_JSON_FRAME;
   throw corrupt('frame', `Backup archive contains unknown frame type ${type}`);
 };

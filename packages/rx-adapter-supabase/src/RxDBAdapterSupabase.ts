@@ -41,8 +41,8 @@ import { resolveEntityScope, type EntityScope } from './entity_scope.js';
 import { SupabaseConfigError, SupabaseDataError, SupabaseUnsupportedPropertyTypeError } from './errors.js';
 import {
   handleSupabaseChanges,
-  RXDB_CHANGES_EVENT,
-  RXDB_CHANGES_TOPIC,
+  RX_CHANGES_EVENT,
+  RX_CHANGES_TOPIC,
   rxdbChangesTopicForBucket
 } from './handle_supabase_change.js';
 import { chunk_values, select_after_id, select_all_pages, SUPABASE_IN_CHUNK_SIZE } from './pagination.js';
@@ -1512,7 +1512,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
       return null;
     }
 
-    const topics = [RXDB_CHANGES_TOPIC];
+    const topics = [RX_CHANGES_TOPIC];
     let buckets: string[] = [];
     try {
       buckets = await this.getCallerBuckets();
@@ -1532,7 +1532,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     return [...new Set(topics)].map(topic => {
       const channel = this.#client
         .channel(topic, { config: { private: true } })
-        .on('broadcast', { event: RXDB_CHANGES_EVENT }, message => {
+        .on('broadcast', { event: RX_CHANGES_EVENT }, message => {
           if (generation !== this.#realtimeGeneration || !this.#channels.includes(channel)) return;
           handleSupabaseChanges(this, message['payload']);
         });

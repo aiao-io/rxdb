@@ -1,6 +1,6 @@
 import {
   classifyBackupIoError,
-  RXDB_BACKUP_CHUNK_SIZE,
+  RX_BACKUP_CHUNK_SIZE,
   RxDBBackupError,
   type RxDBBackupArchiveItem,
   type RxDBBackupArchiveReader,
@@ -114,7 +114,7 @@ async function* walk(
  *
  * @remarks
  * 调用方必须已经独占运行时且刚做完 `CHECKPOINT`：遍历期间没有别的语句能改动文件，于是目录树就是
- * 一个一致快照。逐块读取并复用同一块 {@link RXDB_BACKUP_CHUNK_SIZE} 缓冲，在途字节与库大小无关。
+ * 一个一致快照。逐块读取并复用同一块 {@link RX_BACKUP_CHUNK_SIZE} 缓冲，在途字节与库大小无关。
  * 目录名按码点排序，父目录总在子项之前；{@link PGLITE_EXCLUDED_FILES} 不产出。
  *
  * @param FS - PGlite 运行时的 Emscripten 文件系统
@@ -123,7 +123,7 @@ async function* walk(
  */
 export async function* walkEmscriptenDataDir(FS: EmscriptenFS): AsyncGenerator<PGliteDataDirItem> {
   try {
-    yield* walk(FS, PGLITE_DATA_DIR, '', new Uint8Array(RXDB_BACKUP_CHUNK_SIZE));
+    yield* walk(FS, PGLITE_DATA_DIR, '', new Uint8Array(RX_BACKUP_CHUNK_SIZE));
   } catch (error) {
     throw fsError(error, 'Failed to read the PGlite data directory');
   }

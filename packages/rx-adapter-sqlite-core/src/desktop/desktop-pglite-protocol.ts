@@ -94,7 +94,7 @@ export const DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS = 60_000;
  * 备份与恢复时，单个数据块背后整块 `ArrayBuffer` 的字节上限。
  *
  * @remarks
- * 与核心归档的 `RXDB_BACKUP_CHUNK_SIZE` 相等（本包不依赖核心归档，一致性由测试钉住）：
+ * 与核心归档的 `RX_BACKUP_CHUNK_SIZE` 相等（本包不依赖核心归档，一致性由测试钉住）：
  * 归档的 DATA 帧本来就不超过这个大小，一帧对应一条 IPC 消息，两端都不必为拼接或二次切分
  * 预留缓冲（US-217 AC#9）。卡的是**整块 buffer** 而不是视图长度——结构化克隆搬运的是整块
  * buffer，一个 1 字节的视图可以拖着 64 MiB 的 buffer 过 IPC。

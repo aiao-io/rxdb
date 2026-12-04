@@ -25,7 +25,7 @@ interface Trace {
 }
 
 const readMode = (): Mode => {
-  const value = process.env['RXDB_REVIEW_R3_CLEANUP_MODE'] ?? 'shared';
+  const value = process.env['RX_REVIEW_R3_CLEANUP_MODE'] ?? 'shared';
   if (value === 'direct' || value === 'shared' || value === 'probe') return value;
   throw new Error(`unknown cleanup review mode: ${value}`);
 };

@@ -43,7 +43,7 @@ tags: [p2p, clone, backup, restore, sync]
 
 - **跨适配器克隆**（如浏览器 wa-sqlite → 桌面 SQLite）：备份兼容检查要求 adapter 名相同。需要一种与适配器无关的逻辑导出格式，另立故事。
 - **跨用户克隆**：受规则 R3 约束，需要排序者签名，另立故事。
-- **外置文件**（storage 插件管理的文件本体）：备份范围本来就不含（`RXDB_BACKUP_SCOPE.externalFiles` 为 `'excluded'`），这些文件经 epic-011 的 files 协议按需拉取。
+- **外置文件**（storage 插件管理的文件本体）：备份范围本来就不含（`RX_BACKUP_SCOPE.externalFiles` 为 `'excluded'`），这些文件经 epic-011 的 files 协议按需拉取。
 - **增量克隆**（只补差异）：需要行版本，见 epic-012 非目标。
 
 ## 验收标准

@@ -7,8 +7,8 @@
  */
 import {
   getRxDBIdentityDatabaseName,
+  RX_ANONYMOUS_SUBJECT,
   RxDB,
-  RXDB_ANONYMOUS_SUBJECT,
   RxDBError,
   RxDBIdentityMismatchError,
   RxDBMigration,
@@ -286,13 +286,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
 
   // AC#5：库按未登录的身份建、绑定 anon。登录之后应用仍打开这个库被拒；改按登录用户算库名，照常同步
   it('库已绑定 anon、登录后仍用这个库：拒绝连接；改用该用户自己的库照常同步', async () => {
-    const anonymous = { scope: SUPABASE_URL, subject: RXDB_ANONYMOUS_SUBJECT };
+    const anonymous = { scope: SUPABASE_URL, subject: RX_ANONYMOUS_SUBJECT };
     const signedIn = { scope: SUPABASE_URL, subject: TEST_USER_ID };
     const visitorLibrary = getRxDBIdentityDatabaseName('visitor', anonymous);
     const ownLibrary = getRxDBIdentityDatabaseName('visitor', signedIn);
     expect(ownLibrary).not.toBe(visitorLibrary);
 
-    const visitor = await createClient(visitorLibrary, RXDB_ANONYMOUS_SUBJECT, RXDB_ANONYMOUS_SUBJECT, {
+    const visitor = await createClient(visitorLibrary, RX_ANONYMOUS_SUBJECT, RX_ANONYMOUS_SUBJECT, {
       persistent: true,
       supabase: createSupabaseClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
     });

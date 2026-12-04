@@ -22,7 +22,7 @@ import {
  *
  * 1. **数据**：后端确实是 `sqlite-electron`（不是探测失败后落到 wa-sqlite），面板 Database 页
  *    读到 `DesktopLaunch` 的真实行。
- * 2. **全部 `RXDB_EVENT_TYPES`**：本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` /
+ * 2. **全部 `RX_EVENT_TYPES`**：本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` /
  *    `ENTITY_REMOTE_*` / `MERGE_BRANCH_*` 靠真实操作永远不会发生。所以走应用自己的
  *    `RxDB.dispatchEvent()`（`devtools-event-probe.ts`）逐类派发一遍，再核对面板 Events 页
  *    **一类不少**。派发口是公开成员、不是测试后门；从 connector 的 26 条订阅往后全程生产链路。
@@ -51,8 +51,8 @@ const WEB_STORAGE_DIRS = ['File System', 'IndexedDB'];
 const PROBE_BRANCH = 'ac46-branch';
 
 /**
- * `RXDB_EVENT_TYPES` 全集，与 `packages/rx-devtools/src/connector-events.ts` 的
- * `RXDB_EVENT_SUBSCRIPTIONS` 一致（值为 `true` 的键）。
+ * `RX_EVENT_TYPES` 全集，与 `packages/rx-devtools/src/connector-events.ts` 的
+ * `RX_EVENT_SUBSCRIPTIONS` 一致（值为 `true` 的键）。
  *
  * @remarks
  * 写死而不 import：本项目 `tsconfig.json` 的 `rootDir: '.'` 不允许引工作区源码
@@ -97,11 +97,11 @@ function launchApp(userDataDir: string, port: number): Promise<ElectronApplicati
     args: [`--user-data-dir=${userDataDir}`, '--serve', `--port=${String(port)}`, ...PANEL_LOCALE_ARGS],
     env: {
       ...launchEnv(),
-      DEV_RXDB_DEVTOOLS: '1',
-      DEV_RXDB_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
+      DEV_RX_DEVTOOLS: '1',
+      DEV_RX_DEVTOOLS_EXTENSION: resolveDesktopDevExtension(),
       // 建分支 / 切分支要 `full`（见 `DEVTOOLS_OPERATION_REQUIRED_CAPABILITY`）。
-      DEV_RXDB_DEVTOOLS_CAPABILITY: 'full',
-      DEV_RXDB_DEVTOOLS_MUTATION: 'allow'
+      DEV_RX_DEVTOOLS_CAPABILITY: 'full',
+      DEV_RX_DEVTOOLS_MUTATION: 'allow'
     }
   });
 }
@@ -279,7 +279,7 @@ test.describe('面板的数据、事件全集与 branch 都与应用一致（US-
       });
       expect(launches, `面板 Database 页没读到 DesktopLaunch 数据：《${launches}》`).toContain('startedAt');
 
-      // ---------- ② 全部 RXDB_EVENT_TYPES ----------
+      // ---------- ② 全部 RX_EVENT_TYPES ----------
       // 先切到 Events 页并清空，让计数从 0 起算——应用启动本身会产生十几条事件，
       // 不清掉的话「面板多了几条」证明不了多的就是探针那些。
       await readPanel(app, {

@@ -41,7 +41,7 @@ export interface RxDBIdentity {
   readonly scope: string;
 
   /**
-   * 身份：未登录用 {@link RXDB_ANONYMOUS_SUBJECT}，登录用用户 id
+   * 身份：未登录用 {@link RX_ANONYMOUS_SUBJECT}，登录用用户 id
    *
    * @remarks
    * 必须与远端适配器的 `callerIdentity()` 报告的值同口径。
@@ -50,21 +50,21 @@ export interface RxDBIdentity {
 }
 
 /** 未登录（匿名访问）的身份值：公开数据本来就不需要区分是谁，所有访客共用这一个身份 */
-export const RXDB_ANONYMOUS_SUBJECT = 'anon' as const;
+export const RX_ANONYMOUS_SUBJECT = 'anon' as const;
 
 /**
  * 身份绑定水位行的名字前缀
  *
  * @remarks
  * 借 `rxdb_migration` 的一行记录，不另开表、不升系统 schema。双下划线包裹是为了不与用户迁移名相撞，
- * 与 `RXDB_CAPABILITY_WATERMARK_PREFIX`、`RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX` 互不重叠，
+ * 与 `RX_CAPABILITY_WATERMARK_PREFIX`、`RX_SYSTEM_SCHEMA_WATERMARK_PREFIX` 互不重叠，
  * 所以迁移与能力守卫都读不到这些行。**前缀一旦发布就不能改**：改了等于既有库的绑定集体失踪，
  * 下一次打开会把它们当成未绑定、就地绑给打开它的那个身份。
  */
-export const RXDB_IDENTITY_WATERMARK_PREFIX = '__rxdb_identity__:' as const;
+export const RX_IDENTITY_WATERMARK_PREFIX = '__rxdb_identity__:' as const;
 
 /** 首次绑定的固定竞争行；不同身份必须竞争同一个唯一键。 */
-export const RXDB_IDENTITY_CLAIM_NAME = '__rxdb_identity_claim__' as const;
+export const RX_IDENTITY_CLAIM_NAME = '__rxdb_identity_claim__' as const;
 
 /** 身份键的编码版本：改了编码就换版本，旧键不会与新键撞上 */
 const IDENTITY_KEY_VERSION = 1;
@@ -91,14 +91,14 @@ const shortKey = (key: string): string => key.slice(0, SHORT_KEY_LENGTH);
  * @throws {@link RxDBError} 缺字段、字段不是非空字符串
  *
  * @remarks
- * 声明里的空串不会被当成「未登录」悄悄放行：未登录要显式写 {@link RXDB_ANONYMOUS_SUBJECT}。
+ * 声明里的空串不会被当成「未登录」悄悄放行：未登录要显式写 {@link RX_ANONYMOUS_SUBJECT}。
  */
 export function assertRxDBIdentity(identity: RxDBIdentity): void {
   const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
   if (typeof identity !== 'object' || identity === null || !isText(identity.scope) || !isText(identity.subject)) {
     throw new RxDBError(
       'RxDBOptions.identity must be { scope, subject } with two non-empty strings; ' +
-        `use "${RXDB_ANONYMOUS_SUBJECT}" as the subject for an unauthenticated client.`
+        `use "${RX_ANONYMOUS_SUBJECT}" as the subject for an unauthenticated client.`
     );
   }
 }
@@ -133,7 +133,7 @@ export function getRxDBIdentityKey(identity: RxDBIdentity): string {
  *
  * @example
  * ```ts
- * const identity = { scope: new URL(supabaseUrl).origin, subject: session?.user.id ?? RXDB_ANONYMOUS_SUBJECT };
+ * const identity = { scope: new URL(supabaseUrl).origin, subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT };
  * const rxdb = new RxDB({
  *   dbName: getRxDBIdentityDatabaseName('todo', identity),
  *   identity,
@@ -216,10 +216,10 @@ export class RxDBIdentityMismatchError extends RxDBError {
  *
  * @internal
  */
-export const identityWatermarkName = (key: string): string => `${RXDB_IDENTITY_WATERMARK_PREFIX}${key}`;
+export const identityWatermarkName = (key: string): string => `${RX_IDENTITY_WATERMARK_PREFIX}${key}`;
 
 /** 首次绑定的固定竞争行名。 */
-export const identityClaimName = (): string => RXDB_IDENTITY_CLAIM_NAME;
+export const identityClaimName = (): string => RX_IDENTITY_CLAIM_NAME;
 
 /**
  * 核对库里的身份绑定
@@ -238,11 +238,11 @@ export const identityClaimName = (): string => RXDB_IDENTITY_CLAIM_NAME;
 export function assertIdentityBinding(migrationNames: readonly string[], clientKey: string | undefined): boolean {
   if (clientKey === undefined) return false;
   const bound = migrationNames
-    .filter(name => name.startsWith(RXDB_IDENTITY_WATERMARK_PREFIX))
-    .map(name => name.slice(RXDB_IDENTITY_WATERMARK_PREFIX.length));
+    .filter(name => name.startsWith(RX_IDENTITY_WATERMARK_PREFIX))
+    .map(name => name.slice(RX_IDENTITY_WATERMARK_PREFIX.length));
   const foreign = bound.filter(key => key !== clientKey);
   if (foreign.length > 0) throw new RxDBIdentityMismatchError('database', clientKey, foreign);
-  if (migrationNames.includes(RXDB_IDENTITY_CLAIM_NAME) && bound.length === 0) {
+  if (migrationNames.includes(RX_IDENTITY_CLAIM_NAME) && bound.length === 0) {
     throw new RxDBError('The local database identity claim is incomplete; refusing to bind an unknown identity.');
   }
   return bound.length > 0;

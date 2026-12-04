@@ -47,10 +47,10 @@ import {
 const DATABASE_ONLY = { database: 'included', externalFiles: 'excluded' };
 
 /** 设了它，备份用例把归档另存一份到这个目录，供其他平台恢复；与 Electron 那份 spec 同名同义。 */
-const EXPORT_DIR_ENV = 'RXDB_BACKUP_EXPORT_DIR';
+const EXPORT_DIR_ENV = 'RX_BACKUP_EXPORT_DIR';
 
 /** 设了它，跨 OS 用例从这个目录读其他平台的归档；不设就整组跳过。 */
-const IMPORT_DIR_ENV = 'RXDB_BACKUP_IMPORT_DIR';
+const IMPORT_DIR_ENV = 'RX_BACKUP_IMPORT_DIR';
 
 /** 支持矩阵承诺的跨 OS 组合：任一平台产出的归档都能在其余平台恢复。 */
 const CROSS_OS_PLATFORMS: readonly NodeJS.Platform[] = ['linux', 'darwin', 'win32'];

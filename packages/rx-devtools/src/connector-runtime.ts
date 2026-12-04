@@ -12,7 +12,7 @@ export type ForceReleaseResult = { success: boolean; error: string | null };
  * 取错误的可读描述，保证非空。
  *
  * @remarks
- * 非空是协议要求：`DISCONNECT_RXDB_RESULT` 的 `status: 'failed'` 必须配非空 `error`
+ * 非空是协议要求：`DISCONNECT_RX_RESULT` 的 `status: 'failed'` 必须配非空 `error`
  * （见 `isDisconnectResultPayload` 的语义矩阵）。`new Error('')` 的 `message` 是空串，
  * 直接透出去会让本包自己的 guard 拒掉自己发的消息。
  */

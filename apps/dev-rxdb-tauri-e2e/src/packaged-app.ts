@@ -22,10 +22,10 @@ import { platform, env as processEnv } from 'node:process';
  * 名字漂了不会静默放行 —— Rust 侧读不到这个变量就是「没开自检」，进程于是永不退出，
  * 撞上 {@link SELFCHECK_TIMEOUT_MS} 硬超时并把 stdout/stderr 一起抛出来。
  */
-export const REPORT_PATH_ENV = 'DEV_RXDB_TAURI_SELFCHECK_REPORT';
+export const REPORT_PATH_ENV = 'DEV_RX_TAURI_SELFCHECK_REPORT';
 
 /** 应用数据根目录覆盖的环境变量名，与 `selfcheck.rs` 的 `APP_DATA_DIR_ENV` 一致。 */
-export const APP_DATA_DIR_ENV = 'DEV_RXDB_TAURI_APP_DATA_DIR';
+export const APP_DATA_DIR_ENV = 'DEV_RX_TAURI_APP_DATA_DIR';
 
 /**
  * webview 能力探针的服务根地址，与 `selfcheck.rs` 的 `PROBE_BASE_URL_ENV` 一致；**可选**。
@@ -34,7 +34,7 @@ export const APP_DATA_DIR_ENV = 'DEV_RXDB_TAURI_APP_DATA_DIR';
  * 它不参与上面两个变量的成对铁律：不设就只是不跑 webview 探针。但反过来不成立 ——
  * 没开自检却设了它是配置错误（退出码 3），因为那意味着有人以为探针会跑而它不会。
  */
-export const PROBE_BASE_URL_ENV = 'DEV_RXDB_TAURI_PROBE_BASE_URL';
+export const PROBE_BASE_URL_ENV = 'DEV_RX_TAURI_PROBE_BASE_URL';
 
 /**
  * DevTools 握手探针的开关，与 `selfcheck.rs` 的 `DEVTOOLS_PROBE_ENV` 一致；**可选**。
@@ -44,7 +44,7 @@ export const PROBE_BASE_URL_ENV = 'DEV_RXDB_TAURI_PROBE_BASE_URL';
  * （退出码 3）。只有 `devtools-window-transport.spec.ts` 会设它——release 产物里没有调试窗口，
  * 开了只会让每次 smoke 白等一个预算。
  */
-export const DEVTOOLS_PROBE_ENV = 'DEV_RXDB_TAURI_DEVTOOLS_PROBE';
+export const DEVTOOLS_PROBE_ENV = 'DEV_RX_TAURI_DEVTOOLS_PROBE';
 
 /**
  * 备份探针的模式，与 `selfcheck.rs` 的 `BACKUP_PROBE_ENV` 一致；**可选**，与 {@link BACKUP_ARCHIVE_ENV} 成对出现。
@@ -53,7 +53,7 @@ export const DEVTOOLS_PROBE_ENV = 'DEV_RXDB_TAURI_DEVTOOLS_PROBE';
  * `backup`：照常连接、记一次启动，再把库经流逐块备份进归档文件。
  * `restore`：连接之前先从归档文件恢复进空库；恢复失败就不连接（US-217 AC#18）。
  */
-export const BACKUP_PROBE_ENV = 'DEV_RXDB_TAURI_BACKUP_PROBE';
+export const BACKUP_PROBE_ENV = 'DEV_RX_TAURI_BACKUP_PROBE';
 
 /**
  * 备份探针的归档文件绝对路径，与 `selfcheck.rs` 的 `BACKUP_ARCHIVE_ENV` 一致。
@@ -62,7 +62,7 @@ export const BACKUP_PROBE_ENV = 'DEV_RXDB_TAURI_BACKUP_PROBE';
  * 放在应用数据目录**之外**：AC#18 要的是「归档不依赖源应用数据目录仍存在」，归档落在源目录里，
  * 删掉源目录就连归档一起删了。`backup` 模式要求文件尚不存在（探针是追加写），`restore` 模式要求它已存在。
  */
-export const BACKUP_ARCHIVE_ENV = 'DEV_RXDB_TAURI_BACKUP_ARCHIVE';
+export const BACKUP_ARCHIVE_ENV = 'DEV_RX_TAURI_BACKUP_ARCHIVE';
 
 /** 本文件能读懂的报告结构版本，与 `selfcheck.rs` 的 `REPORT_SCHEMA_VERSION` 一致。 */
 export const REPORT_SCHEMA_VERSION = 12;
@@ -84,7 +84,7 @@ export const CONFIG_EXIT_CODE = 3;
  * - `rxdb-data/` —— Rust 宿主 `session.rs` 建库用的子目录名
  * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）；
  *   浏览器预览那份另叫 `test_6`，两个后端不同名是 US-207 E9 的要求
- * - `@0_1` —— `RxDB` 给物理库名加的 `RXDB_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
+ * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
  * - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
  *
  * 物理文件名刻意**不进报告**：那会绕开 AC#4 划下的边界（物理路径不出协议）。拼错了是本文件
@@ -440,7 +440,7 @@ export interface SelfCheckOptions {
   /** 用哪个剖面的产物；默认 `release`。 */
   readonly profile?: CargoProfile;
   /**
-   * 额外环境变量；用来开 DevTools 的授权档（`DEV_RXDB_DEVTOOLS*`，US-905 阶段 2）。
+   * 额外环境变量；用来开 DevTools 的授权档（`DEV_RX_DEVTOOLS*`，US-905 阶段 2）。
    *
    * @remarks
    * 不给默认值：授权档必须是**这一次运行**被显式打开的。缺省那一跑因此是天然的只读负对照，

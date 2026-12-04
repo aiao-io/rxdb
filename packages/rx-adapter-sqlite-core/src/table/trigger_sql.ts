@@ -2,10 +2,10 @@ import {
   EntityMetadata,
   getEntityMetadata,
   PropertyType,
-  RXDB_CHANGE_CODEC_VERSION,
-  RXDB_CHANGE_ENTITY_ID_PREFIX,
-  RXDB_CHANGE_SCHEMA_VERSION,
-  RXDB_CHANGE_VALUE_ENVELOPE_KEY,
+  RX_CHANGE_CODEC_VERSION,
+  RX_CHANGE_ENTITY_ID_PREFIX,
+  RX_CHANGE_SCHEMA_VERSION,
+  RX_CHANGE_VALUE_ENVELOPE_KEY,
   RxDBChange,
   WorktreeTableSet,
   type UUID
@@ -136,9 +136,9 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
   // 主键物理列名可被 columnName 改写，触发器里的 NEW./OLD. 引用必须跟着走（SQLC-014）
   const primaryKeyColumn = quote_sql_identifier(get_primary_key_column(entityMetadata));
   const getEntityIdExpr = (prefix: 'NEW' | 'OLD') =>
-    `${get_sql_value(RXDB_CHANGE_ENTITY_ID_PREFIX)} || json_object(` +
-    `${get_sql_value('codecVersion')}, ${RXDB_CHANGE_CODEC_VERSION}, ` +
-    `${get_sql_value('schemaVersion')}, ${RXDB_CHANGE_SCHEMA_VERSION}, ` +
+    `${get_sql_value(RX_CHANGE_ENTITY_ID_PREFIX)} || json_object(` +
+    `${get_sql_value('codecVersion')}, ${RX_CHANGE_CODEC_VERSION}, ` +
+    `${get_sql_value('schemaVersion')}, ${RX_CHANGE_SCHEMA_VERSION}, ` +
     `${get_sql_value('type')}, ${get_sql_value(idType)}, ` +
     `${get_sql_value('value')}, CAST(${prefix}.${primaryKeyColumn} AS TEXT))`;
 
@@ -149,9 +149,9 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
     const value = pair.type === PropertyType.bigint ? `CAST(${reference} AS TEXT)` : `lower(hex(${reference}))`;
     return (
       `CASE WHEN ${reference} IS NULL THEN NULL ELSE json_object(` +
-      `${get_sql_value(RXDB_CHANGE_VALUE_ENVELOPE_KEY)}, json_object(` +
-      `${get_sql_value('codecVersion')}, ${RXDB_CHANGE_CODEC_VERSION}, ` +
-      `${get_sql_value('schemaVersion')}, ${RXDB_CHANGE_SCHEMA_VERSION}, ` +
+      `${get_sql_value(RX_CHANGE_VALUE_ENVELOPE_KEY)}, json_object(` +
+      `${get_sql_value('codecVersion')}, ${RX_CHANGE_CODEC_VERSION}, ` +
+      `${get_sql_value('schemaVersion')}, ${RX_CHANGE_SCHEMA_VERSION}, ` +
       `${get_sql_value('type')}, ${get_sql_value(type)}, ` +
       `${get_sql_value('value')}, ${value})) END`
     );

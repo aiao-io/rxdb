@@ -160,7 +160,7 @@ US-210 → US-505
 - **穷举错误联合。** provider 的业务失败与协议失败共用同一联合；DOMException、Node error、Rust error
   和绝对路径只能映射到共享错误码，不得穿透 transport，也不得临时发明平台私有码。
 - **snapshot 的 deadline 从请求进入开始**，覆盖等锁、物化、重试、分页资源登记与取消，不能只计算持锁时间。
-- **事件清单以导出的 `RXDB_EVENT_TYPES` 为唯一真相源**，不硬编码数量。
+- **事件清单以导出的 `RX_EVENT_TYPES` 为唯一真相源**，不硬编码数量。
 - **面板平台无关。** 面板 UI、状态服务与 provider 消费逻辑只依赖 transport token；Chrome runtime /
   PortService / `ipcRenderer` / Tauri global 只能作为该 token 在各 app 侧的 adapter。
 - **同一 conformance suite。** Chrome、Electron、Tauri 通过薄 transport driver 运行同一套断言；
@@ -569,7 +569,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 
 - `dev-rxdb-electron` 仅在显式开发配置下加载工作区 unpacked 扩展；production 产物不含扩展源码、
   加载路径、bootstrap 或新增权限
-- Electron SQLite provider 通过 connector 的语义 API 查询实体、全部 `RXDB_EVENT_TYPES`、branch 和
+- Electron SQLite provider 通过 connector 的语义 API 查询实体、全部 `RX_EVENT_TYPES`、branch 和
   Storage metadata，不向扩展开放任意 SQL
 - Electron native files provider 只暴露插件专用逻辑根，支持浏览、刷新、上传、下载、新建目录和删除
 - 三个领域只声明阶段 B 的语义 kind，`runtime: electron` 只用于显示；显式开发 fixture 以
@@ -694,7 +694,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 | 41  | capability 为 none，握手前后产生事件并伪造查询                     | 经过真实四段 relay 观察页面消息和 provider 调用    | 仅生命周期消息；EVENT/DB_INFO/BRANCHES/Storage/files、订阅、buffer、provider 调用全部为 0                  | ✅       |
 | 42  | readonly/full 普通 Chrome 页面使用现有 Web adapters                | 查询、事件、branch、OPFS、Storage 与 Settings 清理 | 除数据库下载和超过协商上限的传输明确拒绝外，用户可见行为不变                                               | ⚠️ 移出¹ |
 | 43  | Settings 展示数据库下载                                            | 点击按钮并强制发送 export 命令                     | 按钮禁用；返回 `export_unsupported`；`navigator.storage.getDirectory()`、SQLite/WAL 和文件读取次数均为 0   | ✅       |
-| 44  | Chrome 与 fake native thin driver                                  | 运行同一 panel/provider conformance                | 状态、错误、授权和资源清理一致；事件集合只来自 `RXDB_EVENT_TYPES`，fixture、状态机和错误断言没有平台副本   | ✅ ³     |
+| 44  | Chrome 与 fake native thin driver                                  | 运行同一 panel/provider conformance                | 状态、错误、授权和资源清理一致；事件集合只来自 `RX_EVENT_TYPES`，fixture、状态机和错误断言没有平台副本     | ✅ ³     |
 
 #### 本轮落地：中继两段换成真实实现
 
@@ -825,7 +825,7 @@ descriptor）即不再出现；让端点对「本就没有该领域」的订阅�
 | #   | 前置条件                                                         | 操作                                                   | 预期结果                                                                                                                                         | 状态 |
 | --- | ---------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
 | 45  | 分别构建显式开发配置与 production                                | 检查产物并启动                                         | dev 加载唯一工作区扩展并握手；production 无扩展源码、加载路径、bootstrap 和新增权限                                                              | ✅   |
-| 46  | 应用使用 US-207 desktop SQLite                                   | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RXDB_EVENT_TYPES` 和 branch 与应用一致；不创建或查询 OPFS/IndexedDB fallback                                                         | ✅   |
+| 46  | 应用使用 US-207 desktop SQLite                                   | 查询实体、逐类派发事件并切换 branch                    | 数据、全部 `RX_EVENT_TYPES` 和 branch 与应用一致；不创建或查询 OPFS/IndexedDB fallback                                                           | ✅   |
 | 47  | 应用使用 US-504 原生文件后端并显式允许 mutation                  | 浏览并执行正常/零字节/边界大小上传下载、新建目录、删除 | 只操作插件专用根，字节一致；UI 仅用 `runtime: electron` 显示来源；全程流式，失败/取消/超时无半写文件或孤儿 metadata                              | ✅   |
 | 48  | 1001 条以上 metadata/files、两类缺失和一条在途上传               | 读取完整诊断 snapshot                                  | 从请求进入起算的共享 deadline（阶段 B）覆盖等锁/物化/重试；不漏尾页或误报临时状态；失效/超限/过期分别返回 shared busy/too-large/expired          | ✅   |
 | 49  | 打开 Settings                                                    | 尝试数据库下载和未声明的清理                           | 下载禁用且强制命令返回 `export_unsupported`；未声明清理返回 `provider_unsupported`，不读取 OPFS/SQLite/WAL 或其他目录                            | ✅   |
@@ -938,7 +938,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   的 variance）；**Electron 侧可以**——不走 page 级 CDP，走主进程的 `app.evaluate()` +
   `openDevTools({mode:'bottom'})`。另有两个必踩的坑：DevTools `TabbedPane` 会把放不下的 tab **移出 DOM**，读 tab 条
   前必须 `win.setSize(1600, 1000)`；`chrome.scripting` 在**隔离世界**执行，用主世界的
-  `window.__AIAO_RXDB_DEVTOOLS_BRIDGE__` 判断「桥有没有注进去」永远是 false，那个观测口径是错的。
+  `window.__AIAO_RX_DEVTOOLS_BRIDGE__` 判断「桥有没有注进去」永远是 false，那个观测口径是错的。
 - `apps/dev-rxdb-electron/tools/devtools-stage-d-probe.mjs` 已删除：其 `loadURL('app://-/index.html')` 驱动形态被
   上一条证伪，永远接不通面板；阶段 D 的 E2E 一律从 `devtools-restart-persistence.spec.ts` 这套驱动
   （`attachPanel` / `readPanel`）出发。

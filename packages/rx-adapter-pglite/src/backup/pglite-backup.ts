@@ -5,9 +5,9 @@ import {
   getRxDBBackupConstraintFingerprint,
   getRxDBBackupSchemaFingerprint,
   runRxDBBackupWhenQueued,
-  RXDB_BACKUP_FORMAT,
-  RXDB_BACKUP_FORMAT_VERSION,
-  RXDB_BACKUP_SCOPE,
+  RX_BACKUP_FORMAT,
+  RX_BACKUP_FORMAT_VERSION,
+  RX_BACKUP_SCOPE,
   RxDBBackupArchiveWriter,
   RxDBBackupError
 } from '@aiao/rx';
@@ -46,10 +46,10 @@ const snapshot = async (
   const versions = await readPGliteSystemVersionState(client);
   const authDomain = getRxDBBackupAuthDomain(rxdb);
   const manifest: RxDBBackupManifest = {
-    format: RXDB_BACKUP_FORMAT,
-    formatVersion: RXDB_BACKUP_FORMAT_VERSION,
+    format: RX_BACKUP_FORMAT,
+    formatVersion: RX_BACKUP_FORMAT_VERSION,
     createdAt: new Date().toISOString(),
-    scope: RXDB_BACKUP_SCOPE,
+    scope: RX_BACKUP_SCOPE,
     adapter: {
       name: input.adapterName,
       engine: PGLITE_BACKUP_ENGINE,

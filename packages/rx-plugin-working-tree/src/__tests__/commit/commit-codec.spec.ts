@@ -48,7 +48,7 @@
  * 不提供任何 encode 入口——提供了就一定有人调用。
  */
 
-import { RXDB_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
+import { RX_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnitContent } from '../../commit/change-unit.js';
 import type { CommitChangeSetRow, CommitPatchCodecContext } from '../../commit/commit-codec.js';
@@ -294,7 +294,7 @@ describe('decodeCommitChangeSetUnit：ChangeSet 行还原成变更单元', () =>
   )!;
 
   it('走的是同一份 codec：普通 binary 列的信封解回裸字节', () => {
-    expect(stored['blob']).toHaveProperty(RXDB_CHANGE_VALUE_ENVELOPE_KEY);
+    expect(stored['blob']).toHaveProperty(RX_CHANGE_VALUE_ENVELOPE_KEY);
 
     const unit = decodeCommitChangeSetUnit(bareContext, createRow({ patch: stored }));
 

@@ -12,7 +12,7 @@
  * 宿主用真实的 `RxDB`（不连接）：`assertCallerIdentity` 是核心的方法，换成替身就测不到它。
  */
 
-import { RXDB_ANONYMOUS_SUBJECT, RxDB, RxDBError, RxDBIdentityMismatchError, RxDBSync, SyncType } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, RxDB, RxDBError, RxDBIdentityMismatchError, RxDBSync, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertRemoteBackend,
@@ -126,7 +126,7 @@ describe('远端会话是别的身份：一个远端请求都不发', () => {
   });
 
   it('登录用户的库遇到未登录的会话：同样拒绝', async () => {
-    const harness = createHarness({ subject: USER_A, reported: RXDB_ANONYMOUS_SUBJECT });
+    const harness = createHarness({ subject: USER_A, reported: RX_ANONYMOUS_SUBJECT });
 
     await expect(bindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
     expect(harness.backendId).not.toHaveBeenCalled();

@@ -14,8 +14,8 @@ const isCI = Boolean(process.env['CI']);
  * 「第 3 页第 1 行是 X」，而不是退化成「大概有几条」。
  */
 const apiCommand = [
-  `RXDB_HTTP_DEMO_PORT=${API_PORT}`,
-  `RXDB_HTTP_DEMO_DB=${E2E_DATABASE}`,
+  `RX_HTTP_DEMO_PORT=${API_PORT}`,
+  `RX_HTTP_DEMO_DB=${E2E_DATABASE}`,
   // `__control/*` 只在非 production 注册，而整套 AC#9～#15 都靠它切状态。
   'NODE_ENV=test',
   'node apps/dev-rxdb-http-server/src/main.ts reset seed serve'

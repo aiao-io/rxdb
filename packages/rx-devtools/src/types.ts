@@ -7,7 +7,7 @@ import {
 } from './internal/guards.js';
 
 /** RxDB DevTools 消息来源标识符。 */
-export const RXDB_DEVTOOLS_MESSAGE = '@aiao/rx-devtools' as const;
+export const RX_DEVTOOLS_MESSAGE = '@aiao/rx-devtools' as const;
 
 /** RxDB DevTools 消息方向。 */
 export type MessageDirection = 'page-to-devtools' | 'devtools-to-page';
@@ -19,7 +19,7 @@ export type MessageType =
   | 'EVENT'
   | 'DISCONNECT'
   | 'DISCONNECT_RXDB'
-  | 'DISCONNECT_RXDB_RESULT'
+  | 'DISCONNECT_RX_RESULT'
   | 'CLEAR'
   | 'PING'
   | 'INSPECT_DB'
@@ -87,7 +87,7 @@ export interface HandshakePayload {
 
 /** 基础消息结构。 */
 export interface DevToolsMessage<T = unknown> {
-  source: typeof RXDB_DEVTOOLS_MESSAGE;
+  source: typeof RX_DEVTOOLS_MESSAGE;
   direction: MessageDirection;
   type: MessageType;
   payload: T;
@@ -163,7 +163,7 @@ export interface DisconnectRxdbMessage extends DevToolsMessage<{ requestId: stri
  * @remarks
  * 三个字段不是独立的：`status` 决定 `success` 与 `error`。
  * `failed` ⇒ `success === false` 且 `error` 非空；其余状态 ⇒ `success === true` 且 `error === null`。
- * 这条矩阵由 {@link isDevToolsMessage} 在协议边界强制，见其 `DISCONNECT_RXDB_RESULT` 分支。
+ * 这条矩阵由 {@link isDevToolsMessage} 在协议边界强制，见其 `DISCONNECT_RX_RESULT` 分支。
  */
 export interface DisconnectRxdbResultPayload {
   /** 回显请求的 `requestId`，用于把结果对回发起方。 */
@@ -178,7 +178,7 @@ export interface DisconnectRxdbResultPayload {
 
 /** 断开 RxDB 实例的结果。 */
 export interface DisconnectRxdbResultMessage extends DevToolsMessage<DisconnectRxdbResultPayload> {
-  type: 'DISCONNECT_RXDB_RESULT';
+  type: 'DISCONNECT_RX_RESULT';
   direction: 'page-to-devtools';
 }
 
@@ -333,7 +333,7 @@ export interface QueryEntityMessage extends DevToolsMessage<QueryEntityPayload> 
 export const DEVTOOLS_ENTITY_ERROR_CODES = [
   'ENTITY_NOT_FOUND',
   'ENTITY_AMBIGUOUS',
-  'RXDB_NOT_READY',
+  'RX_NOT_READY',
   'KEYRING_LOCKED'
 ] as const;
 
@@ -633,7 +633,7 @@ function isEntityDataPayload(value: unknown): value is EntityDataPayload {
 
 function hasValidEnvelope(value: Record<string, unknown>): boolean {
   if (!hasExactKeys(value, REQUIRED_ENVELOPE_KEYS, ['tabId'])) return false;
-  if (value['source'] !== RXDB_DEVTOOLS_MESSAGE) return false;
+  if (value['source'] !== RX_DEVTOOLS_MESSAGE) return false;
   if (value['direction'] !== 'page-to-devtools' && value['direction'] !== 'devtools-to-page') return false;
   if (!isNonNegativeSafeInteger(value['timestamp']) || !isNonNegativeSafeInteger(value['sequence'])) return false;
   if (Object.hasOwn(value, 'tabId') && !isPositiveSafeInteger(value['tabId'])) return false;
@@ -665,7 +665,7 @@ export function isDevToolsMessage(data: unknown): data is AnyDevToolsMessage {
       return payload === null;
     case 'DISCONNECT_RXDB':
       return direction === 'devtools-to-page' && isDisconnectRequestPayload(payload);
-    case 'DISCONNECT_RXDB_RESULT':
+    case 'DISCONNECT_RX_RESULT':
       return direction === 'page-to-devtools' && isDisconnectResultPayload(payload);
     case 'DB_INFO':
       // null` = 连接器没有实体元数据，与「实体列表为空」是两件事
@@ -739,7 +739,7 @@ export function createMessage<T extends MessageType>(
   // 泛型 T 下 TS 无法把字面量对象收窄到 Extract<...> 的具体成员；
   // 形参签名已经保证了 type/direction/payload 三者互相匹配，这里只是把结论说给编译器听。
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction,
     type,
     payload,

@@ -67,7 +67,7 @@ INVEST 检查清单:
 | 3   | AC#1 的变体已存在                                           | 跑 `nx e2e dev-rxdb-electron-e2e`                                 | `devtools-restart-persistence.spec.ts` 不再在测试内改写 manifest（`devtoolsExtensionCopy()` 收敛为指向 dev 变体或删除），全套 e2e 仍全绿                                                      | ✅   |
 | 4   | 跑打包产物（`app://` 入口），DevTools 打开 RxDB 面板        | 观察面板                                                          | 面板说明**原因**（当前页面协议不在扩展可注入的 scheme 集内），而非只给结论；状态仍为 `unsupported`，`permissionPatternForUrl('app://…')` 仍返回 `null`                                        | ✅   |
 | 5   | 仓库文档                                                    | 读 `apps/rxdb-devtools-extension/README.md`                       | 写明桌面端调试的唯一成立形态、四个 env 开关的含义，以及打包态为什么不行（上面两条实测约束）                                                                                                   | ✅   |
-| 6   | production 模式（不设 `DEV_RXDB_DEVTOOLS*` 任何 env）       | 启动打包产物                                                      | 一个扩展都不加载，产物内无扩展源码与加载路径（`devtools-extension-loading.spec.ts` 现有断言不得回退）                                                                                         | ✅   |
+| 6   | production 模式（不设 `DEV_RX_DEVTOOLS*` 任何 env）         | 启动打包产物                                                      | 一个扩展都不加载，产物内无扩展源码与加载路径（`devtools-extension-loading.spec.ts` 现有断言不得回退）                                                                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -139,12 +139,12 @@ AC#2 判据里的每一项都在这条链上得证。
 
 **dev 变体怎么落。** `manifest.config.ts` 已是 TS 函数式配置（`defineManifest`），最小改动是按 vite mode 分支产出两份 manifest，构建目标各自用不同 `outDir`，避免 dev 变体覆盖默认产物、被 `electron-package-dir` 误打包。无论选哪种承载形式，AC#1 的**负契约**（默认源配置不加静态 host permission、不覆盖 crxjs 资源声明）与产物差异检查是硬约束。
 
-**dev 流程的既有零件都在，不用新造。** `apps/dev-rxdb-electron/project.json` 的 `serve`（Angular dev-server，4120）与 `dev`（`electron dist/apps/dev-rxdb-electron --serve`）已经把 renderer 换成 http；`resolveDevToolsDevConfig()` / `loadDevToolsExtension()` 已经读 `DEV_RXDB_DEVTOOLS`、`DEV_RXDB_DEVTOOLS_EXTENSION`、`DEV_RXDB_DEVTOOLS_CAPABILITY`、`DEV_RXDB_DEVTOOLS_MUTATION` 四个开关，并断言「加载前 0 个、加载后恰好 1 个」。本故事补的是一份开发者拿得到的扩展产物 + 一份说明。
+**dev 流程的既有零件都在，不用新造。** `apps/dev-rxdb-electron/project.json` 的 `serve`（Angular dev-server，4120）与 `dev`（`electron dist/apps/dev-rxdb-electron --serve`）已经把 renderer 换成 http；`resolveDevToolsDevConfig()` / `loadDevToolsExtension()` 已经读 `DEV_RX_DEVTOOLS`、`DEV_RX_DEVTOOLS_EXTENSION`、`DEV_RX_DEVTOOLS_CAPABILITY`、`DEV_RX_DEVTOOLS_MUTATION` 四个开关，并断言「加载前 0 个、加载后恰好 1 个」。本故事补的是一份开发者拿得到的扩展产物 + 一份说明。
 
 **别踩的坑（均为实测）。**
 
 - DevTools `TabbedPane` 会把溢出的 tab 从 DOM 里摘掉，读 tab 条前先放宽窗口（E2E 里是 `setSize(1600, 1000)`）。
-- `chrome.scripting` 在**隔离世界**执行，用主世界的 `window.__AIAO_RXDB_DEVTOOLS_BRIDGE__` 判断「桥有没有注进去」永远是 false，这个观测口径是错的。
+- `chrome.scripting` 在**隔离世界**执行，用主世界的 `window.__AIAO_RX_DEVTOOLS_BRIDGE__` 判断「桥有没有注进去」永远是 false，这个观测口径是错的。
 - 注入失败**完全无声**：service worker 的日志在生产构建里全关，Chromium 的安装警告也不落 stderr。唯一能看见真因的通道是在 `panel.html` 帧里直接调 `chrome.scripting.executeScript`，错误消息当场就有。
 
 **AC#4 的边界。** 面板是三宿主共享 library，`unsupported` 在浏览器端也会出现（如 `chrome://` 页面）。文案只描述「协议不支持」这一事实，不得写死 Electron，也不得因为要给指引就去动状态机。

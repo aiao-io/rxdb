@@ -6,7 +6,7 @@
  * renderer 的页面全局。探针就是挂在那里的两个方法：`backup()` 把整份归档以 base64 交回 e2e 进程落盘，
  * `restore(archive)` 把 e2e 读回的归档交给后端的恢复。
  *
- * 只在入口 URL 带 `backup-probe=<mode>` 时挂出——那个参数由主进程读 `DEV_RXDB_BACKUP_PROBE` 追加
+ * 只在入口 URL 带 `backup-probe=<mode>` 时挂出——那个参数由主进程读 `DEV_RX_BACKUP_PROBE` 追加
  * （`main.utils.ts` 的 `resolveEntryUrl`），正常启动的应用上不存在这个全局。
  *
  * 结果一律是可判别的结构而不是异常：跨过 `page.evaluate` 的异常只剩一句文本，`RxDBBackupError.code` 就丢了。
