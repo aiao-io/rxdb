@@ -417,6 +417,13 @@ export class CollaborationController extends EventTarget {
   );
   /** 位置选择器读到过的分支（ADMIN-US-258）：团队页窗口之外的分支按它找头与起点，读分支的版本列表。 */
   private readonly listedBranches = new Map<string, Task>();
+  /**
+   * `visibilitychange` 的来源：浏览器里是 `document`，Node 环境没有。没有来源时只挂周期核对，
+   * 页面回到前台的立即核对无从监听（Node 也没有页面），`dispose` 同样不碰它——周期核对与浏览器无关，照常运行。
+   */
+  private get visibility(): (EventTarget & { readonly visibilityState?: string }) | undefined {
+    return typeof document === 'undefined' ? undefined : document;
+  }
   /** 团队库里的任务：按「用户 × 团队 × 应用」一个团队库，任务是其中的分支；退出或会话失效时锁定并关库。 */
   readonly tasks: TeamTasks;
   /** 公开配置与命令的 HTTP 客户端：命令携带当前会话令牌，由服务端本地验签。 */
@@ -3097,12 +3104,13 @@ export class CollaborationController extends EventTarget {
     void this.follow().catch(error => this.failure(error));
   };
   /**
-   * `visibilitychange` 的来源：浏览器里是 `document`，Node 环境没有。没有来源时只挂周期核对，
-   * 页面回到前台的立即核对无从监听（Node 也没有页面），`dispose` 同样不碰它——周期核对与浏览器无关，照常运行。
+   * 页面回到前台立即按修订号核对一次（ADMIN-US-263 AC#4）：后台标签页的定时器会被浏览器节流，周期核对可能被压到很久之后，
+   * 回到前台时比等下一轮更快补齐错过的广播。
    */
-  private get visibility(): (EventTarget & { readonly visibilityState?: string }) | undefined {
-    return typeof document === 'undefined' ? undefined : document;
-  }
+  private readonly onPageVisible = () => {
+    if (!this.disposed && this.visibility?.visibilityState === 'visible')
+      void this.catchUp().catch(error => this.failure(error));
+  };
   /**
    * 进入工作台后开始周期修订号核对（ADMIN-US-263 AC#4）：观察页不依赖单条信号，错过广播或频道静默断线也能在下一轮补齐；
    * 只在第一次进入时建立，切换团队、断线期间照常运行，页面回到前台时另按 {@link CollaborationController.onPageVisible} 立即核对一次。
@@ -3115,14 +3123,6 @@ export class CollaborationController extends EventTarget {
     }, 10_000);
     this.visibility?.addEventListener('visibilitychange', this.onPageVisible);
   }
-  /**
-   * 页面回到前台立即按修订号核对一次（ADMIN-US-263 AC#4）：后台标签页的定时器会被浏览器节流，周期核对可能被压到很久之后，
-   * 回到前台时比等下一轮更快补齐错过的广播。
-   */
-  private readonly onPageVisible = () => {
-    if (!this.disposed && this.visibility?.visibilityState === 'visible')
-      void this.catchUp().catch(error => this.failure(error));
-  };
   /**
    * 跟随全局会话的身份：没有身份即锁定（离线时说明要先联网验证）；换了账号先锁定原账号的本机上下文；
    * 离线时按缓存授权恢复可解锁的本机任务，在线时登记本机任务账本并读取可访问的团队。

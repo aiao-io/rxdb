@@ -1446,13 +1446,14 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     }
     for (const id of ['slow', 'fast'])
       await op({ type: 'pr', id: `pr-${id}`, taskId: id, title: id, description: '', target: 'shared' });
+    const slowCommentId = randomUUID();
     const comments = await suspend(
       'pause_comment',
       // 评论正文不在审计详情白名单里（ADMIN-US-259），挂起按讨论标识匹配
-      `NEW.action = 'thread' AND NEW.details->'details'->>'id' = 'comment-slow'`
+      `NEW.action = 'thread' AND NEW.details->'details'->>'id' = '${slowCommentId}'`
     );
     try {
-      const slow = op(comment('pr-slow', 'slow', 'comment-slow'));
+      const slow = op(comment('pr-slow', 'slow', slowCommentId));
       await expect(outcomeWithin(slow, 300)).resolves.toBe('pending');
       // 别的 PR 上的评论立即完成；同一个 PR 上的评论排在 PR 行锁后面
       await expect(outcomeWithin(op(comment('pr-fast', 'fast')), 3000)).resolves.toBe('resolved');
