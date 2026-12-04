@@ -104,7 +104,7 @@ Each adapter has its own serial queue (`AsyncQueueExecutor`); backup tasks run t
 Backup ships with the adapters; nothing extra to install:
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite
 ```
 
 ## Backup
@@ -123,7 +123,7 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -151,7 +151,7 @@ SQLite backup is a **logical dump**: inside the adapter's serial queue it opens 
 The call shape is identical:
 
 ```typescript
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
 const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
@@ -186,7 +186,7 @@ Restore only writes to an **empty** target; it never merges or overwrites. Compa
 `restore()` must be called **before** `rxdb.connect()`, and the target instance itself must not already be connected:
 
 ```typescript
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // Target instance: register the adapter only, do not connect
 const target = new RxDB({
@@ -215,7 +215,7 @@ PGlite restore is a **free function** (the target is not connected yet, so there
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'idb' };
 const target = new RxDB({
@@ -235,7 +235,7 @@ IndexedDB targets: nothing is persisted until validation passes; the commit poin
 **In-memory targets**: an in-memory database has no "reopen the same location later" — the restore result is handed to the adapter through a `PGliteRestoredDatabase` handle. The handle can be claimed exactly once, and only by the RxDB instance validated during restore, with the same set of extensions:
 
 ```typescript
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'memory' };
 const target = new RxDB({
@@ -256,7 +256,7 @@ When the page closed mid-restore, or a failed restore's own cleanup also failed,
 
 ```typescript
 import { isRxDBBackupError } from '@aiao/rx';
-import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
+import { cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 try {
   await restorePGliteDatabase(archiveStream, { rxdb: target, options });
@@ -299,7 +299,7 @@ await adapter.restore(archiveStream, {
 
 Free functions and constants above the adapters, for adapter implementers and advanced scenarios; application code should prefer the adapter methods above.
 
-From `@aiao/rxdb-adapter-sqlite-core`:
+From `@aiao/rx-adapter-sqlite-core`:
 
 | export                               | signature                                                                                                                         |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -314,7 +314,7 @@ From `@aiao/rxdb-adapter-sqlite-core`:
 
 `describeSqliteDatabase` describes a database's object list, schema, and all rows; restore uses it to decide whether the target "exactly equals the empty database a fresh engine creates" (it compares the object list and per-table row counts first, and only reads rows when they match, so a target whose engine tables hold many rows is never fully read into memory). `SqliteRestoreOutcome.client` is non-null only for in-memory target restores, where the adapter takes it over.
 
-From `@aiao/rxdb-adapter-pglite`:
+From `@aiao/rx-adapter-pglite`:
 
 | export                           | signature                                                                                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

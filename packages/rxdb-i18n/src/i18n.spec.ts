@@ -1,5 +1,5 @@
 import { RxDB, SyncType, getEntityMetadata } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { filter, firstValueFrom, take } from 'rxjs';
 import {
   I18n,

@@ -10,7 +10,7 @@
  *
  * 真实双窗口那一半在 `apps/dev-rxdb-tauri-e2e`，本文件不越界去做它。
  */
-import { DESKTOP_HOST_PROTOCOL_VERSION, type DesktopHostTransport } from '@aiao/rxdb-adapter-tauri';
+import { DESKTOP_HOST_PROTOCOL_VERSION, type DesktopHostTransport } from '@aiao/rx-adapter-tauri';
 import { createConnectorProviders } from '@aiao/rxdb-devtools';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -12,7 +12,7 @@
  *
  * @see requirements/stories/future/US-702-full-text-search.md
  */
-import { quote_sql_identifier, SQLITE_MAX_BIND_VARIABLES, type FtsField } from '@aiao/rxdb-adapter-sqlite-core';
+import { quote_sql_identifier, SQLITE_MAX_BIND_VARIABLES, type FtsField } from '@aiao/rx-adapter-sqlite-core';
 import { SearchExecutionError, SearchQueryLimitError } from '../types.js';
 import type { ResultWithPenalty } from './aggregator.js';
 import { mergeAndSortResults } from './merge-results.js';

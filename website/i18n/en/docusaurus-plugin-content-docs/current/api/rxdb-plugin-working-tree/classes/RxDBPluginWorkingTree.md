@@ -15,11 +15,11 @@ in the scope is the cross-connection capability-enable listener (see [RxDBPlugin
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -37,7 +37,7 @@ Builds the plugin object and mounts `rxdb.workingTree` onto it.
 
 | Parameter  | Type                                                                            | Description                                                |
 | ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                                            | The host instance                                          |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                              | The host instance                                          |
 | `options?` | [`RxDBPluginWorkingTreeOptions`](../interfaces/RxDBPluginWorkingTreeOptions.md) | The plugin options; `worktrees` is for read-only worktrees |
 
 #### Returns
@@ -61,7 +61,7 @@ it — the same rationale as the storage plugin's `hasOwnProperty` guard.
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -97,7 +97,7 @@ stop: () => void;
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#instancelifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](../../rx/interfaces/IRxDBPlugin.md#instancelifecycle)
 
 ---
 
@@ -113,7 +113,7 @@ Migrated to scope teardown; the host no longer calls `destroy()`.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -129,7 +129,7 @@ The plugin's unique name within RxDB.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -143,7 +143,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ---
 
@@ -156,11 +156,11 @@ readonly system: RxDBSystemContribution;
 Defined in: [packages/rxdb-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-working-tree/src/plugin.ts#L241)
 
 The system-layer contribution; the host reads this field **synchronously** inside `use()`,
-see [RxDBSystemContribution](../../rxdb/interfaces/RxDBSystemContribution.md).
+see [RxDBSystemContribution](../../rx/interfaces/RxDBSystemContribution.md).
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`system`](../../rxdb/interfaces/IRxDBPlugin.md#system)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`system`](../../rx/interfaces/IRxDBPlugin.md#system)
 
 ## Methods
 
@@ -191,14 +191,14 @@ The other three concerns are **not** here; each has its own timing:
 - `rxdb.workingTree` is mounted **at construction** (see the constructor) and must precede `init()`;
 - the 12 tables, initial rows, and bootstrap migration are declared via [RxDBPluginWorkingTree.system](#system)
   and orchestrated by the host at the moment of table creation — a contribution going through `install()`
-  can never make it in time for its own tables (see [RxDBSystemContribution](../../rxdb/interfaces/RxDBSystemContribution.md));
+  can never make it in time for its own tables (see [RxDBSystemContribution](../../rx/interfaces/RxDBSystemContribution.md));
 - this connection's own bring-up is done by `bootstrapExisting()` (reading the capability bit on an existing
   database) and [WorkingTreeManager.enable](WorkingTreeManager.md#enable) (this connection just enabled it).
 
 What is left for here is only the fourth permutation: **another connection enabled it, while this connection
 was already up**. It lives here rather than in `bootstrapExisting()`, even though the adapter is right at hand
 over there — because that hook **only runs on an existing database** (see the @remarks of
-[RxDBSystemContribution.bootstrapExisting](../../rxdb/interfaces/RxDBSystemContribution.md#bootstrapexisting)).
+[RxDBSystemContribution.bootstrapExisting](../../rx/interfaces/RxDBSystemContribution.md#bootstrapexisting)).
 Hanging the listener there would mean the client that created the database never receives it, and "A creates
 the database, B connects, B enables" is exactly the permutation this channel exists to save.
 
@@ -207,4 +207,4 @@ path; if it leaked, the next epoch would have two listeners, each installing hoo
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

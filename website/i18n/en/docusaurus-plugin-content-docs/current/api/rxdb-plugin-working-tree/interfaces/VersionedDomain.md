@@ -60,7 +60,7 @@ Does this entity go under version control
 
 [`VersionedEntityClass`](../type-aliases/VersionedEntityClass.md)
 
-`'untracked'` when registered as [SyncType.QueryCache](../../rxdb/enumerations/SyncType.md#querycache) or with the change log disabled (`log: false`), `'tracked'` for everything else
+`'untracked'` when registered as [SyncType.QueryCache](../../rx/enumerations/SyncType.md#querycache) or with the change log disabled (`log: false`), `'tracked'` for everything else
 
 #### Remarks
 

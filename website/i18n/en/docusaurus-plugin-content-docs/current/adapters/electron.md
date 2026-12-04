@@ -1,6 +1,6 @@
 # Electron adapter
 
-`@aiao/rxdb-adapter-electron` lands data in **real files inside the Electron app's private directory**: data is read and written directly by the privileged side (the Electron main process or a worker it owns), and the renderer only sends protocol requests over one narrow transport — so it gets neither file system handles nor physical paths. It works under `contextIsolation: true` + `sandbox: true`, does not depend on browser storage quotas, and never falls back to memory/OPFS/IndexedDB.
+`@aiao/rx-adapter-electron` lands data in **real files inside the Electron app's private directory**: data is read and written directly by the privileged side (the Electron main process or a worker it owns), and the renderer only sends protocol requests over one narrow transport — so it gets neither file system handles nor physical paths. It works under `contextIsolation: true` + `sandbox: true`, does not depend on browser storage quotas, and never falls back to memory/OPFS/IndexedDB.
 
 ## Two adapter families and how to choose
 
@@ -15,18 +15,18 @@ The two families run **two protocols** (`sqlite.*` on the SQLite side, `pg.*` on
 
 **How to choose**: default to `sqlite-electron` — a single file, easy to wire into external tools (`sqlite3` CLI, DB Browser), with only Node built-ins as a dependency. Choose `pglite-electron` when you need PostgreSQL types and SQL dialect (JSONB, relational constraints), or when you need **change events across windows** (`LISTEN`/`NOTIFY`, see [Multi-window and transactions](#multi-window-and-transactions)) — at the cost of tens of megabytes of WASM and one worker thread.
 
-Queries, transactions, and branch switching reuse `@aiao/rxdb-adapter-sqlite-core` / `@aiao/rxdb-adapter-pglite`, with the same semantics and the same test suites as their respective browser tiers.
+Queries, transactions, and branch switching reuse `@aiao/rx-adapter-sqlite-core` / `@aiao/rx-adapter-pglite`, with the same semantics and the same test suites as their respective browser tiers.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-electron
+npm install @aiao/rx-adapter-electron
 ```
 
 For SQLite alone, this is all you need. **Only for PGlite** do you need two more optional peers:
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 Both are declared as `optional: true` peers precisely so SQLite-only apps never have to install PGlite — which is also why the four entry points below must stay separate.
@@ -35,12 +35,12 @@ Both are declared as `optional: true` peers precisely so SQLite-only apps never 
 
 The package is **deliberately** split into four entry points; do not mix them. The split follows two orthogonal lines: **renderer / privileged side** (who may touch the file system) × **SQLite / PGlite** (which optional peer gets imported).
 
-| entry                                     | loaded by                                | heavy dependency imported                     |
-| ----------------------------------------- | ---------------------------------------- | --------------------------------------------- |
-| `@aiao/rxdb-adapter-electron`             | renderer (browser context)               | none, safe to bundle                          |
-| `@aiao/rxdb-adapter-electron/host`        | Electron main process / a worker it owns | `node:sqlite`                                 |
-| `@aiao/rxdb-adapter-electron/pglite`      | renderer (browser context)               | only `@aiao/rxdb-adapter-pglite` + types      |
-| `@aiao/rxdb-adapter-electron/pglite-host` | Electron main process / a worker it owns | `@electric-sql/pglite` (full PostgreSQL WASM) |
+| entry                                   | loaded by                                | heavy dependency imported                     |
+| --------------------------------------- | ---------------------------------------- | --------------------------------------------- |
+| `@aiao/rx-adapter-electron`             | renderer (browser context)               | none, safe to bundle                          |
+| `@aiao/rx-adapter-electron/host`        | Electron main process / a worker it owns | `node:sqlite`                                 |
+| `@aiao/rx-adapter-electron/pglite`      | renderer (browser context)               | only `@aiao/rx-adapter-pglite` + types        |
+| `@aiao/rx-adapter-electron/pglite-host` | Electron main process / a worker it owns | `@electric-sql/pglite` (full PostgreSQL WASM) |
 
 :::warning Host entries must never enter a renderer bundle
 
@@ -61,7 +61,7 @@ Wiring has three parts: the main process starts the host, the preload exposes th
 ### 1. Main process: start the host
 
 ```typescript
-import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
+import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -120,7 +120,7 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
+import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -142,7 +142,7 @@ await rxdb.disconnectAll();
 On the renderer side only two names change; everything else is verbatim — the transport, preload, and error contract are shared by both families:
 
 ```typescript
-import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rxdb-adapter-electron/pglite';
+import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
 
 rxdb.adapter(
   ELECTRON_PGLITE_ADAPTER_NAME,
@@ -218,6 +218,6 @@ In the **browser** (including Electron renderer scenarios where you do not want 
 
 ## Reference
 
-- [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-electron)
+- [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-electron)
 - [dev-rxdb-electron complete example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-electron): `src-electron/desktop-sqlite-bridge.ts` (SQLite main-process wiring), `src-electron/desktop-pglite-bridge.ts` + `src-electron/desktop-pglite-worker.ts` (PGlite host and worker), `src-electron/preload.ts` (bridge exposure), `src/app/services/local-database.service.ts` (renderer-side usage)
 - [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security)

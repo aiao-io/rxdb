@@ -9,7 +9,7 @@
  *    - 跑得快、零外部依赖、覆盖**纯逻辑**：query merging / scope filter / entity status / patch 计算 等
  *    - 不验证真实存储行为（SQL/事务/并发/序列）
  *
- * 2. **Integration 层（位于 `packages/rxdb-adapter-pglite/__tests__/`，41 个 spec）**：使用真 PGlite
+ * 2. **Integration 层（位于 `packages/rx-adapter-pglite/__tests__/`，41 个 spec）**：使用真 PGlite
  *    - 覆盖**真实业务流**：shop / tree-incremental / cascade-delete / relation-cache / cursor / change-queue
  *    - 适配器特定行为也由各自 adapter 包内 spec 覆盖（wa-sqlite / sqlite / sqliteai / supabase）
  *

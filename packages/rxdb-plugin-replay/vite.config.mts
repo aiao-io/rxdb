@@ -111,7 +111,7 @@ export default defineConfig(() => ({
         ]
       : [])
     ],
-    exclude: ['@aiao/rx', '@aiao/rxdb-adapter-pglite', '@aiao/rxdb-plugin-working-tree', '@aiao/utils', 'rxjs']
+    exclude: ['@aiao/rx', '@aiao/rx-adapter-pglite', '@aiao/rxdb-plugin-working-tree', '@aiao/utils', 'rxjs']
   },
   test: {
     name: 'rxdb-plugin-replay',

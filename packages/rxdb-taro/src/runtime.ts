@@ -12,7 +12,7 @@ import {
   type MiniProgramHost,
   type MiniProgramWasmRuntime,
   type MiniProgramWechatApi
-} from '@aiao/rxdb-adapter-miniprogram/runtime';
+} from '@aiao/rx-adapter-miniprogram/runtime';
 
 // 平台全局只在本文件出现，一律先 typeof 判：另一平台上读到自由变量会 ReferenceError
 declare const process: { readonly env: { readonly TARO_ENV?: string } };

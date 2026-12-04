@@ -23,9 +23,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { Todo } from '@aiao/rx-test/entities';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { firstValueFrom } from 'rxjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -127,7 +127,7 @@ async function createPlainRxDB(): Promise<RxDB> {
 // ---------------------------------------------------------------------------
 
 async function benchEncryptedCreate(rxdb: RxDB): Promise<BenchMetric[]> {
-  const adapter = (await rxdb.getAdapter('pglite')) as import('@aiao/rxdb-adapter-pglite').RxDBAdapterPGlite;
+  const adapter = (await rxdb.getAdapter('pglite')) as import('@aiao/rx-adapter-pglite').RxDBAdapterPGlite;
   await adapter.encryption.unlock({ passphrase: 'bench-passphrase-2024' });
 
   const samples: number[] = [];

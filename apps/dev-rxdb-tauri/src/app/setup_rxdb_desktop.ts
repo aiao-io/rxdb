@@ -1,11 +1,11 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   createTauriHostTransport,
   RxDBAdapterTauri,
   TAURI_ADAPTER_NAME,
   type DesktopHostTransport
-} from '@aiao/rxdb-adapter-tauri';
+} from '@aiao/rx-adapter-tauri';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   createDevToolsDesktopSettingsProvider,
   createDevToolsNativeSnapshotSource,

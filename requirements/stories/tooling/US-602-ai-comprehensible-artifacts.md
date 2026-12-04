@@ -39,8 +39,8 @@ INVEST 检查清单:
    这些知识今天散在 [根 README](../../../README.md) 的目录树注释和各包 README 里；原先仅有文档门禁中的 QueryCache 清单被编码成规则。
    A1 实现将它收口到事实源的 `http-querycache` 情景，由 [`queryCacheRequirements`](../../../scripts/audit/lib/package-knowledge.mjs)
    计算包与工厂集合；跨情景、可投递的统一载体由本阶段补齐：
-   - [Supabase 快速开始](../../../packages/rxdb-adapter-supabase/README.md) 同时注册 wa-sqlite 与 Supabase，分别配到 local / remote；
-   - [HTTP README「两个槽位各归各位」](../../../packages/rxdb-adapter-http/README.md) 要求消费者自备 local 端 SQLite，
+   - [Supabase 快速开始](../../../packages/rx-adapter-supabase/README.md) 同时注册 wa-sqlite 与 Supabase，分别配到 local / remote；
+   - [HTTP README「两个槽位各归各位」](../../../packages/rx-adapter-http/README.md) 要求消费者自备 local 端 SQLite，
      且 QueryCache 路径必须 `use` history + sync + querycache 三个插件，缺一个 `connect()` 就抛 `RxDBMissingPluginError`——
      而 `rxdb-adapter-http` 的 `peerDependencies` 只有核心与 RxJS，**沿 npm 依赖边推不出这组运行时前置**。
 
@@ -53,10 +53,10 @@ INVEST 检查清单:
    ```jsonc
    // packages/rx-angular/package.json
    "peerDependencies": { "@aiao/rx": "^0.0.26", "@aiao/rxdb-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
-   // packages/rxdb-adapter-http/package.json
+   // packages/rx-adapter-http/package.json
    "peerDependencies": { "@aiao/rx": "workspace:*" }
-   // packages/rxdb-adapter-wa-sqlite/package.json
-   "dependencies":     { "@aiao/rx": "workspace:*", "@aiao/rxdb-adapter-sqlite-core": "workspace:*" }
+   // packages/rx-adapter-wa-sqlite/package.json
+   "dependencies":     { "@aiao/rx": "workspace:*", "@aiao/rx-adapter-sqlite-core": "workspace:*" }
    ```
 
    `dependencies` 本身不必然装出两份核心，peer 也不必然让用户亲手安装；但对一个靠装饰器元数据注册表的库，

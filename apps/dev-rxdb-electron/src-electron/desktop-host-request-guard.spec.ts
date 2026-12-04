@@ -4,12 +4,12 @@
  * @remarks
  * 三层校验（connector / preload / host）里，connector 的 capability × mutationPolicy 授权已在
  * `@aiao/rxdb-devtools` 的 conformance 关闭，host 的协议 / 会话归属 / 越界路径 / 脱敏已在
- * `packages/rxdb-adapter-electron` 关闭。本文件关的是**中间那一层**：kind 闭集闸在 host 分派
+ * `packages/rx-adapter-electron` 关闭。本文件关的是**中间那一层**：kind 闭集闸在 host 分派
  * 之前就收口，且 preload 的内联副本不因 ELEC-15 的「必须内联」而与 guard 漂移。
  */
 
-import { isDesktopHostFileRequestKind } from '@aiao/rxdb-adapter-electron/host';
-import { isDesktopPgliteRequestKind } from '@aiao/rxdb-adapter-electron/pglite-host';
+import { isDesktopHostFileRequestKind } from '@aiao/rx-adapter-electron/host';
+import { isDesktopPgliteRequestKind } from '@aiao/rx-adapter-electron/pglite-host';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';

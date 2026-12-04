@@ -34,7 +34,7 @@ export * from './plugin.js';
  *
  * @experimental
  * 稳定面是 `SyncType.QueryCache` + `getRepository`（见 `requirements/versioning-policy.md`）；
- * 直接实例化属实验档，形状可能在 1.0 前改。`@aiao/rxdb-adapter-supabase` 的错误契约测试
+ * 直接实例化属实验档，形状可能在 1.0 前改。`@aiao/rx-adapter-supabase` 的错误契约测试
  * 要 `new` 一个真的出来验证错误分类，替身会把要验的东西验掉，而两包之间只有 `dist` 一条路，
  * 所以这里是**类**导出而非类型导出。
  */

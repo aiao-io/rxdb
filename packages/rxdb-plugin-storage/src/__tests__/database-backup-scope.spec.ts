@@ -15,10 +15,10 @@ import {
   type RxDBBackupEntryHeader,
   type RxDBBackupManifest
 } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
-import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

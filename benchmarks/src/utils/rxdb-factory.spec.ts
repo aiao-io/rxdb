@@ -22,11 +22,11 @@ vi.mock('@aiao/rx', () => {
   }
   return { RxDB, SyncType: { None: 'none' } };
 });
-vi.mock('@aiao/rxdb-adapter-pglite', () => ({ RxDBAdapterPGlite: class {} }));
-vi.mock('@aiao/rxdb-adapter-sqlite', () => ({ RxDBAdapterSqlite: class {} }));
-vi.mock('@aiao/rxdb-adapter-sqlite-wasm', () => ({ RxDBAdapterSqlite: class {} }));
-vi.mock('@aiao/rxdb-adapter-sqliteai', () => ({ RxDBAdapterSqliteai: class {} }));
-vi.mock('@aiao/rxdb-adapter-wa-sqlite', () => ({ RxDBAdapterWaSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-pglite', () => ({ RxDBAdapterPGlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqlite', () => ({ RxDBAdapterSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ RxDBAdapterSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqliteai', () => ({ RxDBAdapterSqliteai: class {} }));
+vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ RxDBAdapterWaSqlite: class {} }));
 
 class FakeWorker {
   static readonly created: FakeWorker[] = [];

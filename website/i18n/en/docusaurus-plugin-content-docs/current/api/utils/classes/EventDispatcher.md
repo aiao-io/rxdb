@@ -16,9 +16,9 @@ Dispatch semantics align with the DOM `EventTarget`:
 
 ## Extended by
 
-- [`PGliteClient`](../../rxdb-adapter-pglite/classes/PGliteClient.md)
-- [`Oo1ClientBase`](../../rxdb-adapter-sqlite-core/classes/Oo1ClientBase.md)
-- [`SqliteClient`](../../rxdb-adapter-sqlite-wasm/classes/SqliteClient.md)
+- [`PGliteClient`](../../rx-adapter-pglite/classes/PGliteClient.md)
+- [`Oo1ClientBase`](../../rx-adapter-sqlite-core/classes/Oo1ClientBase.md)
+- [`SqliteClient`](../../rx-adapter-sqlite-wasm/classes/SqliteClient.md)
 
 ## Type Parameters
 

@@ -1,7 +1,7 @@
 /**
  * @fileoverview 与后端无关的工厂契约，供加密契约套件使用。
  *
- * 结构上与 `@aiao/rxdb-adapter-sqlite-core/testing` 的 `AdapterFactory` 保持一致，
+ * 结构上与 `@aiao/rx-adapter-sqlite-core/testing` 的 `AdapterFactory` 保持一致，
  * 但在本文件内声明，以避免让 `@aiao/rx-test` 依赖某个特定 adapter 包
  * （PGlite adapter 并不是 sqlite-core adapter，但仍需满足同一契约）。
  */

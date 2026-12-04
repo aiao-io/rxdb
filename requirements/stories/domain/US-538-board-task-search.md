@@ -102,7 +102,7 @@ tags: [domain, board, search]
 这属于应用的连接失败页，不在搜索框局部重试；可搜索字段随首版 schema 定稿（US-536）正是为了不在升级时触发它。
 查询执行失败经句柄 `error$` 给出 `SearchExecutionError`，可 `retry()`。
 
-**中文搜索沿用实际后端契约。** sqlite-wasm 的 FTS5 索引侧同时写单字与双字（[`cjk-bigram.ts`](../../../packages/rxdb-adapter-sqlite-core/src/fts5/cjk-bigram.ts)
+**中文搜索沿用实际后端契约。** sqlite-wasm 的 FTS5 索引侧同时写单字与双字（[`cjk-bigram.ts`](../../../packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts)
 的 `toIndexTokens`），查询侧两字以上编译成双字的 AND 链，所以「登录」能命中「修复登录 bug」这类词中位置。
 不承诺词典级分词与召回排序，不改变既有搜索引擎的召回预算。
 

@@ -9,14 +9,14 @@ RxDB 树形结构插件：邻接表模型的实体基类、装饰器、`TreeRepo
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite @aiao/rxdb-plugin-tree
+pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rxdb-plugin-tree
 ```
 
 ## 使用
 
 ```typescript
 import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({

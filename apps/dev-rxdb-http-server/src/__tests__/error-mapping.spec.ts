@@ -9,7 +9,7 @@
  * 回给客户端，客户端怎么改参数都不会好，监控上服务端错误率恒为 0。
  */
 
-import { INVALID_QUERY_ERROR_CODE, RxdbAdapterPGliteError } from '@aiao/rxdb-adapter-pglite';
+import { INVALID_QUERY_ERROR_CODE, RxdbAdapterPGliteError } from '@aiao/rx-adapter-pglite';
 import { describe, expect, it } from 'vitest';
 
 import { HttpError } from '../http-utils.ts';

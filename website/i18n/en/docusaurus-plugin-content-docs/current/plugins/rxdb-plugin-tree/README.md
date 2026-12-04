@@ -39,7 +39,7 @@ npm install @aiao/rx @aiao/rxdb-plugin-tree
 
 ```typescript
 import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
 @TreeEntity({

@@ -1,5 +1,5 @@
 import { EntityType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginReplay, type ReplayManager } from '@aiao/rxdb-plugin-replay';
 import { DEMO_ADAPTER_NAME, mainThreadIdbOptions } from './demo-rxdb-config';
 

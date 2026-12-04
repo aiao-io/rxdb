@@ -19,7 +19,7 @@ export const STORAGE_PROBE_FILE_NAME = 'selfcheck-probe.bin';
  * @remarks
  * 64 KiB 足够越过任何「小内容走内联、大内容才落盘」的分支，又小到每次启动读回它
  * 不会把自检的 60s 看门狗吃掉。真实量级（≥ 50 MiB）由
- * `packages/rxdb-adapter-tauri/conformance/storage-large-file.spec.ts` 负责（AC#5）。
+ * `packages/rx-adapter-tauri/conformance/storage-large-file.spec.ts` 负责（AC#5）。
  */
 export const STORAGE_PROBE_BYTES = 64 * 1024;
 

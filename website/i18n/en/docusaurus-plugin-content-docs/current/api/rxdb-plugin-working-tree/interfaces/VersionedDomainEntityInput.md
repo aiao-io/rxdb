@@ -96,4 +96,4 @@ readonly syncType: SyncType;
 
 Defined in: [packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts:100](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts#L100)
 
-The entity's sync strategy; [SyncType.QueryCache](../../rxdb/enumerations/SyncType.md#querycache) is the first untracked category
+The entity's sync strategy; [SyncType.QueryCache](../../rx/enumerations/SyncType.md#querycache) is the first untracked category

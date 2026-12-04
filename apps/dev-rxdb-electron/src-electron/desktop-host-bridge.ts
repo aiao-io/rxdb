@@ -20,8 +20,8 @@ import {
   isDesktopHostFileRequestKind,
   type DesktopHostFileResponse,
   type DesktopHostResponse
-} from '@aiao/rxdb-adapter-electron/host';
-import { isDesktopPgliteRequestKind, type DesktopPgliteResponse } from '@aiao/rxdb-adapter-electron/pglite-host';
+} from '@aiao/rx-adapter-electron/host';
+import { isDesktopPgliteRequestKind, type DesktopPgliteResponse } from '@aiao/rx-adapter-electron/pglite-host';
 import { createDesktopFileBridge, type DesktopFileBridge, type DesktopFileEventTarget } from './desktop-file-bridge.js';
 import { isKnownDesktopHostRequestKind, readDesktopHostRequestKind } from './desktop-host-request-guard.js';
 import {

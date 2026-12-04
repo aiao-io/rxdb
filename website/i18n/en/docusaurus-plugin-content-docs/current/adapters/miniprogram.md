@@ -1,7 +1,7 @@
 # Mini-program adapter (experimental)
 
-`@aiao/rxdb-adapter-miniprogram` is an experimental **single-connection** RxDB adapter for WeChat / Douyin / Alipay mini-programs. It reuses
-the repositories, transactions, migrations, and change events of `@aiao/rxdb-adapter-sqlite-core`, loads the synchronous wa-sqlite through the platform's WASM entry (`WXWebAssembly` /
+`@aiao/rx-adapter-miniprogram` is an experimental **single-connection** RxDB adapter for WeChat / Douyin / Alipay mini-programs. It reuses
+the repositories, transactions, migrations, and change events of `@aiao/rx-adapter-sqlite-core`, loads the synchronous wa-sqlite through the platform's WASM entry (`WXWebAssembly` /
 `TTWebAssembly` / the Alipay logic layer's `WebAssembly`), and writes the database file into the platform user directory
 (`wx.env.USER_DATA_PATH` / `tt.getEnvInfoSync().common.USER_DATA_PATH` / `my.env.USER_DATA_PATH`).
 
@@ -37,7 +37,7 @@ See the feasibility matrix for how the platform is detected and the conditions f
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rx-adapter-miniprogram
 ```
 
 ### wasm bundling
@@ -79,13 +79,10 @@ adapter main entry, or wa-sqlite glue before the bootstrap completes.
 
 ```typescript
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({
     dbName: 'todo',
@@ -123,14 +120,11 @@ const runtimeGlobal = (function (this: unknown) {
 })() as MiniProgramRuntimeGlobal;
 
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({/* same as WeChat */});
 
@@ -171,7 +165,7 @@ Three things must go into the bundle. Taro (Vite) projects prefer `miniProgramVi
 (see [Taro (mini-program)](/frameworks/taro.md#alipay-experimental)), which also handles real-global-object registration in the simulator; other bundlers copy by hand:
 
 ```text
-@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js  →  workers/index.js (precompiled ES5, copied as-is)
+@aiao/rx-adapter-miniprogram/alipay-random-worker.js  →  workers/index.js (precompiled ES5, copied as-is)
 @subframe7536/sqlite-wasm/wasm                          →  wa-sqlite/wa-sqlite.wasm
 the same wasm as base64 text                            →  wa-sqlite/wa-sqlite.wasm.base64.txt
 ```
@@ -189,7 +183,7 @@ the same wasm as base64 text                            →  wa-sqlite/wa-sqlite
 
 ```typescript
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   const randomWorker = my.createWorker('workers/index.js', { useExperimentalWorker: true });
   // Reading a free variable throws ReferenceError when the logic layer has no WebAssembly; check with typeof first
   const webAssembly = typeof WebAssembly === 'undefined' ? undefined : WebAssembly;
@@ -197,10 +191,7 @@ async function createDatabase() {
   // Checks WebAssembly, fills in BigInt and queueMicrotask, fetches random numbers through the Worker
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // When webAssembly is undefined, the bootstrap above already reported the missing logic-layer-webassembly; execution never gets here
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);

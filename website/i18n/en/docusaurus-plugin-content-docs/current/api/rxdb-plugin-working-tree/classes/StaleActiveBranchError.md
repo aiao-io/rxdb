@@ -12,7 +12,7 @@ not to retry the same write.
 
 ## Extends
 
-- [`RxDBError`](../../rxdb/classes/RxDBError.md)
+- [`RxDBError`](../../rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -37,7 +37,7 @@ Defined in: [packages/rxdb-plugin-working-tree/src/working-tree/write-entry.ts:3
 
 #### Overrides
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`constructor`](../../rxdb/classes/RxDBError.md#constructor)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -63,7 +63,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`cause`](../../rxdb/classes/RxDBError.md#cause)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`message`](../../rxdb/classes/RxDBError.md#message)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`name`](../../rxdb/classes/RxDBError.md#name)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
 
 ---
 
@@ -130,7 +130,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`stack`](../../rxdb/classes/RxDBError.md#stack)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -154,7 +154,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`stackTraceLimit`](../../rxdb/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -223,7 +223,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`captureStackTrace`](../../rxdb/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -252,4 +252,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`prepareStackTrace`](../../rxdb/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)

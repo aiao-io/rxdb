@@ -7,7 +7,7 @@ Insufficient materialization basis; the whole attempt rolls back entirely with `
 ## Remarks
 
 The discriminative power of the eight causes lives entirely in this class, which is why it is not a bare
-[RxDBError](../../rxdb/classes/RxDBError.md): `stage_missing` means pull again from scratch, `stage_incomplete` means
+[RxDBError](../../rx/classes/RxDBError.md): `stage_missing` means pull again from scratch, `stage_incomplete` means
 continue from where the last pull stopped, `intent_drift` means retry with a fresh intent, `stage_tampered` means
 throw this staging away wholesale and re-pull (continuing would only leave the bad pages in place), `page_conflict`
 means another path is continuing the same staging (it is not corrupted itself — re-judge the resume position once
@@ -24,7 +24,7 @@ under FR-044 (discardMaterializationAttempt); it is the caller's decision, not a
 
 ## Extends
 
-- [`RxDBError`](../../rxdb/classes/RxDBError.md)
+- [`RxDBError`](../../rx/classes/RxDBError.md)
 
 ## Constructors
 
@@ -68,7 +68,7 @@ caller uses to decide between "retry later" and "prompt the user", and folding t
 
 #### Overrides
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`constructor`](../../rxdb/classes/RxDBError.md#constructor)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`constructor`](../../rx/classes/RxDBError.md#constructor)
 
 ## Properties
 
@@ -108,7 +108,7 @@ The original error thrown by the source; only `source_failed` carries it
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`cause`](../../rxdb/classes/RxDBError.md#cause)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`cause`](../../rx/classes/RxDBError.md#cause)
 
 ---
 
@@ -146,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`message`](../../rxdb/classes/RxDBError.md#message)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`message`](../../rx/classes/RxDBError.md#message)
 
 ---
 
@@ -160,7 +160,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`name`](../../rxdb/classes/RxDBError.md#name)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`name`](../../rx/classes/RxDBError.md#name)
 
 ---
 
@@ -186,7 +186,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`stack`](../../rxdb/classes/RxDBError.md#stack)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`stack`](../../rx/classes/RxDBError.md#stack)
 
 ---
 
@@ -210,7 +210,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`stackTraceLimit`](../../rxdb/classes/RxDBError.md#stacktracelimit)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`stackTraceLimit`](../../rx/classes/RxDBError.md#stacktracelimit)
 
 ## Methods
 
@@ -279,7 +279,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`captureStackTrace`](../../rxdb/classes/RxDBError.md#capturestacktrace)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`captureStackTrace`](../../rx/classes/RxDBError.md#capturestacktrace)
 
 ---
 
@@ -308,4 +308,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](../../rxdb/classes/RxDBError.md).[`prepareStackTrace`](../../rxdb/classes/RxDBError.md#preparestacktrace)
+[`RxDBError`](../../rx/classes/RxDBError.md).[`prepareStackTrace`](../../rx/classes/RxDBError.md#preparestacktrace)

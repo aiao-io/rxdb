@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
+import type { SupabaseEntityHistoryItem } from '@aiao/rx-adapter-supabase';
 import { CatalogItem } from '@aiao/rx-test/entities';
-import type { SupabaseEntityHistoryItem } from '@aiao/rxdb-adapter-supabase';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoSession } from '../demo-session';

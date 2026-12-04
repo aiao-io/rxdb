@@ -502,7 +502,7 @@ A snapshot is the data **at build time**, not live; `view.refresh()` rebuilds on
 The snapshot database uses the **same backend** as the main database, each with its own database name. The plugin option `worktrees.adapter` supplies the snapshot instance's adapter factory; the storage location follows the snapshot instance's own `db.config.dbName` (`wt-` plus a hash, one per checkout):
 
 ```typescript
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 
 db.use(rxDBPluginWorkingTree, {
@@ -650,7 +650,7 @@ Twelve, in creation order:
 `WorkingTreeMaterializationPage`, `Worktree` (the read-only checkout registry, `rxdb_worktree`), `CommitForkPoint`
 (the commit's fork point, `rxdb_commit_fork_point`). None of them writes a change log.
 
-They enter core's system entity identity set through `registerSystemEntities()`, so `isSystemEntity()` recognizes them — cross-package consumers like `@aiao/rxdb-adapter-http` will not push them to the remote as integration-side data.
+They enter core's system entity identity set through `registerSystemEntities()`, so `isSystemEntity()` recognizes them — cross-package consumers like `@aiao/rx-adapter-http` will not push them to the remote as integration-side data.
 
 ## Framework bindings
 

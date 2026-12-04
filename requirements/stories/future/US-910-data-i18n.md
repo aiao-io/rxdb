@@ -24,7 +24,7 @@ tags: [i18n, plugin, sync, search]
 1. **生产方案只采用 C-L：每个实体 × 每门语言一张翻译表。**
    C（单翻译表 + `locale` 列）保留为阶段 A 的研究对照，不进入阶段 B 公共 API。当前同步引擎的 Filter 只约束 pull/cleanup，不约束 push，也没有按 Filter 集合独立 watermark；把 C 作为生产方案会制造错误的“零流量”承诺。
 2. **阶段 A 不修改已发布的 `Recipe`。** 新建一个语言无关主表的试点实体，现有 `Recipe.title` / `Recipe.tag` 的数据搬迁另立迁移故事。US-910 不宣称自动把已有主表字段迁移到翻译表。
-3. **同步试点必须使用 Full/Filter 能力完整的同步测试夹具。** 当前 `@aiao/rxdb-adapter-http` v1 与 `dev-rxdb-http-server` 是 QueryCache/REST 示例，不承担 US-910 的 Full/Filter、离线写入或冲突验收。
+3. **同步试点必须使用 Full/Filter 能力完整的同步测试夹具。** 当前 `@aiao/rx-adapter-http` v1 与 `dev-rxdb-http-server` 是 QueryCache/REST 示例，不承担 US-910 的 Full/Filter、离线写入或冲突验收。
 4. **按语言启停的目标是按实体隔离，但公开控制入口尚待验证。** `RxDBSync.enabled` 与每实体水位是内部状态，
    [`RxDBSync`](../../../packages/rx/src/system/sync.ts) 的写权限为系统专用；应用和普通插件不能据此假定可直接开关或重置。
    阶段 0 必须证明受支持的启停、retain、purge 入口及与在途同步的事务边界；若缺入口，先登记最小引擎需求并评审，

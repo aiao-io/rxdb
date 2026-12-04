@@ -1,7 +1,7 @@
 {
   "name": "@aiao/rxdb-taro",
   "version": "0.0.28",
-  "description": "Experimental Taro plugin and runtime entry that wire @aiao/rxdb-adapter-miniprogram into WeChat and Douyin mini program builds.",
+  "description": "Experimental Taro plugin and runtime entry that wire @aiao/rx-adapter-miniprogram into WeChat and Douyin mini program builds.",
   "homepage": "https://rxdb.aiao.io/docs/adapters",
   "bugs": {
     "url": "https://github.com/aiao-io/rxdb/issues"
@@ -69,12 +69,12 @@
     ]
   },
   "peerDependencies": {
-    "@aiao/rxdb-adapter-miniprogram": "workspace:^",
+    "@aiao/rx-adapter-miniprogram": "workspace:^",
     "@tarojs/cli": "~4.3.0",
     "vite": ">=4.2.0"
   },
   "devDependencies": {
-    "@aiao/rxdb-adapter-miniprogram": "workspace:*",
+    "@aiao/rx-adapter-miniprogram": "workspace:*",
     "vite": "8.3.8"
   },
   "peerDependenciesMeta": {

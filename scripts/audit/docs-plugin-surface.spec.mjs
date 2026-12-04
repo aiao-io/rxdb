@@ -191,7 +191,7 @@ test('QueryCache 示例只列一个包 —— 缺的 sync / history 被点名', 
   ]);
 });
 
-// 列全包名 ≠ 装全插件：这正是 packages/rxdb-adapter-http/README.md 的真实形态
+// 列全包名 ≠ 装全插件：这正是 packages/rx-adapter-http/README.md 的真实形态
 test('QueryCache 示例包名列全了、却只 use() 了一个 —— 照抄仍然 connect() 失败', () => {
   const text = [
     'pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache',

@@ -28,7 +28,7 @@ const input = {
   skillTemplate: await readFile(new URL('skill-template.md', fixture), 'utf8'),
   sample: await readFile(new URL('sample.ts', fixture), 'utf8'),
   compilerOptions: { strict: true },
-  install: ['@aiao/rx', '@aiao/rxdb-adapter-pglite']
+  install: ['@aiao/rx', '@aiao/rx-adapter-pglite']
 };
 const knowledge = () => buildKnowledge(analyzePackageGraph(facts, records), release, input);
 const render = () => renderSkill(knowledge(), input.skillTemplate);
@@ -45,33 +45,33 @@ function releaseScaleKnowledge() {
     { names: ['rxdb-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
     { names: ['rxdb-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
     { names: ['rx-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
-    { names: ['rxdb-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
+    { names: ['rx-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
     {
-      names: ['rxdb-adapter-encrypted'],
+      names: ['rx-adapter-encrypted'],
       role: 'capability',
       hosts: ['browser', 'node', 'electron', 'tauri'],
       slots: [],
       notes:
         '依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。'
     },
-    { names: ['rxdb-adapter-electron'], role: 'backend', hosts: ['electron'], slots: ['local'] },
-    { names: ['rxdb-adapter-tauri'], role: 'backend', hosts: ['tauri'], slots: ['local'] },
+    { names: ['rx-adapter-electron'], role: 'backend', hosts: ['electron'], slots: ['local'] },
+    { names: ['rx-adapter-tauri'], role: 'backend', hosts: ['tauri'], slots: ['local'] },
     {
-      names: ['rxdb-adapter-miniprogram'],
+      names: ['rx-adapter-miniprogram'],
       role: 'backend',
       hosts: ['miniprogram'],
       slots: ['local'],
       notes: '实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。'
     },
     {
-      names: ['rxdb-adapter-sqlite', 'rxdb-adapter-sqlite-wasm', 'rxdb-adapter-sqliteai', 'rxdb-adapter-wa-sqlite'],
+      names: ['rx-adapter-sqlite', 'rx-adapter-sqlite-wasm', 'rx-adapter-sqliteai', 'rx-adapter-wa-sqlite'],
       role: 'backend',
       hosts: ['browser'],
       slots: ['local']
     },
-    { names: ['rxdb-adapter-pglite'], role: 'backend', hosts: ['browser', 'node'], slots: ['local'] },
+    { names: ['rx-adapter-pglite'], role: 'backend', hosts: ['browser', 'node'], slots: ['local'] },
     {
-      names: ['rxdb-adapter-http', 'rxdb-adapter-supabase'],
+      names: ['rx-adapter-http', 'rx-adapter-supabase'],
       role: 'backend',
       hosts: ['browser', 'node'],
       slots: ['remote']
@@ -134,7 +134,7 @@ function releaseScaleKnowledge() {
     ].includes(scenario.id)
   );
   value.sample = {
-    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rxdb-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28',
+    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28',
     devInstall: 'pnpm add -D typescript@~6.0.3 @types/node@^26.0.0 @types/emscripten@^1.41.6',
     compilerOptions: {
       target: 'ES2022',
@@ -146,7 +146,7 @@ function releaseScaleKnowledge() {
       types: ['node', 'emscripten']
     },
     source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import assert from 'node:assert/strict';
 
@@ -249,7 +249,7 @@ test('正文只覆盖投递范围：未发布树插件与情景不出现，发�
   assert.ok(!skill.includes('树插件'));
   const packageTable = skill.match(/## 投递范围安装清单\n\n([\s\S]*?)\n\n## 组合情景/)?.[1];
   assert.ok(packageTable?.includes('包名省略 `@aiao/`，安装时补全'));
-  assert.ok(packageTable?.includes('|rxdb-adapter-pglite|'));
+  assert.ok(packageTable?.includes('|rx-adapter-pglite|'));
   assert.ok(packageTable?.includes('|browser,node|'));
   assert.ok(skill.includes('pnpm add'));
   assert.ok(skill.includes('"strict"'));

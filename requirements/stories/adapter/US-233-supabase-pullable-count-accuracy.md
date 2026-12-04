@@ -32,9 +32,9 @@ INVEST 检查清单:
 dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件商品，到 Todo 页点「推送」，两条一起推上去；刷新页面，Todo 页拉取徽标显示 75，
 点了拉取 Todo 一条没变、徽标归 0。数字从三处来：
 
-1. 实时通知跳过本实例推的变更（[`handle_supabase_change.ts`](../../../packages/rxdb-adapter-supabase/src/handle_supabase_change.ts)
+1. 实时通知跳过本实例推的变更（[`handle_supabase_change.ts`](../../../packages/rx-adapter-supabase/src/handle_supabase_change.ts)
    按 `clientId` 认），所以推送之后、不刷新，待拉数不变。
-2. 刷新之后订阅恢复，按水位线重算（[`getChangeCount`](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts)）。推送不推进本地的拉取游标，
+2. 刷新之后订阅恢复，按水位线重算（[`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。推送不推进本地的拉取游标，
    自己推上去的变更在游标之后，被当成待拉。按 `clientId` 排除也不行：它是每个 RxDB 实例启动时新生成的，刷新之后上一次会话推的修改带着另一个
    `clientId`。真拉下来时 [`pull-round.ts`](../../../packages/rxdb-plugin-sync/src/pull-round.ts) 同样按 `clientId` 分，把它们当成别人的、幂等地再应用一遍，数据不动。
 3. 按区同步的实体曾按变更号差计数（[`checkRepositoryUpdates`](../../../packages/rxdb-plugin-sync/src/check-repository-updates.ts)）：快照点与游标都是全库共用的
@@ -101,7 +101,7 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
 - `packages/rxdb-plugin-sync/src/scoped-sync.ts` — `getBucketChangeCount` 的 `ids`
 - `packages/rxdb-plugin-sync/src/SyncManager.ts` — 重算被拉取抢先时再数
 - `packages/rxdb-plugin-history/src/HistoryManager.ts`、`sync-history-bridge.ts` — 结算换代，`reconcilePullableCount` 报告这次重算是否作废
-- `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts` — 计数不按 `clientId` 排除；`getBucketChangeCount` 支持 `ids`
+- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — 计数不按 `clientId` 排除；`getBucketChangeCount` 支持 `ids`
 - `apps/dev-rxdb-supabase-e2e/src/sync-counts.spec.ts`、`project.json` — 真栈用例与单独串行的第二轮
 
 ## References

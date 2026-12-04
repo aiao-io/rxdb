@@ -360,7 +360,7 @@ const deleteAllChanges = async (database: RxDB): Promise<number> =>
  * 一段真能过适配器那个 at-rest 判定器的信封串。
  *
  * @remarks
- * 分段长度不是随手取的：`@aiao/rxdb-adapter-encrypted` 的 `ENVELOPE_REGEX` 逐段卡死
+ * 分段长度不是随手取的：`@aiao/rx-adapter-encrypted` 的 `ENVELOPE_REGEX` 逐段卡死
  * `kid` 11 字符、`iv` 16 字符、`tag` 22 字符（8 / 12 / 16 字节的 base64url）。写成
  * `repeat()` 拼接而不是一串字面量，是为了让「这一段有几个字符」在代码里看得见——
  * 手数字符的写法一旦少一位，断言就悄悄变成恒为 `false`，而它本该是恒为 `true` 的那一半。

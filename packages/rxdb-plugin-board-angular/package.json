@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@aiao/rx": "workspace:*",
-    "@aiao/rxdb-adapter-pglite": "workspace:*",
+    "@aiao/rx-adapter-pglite": "workspace:*",
     "@aiao/rxdb-plugin-board": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@angular/common": "22.2.4",

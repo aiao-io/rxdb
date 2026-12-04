@@ -25,9 +25,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { Todo } from '@aiao/rx-test/entities';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { firstValueFrom } from 'rxjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

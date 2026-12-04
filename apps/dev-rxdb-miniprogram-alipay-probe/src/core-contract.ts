@@ -5,8 +5,8 @@
  * 拆开是为了核心包加载失败时，页面包里的其余实验照样能跑完并出报告。
  * 这里只放类型与常量，两边都能安全引用。
  */
-import type { MiniProgramWasmRuntime } from '@aiao/rxdb-adapter-miniprogram';
-import type { MiniProgramHost } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramWasmRuntime } from '@aiao/rx-adapter-miniprogram';
+import type { MiniProgramHost } from '@aiao/rx-adapter-miniprogram/runtime';
 import type { AlipayProbeFileSystem } from './alipay-fs.js';
 import type { DescribedError } from './describe-error.js';
 import type { Probe } from './probe.js';

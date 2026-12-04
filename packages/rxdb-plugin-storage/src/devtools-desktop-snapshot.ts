@@ -19,7 +19,7 @@
  * @module rxdb-plugin-storage/devtools-desktop-snapshot
  */
 
-import { isDesktopHostTemporaryName } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+import { isDesktopHostTemporaryName } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import {
   type DevToolsNativeFilesystem,
   type DevToolsNativeSnapshotPorts,

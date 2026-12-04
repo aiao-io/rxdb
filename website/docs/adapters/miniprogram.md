@@ -1,7 +1,7 @@
 # 小程序适配器（实验性）
 
-`@aiao/rxdb-adapter-miniprogram` 是实验性的微信 / 抖音 / 支付宝小程序**单连接** RxDB 适配器。它复用
-`@aiao/rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，用平台的 WASM 入口（`WXWebAssembly` /
+`@aiao/rx-adapter-miniprogram` 是实验性的微信 / 抖音 / 支付宝小程序**单连接** RxDB 适配器。它复用
+`@aiao/rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，用平台的 WASM 入口（`WXWebAssembly` /
 `TTWebAssembly` / 支付宝逻辑层的 `WebAssembly`）加载同步版 wa-sqlite，并把数据库文件写入平台用户目录
 （`wx.env.USER_DATA_PATH` / `tt.getEnvInfoSync().common.USER_DATA_PATH` / `my.env.USER_DATA_PATH`）。
 
@@ -37,7 +37,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rx-adapter-miniprogram
 ```
 
 ### wasm 打包
@@ -79,13 +79,10 @@ adapter 主入口或 wa-sqlite glue。
 
 ```typescript
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({
     dbName: 'todo',
@@ -123,14 +120,11 @@ const runtimeGlobal = (function (this: unknown) {
 })() as MiniProgramRuntimeGlobal;
 
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   const database = new rxdbPackage.RxDB({/* 同微信 */});
 
@@ -172,7 +166,7 @@ i64 返回值的构造器取回）、Worker 里的 `crypto.getRandomValues`、�
 （见 [Taro（小程序）](/frameworks/taro.md#支付宝实验性)），它同时负责模拟器里的真实全局对象登记；其他打包器自行拷贝：
 
 ```text
-@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js  →  workers/index.js（预编译 ES5，原样拷贝）
+@aiao/rx-adapter-miniprogram/alipay-random-worker.js  →  workers/index.js（预编译 ES5，原样拷贝）
 @subframe7536/sqlite-wasm/wasm                          →  wa-sqlite/wa-sqlite.wasm
 同一份 wasm 的 base64 文本                               →  wa-sqlite/wa-sqlite.wasm.base64.txt
 ```
@@ -191,7 +185,7 @@ i64 返回值的构造器取回）、Worker 里的 `crypto.getRandomValues`、�
 
 ```typescript
 async function createDatabase() {
-  const runtime = await import('@aiao/rxdb-adapter-miniprogram/runtime');
+  const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   const randomWorker = my.createWorker('workers/index.js', { useExperimentalWorker: true });
   // 逻辑层没有 WebAssembly 时读自由变量会抛 ReferenceError，先用 typeof 判
   const webAssembly = typeof WebAssembly === 'undefined' ? undefined : WebAssembly;
@@ -199,10 +193,7 @@ async function createDatabase() {
   // 检查 WebAssembly、补 BigInt 与 queueMicrotask、经 Worker 取随机数
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([
-    import('@aiao/rx'),
-    import('@aiao/rxdb-adapter-miniprogram')
-  ]);
+  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // webAssembly 为 undefined 时上面的引导已报 logic-layer-webassembly 缺失，到不了这里
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);

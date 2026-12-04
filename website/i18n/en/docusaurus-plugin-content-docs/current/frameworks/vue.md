@@ -43,4 +43,4 @@ const todos = useFind(Todo, {
 </template>
 ```
 
-See the [Vue API reference](/api/rxdb-vue/README.md) and the runnable Vue example for lifecycle and query details.
+See the [Vue API reference](/api/rx-vue/README.md) and the runnable Vue example for lifecycle and query details.

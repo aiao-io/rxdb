@@ -30,7 +30,7 @@ export const ENTITY_LOCAL_REMOVE_EVENT = 'ENTITY_LOCAL_REMOVE' as const;
  * 逆向补丁在这里没有意义。
  *
  * `data` 里有哪些字段由远端适配器决定，不保证是整行，靠载荷的 `id` 认出是哪一行。
- * `@aiao/rxdb-adapter-supabase` 的变更通知不带行内容（US-225），`data` 只有 `{ id }`：
+ * `@aiao/rx-adapter-supabase` 的变更通知不带行内容（US-225），`data` 只有 `{ id }`：
  * 要内容就按 `id` 拉取，内容以订阅者自己的身份读，读不读得到由远端的权限裁决。
  */
 export const ENTITY_REMOTE_CREATE_EVENT = 'ENTITY_REMOTE_CREATE' as const;

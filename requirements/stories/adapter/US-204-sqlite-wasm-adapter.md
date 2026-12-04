@@ -31,17 +31,17 @@ tags: [adapter, sqlite, wasm]
 
 ## 技术笔记
 
-- 包：`packages/rxdb-adapter-sqlite-wasm`（subframe7536）+ `packages/rxdb-adapter-sqlite`（@sqlite.org 官方）
-- 共享层：`packages/rxdb-adapter-sqlite-core` — `RxDBAdapterSqliteBase`、`Oo1ClientBase`、execute/transaction/trigger/version 工具
+- 包：`packages/rx-adapter-sqlite-wasm`（subframe7536）+ `packages/rx-adapter-sqlite`（@sqlite.org 官方）
+- 共享层：`packages/rx-adapter-sqlite-core` — `RxDBAdapterSqliteBase`、`Oo1ClientBase`、execute/transaction/trigger/version 工具
 - 客户端：官方版（`SqliteOfficialClient`）与 sqliteai 继承 `Oo1ClientBase`；subframe 版（`SqliteClient`）直接基于 `initSQLiteCore`，VFS 预设为 `memory` / `idb` / `idb-memory` / `opfs` / `fs-handle`，选项形状与官方版（`opfs` 布尔）不同
 - 与 wa-sqlite 适配器关系：适配器能力一致，backend client 与加载选项不同；用户可按场景选择
 - benchmarks：`benchmarks/` 应用可选各 SQLite 系适配器
 
 ## 实现文件
 
-- `packages/rxdb-adapter-sqlite-core/` — 共享核心
-- `packages/rxdb-adapter-sqlite-wasm/` — subframe7536 后端
-- `packages/rxdb-adapter-sqlite/` — @sqlite.org 官方后端
+- `packages/rx-adapter-sqlite-core/` — 共享核心
+- `packages/rx-adapter-sqlite-wasm/` — subframe7536 后端
+- `packages/rx-adapter-sqlite/` — @sqlite.org 官方后端
 
 ## 参考
 

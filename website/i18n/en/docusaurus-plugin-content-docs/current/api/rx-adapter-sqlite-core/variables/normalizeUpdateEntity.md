@@ -1,0 +1,22 @@
+# normalizeUpdateEntity
+
+```ts
+const normalizeUpdateEntity: (metadata, entity) => EntityData;
+```
+
+Defined in: packages/rx/dist/entity/entity.utils.d.ts:132
+
+Normalizes update data and filters out readonly fields.
+
+## Parameters
+
+| Parameter  | Type                                                        | Description                       |
+| ---------- | ----------------------------------------------------------- | --------------------------------- |
+| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata                   |
+| `entity`   | [`EntityData`](../../rx/type-aliases/EntityData.md)         | Update data submitted by the user |
+
+## Returns
+
+[`EntityData`](../../rx/type-aliases/EntityData.md)
+
+Writable fields keyed by database column name

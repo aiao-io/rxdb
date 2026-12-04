@@ -10,7 +10,7 @@ import { FAKE_WASM, FAKE_WORKER, createFakeApp } from './fake-app.js';
 const APP_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const appRequire = createRequire(new URL('../../package.json', import.meta.url));
-const adapterRequire = createRequire(appRequire.resolve('@aiao/rxdb-adapter-miniprogram/package.json'));
+const adapterRequire = createRequire(appRequire.resolve('@aiao/rx-adapter-miniprogram/package.json'));
 
 interface EmittedAsset {
   readonly type: string;
@@ -56,7 +56,7 @@ describe('miniProgramAssetsVitePlugin', () => {
       Buffer.from(String(emitted.get(`${WASM_PATH}${WASM_TEXT_COPY_SUFFIX}`)?.source), 'base64').equals(wasm)
     ).toBe(true);
     expect(emitted.get(ALIPAY_WORKER_PATH)?.source).toBe(
-      readFileSync(appRequire.resolve('@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js'), 'utf8')
+      readFileSync(appRequire.resolve('@aiao/rx-adapter-miniprogram/alipay-random-worker.js'), 'utf8')
     );
   });
 

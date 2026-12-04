@@ -450,9 +450,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:packages/rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:packages/rxdb-adapter-pglite
+        version: link:packages/rx-adapter-pglite
       '@aiao/rxdb-i18n':
         specifier: workspace:*
         version: link:packages/rxdb-i18n
@@ -783,12 +783,12 @@ importers:
         specifier: 0.5.12
         version: 0.5.12
     devDependencies:
+      '@aiao/rx-adapter-electron':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-electron
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
-      '@aiao/rxdb-adapter-electron':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-electron
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../../packages/rxdb-devtools
@@ -814,9 +814,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-pglite
+        version: link:../../packages/rx-adapter-pglite
       '@aiao/rxdb-i18n':
         specifier: workspace:*
         version: link:../../packages/rxdb-i18n
@@ -824,12 +824,12 @@ importers:
         specifier: workspace:*
         version: link:../../modules/recipes-domain
     devDependencies:
-      '@aiao/rxdb-adapter-electron':
+      '@aiao/rx-adapter-electron':
         specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-electron
-      '@aiao/rxdb-adapter-http':
+        version: link:../../packages/rx-adapter-electron
+      '@aiao/rx-adapter-http':
         specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-http
+        version: link:../../packages/rx-adapter-http
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../../packages/rxdb-plugin-history
@@ -845,9 +845,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
-      '@aiao/rxdb-adapter-miniprogram':
+      '@aiao/rx-adapter-miniprogram':
         specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-miniprogram
+        version: link:../../packages/rx-adapter-miniprogram
       '@subframe7536/sqlite-wasm':
         specifier: 1.3.1
         version: 1.3.1
@@ -967,6 +967,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-sqlite-wasm
+      '@aiao/rx-adapter-wa-sqlite':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-wa-sqlite
       '@aiao/rx-client-generator':
         specifier: workspace:*
         version: link:../../packages/rx-client-generator
@@ -982,12 +988,6 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-sqlite-wasm
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-wa-sqlite
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../../packages/rxdb-devtools
@@ -1070,6 +1070,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-sqlite-wasm
       '@aiao/rx-client-generator':
         specifier: workspace:*
         version: link:../../packages/rx-client-generator
@@ -1085,9 +1088,6 @@ importers:
       '@aiao/rx-vue':
         specifier: workspace:*
         version: link:../../packages/rx-vue
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-sqlite-wasm
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../../packages/rxdb-devtools
@@ -1166,6 +1166,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-sqlite-wasm
       '@aiao/rx-angular':
         specifier: workspace:*
         version: link:../../packages/rx-angular
@@ -1178,9 +1181,6 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-sqlite-wasm
       '@aiao/rxdb-admin':
         specifier: workspace:*
         version: link:../../packages/rxdb-admin
@@ -1244,6 +1244,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-sqlite-wasm
       '@aiao/rx-model':
         specifier: workspace:*
         version: link:../../packages/rx-model
@@ -1256,9 +1259,6 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../packages/rx-test
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-sqlite-wasm
       '@aiao/rxdb-admin':
         specifier: workspace:*
         version: link:../../packages/rxdb-admin
@@ -1307,6 +1307,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../../packages/rx
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../../packages/rx-adapter-sqlite-wasm
       '@aiao/rx-model':
         specifier: workspace:*
         version: link:../../packages/rx-model
@@ -1319,9 +1322,6 @@ importers:
       '@aiao/rx-vue':
         specifier: workspace:*
         version: link:../../packages/rx-vue
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../../packages/rxdb-adapter-sqlite-wasm
       '@aiao/rxdb-admin':
         specifier: workspace:*
         version: link:../../packages/rxdb-admin
@@ -1445,24 +1445,24 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../packages/rx
+      '@aiao/rx-adapter-pglite':
+        specifier: workspace:*
+        version: link:../packages/rx-adapter-pglite
+      '@aiao/rx-adapter-sqlite':
+        specifier: workspace:*
+        version: link:../packages/rx-adapter-sqlite
+      '@aiao/rx-adapter-sqlite-wasm':
+        specifier: workspace:*
+        version: link:../packages/rx-adapter-sqlite-wasm
+      '@aiao/rx-adapter-sqliteai':
+        specifier: workspace:*
+        version: link:../packages/rx-adapter-sqliteai
+      '@aiao/rx-adapter-wa-sqlite':
+        specifier: workspace:*
+        version: link:../packages/rx-adapter-wa-sqlite
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../packages/rx-test
-      '@aiao/rxdb-adapter-pglite':
-        specifier: workspace:*
-        version: link:../packages/rxdb-adapter-pglite
-      '@aiao/rxdb-adapter-sqlite':
-        specifier: workspace:*
-        version: link:../packages/rxdb-adapter-sqlite
-      '@aiao/rxdb-adapter-sqlite-wasm':
-        specifier: workspace:*
-        version: link:../packages/rxdb-adapter-sqlite-wasm
-      '@aiao/rxdb-adapter-sqliteai':
-        specifier: workspace:*
-        version: link:../packages/rxdb-adapter-sqliteai
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:*
-        version: link:../packages/rxdb-adapter-wa-sqlite
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../packages/rxdb-devtools
@@ -1723,6 +1723,367 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/rx-adapter-electron:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+    devDependencies:
+      '@aiao/rx-adapter-pglite':
+        specifier: workspace:*
+        version: link:../rx-adapter-pglite
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+      '@electric-sql/pglite':
+        specifier: 0.5.12
+        version: 0.5.12
+
+  packages/rx-adapter-encrypted:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      rxjs:
+        specifier: ^7.8.0
+        version: 7.8.2
+
+  packages/rx-adapter-http:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+
+  packages/rx-adapter-miniprogram:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@aiao/rx-adapter-wa-sqlite':
+        specifier: workspace:^
+        version: link:../rx-adapter-wa-sqlite
+      '@subframe7536/sqlite-wasm':
+        specifier: 1.3.1
+        version: 1.3.1
+      '@ungap/structured-clone':
+        specifier: 1.4.0
+        version: 1.4.0
+      wa-sqlite:
+        specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
+        version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
+
+  packages/rx-adapter-pglite:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-encrypted':
+        specifier: workspace:^
+        version: link:../rx-adapter-encrypted
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      '@electric-sql/pglite':
+        specifier: 0.5.12
+        version: 0.5.12
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      type-fest:
+        specifier: ^5.10.0
+        version: 5.10.0
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-tree
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+
+  packages/rx-adapter-sqlite:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@sqlite.org/sqlite-wasm':
+        specifier: 3.54.1-build1
+        version: 3.54.1-build1
+      comlink:
+        specifier: ^4.4.2
+        version: 4.4.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-tree
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
+
+  packages/rx-adapter-sqlite-core:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-encrypted':
+        specifier: workspace:^
+        version: link:../rx-adapter-encrypted
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      comlink:
+        specifier: ^4.4.2
+        version: 4.4.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-tree
+      '@sqlite.org/sqlite-wasm':
+        specifier: 3.54.1-build1
+        version: 3.54.1-build1
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/rx-adapter-sqlite-wasm:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      '@subframe7536/sqlite-wasm':
+        specifier: 1.4.0
+        version: 1.4.0
+      comlink:
+        specifier: ^4.4.2
+        version: 4.4.2
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-tree
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
+
+  packages/rx-adapter-sqliteai:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@sqliteai/sqlite-wasm':
+        specifier: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
+        version: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+      comlink:
+        specifier: ^4.4.2
+        version: 4.4.2
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
+
+  packages/rx-adapter-supabase:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@supabase/supabase-js':
+        specifier: ^2.119.2
+        version: 2.119.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+    devDependencies:
+      '@aiao/rx-adapter-wa-sqlite':
+        specifier: workspace:*
+        version: link:../rx-adapter-wa-sqlite
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-tree
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
+
+  packages/rx-adapter-tauri:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+
+  packages/rx-adapter-wa-sqlite:
+    dependencies:
+      '@aiao/rx':
+        specifier: workspace:^
+        version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
+      '@aiao/utils':
+        specifier: workspace:^
+        version: link:../utils
+      wa-sqlite:
+        specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
+        version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
+    devDependencies:
+      '@aiao/rx-test':
+        specifier: workspace:*
+        version: link:../rx-test
+      '@aiao/rxdb-plugin-history':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-querycache':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-querycache
+      '@aiao/rxdb-plugin-sync':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-sync
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
+      ms:
+        specifier: ^2.1.3
+        version: 2.1.3
+
   packages/rx-angular:
     dependencies:
       '@aiao/rx':
@@ -1940,12 +2301,12 @@ importers:
         specifier: ^7.8.0
         version: 7.8.2
     devDependencies:
+      '@aiao/rx-adapter-wa-sqlite':
+        specifier: workspace:*
+        version: link:../rx-adapter-wa-sqlite
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../rx-test
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
       '@aiao/rxdb-plugin-graph':
         specifier: workspace:*
         version: link:../rxdb-plugin-graph
@@ -1996,367 +2357,6 @@ importers:
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
-
-  packages/rxdb-adapter-electron:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-adapter-pglite':
-        specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-      '@electric-sql/pglite':
-        specifier: 0.5.12
-        version: 0.5.12
-
-  packages/rxdb-adapter-encrypted:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      rxjs:
-        specifier: ^7.8.0
-        version: 7.8.2
-
-  packages/rxdb-adapter-http:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-
-  packages/rxdb-adapter-miniprogram:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-wa-sqlite
-      '@subframe7536/sqlite-wasm':
-        specifier: 1.3.1
-        version: 1.3.1
-      '@ungap/structured-clone':
-        specifier: 1.4.0
-        version: 1.4.0
-      wa-sqlite:
-        specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
-        version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
-
-  packages/rxdb-adapter-pglite:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-encrypted':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-encrypted
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      '@electric-sql/pglite':
-        specifier: 0.5.12
-        version: 0.5.12
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-      type-fest:
-        specifier: ^5.10.0
-        version: 5.10.0
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-tree
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-
-  packages/rxdb-adapter-sqlite:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@sqlite.org/sqlite-wasm':
-        specifier: 3.54.1-build1
-        version: 3.54.1-build1
-      comlink:
-        specifier: ^4.4.2
-        version: 4.4.2
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-tree
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-      ms:
-        specifier: ^2.1.3
-        version: 2.1.3
-
-  packages/rxdb-adapter-sqlite-core:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-encrypted':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-encrypted
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      comlink:
-        specifier: ^4.4.2
-        version: 4.4.2
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-tree
-      '@sqlite.org/sqlite-wasm':
-        specifier: 3.54.1-build1
-        version: 3.54.1-build1
-      ms:
-        specifier: ^2.1.3
-        version: 2.1.3
-      vitest:
-        specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-
-  packages/rxdb-adapter-sqlite-wasm:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      '@subframe7536/sqlite-wasm':
-        specifier: 1.4.0
-        version: 1.4.0
-      comlink:
-        specifier: ^4.4.2
-        version: 4.4.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-tree
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-      ms:
-        specifier: ^2.1.3
-        version: 2.1.3
-
-  packages/rxdb-adapter-sqliteai:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@sqliteai/sqlite-wasm':
-        specifier: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
-        version: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-      comlink:
-        specifier: ^4.4.2
-        version: 4.4.2
-      ms:
-        specifier: ^2.1.3
-        version: 2.1.3
-
-  packages/rxdb-adapter-supabase:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@supabase/supabase-js':
-        specifier: ^2.119.2
-        version: 2.119.2
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-adapter-wa-sqlite':
-        specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-tree
-      dotenv:
-        specifier: ^18.0.10
-        version: 18.0.10
-
-  packages/rxdb-adapter-tauri:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-
-  packages/rxdb-adapter-wa-sqlite:
-    dependencies:
-      '@aiao/rx':
-        specifier: workspace:^
-        version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
-      '@aiao/utils':
-        specifier: workspace:^
-        version: link:../utils
-      wa-sqlite:
-        specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
-        version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
-    devDependencies:
-      '@aiao/rx-test':
-        specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rxdb-plugin-history':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-history
-      '@aiao/rxdb-plugin-querycache':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-querycache
-      '@aiao/rxdb-plugin-sync':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-sync
-      '@aiao/rxdb-plugin-working-tree':
-        specifier: workspace:*
-        version: link:../rxdb-plugin-working-tree
-      ms:
-        specifier: ^2.1.3
-        version: 2.1.3
 
   packages/rxdb-admin:
     dependencies:
@@ -2435,9 +2435,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-encrypted':
+      '@aiao/rx-adapter-encrypted':
         specifier: workspace:*
-        version: link:../rxdb-adapter-encrypted
+        version: link:../rx-adapter-encrypted
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
@@ -2457,12 +2457,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-electron':
+      '@aiao/rx-adapter-electron':
         specifier: workspace:*
-        version: link:../rxdb-adapter-electron
-      '@aiao/rxdb-adapter-pglite':
+        version: link:../rx-adapter-electron
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
+        version: link:../rx-adapter-pglite
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
@@ -2542,12 +2542,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
-      '@aiao/rxdb-adapter-sqlite-wasm':
+        version: link:../rx-adapter-pglite
+      '@aiao/rx-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../rxdb-adapter-sqlite-wasm
+        version: link:../rx-adapter-sqlite-wasm
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
@@ -2561,9 +2561,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
+        version: link:../rx-adapter-pglite
       '@aiao/rxdb-plugin-board':
         specifier: workspace:*
         version: link:../rxdb-plugin-board
@@ -2598,9 +2598,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
+        version: link:../rx-adapter-pglite
       '@aiao/rxdb-plugin-board':
         specifier: workspace:*
         version: link:../rxdb-plugin-board
@@ -2629,9 +2629,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:*
         version: link:../rx
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
+        version: link:../rx-adapter-pglite
       '@aiao/rxdb-plugin-board':
         specifier: workspace:*
         version: link:../rxdb-plugin-board
@@ -2653,12 +2653,12 @@ importers:
       '@aiao/rx':
         specifier: workspace:^
         version: link:../rx
+      '@aiao/rx-adapter-sqlite-core':
+        specifier: workspace:^
+        version: link:../rx-adapter-sqlite-core
       '@aiao/rx-client-generator':
         specifier: workspace:^
         version: link:../rx-client-generator
-      '@aiao/rxdb-adapter-sqlite-core':
-        specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2666,9 +2666,9 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rxdb-adapter-wa-sqlite':
+      '@aiao/rx-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
+        version: link:../rx-adapter-wa-sqlite
 
   packages/rxdb-plugin-history:
     dependencies:
@@ -2731,9 +2731,9 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
+        version: link:../rx-adapter-pglite
       '@aiao/rxdb-plugin-working-tree':
         specifier: workspace:*
         version: link:../rxdb-plugin-working-tree
@@ -2782,9 +2782,9 @@ importers:
       '@aiao/rx':
         specifier: workspace:^
         version: link:../rx
-      '@aiao/rxdb-adapter-sqlite-core':
+      '@aiao/rx-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rxdb-adapter-sqlite-core
+        version: link:../rx-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2792,21 +2792,21 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rxdb-adapter-pglite':
+      '@aiao/rx-adapter-pglite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-pglite
-      '@aiao/rxdb-adapter-sqlite':
+        version: link:../rx-adapter-pglite
+      '@aiao/rx-adapter-sqlite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-sqlite
-      '@aiao/rxdb-adapter-sqlite-wasm':
+        version: link:../rx-adapter-sqlite
+      '@aiao/rx-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../rxdb-adapter-sqlite-wasm
-      '@aiao/rxdb-adapter-sqliteai':
+        version: link:../rx-adapter-sqlite-wasm
+      '@aiao/rx-adapter-sqliteai':
         specifier: workspace:*
-        version: link:../rxdb-adapter-sqliteai
-      '@aiao/rxdb-adapter-wa-sqlite':
+        version: link:../rx-adapter-sqliteai
+      '@aiao/rx-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
+        version: link:../rx-adapter-wa-sqlite
 
   packages/rxdb-plugin-search-angular:
     dependencies:
@@ -2880,15 +2880,15 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rxdb-adapter-electron':
+      '@aiao/rx-adapter-electron':
         specifier: workspace:*
-        version: link:../rxdb-adapter-electron
-      '@aiao/rxdb-adapter-sqlite-core':
+        version: link:../rx-adapter-electron
+      '@aiao/rx-adapter-sqlite-core':
         specifier: workspace:*
-        version: link:../rxdb-adapter-sqlite-core
-      '@aiao/rxdb-adapter-wa-sqlite':
+        version: link:../rx-adapter-sqlite-core
+      '@aiao/rx-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
+        version: link:../rx-adapter-wa-sqlite
       '@aiao/rxdb-devtools':
         specifier: workspace:*
         version: link:../rxdb-devtools
@@ -3098,9 +3098,9 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rxdb-adapter-wa-sqlite':
+      '@aiao/rx-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rxdb-adapter-wa-sqlite
+        version: link:../rx-adapter-wa-sqlite
 
   packages/rxdb-taro:
     dependencies:
@@ -3108,9 +3108,9 @@ importers:
         specifier: ~4.3.0
         version: 4.3.3(@swc/helpers@0.5.24)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     devDependencies:
-      '@aiao/rxdb-adapter-miniprogram':
+      '@aiao/rx-adapter-miniprogram':
         specifier: workspace:*
-        version: link:../rxdb-adapter-miniprogram
+        version: link:../rx-adapter-miniprogram
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
@@ -3138,9 +3138,9 @@ importers:
       '@aiao/orbit':
         specifier: workspace:*
         version: link:../packages/orbit
-      '@aiao/rxdb-adapter-wa-sqlite':
+      '@aiao/rx-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../packages/rxdb-adapter-wa-sqlite
+        version: link:../packages/rx-adapter-wa-sqlite
       '@docusaurus/core':
         specifier: ^3.10.2
         version: 3.10.2(3903f965ccad1f0c8db732a4f3bcabb4)

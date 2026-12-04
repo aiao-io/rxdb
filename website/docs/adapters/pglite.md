@@ -1,11 +1,11 @@
 # PGlite 适配器
 
-`@aiao/rxdb-adapter-pglite` 提供了在浏览器中运行 PostgreSQL 数据库的能力，基于 [PGlite](https://github.com/electric-sql/pglite) 实现，让你在浏览器中使用完整的 PostgreSQL 功能。
+`@aiao/rx-adapter-pglite` 提供了在浏览器中运行 PostgreSQL 数据库的能力，基于 [PGlite](https://github.com/electric-sql/pglite) 实现，让你在浏览器中使用完整的 PostgreSQL 功能。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 ## 核心概念
@@ -34,7 +34,7 @@ PGlite 支持多种存储方式：
 ```typescript
 import { firstValueFrom } from 'rxjs';
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({
@@ -407,7 +407,7 @@ await sqliteRxdb.disconnect('wa-sqlite');
 
 ```typescript
 import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // 定义实体

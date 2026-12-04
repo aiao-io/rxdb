@@ -9,7 +9,7 @@ import {
   createDouyinMiniProgramHost,
   prepareMiniProgramHostRuntime,
   type MiniProgramRuntimeSources
-} from '@aiao/rxdb-adapter-miniprogram/runtime';
+} from '@aiao/rx-adapter-miniprogram/runtime';
 import { DEFAULT_QUOTA_PLAN, type CoreExperimentReport, type QuotaPlan, type SpikeCore } from './core-contract.js';
 import { adapterErrorText } from './describe-error.js';
 import type { DouyinApi, DouyinFileSystemManager, DouyinWasmRuntime } from './douyin-api.js';

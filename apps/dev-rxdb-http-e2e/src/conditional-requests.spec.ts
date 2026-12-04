@@ -48,7 +48,7 @@ test.beforeEach(async ({ request }) => {
  * 自然无从带上 `If-None-Match`。整条链路上没有任何一处判断出错：客户端拿到的
  * 就是「这个响应没有 ETag」，而它对没有 ETag 的响应本就不做条件请求。
  *
- * 修法在**后端**（补一个响应头），不在 `packages/rxdb-adapter-http/`。
+ * 修法在**后端**（补一个响应头），不在 `packages/rx-adapter-http/`。
  *
  * 本用例守的是**未配置诊断回调时的默认行为**（US-215 AC#3）：适配器一声不吭。
  * US-215 加的 `onEtagUnreadable` 是**可选**的，装上之后才有信号——那一半由下一条

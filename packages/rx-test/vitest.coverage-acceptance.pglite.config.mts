@@ -69,8 +69,8 @@ const createResolveConfig = () => ({
     // 必须走源码：dist 产物会把 `EncryptedQueryError` 之类的类名压成 `o`，
     // 而 `error-contract.ts` 是按 `name` 断言的，指向 dist 会整片假红。
     {
-      find: /^@aiao\/rxdb-adapter-encrypted$/,
-      replacement: path.join(workspaceRoot, 'packages/rxdb-adapter-encrypted/src/index.ts')
+      find: /^@aiao\/rx-adapter-encrypted$/,
+      replacement: path.join(workspaceRoot, 'packages/rx-adapter-encrypted/src/index.ts')
     },
     {
       find: /^@aiao\/rx$/,

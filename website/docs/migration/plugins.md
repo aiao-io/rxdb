@@ -8,7 +8,7 @@
 
 ```typescript
 // 1. 安装
-// pnpm add @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm
+// pnpm add @aiao/rxdb-plugin-search @aiao/rx-adapter-sqlite-wasm
 
 // 2. 在数据库配置中注册插件
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';

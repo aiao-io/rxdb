@@ -16,10 +16,10 @@ Counts the ancestors of a tree entity.
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                     | Description                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                                                                                                      | The tree entity type.                            |
-| `options`    | [`UseOptions`](../../rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"countAncestorsOptions"`&gt;&gt; | The tree query options or an idempotent factory. |
+| Parameter    | Type                                                                                                                                                                   | Description                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `EntityType` | `T`                                                                                                                                                                    | The tree entity type.                            |
+| `options`    | [`UseOptions`](../../rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countAncestorsOptions"`&gt;&gt; | The tree query options or an idempotent factory. |
 
 ## Returns
 

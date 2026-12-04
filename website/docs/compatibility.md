@@ -12,7 +12,7 @@
 | pnpm       | `>=10`                                  | 仅开发/构建需要；仓库使用 `packageManager` 固定的 `pnpm@12.16.1`           |
 | TypeScript | `~6.0.3`                                | strict、ESM；消费端建议 `>=5.5` 以支持所用类型特性                         |
 | 浏览器     | 支持 WASM + OPFS/IndexedDB 的现代浏览器 | 具体能力见下方「运行时能力 × 适配器」                                      |
-| 小程序     | 微信 / 抖音 / 支付宝逻辑层              | **实验性**，仅 `@aiao/rxdb-adapter-miniprogram`；边界见下方专节            |
+| 小程序     | 微信 / 抖音 / 支付宝逻辑层              | **实验性**，仅 `@aiao/rx-adapter-miniprogram`；边界见下方专节              |
 
 ## 框架 × 框架绑定包
 
@@ -57,29 +57,29 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 
 工作区内所有 `@aiao/*` 包使用同一 `<aiao>` 版本号，互相之间按同一版本配套使用；部分新增包尚未发布到 npm。网站反映当前 main 的实现，包清单中的版本号不保证 npm 已包含这些新增功能，安装前应核对对应包的发布产物。
 
-| 包                               | 类型       | 依赖关系                                                                                                                                                                               |
-| :------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@aiao/rxdb-adapter-wa-sqlite`   | 适配器     | 基于 wa-sqlite；**推荐浏览器 SQLite 默认方案**，依赖 `@aiao/rxdb-adapter-sqlite-core`                                                                                                  |
-| `@aiao/rxdb-adapter-sqlite`      | 适配器     | 官方 SQLite WASM，依赖 `@aiao/rxdb-adapter-sqlite-core`                                                                                                                                |
-| `@aiao/rxdb-adapter-sqlite-wasm` | 适配器     | sqlite-wasm，全文搜索（FTS5）已放行                                                                                                                                                    |
-| `@aiao/rxdb-adapter-sqliteai`    | 适配器     | sqliteai 运行时                                                                                                                                                                        |
-| `@aiao/rxdb-adapter-pglite`      | 适配器     | 浏览器内 PGlite                                                                                                                                                                        |
-| `@aiao/rxdb-adapter-supabase`    | 适配器     | Supabase 远端同步                                                                                                                                                                      |
-| `@aiao/rxdb-adapter-http`        | 适配器     | 自有 REST API 远端；**仅 `SyncType.QueryCache`**，changelog 方法一律 unsupported throw                                                                                                 |
-| `@aiao/rxdb-adapter-encrypted`   | 加密工具包 | 密钥环与信封编解码；非适配器，由 sqlite-core / pglite 内部使用                                                                                                                         |
-| `@aiao/rxdb-adapter-miniprogram` | 适配器     | **实验性**，微信 / 抖音 / 支付宝小程序逻辑层（抖音、支付宝 Android 未验证）；基于 wa-sqlite，依赖 `@aiao/rxdb-adapter-wa-sqlite`                                                       |
-| `@aiao/rxdb-taro`                | 构建插件   | **实验性**，Taro 4.3（vite 编译器）一行接入 `@aiao/rxdb-adapter-miniprogram`，微信 / 抖音；支付宝经 `./vite` 子路径；Node `>=20.19`；使用指南见 [Taro（小程序）](./frameworks/taro.md) |
-| `@aiao/rxdb-plugin-search`       | 插件       | 放行名单见下方「运行时能力 × 适配器」之后的说明；未放行的适配器 fail-fast                                                                                                              |
-| `@aiao/rxdb-plugin-working-tree` | 插件       | 工作树与提交历史；`use()` 必须排在 `connect()` 之前，声明 10 张系统表并写能力水位                                                                                                      |
-| `@aiao/rxdb-plugin-replay`       | 插件       | 基于 rrweb 的会话录制与回放；事件流写入独立录制库，可选依赖 working-tree 打 commit 标记                                                                                                |
-| `@aiao/rxdb-plugin-graph`        | 插件       | 图结构实体与查询                                                                                                                                                                       |
-| `@aiao/rxdb-plugin-workspace`    | 插件       | NEW 草稿恢复，需浏览器 IndexedDB                                                                                                                                                       |
-| `@aiao/rxdb-plugin-storage`      | 插件       | 存储管理与配额                                                                                                                                                                         |
-| `@aiao/rxdb-plugin-history`      | 插件       | 变更历史、撤销 / 重做与分支管理                                                                                                                                                        |
-| `@aiao/rxdb-plugin-sync`         | 插件       | 推拉同步、冲突解决与离线出站队列；依赖 `@aiao/rxdb-plugin-history`                                                                                                                     |
-| `@aiao/rxdb-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                                |
-| `@aiao/rxdb-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                           |
-| `@aiao/rx-model`                 | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxdb-model-{angular,react,vue}`                                                                             |
+| 包                               | 类型       | 依赖关系                                                                                                                                                                             |
+| :------------------------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@aiao/rx-adapter-wa-sqlite`     | 适配器     | 基于 wa-sqlite；**推荐浏览器 SQLite 默认方案**，依赖 `@aiao/rx-adapter-sqlite-core`                                                                                                  |
+| `@aiao/rx-adapter-sqlite`        | 适配器     | 官方 SQLite WASM，依赖 `@aiao/rx-adapter-sqlite-core`                                                                                                                                |
+| `@aiao/rx-adapter-sqlite-wasm`   | 适配器     | sqlite-wasm，全文搜索（FTS5）已放行                                                                                                                                                  |
+| `@aiao/rx-adapter-sqliteai`      | 适配器     | sqliteai 运行时                                                                                                                                                                      |
+| `@aiao/rx-adapter-pglite`        | 适配器     | 浏览器内 PGlite                                                                                                                                                                      |
+| `@aiao/rx-adapter-supabase`      | 适配器     | Supabase 远端同步                                                                                                                                                                    |
+| `@aiao/rx-adapter-http`          | 适配器     | 自有 REST API 远端；**仅 `SyncType.QueryCache`**，changelog 方法一律 unsupported throw                                                                                               |
+| `@aiao/rx-adapter-encrypted`     | 加密工具包 | 密钥环与信封编解码；非适配器，由 sqlite-core / pglite 内部使用                                                                                                                       |
+| `@aiao/rx-adapter-miniprogram`   | 适配器     | **实验性**，微信 / 抖音 / 支付宝小程序逻辑层（抖音、支付宝 Android 未验证）；基于 wa-sqlite，依赖 `@aiao/rx-adapter-wa-sqlite`                                                       |
+| `@aiao/rxdb-taro`                | 构建插件   | **实验性**，Taro 4.3（vite 编译器）一行接入 `@aiao/rx-adapter-miniprogram`，微信 / 抖音；支付宝经 `./vite` 子路径；Node `>=20.19`；使用指南见 [Taro（小程序）](./frameworks/taro.md) |
+| `@aiao/rxdb-plugin-search`       | 插件       | 放行名单见下方「运行时能力 × 适配器」之后的说明；未放行的适配器 fail-fast                                                                                                            |
+| `@aiao/rxdb-plugin-working-tree` | 插件       | 工作树与提交历史；`use()` 必须排在 `connect()` 之前，声明 10 张系统表并写能力水位                                                                                                    |
+| `@aiao/rxdb-plugin-replay`       | 插件       | 基于 rrweb 的会话录制与回放；事件流写入独立录制库，可选依赖 working-tree 打 commit 标记                                                                                              |
+| `@aiao/rxdb-plugin-graph`        | 插件       | 图结构实体与查询                                                                                                                                                                     |
+| `@aiao/rxdb-plugin-workspace`    | 插件       | NEW 草稿恢复，需浏览器 IndexedDB                                                                                                                                                     |
+| `@aiao/rxdb-plugin-storage`      | 插件       | 存储管理与配额                                                                                                                                                                       |
+| `@aiao/rxdb-plugin-history`      | 插件       | 变更历史、撤销 / 重做与分支管理                                                                                                                                                      |
+| `@aiao/rxdb-plugin-sync`         | 插件       | 推拉同步、冲突解决与离线出站队列；依赖 `@aiao/rxdb-plugin-history`                                                                                                                   |
+| `@aiao/rxdb-plugin-querycache`   | 插件       | `SyncType.QueryCache` 的读引擎（远端权威 + 本地行缓存）                                                                                                                              |
+| `@aiao/rxdb-plugin-tree`         | 插件       | 树形实体、层级查询与增量合并                                                                                                                                                         |
+| `@aiao/rx-model`                 | 模型库     | 框架无关的实体模型核心（元数据驱动的列表 / 表单）；三框架 UI 组件在 `@aiao/rxdb-model-{angular,react,vue}`                                                                           |
 
 新增能力按需组合：
 
@@ -107,7 +107,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 
 > 全文搜索（`@aiao/rxdb-plugin-search`）的放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5，`pglite` 走 `pg-tsvector`；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`，桌面宿主、`http`、`supabase` 无本地 SQL 连接，均在 `createRxDatabase` 阶段抛 `SearchUnsupportedAdapterError`。
 
-### `@aiao/rxdb-adapter-miniprogram` 的能力边界
+### `@aiao/rx-adapter-miniprogram` 的能力边界
 
 本适配器标记为**实验性**，接入前请确认下列限制可接受：
 
@@ -132,7 +132,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | 百度 `baidu`    | 不支持     | 找不到安全随机源与 WASM 入口（文档没有，也没有实测）                                                                                                                                                                                             |
 | QQ `qq`         | 不支持     | 找不到安全随机源与 WASM 入口（文档没有，也没有实测）                                                                                                                                                                                             |
 
-运行时启动前需调用 `@aiao/rxdb-adapter-miniprogram/runtime` 的 `prepareMiniProgramRuntime(wx)`（微信），
+运行时启动前需调用 `@aiao/rx-adapter-miniprogram/runtime` 的 `prepareMiniProgramRuntime(wx)`（微信），
 `prepareMiniProgramHostRuntime(createDouyinMiniProgramHost(tt, { runtimeGlobal }))`（抖音），
 或 `prepareMiniProgramHostRuntime(createAlipayMiniProgramHost(my, { randomWorker, webAssembly }))`（支付宝，Worker 脚本与 wasm 文本副本的放法见包 README），
 缺少任一必需能力时 fail-fast 并列出全部缺失项。详见[小程序适配器](./adapters/miniprogram.md)。

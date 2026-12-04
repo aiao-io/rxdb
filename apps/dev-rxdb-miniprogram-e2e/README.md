@@ -58,7 +58,7 @@ WECHAT_DEVTOOLS_WS_ENDPOINT=ws://localhost:9420 pnpm nx e2e-devtools dev-rxdb-mi
 
 ### 与单元测试的分工
 
-`packages/rxdb-adapter-miniprogram` 的 Vitest 用例里，`wx` 是我们自己写的桩——它当然满足我们自己的期望。本套件换成开发者工具里的真 `wx`，验的是桩证明不了的那一半：桥接往返的真实时序、WXWebAssembly 的真实行为、`wx.getFileSystemManager` 的真实落盘。
+`packages/rx-adapter-miniprogram` 的 Vitest 用例里，`wx` 是我们自己写的桩——它当然满足我们自己的期望。本套件换成开发者工具里的真 `wx`，验的是桩证明不了的那一半：桥接往返的真实时序、WXWebAssembly 的真实行为、`wx.getFileSystemManager` 的真实落盘。
 
 特别地，`secure-random.spec.ts` 是 `random-pool-endurance.spec.ts` 的真机对照：后者用计数器桩证明**调度逻辑**正确，前者证明在真实桥接延迟下、同步路径交还事件循环之后**补给来得及**。注意它必须显式留出让位窗口：池在 25% 水位线才预约补给，不给窗口就是在赌桥接往返比 WebSocket 往返快，赌输了抛「已耗尽」——而那是设计内的正确行为，不是缺陷。
 

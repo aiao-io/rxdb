@@ -1,9 +1,9 @@
 import { EntityType, RxDB, RxDBOptions, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { cloneEntityClasses } from '@aiao/rx/testing';
-import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { i18nEntities } from '@aiao/rxdb-i18n';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { SqliteGraphRepository } from '@aiao/rxdb-plugin-graph/sqlite';

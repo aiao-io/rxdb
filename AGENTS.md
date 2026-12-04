@@ -63,7 +63,7 @@ pnpm test-all                               # 全量门禁（affected: lint/type
 
 - `pnpm test-all` 是 `nx affected`，基线通常是 `main`。失败先看 `Failed tasks`，再单独 `pnpm nx run <project>:<target>` 复跑；EPIPE / `The service was stopped` / worker 崩溃优先当并发假失败，不要直接改业务。
 - `--parallel=4` 在本机 32GB 上仍会把 vitest forks 和 Angular 构建打崩。假失败先串行复跑；不要为了「稳」把并行调到 8。
-- 共享套件删了就同步删所有后端入口（尤其 `packages/rxdb-adapter-tauri/conformance/`）。`rowsAffectedConformanceSuite` 已随 writer lease 删除，不要再加回来。
+- 共享套件删了就同步删所有后端入口（尤其 `packages/rx-adapter-tauri/conformance/`）。`rowsAffectedConformanceSuite` 已随 writer lease 删除，不要再加回来。
 - Nx Cloud 已全线关停（2026-09-03 起，坏 token，workflow 硬编码 `NX_NO_CLOUD=true`）；`test-all` 已内置 `--skipRemoteCache`，不要把云缓存 miss 当成测试失败。
 - `rxdb-adapter-electron:typecheck` 被 Nx 记过 flaky（US-207 拆包前记在 `rxdb-adapter-desktop` 名下，`node:sqlite` 宿主那一半留在了 electron）；单独复跑绿了就当并发抖动，不要扩 scope。
 

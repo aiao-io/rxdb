@@ -12,9 +12,9 @@ The error message lists all invalid entries so developers don't need multiple ro
 
 ## Parameters
 
-| Parameter   | Type                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rxdb/interfaces/EntityMetadataType.md)&gt;[] |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns
 

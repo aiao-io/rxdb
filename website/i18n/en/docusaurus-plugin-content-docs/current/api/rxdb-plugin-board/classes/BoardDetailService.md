@@ -18,7 +18,7 @@ Defined in: [packages/rxdb-plugin-board/src/detail-service.ts:53](https://github
 
 | Parameter | Type                                                          |
 | --------- | ------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md)                          |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                            |
 | `ctx`     | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
 
 #### Returns

@@ -10,10 +10,10 @@ Reads the current branch's unfinished restore session; `null` when there is none
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                      |
-| ---------- | --------------------------------------------------------------------- | -------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The current transaction executor |
-| `branchId` | `string`                                                              | The target branch                |
+| Parameter  | Type                                                                | Description                      |
+| ---------- | ------------------------------------------------------------------- | -------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The current transaction executor |
+| `branchId` | `string`                                                            | The target branch                |
 
 ## Returns
 

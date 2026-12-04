@@ -1,5 +1,5 @@
 /**
- * Taro 插件：一行接入 `@aiao/rxdb-adapter-miniprogram` 的构建前提（实验性，微信与抖音，vite 编译器）。
+ * Taro 插件：一行接入 `@aiao/rx-adapter-miniprogram` 的构建前提（实验性，微信与抖音，vite 编译器）。
  *
  * @packageDocumentation
  */

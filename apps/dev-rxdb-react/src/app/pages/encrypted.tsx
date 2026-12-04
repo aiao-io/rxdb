@@ -1,7 +1,7 @@
+import { AdapterEncryptionFacade } from '@aiao/rx-adapter-sqlite-core';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { useRxDB } from '@aiao/rx-react';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
-import { AdapterEncryptionFacade } from '@aiao/rxdb-adapter-sqlite-core';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { Lock, LockOpen, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';

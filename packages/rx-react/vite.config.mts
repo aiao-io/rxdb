@@ -75,7 +75,7 @@ export default defineConfig(() => ({
       'fastest-levenshtein',
       'ts-xor',
       '@aiao/rx',
-      '@aiao/rxdb-adapter-wa-sqlite',
+      '@aiao/rx-adapter-wa-sqlite',
       '@aiao/utils',
       'comlink',
       'wa-sqlite',

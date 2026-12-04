@@ -64,7 +64,7 @@ corepack pnpm nx run dev-rxdb-tauri:cargo-test      # cargo test --locked
 ```
 
 这三条只覆盖**本应用自己的 crate**（接线、自检模式、入口）。桌面宿主本体住在
-[packages/rxdb-adapter-tauri/rust/](../../packages/rxdb-adapter-tauri/rust/)，门禁与一致性套件在那个项目里：
+[packages/rx-adapter-tauri/rust/](../../packages/rx-adapter-tauri/rust/)，门禁与一致性套件在那个项目里：
 
 ```bash
 corepack pnpm nx run rxdb-adapter-tauri:cargo-clippy
@@ -92,10 +92,10 @@ _逻辑名_，拿到物理路径等于拿到额外的文件系统情报，而它
 
 落点由两处代码共同决定（都在宿主包里）：
 
-- [commands.rs](../../packages/rxdb-adapter-tauri/rust/src/commands.rs) 的 `DesktopHost::new` 取
+- [commands.rs](../../packages/rx-adapter-tauri/rust/src/commands.rs) 的 `DesktopHost::new` 取
   [lib.rs](src-tauri/src/lib.rs) 传进来的 `app.path().app_data_dir()`，
   即 `<平台 data 目录>/<identifier>`，`identifier` 是 `tauri.conf.json` 里的 `io.aiao.dev-rxdb-tauri`；
-- [paths.rs](../../packages/rxdb-adapter-tauri/rust/src/paths.rs) 的 `resolve_database_path` 在其下再开一层
+- [paths.rs](../../packages/rx-adapter-tauri/rust/src/paths.rs) 的 `resolve_database_path` 在其下再开一层
   `rxdb-data/`（常量 `DATABASE_DIRECTORY`）。
 
 demo 的完整路径：
@@ -120,11 +120,11 @@ demo 的完整路径：
   这条已由 `selectLocalBackend` 的候选表校验强制
 - `@0_1` —— RxDB 给物理库名追加的 `RXDB_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，**已永久冻结**，
   它是用户数据的物理地址，改一个字符等于让既有数据凭空消失）
-- `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`（`packages/rxdb-adapter-sqlite-core`）
+- `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`（`packages/rx-adapter-sqlite-core`）
 
 ### WAL 侧车文件
 
-引擎按 WAL 打开（[engine.rs](../../packages/rxdb-adapter-tauri/rust/src/engine.rs)：`journal_mode=WAL`、`synchronous=NORMAL`、
+引擎按 WAL 打开（[engine.rs](../../packages/rx-adapter-tauri/rust/src/engine.rs)：`journal_mode=WAL`、`synchronous=NORMAL`、
 `wal_autocheckpoint=1000`、`busy_timeout=5000ms`、`foreign_keys=ON`），因此运行期同目录下还有两个侧车文件：
 
 ```text
@@ -174,7 +174,7 @@ sqlite3 ~/Library/Application\ Support/io.aiao.dev-rxdb-tauri/rxdb-data/desktop_
 
 ### 一致性测试用的库
 
-套件在宿主包里（[packages/rxdb-adapter-tauri/conformance/](../../packages/rxdb-adapter-tauri/conformance/)），
+套件在宿主包里（[packages/rx-adapter-tauri/conformance/](../../packages/rx-adapter-tauri/conformance/)），
 库文件全部落在临时工作区：工厂 `mkdtempSync(tmpdir(), 'rxdb-tauri-suite-')` 建目录，宿主在其下同样开
 `rxdb-data/`，`afterAll` 里整个删掉。stdio 宿主的根目录由 `argv[1]` 强制给出，**缺参数直接 `exit(2)`**——
 默认到某个「合理」位置只会让测试悄悄写进真实的用户数据目录。
@@ -195,7 +195,7 @@ renderer 与宿主之间只有两个名字，跨语言且编译器帮不上忙�
 - **命令是 `async` + `spawn_blocking`**：Tauri 只把 async 命令派到独立任务上，同步命令跑主线程，
   两个会话争写锁时会死锁；而 `rusqlite` 是纯阻塞 API，直接 `async fn` 只会耗光异步运行时的 worker。
 - **transport 由应用注入**：Tauri 没有 preload 层，`invoke` / `listen` 是 renderer 直接 import 的模块，
-  所以在 [setup_rxdb_desktop.ts](src/app/setup_rxdb_desktop.ts) 里显式注入，`@aiao/rxdb-adapter-tauri` 本身保持运行时无关。
+  所以在 [setup_rxdb_desktop.ts](src/app/setup_rxdb_desktop.ts) 里显式注入，`@aiao/rx-adapter-tauri` 本身保持运行时无关。
 - **不需要任何 `fs` 插件权限**：库文件在应用作用域内，`capabilities/default.json` 只声明了 `core:default` 与四个窗口权限。
 - **连接失败不中止 bootstrap**：`connectRxDB` 把失败降级成应用内状态（[rxdb-initializer.ts](src/app/rxdb-initializer.ts)），
   否则窗口全白，而首页那块 `@case ('error')` 诊断面板恰恰会被失败本身挡在门外。
@@ -224,7 +224,7 @@ apps/dev-rxdb-tauri/
 宿主实现与一致性套件都不在这里，而在包侧：
 
 ```text
-packages/rxdb-adapter-tauri/
+packages/rx-adapter-tauri/
 ├── src/                       # renderer 侧的 TS（适配器 + Tauri transport）
 ├── rust/                      # 宿主实现（engine / session / protocol / paths / value / script / file）
 │   └── src/bin/rxdb_host_stdio.rs  # 一致性测试专用二进制（不进产品包）

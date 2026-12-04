@@ -18,7 +18,7 @@ INVEST 检查清单:
 - [x] Small (小): 适配器实现已合并（92 个单测通过），本故事只承接收尾项
 - [x] Testable (可测试): 每条 AC 都对应一条可执行的门禁命令或可 diff 的文档位置
 
-本 story 是为已发布的包补写的：`@aiao/rxdb-adapter-miniprogram` 自 0.0.24 起已发布。
+本 story 是为已发布的包补写的：`@aiao/rx-adapter-miniprogram` 自 0.0.24 起已发布。
 本文的范围声明（仅微信）是 US-209 交付时的口径；抖音与支付宝的支持范围见 [US-211](./US-211-multi-miniprogram-platforms.md)。
 -->
 
@@ -60,10 +60,10 @@ INVEST 检查清单:
 | 5   | 打包产物依赖 `@subframe7536/sqlite-wasm`（glue + wasm）                                            | 运行 `node scripts/audit/wa-sqlite-integrity.mjs`                       | 依赖钉**精确版本**，`pnpm-lock.yaml` 里的 SHA-512 integrity 与 glue 内容哈希文件名配对被守护（glue 只在 `./dist/*` 暴露且文件名带内容哈希）；`pnpm install` 前硬失败——性质不变：打包产物里的 SQLite 二进制来源被钉死 | ✅   |
 | 6   | CI 测试分道配置                                                                                    | 运行 `pnpm nx test rxdb-adapter-miniprogram`                            | 全部 spec 绿，且该项目在 `scripts/ci/plan-test-lanes.mjs` 中有明确分道                                                                                                                                               | ✅   |
 | 7   | `scripts/audit/coverage-baseline.json`                                                             | 运行 `node scripts/audit/coverage-check.mjs`                            | 本包在 baseline 中留有趋势基准（硬门槛 80% 本就生效，与登记无关）                                                                                                                                                    | ✅   |
-| 8   | `exports` 中的 `./runtime` 子路径                                                                  | 运行 `node scripts/audit/api-surface.mjs`                               | `./runtime` 的导出表面与主入口同等受 API 基线守护（`requirements/api-baseline/rxdb-adapter-miniprogram.json` 的 `./runtime` 条目）                                                                                   | ✅   |
-| 9   | `website/docs/compatibility.md`                                                                    | 查阅包表格与运行时/存储表格                                             | 出现 `@aiao/rxdb-adapter-miniprogram` 行，并标注实验性、单连接、无崩溃恢复保证（支持的平台范围以 US-211 为准）                                                                                                       | ✅   |
+| 8   | `exports` 中的 `./runtime` 子路径                                                                  | 运行 `node scripts/audit/api-surface.mjs`                               | `./runtime` 的导出表面与主入口同等受 API 基线守护（`requirements/api-baseline/rx-adapter-miniprogram.json` 的 `./runtime` 条目）                                                                                     | ✅   |
+| 9   | `website/docs/compatibility.md`                                                                    | 查阅包表格与运行时/存储表格                                             | 出现 `@aiao/rx-adapter-miniprogram` 行，并标注实验性、单连接、无崩溃恢复保证（支持的平台范围以 US-211 为准）                                                                                                         | ✅   |
 | 10  | 根 `README.md`「存储适配器」段（「小程序**实验性**」表述）与目录树 `rxdb-adapter-miniprogram` 注释 | 阅读小程序相关表述                                                      | 平台范围与包 README 一致，不声称支持未验证的平台                                                                                                                                                                     | ✅   |
-| 11  | `packages/rxdb-adapter-miniprogram/src/index.ts`                                                   | 阅读文件头                                                              | 只有一个 `@packageDocumentation` 块                                                                                                                                                                                  | ✅   |
+| 11  | `packages/rx-adapter-miniprogram/src/index.ts`                                                     | 阅读文件头                                                              | 只有一个 `@packageDocumentation` 块                                                                                                                                                                                  | ✅   |
 | 12  | `apps/dev-rxdb-miniprogram/`                                                                       | 运行 `pnpm nx run-many -t lint typecheck build -p dev-rxdb-miniprogram` | 要么纳入某条可执行校验（至少 `typecheck`），要么在 examples README 中显式声明「不在 CI 覆盖范围、需手工验证」——2026-09-12 起走前者，三个 target 全进 CI                                                              | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -100,11 +100,11 @@ INVEST 检查清单:
   本包是公开包、`reportsDirectory` 落点正确、在 `plan-test-lanes.mjs` 有分道，因此一直被卡着。
   baseline **不是硬门槛**（见脚本头注释），登记的实际收益是：从此有了「比上次低」的趋势回归警告参照值。
 - **AC#8 子路径决策 = 纳入 API 基线**：`./runtime` 与主入口同等受 `api-surface.mjs` 守护
-  （基线见 `requirements/api-baseline/rxdb-adapter-miniprogram.json`，由 [US-601](../tooling/US-601-subpath-api-surface-baseline.md) 交付）。
+  （基线见 `requirements/api-baseline/rx-adapter-miniprogram.json`，由 [US-601](../tooling/US-601-subpath-api-surface-baseline.md) 交付）。
   `api-surface.mjs` 的 `ASSET_SUBPATHS` 只登记无 TS 导出表面的资产入口（本包仅 `./alipay-random-worker.js`），
   `subpath-inventory.mjs` 让这份清单本身受门禁核对：新增或删除子路径而不同步即 CI 红。
 - **AC#9/#10 文档口径**：[compatibility.md](../../../website/docs/compatibility.md) 有
-  「`@aiao/rxdb-adapter-miniprogram` 的能力边界」专节（平台/并发/日志模式/崩溃恢复/数据量/随机源/全文搜索
+  「`@aiao/rx-adapter-miniprogram` 的能力边界」专节（平台/并发/日志模式/崩溃恢复/数据量/随机源/全文搜索
   逐项列出），「运行时能力 × 适配器」表容纳非浏览器运行时。根 `README.md` 的小程序表述与包 README 的平台范围一致。
 - **AC#12 examples 定位声明**：现走「纳入 CI」分支——demo 已迁入 `apps/dev-rxdb-miniprogram/`
   并完整纳入 Nx，`lint` / `typecheck` / `build` 三个 target 进 CI（见实现文件表）；
@@ -112,8 +112,8 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `packages/rxdb-adapter-miniprogram/` — 微信小程序 wa-sqlite 适配器
-- `packages/rxdb-adapter-miniprogram/src/runtime.ts` — `/runtime` 子路径入口（随机源引导）
+- `packages/rx-adapter-miniprogram/` — 微信小程序 wa-sqlite 适配器
+- `packages/rx-adapter-miniprogram/src/runtime.ts` — `/runtime` 子路径入口（随机源引导）
 - `apps/dev-rxdb-miniprogram/` — Taro + React 微信小程序 demo（Nx 项目，`lint` / `typecheck` / `build` 进 CI）
 - `scripts/audit/wa-sqlite-integrity.mjs` — SQLite 二进制来源钉死（精确版本 + SHA-512 + glue 文件名）
 - `scripts/audit/coverage-baseline.json` — AC#7 覆盖率趋势基准
@@ -130,6 +130,6 @@ INVEST 检查清单:
 
 ## References
 
-- [包 README：能力边界与已知限制](../../../packages/rxdb-adapter-miniprogram/README.md)
+- [包 README：能力边界与已知限制](../../../packages/rx-adapter-miniprogram/README.md)
 - [US-204 SQLite WASM 适配器](US-204-sqlite-wasm-adapter.md) — 本适配器复用其 wa-sqlite 客户端契约
 - [兼容性矩阵](../../../website/docs/compatibility.md) — AC#9 的落点

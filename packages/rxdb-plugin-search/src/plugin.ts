@@ -20,7 +20,7 @@ import {
 import type { LifecycleScope } from '@aiao/utils';
 import { isObservable, skip, type Observable } from 'rxjs';
 
-import type { FtsField } from '@aiao/rxdb-adapter-sqlite-core';
+import type { FtsField } from '@aiao/rx-adapter-sqlite-core';
 import { resolveSearchBackend } from './backend/backend-registry.js';
 import type { SearchBackend } from './backend/search-backend.js';
 import { aggregateResults, type CollectionPartial } from './core/aggregator.js';

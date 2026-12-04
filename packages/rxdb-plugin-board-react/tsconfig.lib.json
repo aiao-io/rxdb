@@ -31,7 +31,7 @@
       "path": "../rxdb-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-adapter-pglite/tsconfig.lib.json"
+      "path": "../rx-adapter-pglite/tsconfig.lib.json"
     },
     {
       "path": "../rx/tsconfig.lib.json"

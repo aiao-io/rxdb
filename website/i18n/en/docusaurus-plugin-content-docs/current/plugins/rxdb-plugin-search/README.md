@@ -24,7 +24,7 @@ npm install @aiao/rxdb-plugin-search-react
 npm install @aiao/rxdb-plugin-search-vue
 ```
 
-Peer dependencies: `@aiao/rxdb-adapter-pglite`, `@aiao/rxdb-adapter-sqlite-wasm` (both optional); `@aiao/rx` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` are regular dependencies.
+Peer dependencies: `@aiao/rx-adapter-pglite`, `@aiao/rx-adapter-sqlite-wasm` (both optional); `@aiao/rx` / `@aiao/rx-adapter-sqlite-core` / `rxjs` are regular dependencies.
 
 ## Schema annotation
 

@@ -72,7 +72,7 @@ export default defineConfig(() => ({
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
       '@aiao/rx',
-      '@aiao/rxdb-adapter-pglite',
+      '@aiao/rx-adapter-pglite',
       '@aiao/rxdb-plugin-search',
       '@aiao/rx-test',
       '@aiao/utils',

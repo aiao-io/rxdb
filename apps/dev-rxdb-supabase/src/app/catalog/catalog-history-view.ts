@@ -1,4 +1,4 @@
-import type { SupabaseEntityHistoryItem } from '@aiao/rxdb-adapter-supabase';
+import type { SupabaseEntityHistoryItem } from '@aiao/rx-adapter-supabase';
 
 /** 一条历史里的一个字段：改之前、改之后 */
 export interface HistoryFieldChange {

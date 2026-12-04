@@ -8,7 +8,7 @@ Take `@aiao/rxdb-plugin-search` as an example (`sqlite-wasm` / `sqlite` / `sqlit
 
 ```typescript
 // 1. Install
-// pnpm add @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm
+// pnpm add @aiao/rxdb-plugin-search @aiao/rx-adapter-sqlite-wasm
 
 // 2. Register the plugin in the database configuration
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';

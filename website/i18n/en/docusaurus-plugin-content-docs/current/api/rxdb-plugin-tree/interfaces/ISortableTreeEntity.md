@@ -8,7 +8,7 @@ On top of [ITreeEntity](ITreeEntity.md), requires the entity to declare a `sortO
 
 ## Remarks
 
-The key type comes from the core ordering module's [SortOrderKey](../../rxdb/type-aliases/SortOrderKey.md) (the single source); a tree node's `sortOrder` may still be null or absent. What is composed is the key type, not the non-null `ISortableEntity`. It is only a type: implementing it does not give an entity the `manualOrder` declaration.
+The key type comes from the core ordering module's [SortOrderKey](../../rx/type-aliases/SortOrderKey.md) (the single source); a tree node's `sortOrder` may still be null or absent. What is composed is the key type, not the non-null `ISortableEntity`. It is only a type: implementing it does not give an entity the `manualOrder` declaration.
 
 ## Extends
 
@@ -88,7 +88,7 @@ parentId?: RxDBEntityId | null;
 
 Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts#L14)
 
-Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rxdb/type-aliases/RxDBEntityId.md) domain as [IEntity.id](ITreeEntity.md#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
+Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type-aliases/RxDBEntityId.md) domain as [IEntity.id](ITreeEntity.md#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
 
 #### Inherited from
 

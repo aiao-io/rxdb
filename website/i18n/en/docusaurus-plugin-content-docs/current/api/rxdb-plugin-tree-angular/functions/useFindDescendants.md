@@ -16,10 +16,10 @@ Finds all descendant entities in the tree structure
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                         | Description                                       |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `EntityType` | `T`                                                                                                                          | The entity class                                  |
-| `options`    | `UseOptions`&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query parameters (entityId, depth, etc.) |
+| Parameter    | Type                                                                                                                       | Description                                       |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `EntityType` | `T`                                                                                                                        | The entity class                                  |
+| `options`    | `UseOptions`&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findDescendantsOptions"`&gt;&gt; | The tree query parameters (entityId, depth, etc.) |
 
 ## Returns
 

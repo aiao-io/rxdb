@@ -17,7 +17,7 @@
 
 `docker/sql/02-rxdb-sync-functions.sql:202-231` 将 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId` 和 `createdAt` 广播到统一频道 `rxdb:changes`。
 
-`docker/sql/production/rxdb-change-grants.sql:95-102` 的 policy 只限制 `authenticated`、topic 和 extension，没有按租户、bucket、实体或用户授权。`packages/rxdb-adapter-supabase/src/handle_supabase_change.ts:64-84` 只过滤本端 `clientId` 和本地配置实体。`packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:952-963` 让所有已登录客户端订阅同一个频道。
+`docker/sql/production/rxdb-change-grants.sql:95-102` 的 policy 只限制 `authenticated`、topic 和 extension，没有按租户、bucket、实体或用户授权。`packages/rx-adapter-supabase/src/handle_supabase_change.ts:64-84` 只过滤本端 `clientId` 和本地配置实体。`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:952-963` 让所有已登录客户端订阅同一个频道。
 
 因此，任意已登录用户都可能收到其它租户或其它授权范围的变更元数据。即使事件不包含完整文档内容，实体名称、实体 ID、分支 ID、变更类型和时间仍构成跨租户信息泄露。
 

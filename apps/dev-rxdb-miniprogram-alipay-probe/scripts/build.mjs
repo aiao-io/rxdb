@@ -29,9 +29,7 @@ import { subframeRealmPlugin } from '../../../scripts/esbuild/subframe-realm.mjs
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 // 本 app 没有自己的 package.json，wasm 依赖挂在 adapter 名下
-const adapterRequire = createRequire(
-  new URL('../../../packages/rxdb-adapter-miniprogram/package.json', import.meta.url)
-);
+const adapterRequire = createRequire(new URL('../../../packages/rx-adapter-miniprogram/package.json', import.meta.url));
 
 /** 页面包里懒加载核心包的字面量路径，必须与 `src/page.ts` 一致。 */
 export const CORE_REQUEST = '../../probe-core.js';
@@ -162,7 +160,7 @@ const WASM_TEXT_SUFFIX = '.base64.txt';
 const WASM_PATH = 'wa-sqlite/wa-sqlite.wasm';
 
 /** adapter 包导出的 `./alipay-random-worker.js`。 */
-const RANDOM_WORKER_EXPORT = '@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js';
+const RANDOM_WORKER_EXPORT = '@aiao/rx-adapter-miniprogram/alipay-random-worker.js';
 
 /**
  * 构建到 `outDir`（默认 `dist/`），返回输出目录。

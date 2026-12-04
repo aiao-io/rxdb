@@ -10,8 +10,8 @@
  */
 
 import { getEntityMetadata, RxDB, RxDBMigration } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

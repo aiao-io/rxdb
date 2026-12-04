@@ -10,7 +10,7 @@
  * PG 侧的分词由 `regconfig` 决定，`simple` 会把一整段连续 CJK 当作**一个** lexeme
  * （`to_tsvector('simple','全文搜索')` → `'全文搜索':1`），因此「全文」能以前缀命中，
  * 而「搜索」单独查不中。把 JS 的 bigram 变换搬进 plpgsql 才能对齐，但那要求改写
- * `@aiao/rxdb-adapter-pglite` 已进基线的 `buildFtsTriggersSql`。AC#2 要求的是
+ * `@aiao/rx-adapter-pglite` 已进基线的 `buildFtsTriggersSql`。AC#2 要求的是
  * 「PG **原生**相关性排序」与字段/片段/分页语义一致，分词粒度本就属于后端原生行为。
  *
  * @packageDocumentation

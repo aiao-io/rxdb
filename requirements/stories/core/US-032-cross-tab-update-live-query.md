@@ -87,7 +87,7 @@ tags: [core, reactive-query, cross-tab, bug]
 - `packages/rxdb-plugin-tree/src/query/merge_update.ts` — 树查询声明父列。
 - `packages/rx/src/__tests__/query/merge_update.spec.ts` — 核心条件与缺失值回归。
 - `packages/rxdb-plugin-tree/src/__tests__/query/merge_tree_update.browser.spec.ts` — 树查询稀疏补丁回归。
-- `packages/rxdb-adapter-wa-sqlite/src/__tests__/live-query-cross-connection.spec.ts` — 独立连接活查询验证。
+- `packages/rx-adapter-wa-sqlite/src/__tests__/live-query-cross-connection.spec.ts` — 独立连接活查询验证。
 
 ## 验证
 

@@ -1,13 +1,13 @@
 # rxdb-taro
 
-**Experimental.** One-line integration of the build prerequisites of [`@aiao/rxdb-adapter-miniprogram`](../rxdb-adapter-miniprogram/README.md) for Taro 4.3 (vite compiler) projects; currently supports WeChat (`weapp`) and Douyin (`tt`).
+**Experimental.** One-line integration of the build prerequisites of [`@aiao/rx-adapter-miniprogram`](../rx-adapter-miniprogram/README.md) for Taro 4.3 (vite compiler) projects; currently supports WeChat (`weapp`) and Douyin (`tt`).
 
 Platform coverage follows the adapter: Douyin is experimental, Android unverified; single connection, no crash recovery guarantee. This package does not widen the support surface.
 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-adapter-miniprogram
+pnpm add @aiao/rx @aiao/rx-adapter-miniprogram
 pnpm add -D @aiao/rxdb-taro
 ```
 
@@ -42,7 +42,7 @@ The wasm goes through vite's `emitFile`, landing relative to `outputRoot`; it do
 - `TARO_ENV` is not `weapp` / `tt`: errors outright, listing the supported platforms (see the next section for Alipay).
 - The compiler is not vite (including the default webpack5): errors outright.
 - `compiler.vitePlugins` is not an array: errors outright (Taro treats it as unconfigured, and the plugin would silently never attach).
-- `@aiao/rxdb-adapter-miniprogram` cannot be resolved from the app root: errors at the very start of the build.
+- `@aiao/rx-adapter-miniprogram` cannot be resolved from the app root: errors at the very start of the build.
 
 ### What it doesn't do
 
@@ -59,7 +59,7 @@ The wasm goes through vite's `emitFile`, landing relative to `outputRoot`; it do
 In the mini program logic layer, obtain the adapter host and the platform WASM runtime according to the build platform — no need to write `wx` / `tt` branches yourself:
 
 ```ts
-import { prepareMiniProgramHostRuntime } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
 import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();
@@ -97,7 +97,7 @@ The Worker's path inside the code package is exported as `ALIPAY_WORKER_PATH` (`
 
 Only the tested Taro 4.3.x is promised: the `modifyRunnerOpts` configuration shape the plugin depends on is not a publicly documented Taro contract, and must be re-verified after upgrading Taro.
 
-Taro plugin: one-line integration of `@aiao/rxdb-adapter-miniprogram`'s build prerequisites (experimental, WeChat and Douyin, vite compiler).
+Taro plugin: one-line integration of `@aiao/rx-adapter-miniprogram`'s build prerequisites (experimental, WeChat and Douyin, vite compiler).
 
 ## Interfaces
 

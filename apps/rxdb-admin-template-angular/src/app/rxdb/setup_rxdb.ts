@@ -1,6 +1,6 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
 import { getE2eDbName } from '@aiao/rx-test';
-import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { appConfig, type AppConfig } from '../app-config';

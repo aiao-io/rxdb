@@ -20,10 +20,10 @@
       "path": "../../packages/code-editor-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-core/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-client-generator/tsconfig.lib.json"

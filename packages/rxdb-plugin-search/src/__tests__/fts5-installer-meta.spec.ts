@@ -3,7 +3,7 @@
  * 不依赖浏览器 / sqlite-wasm runtime，可在 node 环境运行。
  */
 import { getEntityMetadata, type EntityMetadata } from '@aiao/rx';
-import { indexTextForFts } from '@aiao/rxdb-adapter-sqlite-core';
+import { indexTextForFts } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it } from 'vitest';
 import { computeFtsSchemaSignature, extractFtsPlanFromMetadata, ftsMigrationName } from '../core/fts5-installer.js';
 import { SearchEncryptedFieldError } from '../types.js';

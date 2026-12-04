@@ -10,13 +10,13 @@ Replays the offline changes backlogged in a QueryCache repository back to the re
 
 ## Parameters
 
-| Parameter                   | Type                                                                                        | Description                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `rxdb`                      | [`RxDB`](../../rxdb/classes/RxDB.md)                                                        | The RxDB instance, used to get branches, local/remote adapters, and entity configuration                     |
-| `namespace`                 | `string`                                                                                    | The entity namespace                                                                                         |
-| `entity`                    | `string`                                                                                    | The entity name                                                                                              |
-| `options?`                  | \{ `conflictResolver?`: [`ConflictResolver`](../../rxdb/interfaces/ConflictResolver.md); \} | The optional conflict resolver; defaults to [LWWConflictResolver](../../rxdb/classes/LWWConflictResolver.md) |
-| `options.conflictResolver?` | [`ConflictResolver`](../../rxdb/interfaces/ConflictResolver.md)                             | -                                                                                                            |
+| Parameter                   | Type                                                                                      | Description                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `rxdb`                      | [`RxDB`](../../rx/classes/RxDB.md)                                                        | The RxDB instance, used to get branches, local/remote adapters, and entity configuration                   |
+| `namespace`                 | `string`                                                                                  | The entity namespace                                                                                       |
+| `entity`                    | `string`                                                                                  | The entity name                                                                                            |
+| `options?`                  | \{ `conflictResolver?`: [`ConflictResolver`](../../rx/interfaces/ConflictResolver.md); \} | The optional conflict resolver; defaults to [LWWConflictResolver](../../rx/classes/LWWConflictResolver.md) |
+| `options.conflictResolver?` | [`ConflictResolver`](../../rx/interfaces/ConflictResolver.md)                             | -                                                                                                          |
 
 ## Returns
 

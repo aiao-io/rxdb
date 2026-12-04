@@ -1,6 +1,6 @@
 # Electron 适配器
 
-`@aiao/rxdb-adapter-electron` 把数据落到 **Electron 应用私有目录里的真实文件**：数据由特权侧（Electron 主进程或它拥有的 worker）直接读写，渲染进程只通过一条窄传输层发协议请求，因此它既拿不到文件系统句柄，也拿不到物理路径。`contextIsolation: true` + `sandbox: true` 下照常工作，不依赖浏览器存储配额，也不会回退到 memory/OPFS/IndexedDB。
+`@aiao/rx-adapter-electron` 把数据落到 **Electron 应用私有目录里的真实文件**：数据由特权侧（Electron 主进程或它拥有的 worker）直接读写，渲染进程只通过一条窄传输层发协议请求，因此它既拿不到文件系统句柄，也拿不到物理路径。`contextIsolation: true` + `sandbox: true` 下照常工作，不依赖浏览器存储配额，也不会回退到 memory/OPFS/IndexedDB。
 
 ## 两族适配器与选择
 
@@ -15,18 +15,18 @@
 
 **怎么选**：默认选 `sqlite-electron`——单文件、外部工具好接（`sqlite3` CLI、DB Browser）、依赖只有 Node 内建。需要 PostgreSQL 的类型与 SQL 方言（JSONB、关系约束），或需要**变更事件跨窗口**（`LISTEN`/`NOTIFY`，见[多窗口与事务](#多窗口与事务)）时才选 `pglite-electron`，代价是几十兆 WASM 和一条 worker 线程。
 
-查询、事务、分支切换复用 `@aiao/rxdb-adapter-sqlite-core` / `@aiao/rxdb-adapter-pglite`，与各自的浏览器档位同语义、同一批测试套件。
+查询、事务、分支切换复用 `@aiao/rx-adapter-sqlite-core` / `@aiao/rx-adapter-pglite`，与各自的浏览器档位同语义、同一批测试套件。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-electron
+npm install @aiao/rx-adapter-electron
 ```
 
 只用 SQLite 的话装到这里就够了。**要用 PGlite 才需要**再装两个可选 peer：
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 两者都声明为 `optional: true` 的 peer，正是为了让只用 SQLite 的应用不必装 PGlite——这也是下面四个入口必须分开的原因。
@@ -35,12 +35,12 @@ npm install @aiao/rxdb-adapter-pglite @electric-sql/pglite
 
 包**刻意**分成四个入口，不要混用。分法是两条正交的线：**renderer / 特权侧**（谁能碰文件系统）× **SQLite / PGlite**（引入哪个可选 peer）。
 
-| 入口                                      | 加载位置                          | 引入的重依赖                                   |
-| ----------------------------------------- | --------------------------------- | ---------------------------------------------- |
-| `@aiao/rxdb-adapter-electron`             | renderer（浏览器上下文）          | 无，可安全打进 bundle                          |
-| `@aiao/rxdb-adapter-electron/host`        | Electron 主进程 / 它拥有的 worker | `node:sqlite`                                  |
-| `@aiao/rxdb-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rxdb-adapter-pglite` + 类型          |
-| `@aiao/rxdb-adapter-electron/pglite-host` | Electron 主进程 / 它拥有的 worker | `@electric-sql/pglite`（完整 PostgreSQL WASM） |
+| 入口                                    | 加载位置                          | 引入的重依赖                                   |
+| --------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| `@aiao/rx-adapter-electron`             | renderer（浏览器上下文）          | 无，可安全打进 bundle                          |
+| `@aiao/rx-adapter-electron/host`        | Electron 主进程 / 它拥有的 worker | `node:sqlite`                                  |
+| `@aiao/rx-adapter-electron/pglite`      | renderer（浏览器上下文）          | 仅 `@aiao/rx-adapter-pglite` + 类型            |
+| `@aiao/rx-adapter-electron/pglite-host` | Electron 主进程 / 它拥有的 worker | `@electric-sql/pglite`（完整 PostgreSQL WASM） |
 
 :::warning host 入口绝不能进 renderer bundle
 
@@ -61,7 +61,7 @@ npm install @aiao/rxdb-adapter-pglite @electric-sql/pglite
 ### 1. 主进程：起 host
 
 ```typescript
-import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
+import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -120,7 +120,7 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
+import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -142,7 +142,7 @@ await rxdb.disconnectAll();
 renderer 侧只换两个名字，其余逐字相同——传输层、preload、错误契约三者两族共用：
 
 ```typescript
-import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rxdb-adapter-electron/pglite';
+import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
 
 rxdb.adapter(
   ELECTRON_PGLITE_ADAPTER_NAME,
@@ -218,6 +218,6 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 参考
 
-- [包 README](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-electron)
+- [包 README](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-electron)
 - [dev-rxdb-electron 完整示例](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-electron)：`src-electron/desktop-sqlite-bridge.ts`（SQLite 主进程接线）、`src-electron/desktop-pglite-bridge.ts` + `src-electron/desktop-pglite-worker.ts`（PGlite host 与 worker）、`src-electron/preload.ts`（桥接暴露）、`src/app/services/local-database.service.ts`（renderer 侧使用）
 - [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security)

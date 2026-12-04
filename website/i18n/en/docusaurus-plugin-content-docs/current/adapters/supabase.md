@@ -1,6 +1,6 @@
 # Supabase adapter
 
-`@aiao/rxdb-adapter-supabase` provides integration with a [Supabase](https://supabase.com/) backend, enabling bidirectional sync between local data and the cloud database, realtime subscriptions, and transactional batch operations.
+`@aiao/rx-adapter-supabase` provides integration with a [Supabase](https://supabase.com/) backend, enabling bidirectional sync between local data and the cloud database, realtime subscriptions, and transactional batch operations.
 
 :::warning bigint / binary do not support remote sync
 The Supabase adapter currently does not support remote CRUD,
@@ -14,7 +14,7 @@ database connection.
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 ```
 
 ## Core concepts
@@ -63,7 +63,7 @@ sync of that `where`. Configuration and call surface: [Sync strategy · QueryCac
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -323,7 +323,7 @@ import {
   SupabaseConfigError,
   SupabaseNetworkError,
   SupabaseDataError
-} from '@aiao/rxdb-adapter-supabase';
+} from '@aiao/rx-adapter-supabase';
 
 try {
   await rxdb.connect('supabase');

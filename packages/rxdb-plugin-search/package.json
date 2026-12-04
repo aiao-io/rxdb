@@ -53,27 +53,27 @@
     ]
   },
   "dependencies": {
-    "@aiao/rxdb-adapter-sqlite-core": "workspace:^",
+    "@aiao/rx-adapter-sqlite-core": "workspace:^",
     "@aiao/utils": "workspace:^",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb-adapter-pglite": "workspace:*",
-    "@aiao/rxdb-adapter-sqlite": "workspace:*",
-    "@aiao/rxdb-adapter-sqlite-wasm": "workspace:*",
-    "@aiao/rxdb-adapter-sqliteai": "workspace:*",
-    "@aiao/rxdb-adapter-wa-sqlite": "workspace:*"
+    "@aiao/rx-adapter-pglite": "workspace:*",
+    "@aiao/rx-adapter-sqlite": "workspace:*",
+    "@aiao/rx-adapter-sqlite-wasm": "workspace:*",
+    "@aiao/rx-adapter-sqliteai": "workspace:*",
+    "@aiao/rx-adapter-wa-sqlite": "workspace:*"
   },
   "peerDependencies": {
-    "@aiao/rxdb-adapter-pglite": "workspace:^",
-    "@aiao/rxdb-adapter-sqlite-wasm": "workspace:^",
+    "@aiao/rx-adapter-pglite": "workspace:^",
+    "@aiao/rx-adapter-sqlite-wasm": "workspace:^",
     "@aiao/rx": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@aiao/rxdb-adapter-pglite": {
+    "@aiao/rx-adapter-pglite": {
       "optional": true
     },
-    "@aiao/rxdb-adapter-sqlite-wasm": {
+    "@aiao/rx-adapter-sqlite-wasm": {
       "optional": true
     }
   }

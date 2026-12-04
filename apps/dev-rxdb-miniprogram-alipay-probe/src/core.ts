@@ -11,7 +11,7 @@ import {
   type MiniProgramWasmRuntime,
   type WaSqliteMiniProgramClient,
   type WaSqliteModuleFactory
-} from '@aiao/rxdb-adapter-miniprogram';
+} from '@aiao/rx-adapter-miniprogram';
 import { listFiles as listDirectory } from './alipay-fs.js';
 import type {
   CoreExperimentInput,

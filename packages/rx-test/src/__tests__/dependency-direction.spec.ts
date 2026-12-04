@@ -23,12 +23,12 @@ const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as DependencyM
 /**
  * 反向依赖本包的工作区包前缀。
  *
- * `@aiao/rxdb-adapter-*` 十个、框架绑定六个（`rxdb-angular` / `rxdb-react` / `rxdb-vue`
- * 与三个 `rxdb-model-*`）——它们的 `devDependencies` 里都写着 `@aiao/rx-test`。
+ * `@aiao/rx-adapter-*` 十二个、框架绑定六个（`rx-angular` / `rx-react` / `rx-vue`
+ * 与三个 `rx-model-*`）——它们的 `devDependencies` 里都写着 `@aiao/rx-test`。
  */
 const REVERSE_DEPENDENT_PATTERNS: readonly RegExp[] = [
-  /^@aiao\/rxdb-adapter-/,
-  /^@aiao\/rxdb-(angular|react|vue)$/,
+  /^@aiao\/rx-adapter-/,
+  /^@aiao\/rx-(angular|react|vue)$/,
   /^@aiao\/rx-model-/
 ];
 

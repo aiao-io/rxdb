@@ -699,7 +699,7 @@ CREATE TABLE IF NOT EXISTS public.rls_unique_probe (
 -- （仓库 save() 直写，`options.update` 整实体进 `p_upserts`，走
 -- `INSERT … ON CONFLICT DO UPDATE`）。策略形状照搬 US-220 SQL 回归的
 -- rls_update_owner / rls_update_shared（见
--- packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql），
+-- packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql），
 -- 但落成 public 持久表：mutations() 的复现走 vitest 真实链路
 -- （spec：mutations-update-rls-repro.spec.ts），回归 SQL 的事务内夹具表对它不可见。
 --

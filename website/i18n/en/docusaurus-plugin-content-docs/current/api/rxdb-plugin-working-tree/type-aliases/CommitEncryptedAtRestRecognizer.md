@@ -22,6 +22,6 @@ Returns `true` when it is in at-rest form
 
 ## Remarks
 
-The real implementation is `@aiao/rxdb-adapter-encrypted`'s `isEnvelope`. For why the shape is accepted as a
+The real implementation is `@aiao/rx-adapter-encrypted`'s `isEnvelope`. For why the shape is accepted as a
 callback rather than recognized inside this package, see this file's fileoverview "the recognizer is injected
 by the caller".

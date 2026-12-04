@@ -4,10 +4,10 @@ Each package page starts with its README and lists the signatures of its exports
 
 | Task                                                          | Package reference                                                                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Define entities, query a repository, or look up an error code | [Core database](/api/rxdb/README.md)                                                                                                       |
-| Build forms and tables from entity metadata                   | [Entity model](/api/rxdb-model/README.md)                                                                                                  |
-| Connect a component to a live query                           | [Angular](/api/rxdb-angular/README.md) · [React](/api/rxdb-react/README.md) · [Vue](/api/rxdb-vue/README.md)                               |
-| Store data in the browser                                     | [SQLite with wa-sqlite](/api/rxdb-adapter-wa-sqlite/README.md) · [PostgreSQL with PGlite](/api/rxdb-adapter-pglite/README.md)              |
+| Define entities, query a repository, or look up an error code | [Core database](/api/rx/README.md)                                                                                                         |
+| Build forms and tables from entity metadata                   | [Entity model](/api/rx-model/README.md)                                                                                                    |
+| Connect a component to a live query                           | [Angular](/api/rx-angular/README.md) · [React](/api/rx-react/README.md) · [Vue](/api/rx-vue/README.md)                                     |
+| Store data in the browser                                     | [SQLite with wa-sqlite](/api/rx-adapter-wa-sqlite/README.md) · [PostgreSQL with PGlite](/api/rx-adapter-pglite/README.md)                  |
 | Set up the admin shell                                        | [Admin](/api/rxdb-admin/README.md)                                                                                                         |
 | Load message catalogs and resolve a locale                    | [i18n runtime](/api/rxdb-i18n/README.md)                                                                                                   |
 | Follow language changes in a component                        | [Angular i18n](/api/rxdb-i18n-angular/README.md) · [React i18n](/api/rxdb-i18n-react/README.md) · [Vue i18n](/api/rxdb-i18n-vue/README.md) |

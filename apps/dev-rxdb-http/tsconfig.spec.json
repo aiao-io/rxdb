@@ -10,10 +10,10 @@
   "include": ["vite.config.mts", "src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts", "src/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-adapter-http/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-http/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

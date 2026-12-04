@@ -51,7 +51,7 @@ DROP TABLE IF EXISTS "rxdb"."rxdb_upgrade_guard";
 
 `startWriterLease()` on `RxDBAdapterLocalBase` was deleted at the same time, and core no longer calls it from `connect()`. Custom local adapters that `override`d it should delete the method along with its heartbeat / fencing logic; `migrateSystemSchema()` stays unchanged.
 
-The conformance suite `rowsAffectedConformanceSuite` exported by `@aiao/rxdb-adapter-sqlite-core/testing` was also deleted — it asserted exactly the `rowsAffected` behavior the lease heartbeat depended on. Adapter tests that called it just delete that one line; the other shared suites are unchanged.
+The conformance suite `rowsAffectedConformanceSuite` exported by `@aiao/rx-adapter-sqlite-core/testing` was also deleted — it asserted exactly the `rowsAffected` behavior the lease heartbeat depended on. Adapter tests that called it just delete that one line; the other shared suites are unchanged.
 
 ## See also
 

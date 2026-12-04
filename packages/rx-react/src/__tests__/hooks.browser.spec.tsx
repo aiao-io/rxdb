@@ -34,7 +34,7 @@ import {
   type EntityType,
   type UUID
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';

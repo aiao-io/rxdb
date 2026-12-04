@@ -10,7 +10,7 @@ Responsibilities:
 - Installs FTS5 + backfill + caches the searchable index at the `install()`
   stage (the timing is decided by the host per [RxDBPluginSearch.inject](#inject);
   the plugin itself does not wait on dependencies)
-- Mounts the `search` / `searchCollection` entries on [RxDB](../../rxdb/classes/RxDB.md)
+- Mounts the `search` / `searchCollection` entries on [RxDB](../../rx/classes/RxDB.md)
 - Subscribes to `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` to dispatch silent re-queries to registered handles
 - The shadow tables of writable checkouts each have their own full-text index
   (US-314 B2.5): built in the same transaction when the table set is created,
@@ -20,11 +20,11 @@ Responsibilities:
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -40,7 +40,7 @@ Defined in: [packages/rxdb-plugin-search/src/plugin.ts:292](https://github.com/a
 
 | Parameter  | Type                                                          |
 | ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                          |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
 | `options?` | [`SearchPluginOptions`](../interfaces/SearchPluginOptions.md) |
 
 #### Returns
@@ -49,7 +49,7 @@ Defined in: [packages/rxdb-plugin-search/src/plugin.ts:292](https://github.com/a
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -72,11 +72,11 @@ for plugin installation to finish — both sides waiting on each other, dodging
 the deadlock only via the timing convention "`adapterConnected$` must be set
 before plugin installation". Handed to the host, `install()` being called
 means the bootstrap chain (migration, table creation, indexes) has finished;
-take the instance directly from [RxDB.localAdapterSync](../../rxdb/classes/RxDB.md#localadaptersync).
+take the instance directly from [RxDB.localAdapterSync](../../rx/classes/RxDB.md#localadaptersync).
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`inject`](../../rxdb/interfaces/IRxDBPlugin.md#inject)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`inject`](../../rx/interfaces/IRxDBPlugin.md#inject)
 
 ---
 
@@ -100,7 +100,7 @@ one more `destroy()`" converges into one step.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -116,7 +116,7 @@ The plugin name, used for logging and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -142,7 +142,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ---
 
@@ -174,7 +174,7 @@ backfilled by the first search.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`worktreeTableSet`](../../rxdb/interfaces/IRxDBPlugin.md#worktreetableset)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`worktreeTableSet`](../../rx/interfaces/IRxDBPlugin.md#worktreetableset)
 
 ## Accessors
 
@@ -280,7 +280,7 @@ An implementor not writing the parameter breaks no contract — `install()` and
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)
 
 ---
 

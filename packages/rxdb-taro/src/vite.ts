@@ -31,9 +31,9 @@ export type MiniProgramBuildPlatform = 'weapp' | 'tt' | 'alipay';
  * - 全部平台：构建目标仍是 Taro 写死的 `es6` 时抬到实测过的值（微信、抖音 es2020，支付宝 es2018），用户自己设的不动。
  *
  * @param platform - Taro 平台名
- * @param appRoot - app 根目录（有 package.json 的那层），从这里解析 `@aiao/rxdb-adapter-miniprogram`
+ * @param appRoot - app 根目录（有 package.json 的那层），从这里解析 `@aiao/rx-adapter-miniprogram`
  * @returns 按顺序追加的 vite 插件
- * @throws 从 `appRoot` 解析不到 `@aiao/rxdb-adapter-miniprogram`
+ * @throws 从 `appRoot` 解析不到 `@aiao/rx-adapter-miniprogram`
  * @experimental
  */
 export function miniProgramVitePlugins(platform: MiniProgramBuildPlatform, appRoot: string): Plugin[] {

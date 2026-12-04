@@ -38,7 +38,7 @@ The direct dependencies are as listed in the template [package.json](https://git
 | Package                                                       | Role in the template                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------- |
 | `@aiao/rx`                                                    | Entities, metadata, and database                              |
-| `@aiao/rxdb-adapter-sqlite-wasm`                              | Adapter used by current local persistence, search, and backup |
+| `@aiao/rx-adapter-sqlite-wasm`                                | Adapter used by current local persistence, search, and backup |
 | `@aiao/rx-react`                                              | Provider and reactive queries                                 |
 | `@aiao/rx-model-react`                                        | Model-driven entity UI                                        |
 | `@aiao/rxdb-admin` / `@aiao/rxdb-admin-react`                 | Admin shell, layout, and preferences                          |

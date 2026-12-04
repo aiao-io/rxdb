@@ -10,11 +10,11 @@ Builds the capture context shared by one batch of changes
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                        |
-| ---------- | --------------------------------------------------------------------- | -------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The transaction the business writes live in        |
-| `host`     | [`WorkingTreeCaptureHost`](../interfaces/WorkingTreeCaptureHost.md)   | The entity manager host for creating instances     |
-| `token`    | [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)             | The active branch token this batch of writes holds |
+| Parameter  | Type                                                                | Description                                        |
+| ---------- | ------------------------------------------------------------------- | -------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The transaction the business writes live in        |
+| `host`     | [`WorkingTreeCaptureHost`](../interfaces/WorkingTreeCaptureHost.md) | The entity manager host for creating instances     |
+| `token`    | [`ActiveBranchToken`](../interfaces/ActiveBranchToken.md)           | The active branch token this batch of writes holds |
 
 ## Returns
 

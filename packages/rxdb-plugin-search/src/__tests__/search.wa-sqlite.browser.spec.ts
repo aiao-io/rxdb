@@ -7,8 +7,8 @@
  * 但搜索插件在构造期就被可判别原因拒绝，而不是等第一条 SQL 才报出与真因
  * 相距甚远的错误。
  */
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import { waSqliteFactory } from '@aiao/rxdb-adapter-wa-sqlite/testing';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { waSqliteFactory } from '@aiao/rx-adapter-wa-sqlite/testing';
 import { describe, expect, it } from 'vitest';
 
 import { rxDBPluginSearch } from '../plugin.js';

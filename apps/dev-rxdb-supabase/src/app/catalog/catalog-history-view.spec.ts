@@ -1,4 +1,4 @@
-import type { SupabaseEntityHistoryItem } from '@aiao/rxdb-adapter-supabase';
+import type { SupabaseEntityHistoryItem } from '@aiao/rx-adapter-supabase';
 import { describe, expect, it } from 'vitest';
 import { describeHistoryEntry, historyChanges } from './catalog-history-view';
 

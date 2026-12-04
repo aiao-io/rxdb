@@ -7,14 +7,14 @@ RxDB 图数据插件，提供有向/无向图、可选边权重与属性、邻�
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite @aiao/rxdb-plugin-graph
+pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rxdb-plugin-graph
 ```
 
 ## 使用
 
 ```typescript
 import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { GraphEntity, GraphEntityBase, rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 // SQLite 实现从子路径导入 —— 根入口不再强制拉入它，
 // 只用 PGlite / Supabase 时不会为此付出打包体积（GRAPH-010）

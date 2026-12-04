@@ -10,13 +10,13 @@
   "include": ["src/**/*.ts", "scripts/*.mjs"],
   "references": [
     {
-      "path": "../../packages/rxdb-adapter-miniprogram/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-miniprogram/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-core/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

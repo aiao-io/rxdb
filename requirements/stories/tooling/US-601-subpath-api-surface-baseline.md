@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 依赖 `@aiao/*` 子路径入口（`@aiao/rxdb-adapter-wa-sqlite/client` 等）的使用者
+**作为** 依赖 `@aiao/*` 子路径入口（`@aiao/rx-adapter-wa-sqlite/client` 等）的使用者
 **我想要** 这些入口的导出表面和主入口一样被 API 基线守护
 **以便** 子路径上的破坏性变更在 PR 阶段就被拦下，而不是升级次版本后在我的构建里炸开
 
@@ -31,7 +31,7 @@ INVEST 检查清单:
 
 本故事认领 [US-209](../adapter/US-209-miniprogram-adapter.md) AC#8 留下的**后半段**。
 
-US-209 AC#8 问的是「`@aiao/rxdb-adapter-miniprogram/runtime` 的 11 个导出要不要进基线」，
+US-209 AC#8 问的是「`@aiao/rx-adapter-miniprogram/runtime` 的 11 个导出要不要进基线」，
 决策是**记录为已知不覆盖**，并顺手把「清单本身」纳入门禁：
 [api-surface.mjs](../../../scripts/audit/api-surface.mjs) 的 `KNOWN_UNCOVERED_SUBPATHS` 成为清单真相源，
 [subpath-inventory.mjs](../../../scripts/audit/subpath-inventory.mjs) 在每次 `--check` 时逐包核对 `exports`——
@@ -167,7 +167,7 @@ US-209 AC#8 问的是「`@aiao/rxdb-adapter-miniprogram/runtime` 的 11 个导�
 - `scripts/audit/__fixtures__/subpath-inventory/packages/{with-source,asset-entry,broken-source}/` — 三类新假包
 - `requirements/api-baseline/*.json` — 30 份全量重写为 `{ entries: {...} }`
 - `packages/*/package.json` — 12 个包补 `@aiao/source` 条件（共 14 个子路径入口）
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/{testing,desktop-host}-entry.spec.ts` — 入口契约断言补新键
+- `packages/rx-adapter-sqlite-core/src/__tests__/{testing,desktop-host}-entry.spec.ts` — 入口契约断言补新键
 - `.github/workflows/ci-template.yml` — 删除已空转的 "Subpath inventory gate" 步骤
 - `requirements/versioning-policy.md`、`website/docs/versioning.md`、`requirements/capability-matrix.md`、`scripts/README.md` — 文档收口
 

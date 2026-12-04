@@ -1,4 +1,4 @@
-import { quote_sql_identifier, SQLITE_MAX_BIND_VARIABLES } from '@aiao/rxdb-adapter-sqlite-core';
+import { quote_sql_identifier, SQLITE_MAX_BIND_VARIABLES } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { compile } from '../core/query-compiler.js';

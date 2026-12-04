@@ -10,11 +10,11 @@ Gets the entity ids of a QueryCache repository currently **held by the outbound 
 
 ## Parameters
 
-| Parameter   | Type                                 | Description       |
-| ----------- | ------------------------------------ | ----------------- |
-| `rxdb`      | [`RxDB`](../../rxdb/classes/RxDB.md) | The RxDB instance |
-| `namespace` | `string`                             | The namespace     |
-| `entity`    | `string`                             | The entity name   |
+| Parameter   | Type                               | Description       |
+| ----------- | ---------------------------------- | ----------------- |
+| `rxdb`      | [`RxDB`](../../rx/classes/RxDB.md) | The RxDB instance |
+| `namespace` | `string`                           | The namespace     |
+| `entity`    | `string`                           | The entity name   |
 
 ## Returns
 

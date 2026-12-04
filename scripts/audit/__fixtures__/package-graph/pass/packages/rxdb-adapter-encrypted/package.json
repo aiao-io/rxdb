@@ -1,5 +1,5 @@
 {
-  "name": "@aiao/rxdb-adapter-encrypted",
+  "name": "@aiao/rx-adapter-encrypted",
   "version": "1.2.3",
   "type": "module",
   "peerDependencies": {

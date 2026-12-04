@@ -13,7 +13,7 @@ for collections whose fields are marked `searchable: true` — FTS5 on SQLite,
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rx-adapter-sqlite-wasm rxjs
 ```
 
 ## Usage
@@ -115,7 +115,7 @@ verification, fail fast at the database creation stage with a discriminable reas
 | [InvalidSearchableField](interfaces/InvalidSearchableField.md)       | Schema validation failure details.                                                                                                          |
 | [MigrationRecordStore](interfaces/MigrationRecordStore.md)           | Migration record access abstraction. The plugin does not directly depend on the `RxDBMigration` entity, easing unit testing and reuse.      |
 | [ResolveScopeInput](interfaces/ResolveScopeInput.md)                 | Resolves the collection range participating in aggregation.                                                                                 |
-| [RuntimeSqlExecutor](interfaces/RuntimeSqlExecutor.md)               | The atomic SQL execution interface, shaped like `RxDBAdapterSqliteBase.rawQuery` of `@aiao/rxdb-adapter-sqlite-core`.                       |
+| [RuntimeSqlExecutor](interfaces/RuntimeSqlExecutor.md)               | The atomic SQL execution interface, shaped like `RxDBAdapterSqliteBase.rawQuery` of `@aiao/rx-adapter-sqlite-core`.                         |
 | [SearchBackend](interfaces/SearchBackend.md)                         | The complete implementation of one full-text search backend.                                                                                |
 | [SearchBackendCapabilities](interfaces/SearchBackendCapabilities.md) | The capability set **self-declared** by the backend.                                                                                        |
 | [SearchBackendDescriptor](interfaces/SearchBackendDescriptor.md)     | The registration entry of a single adapter.                                                                                                 |

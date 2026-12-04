@@ -315,7 +315,7 @@ export const transitionMetadata = (
 
   // 加密属性映射 (004-local-field-encryption)
   // 仅收集 encrypted: true 的属性；不在此处校验冲突，校验由
-  // `@aiao/rxdb-adapter-encrypted` 在 adapter init 时进行，避免反向依赖。
+  // `@aiao/rx-adapter-encrypted` 在 adapter init 时进行，避免反向依赖。
   const encryptedPropertyMap = new Map<string, EntityPropertyMetadata>();
   propertyMap.forEach((property, name) => {
     if ((property as { encrypted?: boolean }).encrypted === true) {

@@ -25,7 +25,7 @@ import {
   type DesktopHostFileStat,
   type DesktopHostTransport,
   type RxDBAdapterDesktopErrorCode
-} from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { StorageBackendError, StorageInvalidPathError, type StorageBackendErrorCode } from './errors.js';
 import { decodePhysicalName, encodePhysicalName } from './filesystem/physical-name.js';
 import type {

@@ -11,13 +11,13 @@ time (US-314 C1).
 
 ## Parameters
 
-| Parameter  | Type                                 | Description       |
-| ---------- | ------------------------------------ | ----------------- |
-| `database` | [`RxDB`](../../rxdb/classes/RxDB.md) | The main instance |
+| Parameter  | Type                               | Description       |
+| ---------- | ---------------------------------- | ----------------- |
+| `database` | [`RxDB`](../../rx/classes/RxDB.md) | The main instance |
 
 ## Returns
 
-[`WorktreeTableSet`](../../rxdb/classes/WorktreeTableSet.md)
+[`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)
 
 The mounted table set
 

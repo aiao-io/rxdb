@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 按 `website/docs/adapters/http-protocol.md` 实现后端、并把 `@aiao/rxdb-adapter-http` 当 QueryCache 远端接入的开发者
+**作为** 按 `website/docs/adapters/http-protocol.md` 实现后端、并把 `@aiao/rx-adapter-http` 当 QueryCache 远端接入的开发者
 **我想要** 一份**真实 node HTTP 后端 + 真实 fetch** 的端到端集成测试（不是 `vi.stubGlobal('fetch')` 的内存桩），
 把「后端照协议实现、前端照协议消费」这条链路用可执行用例冻结
 **以便** 协议文档不是一纸空文——后端与前端任何一方偏离 `http-protocol.md`（RuleGroup 求值、翻页形状、`Content-Type`、状态码、ETag、快照语义），测试当场变红，而不是等真实用户踩到「假孤儿 / 静默截断 / 拿陈旧缓存当最新」。
@@ -285,24 +285,24 @@ AC#3 存在的理由：`http-protocol.md` 里翻译风险最高的一节就是 R
 
 ## 实现文件
 
-| 文件                                                        | 改动                                                                                                                                                                               |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/rxdb-adapter-http/tests/reference-server.ts`      | 新增：零依赖 `node:http` 参考后端，七个端点 + `received` 记录 + `faults`                                                                                                           |
-| `packages/rxdb-adapter-http/tests/local-adapter.fixture.ts` | 新增：内存本地适配器替身（自带，不从 `src/__tests__/` 抽）                                                                                                                         |
-| `packages/rxdb-adapter-http/tests/wire-integration.spec.ts` | 新增：真实网线端到端用例（AC#1～17）                                                                                                                                               |
-| `packages/rxdb-adapter-http/tsconfig.spec.json`             | `include` 加 `tests/**/*.ts`                                                                                                                                                       |
-| `packages/rxdb-adapter-http/project.json`                   | `typecheck` 追加 `tsc -p tsconfig.spec.json --noEmit`；否则 `tests/**` 只被执行、不被 TS 校验                                                                                      |
-| `packages/rxdb-adapter-http/eslint.config.mjs`              | `@nx/dependency-checks.ignoredFiles` 加 `{projectRoot}/tests/**`                                                                                                                   |
-| `packages/rxdb-adapter-http/vite.config.mts`                | `coverage.exclude` 加 `'**/tests/**'`（`test.include` 已含 `tests/**`）                                                                                                            |
-| `website/docs/adapters/http-protocol.md`                    | 「条件请求（可选）」一节：服务端 `ETag` / `If-None-Match` / `304` 语义 + 验收清单一条。**本故事允许的唯一 docs 改动**，AC#16 的协议锚点（见 In Scope）；**已落地，开工时无需再改** |
-| `requirements/epics/epic-004-future-features.md`            | 故事清单条目 + 「另起故事不重开 US-212」理由（**已随本文件落地**）                                                                                                                 |
-| `requirements/roadmap.md`                                   | 批次 3 排期行 + 约束 13「禁止改 `src/`」（**已随本文件落地**）                                                                                                                     |
-| 状态流转                                                    | 关闭时把上述两处派生视图的 ⬜ / 未关闭计数改掉，story YAML `status` 是唯一真相源                                                                                                   |
+| 文件                                                      | 改动                                                                                                                                                                               |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/rx-adapter-http/tests/reference-server.ts`      | 新增：零依赖 `node:http` 参考后端，七个端点 + `received` 记录 + `faults`                                                                                                           |
+| `packages/rx-adapter-http/tests/local-adapter.fixture.ts` | 新增：内存本地适配器替身（自带，不从 `src/__tests__/` 抽）                                                                                                                         |
+| `packages/rx-adapter-http/tests/wire-integration.spec.ts` | 新增：真实网线端到端用例（AC#1～17）                                                                                                                                               |
+| `packages/rx-adapter-http/tsconfig.spec.json`             | `include` 加 `tests/**/*.ts`                                                                                                                                                       |
+| `packages/rx-adapter-http/project.json`                   | `typecheck` 追加 `tsc -p tsconfig.spec.json --noEmit`；否则 `tests/**` 只被执行、不被 TS 校验                                                                                      |
+| `packages/rx-adapter-http/eslint.config.mjs`              | `@nx/dependency-checks.ignoredFiles` 加 `{projectRoot}/tests/**`                                                                                                                   |
+| `packages/rx-adapter-http/vite.config.mts`                | `coverage.exclude` 加 `'**/tests/**'`（`test.include` 已含 `tests/**`）                                                                                                            |
+| `website/docs/adapters/http-protocol.md`                  | 「条件请求（可选）」一节：服务端 `ETag` / `If-None-Match` / `304` 语义 + 验收清单一条。**本故事允许的唯一 docs 改动**，AC#16 的协议锚点（见 In Scope）；**已落地，开工时无需再改** |
+| `requirements/epics/epic-004-future-features.md`          | 故事清单条目 + 「另起故事不重开 US-212」理由（**已随本文件落地**）                                                                                                                 |
+| `requirements/roadmap.md`                                 | 批次 3 排期行 + 约束 13「禁止改 `src/`」（**已随本文件落地**）                                                                                                                     |
+| 状态流转                                                  | 关闭时把上述两处派生视图的 ⬜ / 未关闭计数改掉，story YAML `status` 是唯一真相源                                                                                                   |
 
 ## References
 
 - 协议规范：[website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)
 - 上游故事：[US-212 HTTP 远程适配器](./US-212-http-adapter.md)
-- 桩测试（handler 输出层）：[integration.spec.ts](../../../packages/rxdb-adapter-http/src/__tests__/integration.spec.ts)
-- 少行不补空的桩用例（US-212 AC#9）：[chunking.spec.ts](../../../packages/rxdb-adapter-http/src/__tests__/chunking.spec.ts) 的 `describe('失败与少行是两件事（AC#9）')`
-- transport 实现：[transport.ts](../../../packages/rxdb-adapter-http/src/transport.ts) 的 `HttpTransport.#send` / `HttpTransport.classify`
+- 桩测试（handler 输出层）：[integration.spec.ts](../../../packages/rx-adapter-http/src/__tests__/integration.spec.ts)
+- 少行不补空的桩用例（US-212 AC#9）：[chunking.spec.ts](../../../packages/rx-adapter-http/src/__tests__/chunking.spec.ts) 的 `describe('失败与少行是两件事（AC#9）')`
+- transport 实现：[transport.ts](../../../packages/rx-adapter-http/src/transport.ts) 的 `HttpTransport.#send` / `HttpTransport.classify`

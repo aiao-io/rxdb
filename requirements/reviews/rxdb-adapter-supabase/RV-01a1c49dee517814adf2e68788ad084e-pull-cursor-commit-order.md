@@ -8,7 +8,7 @@ anchors:
   [
     'docker/sql/01-rxdb-system-tables.sql#rxdb_change',
     'docker/sql/02-rxdb-sync-functions.sql#rxdb_pull_changes',
-    'packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts#pullChanges'
+    'packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#pullChanges'
   ]
 affected_projects: ['rxdb-plugin-sync']
 related_findings: []
@@ -42,7 +42,7 @@ pr: null
 
 - `docker/sql/01-rxdb-system-tables.sql:13`：`id serial PRIMARY KEY`。`nextval` 在 INSERT 时取值、不随事务回滚，行在提交时才对其他会话可见。
 - `docker/sql/02-rxdb-sync-functions.sql:321`：`rxdb_pull_changes` 的条件是 `WHERE change.id > p_since_id`；
-  `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：不带过滤的 `pullChanges` 直接查表，同样是 `.gt('id', sinceId)`。
+  `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：不带过滤的 `pullChanges` 直接查表，同样是 `.gt('id', sinceId)`。
 - `docker/sql/04-rxdb-utils-functions.sql:1059`：`rxdb_mutations` 的咨询锁键里带 `clientId`，不同客户端互不排斥；`:1243` 在第 4 步经 `rxdb_insert_changes` 写日志。
 - `docker/sql/02-rxdb-sync-functions.sql:79`：直写业务表时，`rxdb_log_change_trigger` 在业务写当时插入日志，窗口一直延续到所在事务提交。
 
@@ -50,7 +50,7 @@ pr: null
 
 1. 一次性 Homebrew PostgreSQL 16 集群（unix socket，不监听 TCP），加载 01、02 两个脚本，用真实的 `rxdb_pull_changes`：
    A 插入后拿到 `id` 1，3 秒后才提交；B 插入 `id` 2 并立即提交；C 从游标 0 拉取只得到 2；A 提交后，C 从 2 往后拉，结果为空。
-2. 真实链路回归 `packages/rxdb-adapter-supabase/src/__tests__/pull-commit-order.spec.ts`：慢事务直写 `todos`，期间另一个客户端经 `mergeChanges` 推送，再拉取两次。
+2. 真实链路回归 `packages/rx-adapter-supabase/src/__tests__/pull-commit-order.spec.ts`：慢事务直写 `todos`，期间另一个客户端经 `mergeChanges` 推送，再拉取两次。
    修复前失败：`AssertionError: expected [ Array(1) ] to include '<慢事务的实体 id>'`，前提断言（慢事务先拿到 `id`）通过。
 
 ## 修复方向
@@ -86,7 +86,7 @@ pr: null
 - 结论：按修复方向实现，用户选定全局事务级咨询锁，不改游标协议。
 - 改动：
   - `docker/sql/02-rxdb-sync-functions.sql`：新增 `rxdb_change_serialize_append()` 与同名的语句级 BEFORE INSERT 触发器。放在 02 而不是 01，已有部署重跑 02 即可装上，不用重跑带索引重建的 01；
-  - `packages/rxdb-adapter-supabase/src/supabase.helpers.ts`：`isRetryableSupabaseWriteError` 加 SQLSTATE 参数，`40P01` 可重试；`RxDBAdapterSupabase.ts` 的写入重试把 `error.code` 传进去；
+  - `packages/rx-adapter-supabase/src/supabase.helpers.ts`：`isRetryableSupabaseWriteError` 加 SQLSTATE 参数，`40P01` 可重试；`RxDBAdapterSupabase.ts` 的写入重试把 `error.code` 传进去；
   - `docker/sql/03-business-tables.sql`：测试夹具 `rxdb_test_slow_todo_insert`（直写后拖住提交）与 `rxdb_test_change_id_seq_last_value`（读日志序列，确认慢事务已拿到 `id`）；
   - 回归：`pull-commit-order.spec.ts`（真实链路），`transient-write-retry.spec.ts` 补 `40P01` 重试用例；
   - 文档：`website/docs/adapters/supabase.md` 的同步游标与生产部署两节，新增 `website/docs/migration/supabase-change-log-order.md`（含迁移索引与侧边栏），`CHANGELOG.md`。

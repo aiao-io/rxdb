@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
 import { BoardShell } from '@aiao/rxdb-plugin-board-vue';

@@ -50,18 +50,18 @@ INVEST 检查清单:
    的失败记录；阶段 B 原以这条证据为门禁，owner 于 2026-10-01 豁免（见交付阶段的排期决定）。
 4. **阶段 B 的传输限制：demo 的 adapter 实例备份不了，库本身够得着**：[US-217](../adapter/US-217-local-database-backup-restore.md)
    是 `Done`，但 wa-sqlite 与 sqlite-wasm 只交付主线程连接的备份 / 恢复（US-217 验收标准 AC#17 的说明「wa-sqlite 与 sqlite-wasm
-   只交付主线程连接」）。[`RxDBAdapterSqlite.backupStorage()`](../../../packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
+   只交付主线程连接」）。[`RxDBAdapterSqlite.backupStorage()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
    （wa-sqlite 的同名方法同构）在设了 `worker` / `workerInstance` 或 `sharedWorker` / `sharedWorkerInstance` 时返回
    `{ kind: 'unsupported', field: 'transport' }`，`backup()` / `restore()` / `cleanupIncompleteRestore()` 报
    `unsupported_combination`，由两个适配器各自的 `*-backup-transport.spec.ts` 断言；它的 TSDoc 给的理由是这两种传输「还没有实测」。
    三个 demo 的 `setup_rxdb_sqlite-wasm.ts` 只有两条分支：OPFS + dedicated Worker、IDB + SharedWorker，正是
    [US-201](../adapter/US-201-sqlite-adapter.md) 的「OPFS VFS (优先) → IDB VFS + SharedWorker (降级)」；Angular e2e 走 8200 端口强制 IDB，
    即 SharedWorker 分支，demo 自己的 adapter 实例在导出、导入两端都被拒。被拒的是传输，不是库：
-   - [`buildStorageOptions()`](../../../packages/rxdb-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 的 idb 档恒为
+   - [`buildStorageOptions()`](../../../packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 的 idb 档恒为
      ``useIdbStorage(`${dbName}.sqlite`, { lockPolicy, lockTimeout })``（`IDBBatchAtomicVFS`），与连接跑在主线程还是
      SharedWorker 无关（demo 的 SharedWorker 入口就是 `new SqliteClient()` 经 comlink 暴露）。同库名、`vfs: 'idb'`、不设 worker
      的主线程连接打开的是同一份 IndexedDB 库（读源码确认，未实跑），而主线程 idb 正是 US-217 交付并测过的组合。
-   - 备份是经已连接 client 的逻辑转储（[`writeSqliteBackup`](../../../packages/rxdb-adapter-sqlite-core/src/backup/sqlite-backup.ts)：
+   - 备份是经已连接 client 的逻辑转储（[`writeSqliteBackup`](../../../packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts)：
      按 `sqlite_schema` 列出库里全部表，结构语句与行字面量在同一个读事务内取得），不要求独占，`backup()` 的 `@throws` 里没有
      `target_busy`。归档的结构指纹取自发起备份那个实例的 `rxdb.config.entities`（`getRxDBBackupSchemaFingerprint`）。
    - SharedWorker 传输不只是没实测：一个 SharedWorker 里只有一个 `SqliteClient`，被所有标签页的端口共用，转储的读事务
@@ -192,7 +192,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   **spike 结论（2026-10-02，临时 spec，已删除）**：两项都过。第二连接看到的各表行数与 `status()` 与主实例一致；e2e 库上
   `connect()` ≈1.0 s、连接加备份 ≈1.25 s，归档 ≈150 KB；第二实例销毁后主实例照常写；归档在新上下文恢复后，dev 应用经
   IDB + SharedWorker 分支打开，行数、`entryCount` 与 HEAD 一致。推断 1 的「`connect()` 全是空操作」不成立：
-  [`RxDBAdapterSqliteBase`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 每个事务都调
+  [`RxDBAdapterSqliteBase`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 每个事务都调
   `switch_transaction_id` 重写触发器，`PRAGMA schema_version` / `data_version` 随之变化（主实例自己每次写入也一样），
   结构文本与数据不变。owner 于 2026-10-02 裁决两点：
   - AC#4 的「导出前不改动库」改为逻辑不变式（结构文本、各业务表行数、`status()` 相等）。

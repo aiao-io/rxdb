@@ -32,13 +32,13 @@
       "path": "../rx-client-generator/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-adapter-sqlite-core/tsconfig.lib.json"
+      "path": "../rx-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
       "path": "../rx/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../rx-adapter-wa-sqlite/tsconfig.lib.json"
     }
   ]
 }

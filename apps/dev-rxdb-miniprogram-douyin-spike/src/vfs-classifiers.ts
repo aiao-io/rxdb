@@ -1,7 +1,7 @@
 /**
  * @fileoverview adapter 内部判定逻辑的副本，用来给实验 ③ 的原文与实验 ④ 的失败形态打分。
  *
- * 原件\u5728 `packages/rxdb-adapter-miniprogram/src/wechat-file-vfs.ts`，\u4e0d导出；
+ * 原件\u5728 `packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts`，\u4e0d导出；
  * `vfs-classifiers.spec.ts` 逐字比对源码，原件一改这里就红。
  */
 

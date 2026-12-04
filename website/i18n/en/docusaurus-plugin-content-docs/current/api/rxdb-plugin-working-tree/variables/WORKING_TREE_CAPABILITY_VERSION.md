@@ -14,7 +14,7 @@ Together with `COMMIT_PROTOCOL_VERSION` / `COMMIT_GRAPH_SCHEMA_VERSION` this is 
 do not merge them. The other two describe "how the commit graph's contents are encoded" and are strictly
 compared field by field on the capability row by `assertSupportedCommitCapability()`; this one only describes
 "which version of this plugin has touched the database", and the core uses it to write the watermark row but
-does **not compare it** (see [RxDBSystemContribution.version](../../rxdb/interfaces/RxDBSystemContribution.md#version)).
+does **not compare it** (see [RxDBSystemContribution.version](../../rx/interfaces/RxDBSystemContribution.md#version)).
 
 The cost of merging them into one axis is concrete: every commit graph encoding bump would rename the
 watermark row (`__rxdb_capability__:workingTree:N:…`), and a rename means the claim on existing databases

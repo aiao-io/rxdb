@@ -128,9 +128,9 @@ const COMBOS = [
     directories: [
       'utils',
       'rx',
-      'rxdb-adapter-sqlite-core',
-      'rxdb-adapter-encrypted',
-      'rxdb-adapter-http',
+      'rx-adapter-sqlite-core',
+      'rx-adapter-encrypted',
+      'rx-adapter-http',
       'rxdb-plugin-history',
       'rxdb-plugin-querycache',
       'rxdb-plugin-sync'
@@ -142,7 +142,7 @@ const COMBOS = [
     directories: [
       'utils',
       'rx',
-      'rxdb-adapter-sqlite-core',
+      'rx-adapter-sqlite-core',
       'rx-client-generator',
       'rxdb-plugin-graph',
       'rx-angular',
@@ -167,9 +167,9 @@ const COMBOS = [
       'utils',
       'rx',
       'rxdb-i18n',
-      'rxdb-adapter-encrypted',
-      'rxdb-adapter-sqlite-core',
-      'rxdb-adapter-pglite',
+      'rx-adapter-encrypted',
+      'rx-adapter-sqlite-core',
+      'rx-adapter-pglite',
       'rxdb-plugin-history',
       'rxdb-plugin-search',
       'rxdb-plugin-board',
@@ -211,10 +211,10 @@ const COMBOS = [
     directories: [
       'utils',
       'rx',
-      'rxdb-adapter-sqlite-core',
-      'rxdb-adapter-encrypted',
-      'rxdb-adapter-pglite',
-      'rxdb-adapter-sqlite-wasm',
+      'rx-adapter-sqlite-core',
+      'rx-adapter-encrypted',
+      'rx-adapter-pglite',
+      'rx-adapter-sqlite-wasm',
       'rxdb-plugin-history',
       'rxdb-plugin-sync',
       'rxdb-plugin-replay',
@@ -224,14 +224,7 @@ const COMBOS = [
   },
   {
     id: 'ai-sample',
-    directories: [
-      'utils',
-      'rx',
-      'rxdb-adapter-pglite',
-      'rxdb-plugin-history',
-      'rx-client-generator',
-      'rxdb-plugin-tree'
-    ],
+    directories: ['utils', 'rx', 'rx-adapter-pglite', 'rxdb-plugin-history', 'rx-client-generator', 'rxdb-plugin-tree'],
     registryDependencies: { rxjs: '^7.8.2' },
     devDependencies: {
       typescript: workspacePackageJson.devDependencies.typescript,
@@ -241,7 +234,7 @@ const COMBOS = [
   },
   {
     id: 'incompatible-core',
-    directories: ['rxdb-adapter-encrypted'],
+    directories: ['rx-adapter-encrypted'],
     bumped: ['rx', 'utils'],
     registryDependencies: { rxjs: '^7.8.2' },
     expectInstallFailure: true
@@ -415,7 +408,7 @@ const walk = directory => {
   }
 };
 walk(nodeModules);
-assert.deepEqual(copies, [path.join(nodeModules, '', 'rx')], 'node_modules 里核心不止一份：' + copies.join(', '));
+assert.deepEqual(copies, [path.join(nodeModules, '@aiao', 'rx')], 'node_modules 里核心不止一份：' + copies.join(', '));
 console.log('✅ 探针：入口导入、核心单实例（' + coreReal + '）通过');
 `;
   await writeFile(path.join(root, 'probe.mjs'), source);

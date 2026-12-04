@@ -1,16 +1,16 @@
 # 字段加密适配器
 
-`@aiao/rxdb-adapter-encrypted` 为 `@aiao/rx` 提供**字段级 AES-GCM-256 信封加密**，让指定字段在写入数据库文件、变更日志、查询缓存和历史快照时全程保持密文，不留明文痕迹。
+`@aiao/rx-adapter-encrypted` 为 `@aiao/rx` 提供**字段级 AES-GCM-256 信封加密**，让指定字段在写入数据库文件、变更日志、查询缓存和历史快照时全程保持密文，不留明文痕迹。
 
 > 加密在适配器层透明完成，上层 Repository API 无需改动。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-encrypted
+npm install @aiao/rx-adapter-encrypted
 ```
 
-peer 依赖只有 `@aiao/rx` 与 `rxjs`。加密钩子由 SQLite 系核心（`@aiao/rxdb-adapter-sqlite-core`）与 PGlite 适配器内部接入，配合本地适配器之一使用：`@aiao/rxdb-adapter-wa-sqlite`、`@aiao/rxdb-adapter-sqlite-wasm`、`@aiao/rxdb-adapter-sqliteai`、`@aiao/rxdb-adapter-pglite`。Supabase 等远端适配器不需要此包。
+peer 依赖只有 `@aiao/rx` 与 `rxjs`。加密钩子由 SQLite 系核心（`@aiao/rx-adapter-sqlite-core`）与 PGlite 适配器内部接入，配合本地适配器之一使用：`@aiao/rx-adapter-wa-sqlite`、`@aiao/rx-adapter-sqlite-wasm`、`@aiao/rx-adapter-sqliteai`、`@aiao/rx-adapter-pglite`。Supabase 等远端适配器不需要此包。
 
 ## 快速开始
 
@@ -45,7 +45,7 @@ class User extends EntityBase {
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'app.db',

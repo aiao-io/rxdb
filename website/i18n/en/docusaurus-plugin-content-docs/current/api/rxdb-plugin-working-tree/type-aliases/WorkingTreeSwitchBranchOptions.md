@@ -10,7 +10,7 @@ The optional second parameter of `switchBranch()` (FR-017, contracts/core-api.md
 
 ## Remarks
 
-It is **the same type** as the core's [RxDBBranchSwitchPreconditions](../../rxdb/type-aliases/RxDBBranchSwitchPreconditions.md),
+It is **the same type** as the core's [RxDBBranchSwitchPreconditions](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md),
 not a copy of it: the shape must live in the core so `VersionManager.switchBranch()` gets completion right at
 the method declaration, while the meaning can only be explained by this capability (both fields' criteria sit
 on tables this plugin contributes). The alias leaves **only one declaration** for the two places — so the type

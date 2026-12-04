@@ -1,0 +1,21 @@
+# defaultListOrderBy()
+
+```ts
+function defaultListOrderBy(metadata): OrderBy<string>[];
+```
+
+Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:64
+
+Cursor ordering used when the list is not sorted by a column
+
+## Parameters
+
+| Parameter  | Type                                                                                                                                 | Description                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | Entity metadata; `undefined` for unregistered entities |
+
+## Returns
+
+[`OrderBy`](../../rx/interfaces/OrderBy.md)&lt;`string`&gt;[]
+
+For manually ordered entities it is `[group fields… asc, sortOrder asc, id asc]`, otherwise `[id desc]`

@@ -30,7 +30,7 @@ INVEST 检查清单:
 
 阶段 A 曾挂的两条余项已在阶段 B 关闭：
 
-- **AC#21 的 identity 语义**：由 [querycache-identity.spec.ts](../../../packages/rxdb-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts) 关闭 —— 本地换成真 sqlite-wasm、只把远端换成内存替身，于是「同一 id 重复查询拿到同一实例」成为可证伪的断言。这条用例当场揪出两个**静默**缺陷：`updatedAt` 经实体解码成 `Date` 后新鲜度比较恒判 fresh（`diffMetadata` 按 ISO 字典序比，`string > Date` 走 number 提示得 `NaN`），以及 `upsertMany` 裸 SQL 写不维护 identity cache、拉下来的新值进不了调用方手里的实例。两者都表现为「查询照常返回，内容停在第一次同步那一刻」。
+- **AC#21 的 identity 语义**：由 [querycache-identity.spec.ts](../../../packages/rx-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts) 关闭 —— 本地换成真 sqlite-wasm、只把远端换成内存替身，于是「同一 id 重复查询拿到同一实例」成为可证伪的断言。这条用例当场揪出两个**静默**缺陷：`updatedAt` 经实体解码成 `Date` 后新鲜度比较恒判 fresh（`diffMetadata` 按 ISO 字典序比，`string > Date` 走 number 提示得 `NaN`），以及 `upsertMany` 裸 SQL 写不维护 identity cache、拉下来的新值进不了调用方手里的实例。两者都表现为「查询照常返回，内容停在第一次同步那一刻」。
 - **AC#23 的翻页同步次数**：由 [D13](#d13--刚同步过的记忆窗口syncstaletime) 的同步记忆窗口关闭，失效策略已定（到期 / 本实体写 / 适配器换身份）。
 
 阶段顺序有向：先让生产调用打到已有类，再修该类从未被真实 EntityManager 验证过的降级。反过来不成立——先打磨一个没有实例化路径的类，网站上的空操作谎言还在。
@@ -371,8 +371,8 @@ QueryCache 的拉取落地走 `local.upsertMany`，那是**绕开仓储的裸 SQ
 | [packages/rx/src/entity/sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts)                                                                                | B    | 去掉「配置该模式当前不会生效」                                                                           |
 | [packages/rxdb-plugin-querycache/src/**tests**/](../../../packages/rxdb-plugin-querycache/src/__tests__/) 与 [packages/rx/src/**tests**/entity/](../../../packages/rx/src/__tests__/entity/) | A+B  | 生产路径 + 缓存质量（读引擎的测试随插件）；保留直接 `new` 的单元测试作为类级回归                         |
 | [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md) 与 [adapters/supabase.md](../../../website/docs/adapters/supabase.md)                                      | B    | AC#19；`website/docs/api/**` 是 typedoc 产物，不手改                                                     |
-| [packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)                                                    | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
-| [packages/rxdb-adapter-sqlite-wasm/src/**tests**/querycache-identity.spec.ts](../../../packages/rxdb-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts)                          | B    | AC#21：本地接真实 sqlite-wasm、只把远端换成内存替身，identity cache 语义因此可证伪                       |
+| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)                                                        | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
+| [packages/rx-adapter-sqlite-wasm/src/**tests**/querycache-identity.spec.ts](../../../packages/rx-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts)                              | B    | AC#21：本地接真实 sqlite-wasm、只把远端换成内存替身，identity cache 语义因此可证伪                       |
 
 ## References
 

@@ -28,7 +28,7 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 **修复方向**：把无 pull 能力/同步关闭的环成员同样判为 unsupported。
 
-### 4. RLS 自检放行普通视图，可绕过租户隔离 — [RxDBAdapterSupabase.ts:1297](packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts#L1297)（security）
+### 4. RLS 自检放行普通视图，可绕过租户隔离 — [RxDBAdapterSupabase.ts:1297](packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1297)（security）
 
 自检现在对 `relationKind === 'view'` 一律放行。但普通视图（非 `security_invoker`）以视图属主权限执行，任何人只要有视图的 SELECT 权就能绕过底层表的 RLS——正是这个自检存在的目的。实测确认：`rxdb_check_rls` 对普通视图和 `security_invoker` 视图都报 `rlsEnabled=false`，客户端无法区分，不安全的那种被静默放行。
 
@@ -65,8 +65,8 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 ### supabase 适配器
 
-- [RxDBAdapterSupabase.ts:1491](packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts#L1491)：auth 事件回调在 `connect()` 从未调用时也会起 realtime 订阅并派发 EntityRemote 事件，绕过了 RLS 自检，违反适配器自己的「订阅只由 connect() 发起」不变式。
-- [pushable-histories.spec.ts:104](packages/rxdb-adapter-pglite/src/__tests__/pushable-histories.spec.ts#L104)（test-quality）：清单=待推数的用例只在 0~3 项规模验证，截断回归（major #5）永远测不到。
+- [RxDBAdapterSupabase.ts:1491](packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1491)：auth 事件回调在 `connect()` 从未调用时也会起 realtime 订阅并派发 EntityRemote 事件，绕过了 RLS 自检，违反适配器自己的「订阅只由 connect() 发起」不变式。
+- [pushable-histories.spec.ts:104](packages/rx-adapter-pglite/src/__tests__/pushable-histories.spec.ts#L104)（test-quality）：清单=待推数的用例只在 0~3 项规模验证，截断回归（major #5）永远测不到。
 
 ### demo app
 

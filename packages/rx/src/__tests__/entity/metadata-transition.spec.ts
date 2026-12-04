@@ -145,7 +145,7 @@ describe('transitionMetadata — encryptedPropertyMap', () => {
   });
 
   it('does not throw on encrypted+primary combination (validation is deferred)', () => {
-    // 校验位于 @aiao/rxdb-adapter-encrypted；rxdb-core 只负责构建。
+    // 校验位于 @aiao/rx-adapter-encrypted；rxdb-core 只负责构建。
     // 该映射。这样的解耦可以避免循环依赖。
     expect(() =>
       transitionMetadata(

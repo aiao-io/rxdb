@@ -14,9 +14,9 @@ Node filter conditions for graph queries
 
 ## Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) |
+| Type Parameter                                                                                  |
+| ----------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
 
 ## Remarks
 

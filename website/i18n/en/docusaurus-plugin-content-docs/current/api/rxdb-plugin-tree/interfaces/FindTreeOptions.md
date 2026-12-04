@@ -10,10 +10,10 @@ Tree query configuration
 
 ## Type Parameters
 
-| Type Parameter                                                                                    | Default type                                                                         |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) | [`EntityType`](../../rxdb/type-aliases/EntityType.md)                                |
-| <a id="type-parameter-wheretype"></a> `WhereType`                                                 | [`RuleGroup`](../../rxdb/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| Type Parameter                                                                                  | Default type                                                                       |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | [`EntityType`](../../rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-wheretype"></a> `WhereType`                                               | [`RuleGroup`](../../rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
 
 ## Properties
 

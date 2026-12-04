@@ -16,7 +16,7 @@
  * @module desktop-pglite-bridge
  */
 
-import type { DesktopPgliteNotifyMessage, DesktopPgliteResponse } from '@aiao/rxdb-adapter-electron/pglite-host';
+import type { DesktopPgliteNotifyMessage, DesktopPgliteResponse } from '@aiao/rx-adapter-electron/pglite-host';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import {

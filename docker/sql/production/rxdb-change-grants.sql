@@ -22,7 +22,7 @@
 --       不重跑 01，改用增量脚本 rxdb-sync-access-upgrade.sql，与 02、04、本脚本在同一个事务里执行。
 -- 加载: init-db.sh 与 CI 的 .github/actions/supabase 都会在 01～04 之后自动加载（开发默认与生产一致，
 --       零散收尾项第 13 条）；生产部署时手工执行亦可。幂等，可重复执行。
--- 测试前提: Supabase 测试以 authenticated 身份运行（见 packages/rxdb-adapter-supabase/src/__tests__/test-utils.ts）；
+-- 测试前提: Supabase 测试以 authenticated 身份运行（见 packages/rx-adapter-supabase/src/__tests__/test-utils.ts）；
 --       对 rxdb_change 的直写与清理经 service_role 身份。
 -- ============================================
 

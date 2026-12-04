@@ -77,7 +77,7 @@ export function describeError(error: unknown, depth = 0): DescribedError {
 /**
  * adapter 报错与 VFS 判定实际读到的文案：先 `errMsg`，再 `message`，都没有才 `String()`。
  *
- * 与 `packages/rxdb-adapter-miniprogram/src/error-message.ts` 同序；那个函数不导出，只能照抄。
+ * 与 `packages/rx-adapter-miniprogram/src/error-message.ts` 同序；那个函数不导出，只能照抄。
  */
 export function adapterErrorText(error: unknown): string {
   if (error && typeof error === 'object') {

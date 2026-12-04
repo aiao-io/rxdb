@@ -1,6 +1,6 @@
 # Supabase 适配器
 
-`@aiao/rxdb-adapter-supabase` 提供了与 [Supabase](https://supabase.com/) 后端的集成能力，实现本地数据与云端数据库的双向同步、实时订阅和事务性批量操作。
+`@aiao/rx-adapter-supabase` 提供了与 [Supabase](https://supabase.com/) 后端的集成能力，实现本地数据与云端数据库的双向同步、实时订阅和事务性批量操作。
 
 :::warning bigint / binary 不支持远程同步
 Supabase adapter 当前不支持 `PropertyType.bigint` 或 `PropertyType.binary` 的远程 CRUD、
@@ -14,7 +14,7 @@ push、pull、RPC 与 Realtime。实际绑定 Supabase remote 的实体包含这
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 ```
 
 ## 核心概念
@@ -433,7 +433,7 @@ try {
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -735,7 +735,7 @@ import {
   SupabaseConfigError,
   SupabaseNetworkError,
   SupabaseDataError
-} from '@aiao/rxdb-adapter-supabase';
+} from '@aiao/rx-adapter-supabase';
 
 try {
   await rxdb.connect('supabase');
@@ -853,7 +853,7 @@ VALUES (
 适配器的 `getEntityHistory` 包了这个 RPC，`createdAt` 转成 `Date`，其余字段与上表一致：
 
 ```ts
-import type { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import type { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
 const page = await adapter.getEntityHistory(CatalogItem, item.id, { limit: 50 });

@@ -13,7 +13,7 @@ pnpm add @aiao/rx rxjs
 核心包不直接提供存储实现，需配合一个适配器使用，例如浏览器内 SQLite：
 
 ```bash
-pnpm add @aiao/rxdb-adapter-wa-sqlite
+pnpm add @aiao/rx-adapter-wa-sqlite
 ```
 
 ## 核心能力

@@ -1,11 +1,11 @@
 # SQLite adapter
 
-`@aiao/rxdb-adapter-wa-sqlite` lets you run a SQLite database in the browser, based on [wa-sqlite](https://github.com/rhashimoto/wa-sqlite), with support for multiple virtual file systems (VFS) and run modes.
+`@aiao/rx-adapter-wa-sqlite` lets you run a SQLite database in the browser, based on [wa-sqlite](https://github.com/rhashimoto/wa-sqlite), with support for multiple virtual file systems (VFS) and run modes.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 ## Core concepts
@@ -26,7 +26,7 @@ The SQLite adapter supports several VFSs; consider both the support level and th
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -56,7 +56,7 @@ Worker / SharedWorker files need to be **written by you**: use comlink's `expose
 ```typescript
 /// <reference lib="webworker" />
 
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 const client = new WaSqliteClient();
@@ -67,7 +67,7 @@ expose(client);
 #### sqlite-shared.worker.ts
 
 ```typescript
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -196,7 +196,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    exclude: ['@aiao/rxdb-adapter-wa-sqlite']
+    exclude: ['@aiao/rx-adapter-wa-sqlite']
   }
 });
 ```
@@ -367,7 +367,7 @@ The example below defaults to IDB. Only call `initDatabase({ experimentalOPFS: t
 
 ```typescript
 import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 // Define the entity

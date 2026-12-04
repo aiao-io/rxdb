@@ -2,7 +2,7 @@
  * @fileoverview `cloneEntityClasses` 单源化：元数据槽位按 {@link METADATA} **身份**认，不按描述字符串认。
  *
  * @remarks
- * 这个函数原本在 `@aiao/rxdb-adapter-sqlite-core/testing` 与 `@aiao/rxdb-adapter-pglite/testing`
+ * 这个函数原本在 `@aiao/rx-adapter-sqlite-core/testing` 与 `@aiao/rx-adapter-pglite/testing`
  * 各有一份逐字等价的实现，两份都靠 `symbol.description === 'ɵMetadata'` 找元数据槽位。
  * 字符串匹配的问题不是慢，是**改名之后它照样"成功"**：核心把 `ɵMetadata` 改成别的名字，
  * 两份实现都找不到槽位、都安静地返回一个**没有元数据的克隆**，而失败要等到第一次查询

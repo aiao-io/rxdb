@@ -10,10 +10,10 @@ Reads a branch's current uncommitted entries, ascending by `id`
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                              |
-| ---------- | --------------------------------------------------------------------- | ---------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The executor of the caller's transaction |
-| `branchId` | `string`                                                              | The id of the branch to read             |
+| Parameter  | Type                                                                | Description                              |
+| ---------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's transaction |
+| `branchId` | `string`                                                            | The id of the branch to read             |
 
 ## Returns
 

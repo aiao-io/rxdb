@@ -32,7 +32,7 @@ INVEST 检查清单:
 ### 病灶：`upsertMany` 是裸 SQL 写，实体默认值不参与
 
 QueryCache 的拉取落地走的是 `RxDBAdapterSqliteBase.upsertMany`
-（[RxDBAdapterSqliteBase.ts](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)），
+（[RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)），
 文件里对这条路径已有自述注释：「`upsertMany` 是绕开仓储的裸 SQL 写（QueryCache 的拉取落地路径）」。
 
 它的 INSERT 列清单取自远端行的键（再按本地表认得的列过滤）：
@@ -132,7 +132,7 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-AC#1/#2/#4/#5 由 [RxDBAdapterSqliteBase.spec.ts](../../../packages/rxdb-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts)
+AC#1/#2/#4/#5 由 [RxDBAdapterSqliteBase.spec.ts](../../../packages/rx-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts)
 里走真 `upsertMany` 的三条用例证实（AC#2 断言客户端一条 `INSERT INTO` 与一条 `BEGIN` 都没收到）；
 判据本身另有纯函数用例。AC#8 跑的是
 `rxdb-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rxdb-supabase`
@@ -172,14 +172,14 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
 
 ## 实现文件
 
-| 文件                                                                                                                                            | 说明                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [packages/rxdb-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rxdb-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `RxDBQueryCacheRowContractError` |
-| [packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务            |
-| [packages/rxdb-adapter-sqlite-core/src/index.ts](../../../packages/rxdb-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                             |
-| [requirements/api-baseline/rxdb-adapter-sqlite-core.json](../../api-baseline/rxdb-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                       |
-| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                               | AC#6：契约正文                                             |
-| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                       | AC#7：示例修正 + 指回 `sync.md`                            |
+| 文件                                                                                                                                        | 说明                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `RxDBQueryCacheRowContractError` |
+| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务            |
+| [packages/rx-adapter-sqlite-core/src/index.ts](../../../packages/rx-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                             |
+| [requirements/api-baseline/rx-adapter-sqlite-core.json](../../api-baseline/rx-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                       |
+| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                           | AC#6：契约正文                                             |
+| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                   | AC#7：示例修正 + 指回 `sync.md`                            |
 
 ## References
 

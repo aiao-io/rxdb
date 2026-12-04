@@ -29,7 +29,7 @@
  */
 
 import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { generateKeyBetween } from '@aiao/utils';
 
 import { median } from './bench-stats.ts';

@@ -7,7 +7,7 @@
  */
 
 import { RxDB, SyncType, type EntityType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 let counter = 0;
 const uniqueName = (prefix: string): string => `${prefix}-${Date.now()}-${++counter}`;

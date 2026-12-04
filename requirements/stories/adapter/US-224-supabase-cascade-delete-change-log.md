@@ -33,7 +33,7 @@ INVEST 检查清单:
 客户端只推了父行的删除，数据库按外键级联删掉的子行没有任何一条 `rxdb_change`，其它端拉取时收不到，子行留在它们的本地库里。
 
 触发器模式（`p_skip_sync = false`）是对照：级联删掉的子行各落一条 DELETE 日志。两种模式都由回归 SQL
-`rxdb_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
+`rxdb_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
 夹具表 `cascade_parent_ids` / `cascade_child_ids`），修复前推送路径那一段断言的是「子行 0 条日志」。
 
 ## 范围边界
@@ -108,9 +108,9 @@ INVEST 检查清单:
 
 - `docker/sql/02-rxdb-sync-functions.sql` — 实际 DELETE 与完整 `OLD` 捕获
 - `docker/sql/04-rxdb-utils-functions.sql` — 删除上下文、回执与快照收口、源日志与隐式日志顺序、事务设置恢复
-- `packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — 复现段翻成正向断言
-- `packages/rxdb-adapter-supabase/src/__tests__/cascade-delete-sync.spec.ts` — 两客户端拉取与混合批次不复活回归
-- `packages/rxdb-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 39 个独立用例与 `all` 单事务组合执行入口
+- `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — 复现段翻成正向断言
+- `packages/rx-adapter-supabase/src/__tests__/cascade-delete-sync.spec.ts` — 两客户端拉取与混合批次不复活回归
+- `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 39 个独立用例与 `all` 单事务组合执行入口
 
 ## References
 

@@ -47,26 +47,26 @@ tags: [core, transaction, acid]
 - `packages/rx/src/rxdb.interface.ts` — `MigrationType.up(executor)` 签名
 - `packages/rx/src/RxDB.ts` — migrations 经 executor 仓库执行，外部 migration 也收 executor
 - `packages/rx/src/rxdb-events.ts` — 事务事件类定义
-- `packages/rxdb-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts` — SQLite executor 实现（门面 Proxy 模式）
-- `packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — `#run_transaction` 接入 executor；`createUncachedRepository` 避免污染 `repository_cache`；适配器上的 `runInTransaction` 一律新开事务，事务内复用由 executor 门面完成
-- `packages/rxdb-adapter-sqlite-core/src/version/execute-sql-statements.ts` — `SqlStatementSink` 形参放宽，使 executor 与 client 都能传
-- `packages/rxdb-adapter-pglite/src/transaction/PGliteTransactionExecutor.ts` — PGlite executor 实现（状态自持，不从 `tx.closed` 派生）
-- `packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts` — 与 sqlite-core 同口径的 executor 接入
-- `packages/rxdb-adapter-wa-sqlite/src/RxDBAdapterSqlite.ts` — wa-sqlite 适配器，事务实现继承自 sqlite-core 的 `RxDBAdapterSqliteBase`
-- `packages/rxdb-adapter-sqlite-core/src/transaction_sqlite_result.ts` — SQLite 事务结果处理（`forcedUpdate` 时 `structuredClone` 写入 origin，防止 entity 与 origin 共享 `Uint8Array`）
-- `packages/rxdb-adapter-pglite/src/transaction_pglite_result.ts` — PGlite 事务结果处理（同上）
-- `packages/rxdb-adapter-sqlite-core/src/version/switch_transaction_id.ts` — SQLite 事务 ID 切换
-- `packages/rxdb-adapter-pglite/src/version/switch_transaction_id.ts` — PGlite 事务 ID 切换
+- `packages/rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts` — SQLite executor 实现（门面 Proxy 模式）
+- `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — `#run_transaction` 接入 executor；`createUncachedRepository` 避免污染 `repository_cache`；适配器上的 `runInTransaction` 一律新开事务，事务内复用由 executor 门面完成
+- `packages/rx-adapter-sqlite-core/src/version/execute-sql-statements.ts` — `SqlStatementSink` 形参放宽，使 executor 与 client 都能传
+- `packages/rx-adapter-pglite/src/transaction/PGliteTransactionExecutor.ts` — PGlite executor 实现（状态自持，不从 `tx.closed` 派生）
+- `packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts` — 与 sqlite-core 同口径的 executor 接入
+- `packages/rx-adapter-wa-sqlite/src/RxDBAdapterSqlite.ts` — wa-sqlite 适配器，事务实现继承自 sqlite-core 的 `RxDBAdapterSqliteBase`
+- `packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts` — SQLite 事务结果处理（`forcedUpdate` 时 `structuredClone` 写入 origin，防止 entity 与 origin 共享 `Uint8Array`）
+- `packages/rx-adapter-pglite/src/transaction_pglite_result.ts` — PGlite 事务结果处理（同上）
+- `packages/rx-adapter-sqlite-core/src/version/switch_transaction_id.ts` — SQLite 事务 ID 切换
+- `packages/rx-adapter-pglite/src/version/switch_transaction_id.ts` — PGlite 事务 ID 切换
 
 ## 测试文件
 
-- `packages/rxdb-adapter-sqlite-wasm/src/__tests__/transaction-executor.spec.ts` — 隔离契约套件：executor 仓库写入回滚后消失 / 提交后留存；`run()` 复用同一 id；逃逸 executor 抛错
-- `packages/rxdb-adapter-pglite/src/__tests__/transaction-executor.spec.ts` — PGlite 同构用例（含驱动缺陷专门用例：失败路径上 `tx.closed` 不翻转，executor 必须自己 settle）
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/transaction_sqlite_result.spec.ts` — forcedUpdate 时 binary origin 与实体引用隔离
-- `packages/rxdb-adapter-pglite/src/__tests__/transaction_pglite_result.spec.ts` — 同上
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts` — 回调参数断言改为 executor 身份而非 client 同一性
+- `packages/rx-adapter-sqlite-wasm/src/__tests__/transaction-executor.spec.ts` — 隔离契约套件：executor 仓库写入回滚后消失 / 提交后留存；`run()` 复用同一 id；逃逸 executor 抛错
+- `packages/rx-adapter-pglite/src/__tests__/transaction-executor.spec.ts` — PGlite 同构用例（含驱动缺陷专门用例：失败路径上 `tx.closed` 不翻转，executor 必须自己 settle）
+- `packages/rx-adapter-sqlite-core/src/__tests__/transaction_sqlite_result.spec.ts` — forcedUpdate 时 binary origin 与实体引用隔离
+- `packages/rx-adapter-pglite/src/__tests__/transaction_pglite_result.spec.ts` — 同上
+- `packages/rx-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts` — 回调参数断言改为 executor 身份而非 client 同一性
 - `packages/rx/src/__tests__/RxDB.migration-watermark.spec.ts` — `up(executor)` 形参适配
-- `packages/rxdb-adapter-pglite/src/__tests__/RxDBAdapterPGlite.spec.ts` — 事务处理 + 主键冲突检测
+- `packages/rx-adapter-pglite/src/__tests__/RxDBAdapterPGlite.spec.ts` — 事务处理 + 主键冲突检测
 
 ## 参考
 

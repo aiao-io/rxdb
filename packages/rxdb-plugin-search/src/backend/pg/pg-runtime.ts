@@ -96,7 +96,7 @@ const extractStoredSignature = (migrationName: string, tableName: string): strin
  * 逐条下发一段多语句 SQL。
  *
  * `RuntimeSqlExecutor.rawQuery` 落到 PGlite 的 `query()` 上走扩展查询协议，
- * 一次只吃一条语句；而 `@aiao/rxdb-adapter-pglite` 的 DDL 构造器返回的是 `;` 拼接串。
+ * 一次只吃一条语句；而 `@aiao/rx-adapter-pglite` 的 DDL 构造器返回的是 `;` 拼接串。
  */
 const execEach = async (executor: RuntimeSqlExecutor, sql: string): Promise<void> => {
   for (const statement of splitPgStatements(sql)) {

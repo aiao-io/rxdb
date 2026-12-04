@@ -1,6 +1,6 @@
 # Supabase UPDATE 与级联删除迁移
 
-`@aiao/rxdb-adapter-supabase` 通过 `mutations()` 执行的批量修改使用普通 `UPDATE`，经 `rxdb_mutations.p_updates` 下发。
+`@aiao/rx-adapter-supabase` 通过 `mutations()` 执行的批量修改使用普通 `UPDATE`，经 `rxdb_mutations.p_updates` 下发。
 此前 US-220 已修复本地变更的推送路径；本次 US-223 将同一语义接到批量直写事务，并让 `mutations()` 返回服务器实际写入的行。
 US-224 同时补齐推送父行删除后，由外键实际级联删除的子行日志。
 
@@ -78,7 +78,7 @@ UPDATE，不因直写返回值需求追加全列 SELECT 或修改后行可见性
    不要分别提交两个文件。若部署工具无法在一个事务内执行两份脚本，须在维护窗口禁止业务写入，完成两份脚本后再恢复写入。
    现有业务表已挂载的通用同步触发器会使用新版函数。
 
-3. 升级 `@aiao/rxdb-adapter-supabase` 客户端依赖。
+3. 升级 `@aiao/rx-adapter-supabase` 客户端依赖。
 4. 用应用的 RLS 角色核对 `mutations()` 返回值与数据库最终行，并验证父子级联删除、拉取闭环。
 
 本次不新增系统表或列，不要求重跑 `01-rxdb-system-tables.sql`。若同时重跑包含广泛 GRANT 的旧基础脚本，仍须最后执行

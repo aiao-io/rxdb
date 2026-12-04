@@ -12,7 +12,7 @@
  * 跨进程边界的 import 是有意的：要验的正是 renderer 的装配与主进程 host 合起来的行为，
  * 两边各测各的就恰好漏掉这条缝。
  */
-import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

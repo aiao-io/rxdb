@@ -2,7 +2,7 @@
 
 一个打开即跑的支付宝小程序，用实验核对 [可行性矩阵](../../requirements/stories/adapter/miniprogram-platform-feasibility.md) 支付宝一节依赖的三处未文档化能力（逻辑层的 `WebAssembly`、Worker 里的 `crypto`、找回全局对象），并且像 [抖音 spike](../dev-rxdb-miniprogram-douyin-spike/README.md) 一样把 adapter 真正跑一遍：建库、写入、重开、写到撞配额。产出一份 JSON 报告，作为可行性矩阵改判的证据。
 
-v7 起探针走 adapter 包里的**正式支付宝 host**（`packages/rxdb-adapter-miniprogram/src/hosts/alipay.ts`）。支付宝 2026-10-04 凭开发者工具与 iOS 真机的 v7 报告改判 `supported`（实验性，依赖未文档化能力；Android 由维护者书面豁免，待补真机报告），`alipay` 已登记，host 从包入口导出、原样交给 adapter。[official-host.ts](src/official-host.ts) 的公开 API 走包入口，帧头、指纹这些内部常量按源码路径引用、供探针核对。v7 报告的前两份（开发者工具、iOS）是在登记前用 `{ ...host, platform: 'wechat' }` 只覆盖平台 id 跑出的，host 实现与现在相同。正式 host 补上的平台缺口：
+v7 起探针走 adapter 包里的**正式支付宝 host**（`packages/rx-adapter-miniprogram/src/hosts/alipay.ts`）。支付宝 2026-10-04 凭开发者工具与 iOS 真机的 v7 报告改判 `supported`（实验性，依赖未文档化能力；Android 由维护者书面豁免，待补真机报告），`alipay` 已登记，host 从包入口导出、原样交给 adapter。[official-host.ts](src/official-host.ts) 的公开 API 走包入口，帧头、指纹这些内部常量按源码路径引用、供探针核对。v7 报告的前两份（开发者工具、iOS）是在登记前用 `{ ...host, platform: 'wechat' }` 只覆盖平台 id 跑出的，host 实现与现在相同。正式 host 补上的平台缺口：
 
 - **FS 包装 + 分帧**：平台失败时返回错误对象、不抛，host 把它转成抛错，错误码归一成 adapter VFS 正则认得的文案，平台原文挂在 `cause` 上；写入一律走「base64 串 + `'base64'`」；每个用户文件垫 1 字节帧头，避开模拟器拒收空写入
 - **Worker 随机源**：逻辑层没有任何随机源，随机数从 adapter 包里预编译的 ES5 Worker（`alipay-random-worker.js`）的 `crypto.getRandomValues` 桥过来
@@ -58,7 +58,7 @@ v7 起探针走 adapter 包里的**正式支付宝 host**（`packages/rxdb-adapt
 ## 构建细节
 
 - esbuild 从源码打两个包：页面包 `pages/index/index.js`、核心包 `probe-core.js`。直接打源码，不依赖上游 build
-- Worker 包 `workers/index.js` 是 adapter 包导出的 `@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js` 原样拷贝；wa-sqlite.wasm 旁边写一份 `.base64.txt` 副本
+- Worker 包 `workers/index.js` 是 adapter 包导出的 `@aiao/rx-adapter-miniprogram/alipay-random-worker.js` 原样拷贝；wa-sqlite.wasm 旁边写一份 `.base64.txt` 副本
 - **IDE 编译器只认到 es2018**：更新的语法会编译失败，症状是模拟器里没有逻辑层 frame
 - **Worker 包必须已经是 ES5**：IDE 对 Worker 走 babel + core-js 转译，注入的 polyfill 依赖 `Function('return this')()`，在 Worker 里拿不到全局对象，Worker 一启动就崩。adapter 包里的 Worker 是手写 ES5，`mini.project.json` 用 `compileOptions.transpile.script.ignore: ["workers/**"]` 让 IDE 跳过它
 

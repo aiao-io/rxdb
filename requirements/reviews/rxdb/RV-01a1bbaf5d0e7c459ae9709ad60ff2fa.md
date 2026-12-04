@@ -42,7 +42,7 @@ pr: null
 
 实际导出有界复现：parent={name:'Parent',properties:[{name:'qty',type:'integer'}],checks:[{name:'qty',rule:{combinator:'and',rules:[{field:'qty',operator:'>',value:0}]}}]}；子类 properties=[] 时 checkNames=['qty']；仅改为 properties=[{name:'qty',type:'integer',displayName:'数量'}] 后 checkNames=[]；两者 validateEntityMetadata 都返回 []。
 
-`packages/rxdb-adapter-sqlite-core/src/table/create_table_sql.ts:252` 与 `packages/rxdb-adapter-pglite/src/table/create_table_sql.ts:104` 均只遍历 checkMap 来生成 CHECK，缺失会传播到实际 DDL；适配器不另行恢复父声明。
+`packages/rx-adapter-sqlite-core/src/table/create_table_sql.ts:252` 与 `packages/rx-adapter-pglite/src/table/create_table_sql.ts:104` 均只遍历 checkMap 来生成 CHECK，缺失会传播到实际 DDL；适配器不另行恢复父声明。
 
 ## 修复方向
 

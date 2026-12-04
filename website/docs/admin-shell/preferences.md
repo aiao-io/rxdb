@@ -130,7 +130,7 @@ shell.shortcuts.register({ id: 'sync', combo: 'Mod+Shift+S', label: '立即同�
 
 ## 锁屏的边界
 
-锁屏是"防偷看"，不是安全边界：密码以 PBKDF2-SHA256（Web Crypto）加盐哈希后存放在本机，锁定状态持久化并跨标签同步，但**业务数据并未加密**。需要加密数据请使用 `@aiao/rxdb-adapter-encrypted`。环境缺少 `crypto.subtle`（非 HTTPS 且非 localhost）时设置密码直接报错，不会退让为弱哈希。
+锁屏是"防偷看"，不是安全边界：密码以 PBKDF2-SHA256（Web Crypto）加盐哈希后存放在本机，锁定状态持久化并跨标签同步，但**业务数据并未加密**。需要加密数据请使用 `@aiao/rx-adapter-encrypted`。环境缺少 `crypto.subtle`（非 HTTPS 且非 localhost）时设置密码直接报错，不会退让为弱哈希。
 
 ## 国际化
 

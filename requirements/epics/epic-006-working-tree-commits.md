@@ -432,7 +432,7 @@ rxdb-plugin-working-tree / rxdb-plugin-querycache 五个包里，只扫单个包
 与**测试夹具、共享测试套件**（`**/__tests__/**`、`*.suite.ts`、`*.spec.ts`）。后者不是可省的收尾：仓库里
 [test-db-setup.ts](../../packages/rx/src/__tests__/fixtures/test-db-setup.ts) 的 mock executor 转发
 `mergeChanges(actions, localChanges, disableTriggers)`、
-[shared-cascade-mutation.suite.ts](../../packages/rxdb-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts)
+[shared-cascade-mutation.suite.ts](../../packages/rx-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts)
 对非 QueryCache 实体调 `adapter.upsertMany`，按文本扫描都会命中；不排除它们，漂移门禁就会以与真实缺口
 无关的理由变红。上文「生产调用方 `QueryCacheEngine` 与 `query-cache-outbox` 都只写 QueryCache 实体」
 限定的是**生产代码**。
@@ -561,7 +561,7 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
   `RxDBSync` 与工作树全部不变。最终 switch 事务复核完整 scope、终止水位、fingerprint 与 active token 后一次性物化；
   网络失败、scope 漂移、配额不足或不收敛只留下可安全重试/清理的 staging，不得留下部分目标投影。
 - v1 支持矩阵为 **6 个后端**：PGlite、四个 SQLite 浏览器适配器（wa-sqlite / sqlite-wasm / sqlite / sqliteai）、
-  以及 `@aiao/rxdb-adapter-electron` 的 **Electron `node:sqlite` host**。实验性的 miniprogram 适配器不承诺崩溃恢复，
+  以及 `@aiao/rx-adapter-electron` 的 **Electron `node:sqlite` host**。实验性的 miniprogram 适配器不承诺崩溃恢复，
   不在矩阵内。
 - **入矩阵的判据是宿主能力，不是它所属 story 的 status**。承诺一个后端的前提固定为两条：该 host 已在既有
   跨后端共享套件上全绿，且**没有已知的非确定性失败**。这两条都是可复跑的宿主事实，因此本节**只引宿主能力证据，
@@ -569,8 +569,8 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
   Electron `node:sqlite` host 计入 v1 的依据是：它在 `@aiao/rx-test` 的共享套件上全绿
   （快照数字见 [US-207 的证据栏](../stories/adapter/US-207-desktop-local-database.md)，以该处为准），
   且在同等 CPU 争抢条件下**没有已复现的非确定性失败**。
-- **Tauri 的 Rust `rusqlite` host 是第 7 个后端，v1 暂不承诺**。它与 Electron host 分属 `@aiao/rxdb-adapter-tauri` 与
-  `@aiao/rxdb-adapter-electron` 两个包，宿主实现完全不同（进程外 `rusqlite` vs 进程内 `node:sqlite`），且按上条第二款未达标：**在 stdio 测试宿主上
+- **Tauri 的 Rust `rusqlite` host 是第 7 个后端，v1 暂不承诺**。它与 Electron host 分属 `@aiao/rx-adapter-tauri` 与
+  `@aiao/rx-adapter-electron` 两个包，宿主实现完全不同（进程外 `rusqlite` vs 进程内 `node:sqlite`），且按上条第二款未达标：**在 stdio 测试宿主上
   存在可复现的非确定性失败**——CPU 打满或与 `cargo-*` target 并行时随机挂 1–4 条，全落在「改完立刻读到旧值」
   同一族；把通知 `batchTimeout` 调成 0 更糟（空闲机器上稳定挂 10–12 条），因为套件本身依赖那个 16ms 合并窗口。
   同条件下 in-process 的 Node 宿主 3 次全绿，所以这是**跨进程管道的调度时序特征**，不是 Tauri 路径本身的缺陷；
@@ -958,7 +958,7 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 - 文件元数据实体 [`StorageFileMeta`](../../packages/rxdb-plugin-storage/src/file-meta.entity.ts) 是业务实体（不在系统实体登记里），
   声明了 `log: false` 与 `SyncType.None`。文件内容放在 OPFS 的 `files/` 目录下，按可变路径存放，不按库名或分支划分；
   覆盖写原路径，删除连文件一起删。
-- `log: false` 的表不建变更日志触发器（[`create_tables_sql.ts`](../../packages/rxdb-adapter-sqlite-core/src/table/create_tables_sql.ts)：
+- `log: false` 的表不建变更日志触发器（[`create_tables_sql.ts`](../../packages/rx-adapter-sqlite-core/src/table/create_tables_sql.ts)：
   `if (metadata.log !== false) {`），写捕获的挂载点 1 又只从变更日志取增量，所以文件的增删改从不进工作树。
   [US-311](../stories/collaboration/US-311-unlogged-entities-scope.md) 让版本化域按同一个判据把它归为 untracked，
   事务写、批量写、raw 写三条入口口径一致。

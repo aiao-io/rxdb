@@ -1,16 +1,16 @@
 # Field encryption adapter
 
-`@aiao/rxdb-adapter-encrypted` gives `@aiao/rx` **field-level AES-GCM-256 envelope encryption**, keeping designated fields in ciphertext throughout their writes to the database file, change log, query cache, and history snapshots — no plaintext traces left behind.
+`@aiao/rx-adapter-encrypted` gives `@aiao/rx` **field-level AES-GCM-256 envelope encryption**, keeping designated fields in ciphertext throughout their writes to the database file, change log, query cache, and history snapshots — no plaintext traces left behind.
 
 > Encryption happens transparently at the adapter layer; the Repository API above needs no changes.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-encrypted
+npm install @aiao/rx-adapter-encrypted
 ```
 
-The only peer dependencies are `@aiao/rx` and `rxjs`. The encryption hooks are wired in by the SQLite-family core (`@aiao/rxdb-adapter-sqlite-core`) and the PGlite adapter internally, and pair with one of the local adapters: `@aiao/rxdb-adapter-wa-sqlite`, `@aiao/rxdb-adapter-sqlite-wasm`, `@aiao/rxdb-adapter-sqliteai`, `@aiao/rxdb-adapter-pglite`. Remote adapters such as Supabase do not need this package.
+The only peer dependencies are `@aiao/rx` and `rxjs`. The encryption hooks are wired in by the SQLite-family core (`@aiao/rx-adapter-sqlite-core`) and the PGlite adapter internally, and pair with one of the local adapters: `@aiao/rx-adapter-wa-sqlite`, `@aiao/rx-adapter-sqlite-wasm`, `@aiao/rx-adapter-sqliteai`, `@aiao/rx-adapter-pglite`. Remote adapters such as Supabase do not need this package.
 
 ## Quick start
 
@@ -45,7 +45,7 @@ Create the `RxDB` instance, register the adapter factory, and call `adapter.encr
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'app.db',

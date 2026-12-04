@@ -43,10 +43,10 @@
       "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-tauri/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-tauri/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rxdb-plugin-storage/tsconfig.lib.json"

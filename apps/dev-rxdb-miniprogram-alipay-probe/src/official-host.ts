@@ -10,18 +10,18 @@ export {
   createAlipayWasmRuntime,
   type AlipayRandomWorker,
   type AlipayStandardWasmApi
-} from '@aiao/rxdb-adapter-miniprogram';
+} from '@aiao/rx-adapter-miniprogram';
 /* eslint-disable @nx/enforce-module-boundaries -- 帧头、指纹、FS 失败归一是 host 内部实现，不进包入口；探针要逐项核对 */
 export {
   ALIPAY_FRAME_HEADER,
   createAlipayCodePackageReader,
   isAlipayFsFailure,
   unwrapAlipayFsResult
-} from '../../../packages/rxdb-adapter-miniprogram/src/hosts/alipay-file-system.js';
-export { ALIPAY_RANDOM_TIMEOUT_MS } from '../../../packages/rxdb-adapter-miniprogram/src/hosts/alipay-random.js';
+} from '../../../packages/rx-adapter-miniprogram/src/hosts/alipay-file-system.js';
+export { ALIPAY_RANDOM_TIMEOUT_MS } from '../../../packages/rx-adapter-miniprogram/src/hosts/alipay-random.js';
 export {
   ALIPAY_WASM_FINGERPRINT,
   fingerprintWasm,
   readAlipayCodePackageWasm
-} from '../../../packages/rxdb-adapter-miniprogram/src/hosts/alipay-wasm.js';
+} from '../../../packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.js';
 /* eslint-enable @nx/enforce-module-boundaries */

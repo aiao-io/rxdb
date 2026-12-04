@@ -75,7 +75,7 @@ export default defineConfig(() => ({
     include: ['fastest-levenshtein', 'ms', 'uuid'],
     exclude: [
       '@aiao/rx',
-      '@aiao/rxdb-adapter-wa-sqlite',
+      '@aiao/rx-adapter-wa-sqlite',
       '@aiao/utils',
       'comlink',
       'rxjs',

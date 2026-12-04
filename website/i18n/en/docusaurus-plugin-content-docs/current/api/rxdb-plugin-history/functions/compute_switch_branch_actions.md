@@ -21,7 +21,7 @@ the body of switch\_branch\_actions.
 
 ## Returns
 
-`Promise`&lt;[`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md)&lt;[`EntityType`](../../rxdb/type-aliases/EntityType.md)&gt;&gt;
+`Promise`&lt;[`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)&lt;[`EntityType`](../../rx/type-aliases/EntityType.md)&gt;&gt;
 
 The action sequence required to switch branches
 

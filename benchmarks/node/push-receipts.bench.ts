@@ -47,7 +47,7 @@ import type {
   SwitchVersionActions
 } from '@aiao/rx';
 import { Entity, EntityBase, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { Observable, of } from 'rxjs';

@@ -1,16 +1,16 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { Todo } from '@aiao/rx-test/entities';
-import { RxDBAdapterPGlite, type PGliteClientOptions } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, type PGliteClientOptions } from '@aiao/rx-adapter-pglite';
 import {
   RxDBAdapterSqlite as RxDBAdapterSqliteOfficial,
   type SqliteOptions as SqliteOfficialOptions
-} from '@aiao/rxdb-adapter-sqlite';
+} from '@aiao/rx-adapter-sqlite';
 import {
   RxDBAdapterSqlite as RxDBAdapterSqliteWasm,
   type SqliteOptions as SqliteWasmOptions
-} from '@aiao/rxdb-adapter-sqlite-wasm';
-import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rxdb-adapter-sqliteai';
-import { RxDBAdapterWaSqlite, type WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+} from '@aiao/rx-adapter-sqlite-wasm';
+import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rx-adapter-sqliteai';
+import { RxDBAdapterWaSqlite, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { Todo } from '@aiao/rx-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import sqliteWasmAsync from '@subframe7536/sqlite-wasm/wasm-async?url';
 import sqliteWasmSync from '@subframe7536/sqlite-wasm/wasm?url';

@@ -1,6 +1,6 @@
 import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import type { GraphWhere } from '../graph-repository.interface.js';

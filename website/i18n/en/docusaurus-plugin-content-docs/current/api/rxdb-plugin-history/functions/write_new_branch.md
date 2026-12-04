@@ -12,15 +12,15 @@ Writes a new branch inside the caller's transaction: the branch row, plus the ro
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                            |
-| ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                                  | The host; its entity manager and system contributors are taken from it |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The executor of the caller's write transaction                         |
-| `input`    | [`NewBranchRowInput`](../interfaces/NewBranchRowInput.md)             | See [NewBranchRowInput](../interfaces/NewBranchRowInput.md)            |
+| Parameter  | Type                                                                | Description                                                            |
+| ---------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                  | The host; its entity manager and system contributors are taken from it |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's write transaction                         |
+| `input`    | [`NewBranchRowInput`](../interfaces/NewBranchRowInput.md)           | See [NewBranchRowInput](../interfaces/NewBranchRowInput.md)            |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
 
 The branch row just written
 

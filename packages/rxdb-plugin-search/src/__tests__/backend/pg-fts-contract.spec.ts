@@ -13,10 +13,10 @@ import {
  * 「别处被惰性加载的库」的静态引入，而惰性加载正是本文件要守的性质。
  * 拿到的是同一个模块命名空间对象，下面的恒等断言照样成立。
  */
-const adapterFts = await import('@aiao/rxdb-adapter-pglite/fts');
+const adapterFts = await import('@aiao/rx-adapter-pglite/fts');
 
 /**
- * `pg-fts-contract.ts` 里那三个常量是从 `@aiao/rxdb-adapter-pglite/fts` **抄**过来的，
+ * `pg-fts-contract.ts` 里那三个常量是从 `@aiao/rx-adapter-pglite/fts` **抄**过来的，
  * 为的是不把可选 peer 依赖拖进静态加载图。抄写的代价是可能漂移，这套用例就是抵押品：
  * 适配器那边改了值或改了名，这里当场变红。
  *
@@ -53,7 +53,7 @@ describe('pg-fts-contract mirrors the pglite adapter (US-703 AC#1)', () => {
     ];
     for (const file of runtimeFiles) {
       const source = await readFile(new URL(`../../backend/pg/${file}`, import.meta.url), 'utf8');
-      expect(source, file).not.toMatch(/^\s*import\s[^(]*from\s+'@aiao\/rxdb-adapter-pglite/m);
+      expect(source, file).not.toMatch(/^\s*import\s[^(]*from\s+'@aiao\/rx-adapter-pglite/m);
     }
   });
 });

@@ -24,7 +24,7 @@ npm install @aiao/rxdb-plugin-search-react
 npm install @aiao/rxdb-plugin-search-vue
 ```
 
-peer dependencies：`@aiao/rxdb-adapter-pglite`、`@aiao/rxdb-adapter-sqlite-wasm`（均为可选）；`@aiao/rx` / `@aiao/rxdb-adapter-sqlite-core` / `rxjs` 为常规依赖。
+peer dependencies：`@aiao/rx-adapter-pglite`、`@aiao/rx-adapter-sqlite-wasm`（均为可选）；`@aiao/rx` / `@aiao/rx-adapter-sqlite-core` / `rxjs` 为常规依赖。
 
 ## Schema 标注
 

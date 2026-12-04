@@ -30,7 +30,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 | `saveMany` / `mergeChanges` / `upsertMany` | 最终复用 `transformEntityValueToSql` + `getEntityObjectFromResult`                                                                                                                                 | 不需要给批量路径单独写转换                                                                            |
 | undo/redo 历史快照                         | `packages/rxdb-plugin-history/src/HistoryManager.ts` 持有 materialized 实体快照                                                                                                                    | **泄漏面**：undo/redo 的 patch 经 `rxdb-adapter-encrypted` 的 `encrypt-patch.ts` 存 envelope 而非明文 |
 | 系统变更历史表 `rxdb_change`               | `packages/rx/src/system/change.ts` 记录的 `patch` / `inversePatch`                                                                                                                                 | **最易漏列的严重泄露面**：变更历史中的 JSON patch 必须深层脱敏，对应加密列数据转为 envelope 保存      |
-| FTS5 / pglite tsvector                     | `packages/rxdb-adapter-sqlite-core/src/fts5/`、`packages/rxdb-adapter-pglite/src/fts/`                                                                                                             | **泄漏面**：加密字段绝不能进 FTS 索引，必须 schema 启动期硬拒                                         |
+| FTS5 / pglite tsvector                     | `packages/rx-adapter-sqlite-core/src/fts5/`、`packages/rx-adapter-pglite/src/fts/`                                                                                                                 | **泄漏面**：加密字段绝不能进 FTS 索引，必须 schema 启动期硬拒                                         |
 
 **收敛后的接入点**：
 
@@ -39,7 +39,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 3. SQLite core / PGlite 各自 `*.utils.ts` 里的 `transformEntityValueToSql` 与 `getEntityObjectFromResult`：加 / 解密单点。
 4. SQLite core / PGlite 各自的 DDL 列类型映射：`encrypted: true` 一律改为 `TEXT` / `text`。
 5. FTS / search 注册路径：拒绝加密字段（schema 阶段由 `metadata-validation.ts` 的 `encrypted_fts_forbidden` 拦截，搜索插件的 `fts5-installer.ts` 另抛 `SearchEncryptedFieldError`）。
-6. undo/redo：patch / inversePatch 经 `envelopePlaintextPatches` / `unenvelopePlaintextPatches`（`packages/rxdb-adapter-encrypted/src/encrypt-patch.ts`）加解密，`HistoryManager` 本身不含加密代码。
+6. undo/redo：patch / inversePatch 经 `envelopePlaintextPatches` / `unenvelopePlaintextPatches`（`packages/rx-adapter-encrypted/src/encrypt-patch.ts`）加解密，`HistoryManager` 本身不含加密代码。
 7. `rxdb_change` 记录的 `patch` / `inversePatch` 单点拦截处理：每个适配器的 utils 双单点中深层遍历加密/解密对象叶子节点。
 
 **不变目标**：开发者对非加密字段的 Repository / 查询 / 索引调用零修改。**任何**对加密字段做 where / order / index / FTS / join / groupBy 的尝试 = 配置错误，启动期 throw。
@@ -48,7 +48,7 @@ tags: [security, adapter, encryption, local-first, mvp]
 
 ### In Scope
 
-- **新包** `@aiao/rxdb-adapter-encrypted`：共享 crypto / keyring / envelope / metadata 校验 / typed errors / test helpers。**不是 wrapper 适配器**，是被各适配器内部引用的工具包。
+- **新包** `@aiao/rx-adapter-encrypted`：共享 crypto / keyring / envelope / metadata 校验 / typed errors / test helpers。**不是 wrapper 适配器**，是被各适配器内部引用的工具包。
 - **元数据**：属性基础接口加 `encrypted?: boolean`；不引入 `@Encrypted` 装饰器。
 - **存储格式**：版本化文本 envelope，固定字段 `v / alg / kid / iv / ct / tag`。AAD 必含 `namespace + tableName + columnName + primaryKey + kid`。
 - **算法**：WebCrypto AES-256-GCM，96-bit 随机 IV。默认派生 PBKDF2(SHA-256, 600k iters) + per-database salt；允许 app 传自定义 key provider。
@@ -126,15 +126,15 @@ tags: [security, adapter, encryption, local-first, mvp]
 
 新增：
 
-- `packages/rxdb-adapter-encrypted/src/{index,crypto,envelope,keyring,metadata-validation,errors,test-helpers}.ts`
+- `packages/rx-adapter-encrypted/src/{index,crypto,envelope,keyring,metadata-validation,errors,test-helpers}.ts`
 
 修改：
 
 - `packages/rx/src/entity/property-types.interface.ts` — 属性基础接口加 `encrypted?: boolean`
 - `packages/rx/src/entity/metadata-transition.ts` — 构建 `encryptedPropertyMap` + 启动期硬约束校验
-- `packages/rxdb-adapter-encrypted/src/encrypt-patch.ts` — undo/redo patch 的 envelope 加解密（`HistoryManager` 不改）
-- `packages/rxdb-adapter-sqlite-core/src/sqlite-core.utils.ts` — `transformEntityValueToSql` / `getEntityObjectFromResult` + DDL 列类型分支
-- `packages/rxdb-adapter-pglite/src/pglite.utils.ts` — 同上对应改动
+- `packages/rx-adapter-encrypted/src/encrypt-patch.ts` — undo/redo patch 的 envelope 加解密（`HistoryManager` 不改）
+- `packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts` — `transformEntityValueToSql` / `getEntityObjectFromResult` + DDL 列类型分支
+- `packages/rx-adapter-pglite/src/pglite.utils.ts` — 同上对应改动
 - `packages/rxdb-plugin-search/src/core/fts5-installer.ts` — 配置阶段拒绝加密字段（schema 级拒绝在 `metadata-validation.ts`）
 
 测试 / 基线：

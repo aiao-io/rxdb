@@ -1,4 +1,4 @@
-import { DEFAULT_WASM_PATH } from '@aiao/rxdb-adapter-miniprogram';
+import { DEFAULT_WASM_PATH } from '@aiao/rx-adapter-miniprogram';
 import { readFileSync } from 'node:fs';
 import {
   ADAPTER_DEFAULT_WASM_PATH,
@@ -9,7 +9,7 @@ import {
 } from './vfs-classifiers.js';
 
 const vfsSource = readFileSync(
-  new URL('../../../packages/rxdb-adapter-miniprogram/src/wechat-file-vfs.ts', import.meta.url),
+  new URL('../../../packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts', import.meta.url),
   'utf8'
 );
 

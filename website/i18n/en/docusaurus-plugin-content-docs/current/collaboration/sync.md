@@ -47,8 +47,8 @@ pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
 import { RxDB, SyncType } from '@aiao/rx';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'my-app',

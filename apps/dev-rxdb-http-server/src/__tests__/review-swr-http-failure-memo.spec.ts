@@ -1,4 +1,4 @@
-import { HttpResponseError } from '@aiao/rxdb-adapter-http';
+import { HttpResponseError } from '@aiao/rx-adapter-http';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createReviewHttpSqlite, META, ONE, ORIGINAL } from './fixtures/review-http-sqlite-harness.ts';

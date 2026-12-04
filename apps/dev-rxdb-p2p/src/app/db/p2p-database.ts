@@ -5,8 +5,8 @@
  * 实体类是模块单例，只能绑定一个 RxDB 实例；换用户时整页重载，不在同一页里建第二个库。
  */
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import type { SupabaseAdapterOptions } from '@aiao/rxdb-adapter-supabase';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import type { SupabaseAdapterOptions } from '@aiao/rx-adapter-supabase';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginP2PFiles } from '@aiao/rxdb-plugin-p2p';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
@@ -39,7 +39,7 @@ export const createP2PDatabase = (userId: string, client: SupabaseClient): RxDB 
     .use(rxDBPluginSync)
     .use(rxDBPluginP2PFiles)
     .adapter(REMOTE_ADAPTER, async db => {
-      const { RxDBAdapterSupabase } = await import('@aiao/rxdb-adapter-supabase');
+      const { RxDBAdapterSupabase } = await import('@aiao/rx-adapter-supabase');
       // 同一个 supabase-js 类：tsc 给本应用解析到 index.d.mts、给适配器的声明解析到 index.d.cts，
       // 带 protected 成员的类按名义比较，两份声明互不兼容；打包后两边是同一个模块。
       return new RxDBAdapterSupabase(db, { client: client as unknown as SupabaseAdapterOptions['client'] });

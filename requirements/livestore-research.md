@@ -169,7 +169,7 @@ RFC 只是提案通道，接受后并入对应节点；文档站从这棵树派�
 ### P0：核实现行冲突裁决的时间语义
 
 **源码实证**：拉取冲突时，本地一侧取该实体最后一条未推送的变更（[`resolveConflictsAndBuildActions`](../packages/rxdb-plugin-sync/src/pull-conflict-utils.ts)），`createdAt` 是本机写入时刻；
-远端一侧的 `createdAt` 来自推送方。[`build_merge_changes_payload`](../packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts)
+远端一侧的 `createdAt` 来自推送方。[`build_merge_changes_payload`](../packages/rx-adapter-supabase/src/supabase.merge-changes.ts)
 把每条待推变更的时间改写为推送时刻：
 
 ```ts
@@ -195,14 +195,14 @@ LiveStore 由后端串行处理 push 并分配全局序号，冲突胜负只看�
 | 冲突即进入合并状态         | 同一字段的并发修改不再自动裁决，直接停在工作树的合并状态                                    | 依赖下文 git 式合并的前置，等于提前交付冲突中心             |
 
 **结果**：推断成立。真栈用例里 A 编辑、B 编辑、A 推送依次相隔约 50 毫秒，远端日志的 `createdAt` 记的是 A 的推送时刻，
-B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项：[`build_merge_changes_payload`](../packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts)
+B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项：[`build_merge_changes_payload`](../packages/rx-adapter-supabase/src/supabase.merge-changes.ts)
 改为沿用变更自己的 `createdAt`，推送时刻记在 `updatedAt`。已核实除 LWW 外没有代码读远端日志的 `createdAt`。
 同一用例改为断言两端收敛到 B（`conflict-time-semantics.spec.ts`），[同步策略](../website/docs/collaboration/sync.md)同步改写，
 相等时按 `clientId` 字典序决胜的说法也一并更正。跨设备时钟漂移仍在，已写进文档。
 
 ### P0：记录远端身份，处理远端重置
 
-**源码实证**：拉取游标是远端 change id。[`pullChanges`](../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts) 注明「使用 id 而非 createdAt 作为游标」，
+**源码实证**：拉取游标是远端 change id。[`pullChanges`](../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 注明「使用 id 而非 createdAt 作为游标」，
 [`RepositorySyncStatus`](../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts) 保存 `lastPullRemoteChangeId`；
 远端 `rxdb_change.id` 是 `serial`（[系统表](../docker/sql/01-rxdb-system-tables.sql)）。
 

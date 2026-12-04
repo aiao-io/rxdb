@@ -8,4 +8,4 @@ Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:43](https://gi
 
 Tree entity type
 
-Inherits the `id` / `createdAt` and other fields of [IEntity](../../rxdb/interfaces/IEntity.md), plus tree-specific properties such as `parentId` and `hasChildren`. [TreeRepository](../classes/TreeRepository.md) provides methods like `findDescendants` / `countAncestors` based on it.
+Inherits the `id` / `createdAt` and other fields of [IEntity](../../rx/interfaces/IEntity.md), plus tree-specific properties such as `parentId` and `hasChildren`. [TreeRepository](../classes/TreeRepository.md) provides methods like `findDescendants` / `countAncestors` based on it.

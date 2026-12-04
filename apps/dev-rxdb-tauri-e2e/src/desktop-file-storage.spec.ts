@@ -18,7 +18,7 @@ import { collectStoredFiles, sha256OfFile } from './stored-files';
  * @remarks
  * # 为什么一致性套件不够
  *
- * `packages/rxdb-adapter-tauri/conformance/storage-persistence.spec.ts` 杀的是 **stdio 宿主
+ * `packages/rx-adapter-tauri/conformance/storage-persistence.spec.ts` 杀的是 **stdio 宿主
  * 进程**：host 与被测代码同在一个 Node 进程里，没有窗口生命周期、没有单实例锁、没有安装包
  * 布局，更没有 webview —— 而 AC#1 要排掉的头号嫌疑正是「内容其实活在 webview 存储里」。
  * 只有装好的产物重新拉起一次，才谈得上验证这件事。

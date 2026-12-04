@@ -10,7 +10,7 @@ import {
   loadSubframeModuleFactory,
   type WaSqliteMiniProgramClient,
   type WaSqliteModuleFactory
-} from '@aiao/rxdb-adapter-miniprogram';
+} from '@aiao/rx-adapter-miniprogram';
 import type {
   CoreExperimentInput,
   CoreExperimentReport,

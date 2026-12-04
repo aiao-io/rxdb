@@ -17,8 +17,8 @@ import {
   ELECTRON_ADAPTER_NAME,
   type DesktopHostTransport,
   type RxDBAdapterDesktopErrorCode
-} from '@aiao/rxdb-adapter-electron';
-import { createElectronFileHost, type ElectronFileHost } from '@aiao/rxdb-adapter-electron/host';
+} from '@aiao/rx-adapter-electron';
+import { createElectronFileHost, type ElectronFileHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

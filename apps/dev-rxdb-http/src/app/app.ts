@@ -1,6 +1,6 @@
 import { REMOTE_ENTITY_INVALIDATED_EVENT, RxDB } from '@aiao/rx';
+import type { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 import { useFind, useSyncState } from '@aiao/rx-angular';
-import type { RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
 import { JsonPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,

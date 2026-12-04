@@ -17,7 +17,7 @@ const cliPath = fileURLToPath(new URL('./plan-test-lanes.mjs', import.meta.url))
 const runCli = (...args) => spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8' });
 
 /** 测试用权重表：故意与真实 WEIGHTS 解耦，避免真实测量值变动时用例跟着抖。 */
-const weights = { heavy: 400, mid: 100, light: 10, 'rxdb-adapter-supabase': 30 };
+const weights = { heavy: 400, mid: 100, light: 10, 'rx-adapter-supabase': 30 };
 
 const plan = (projects, options = {}) =>
   planTestLanes({
@@ -45,11 +45,11 @@ test('每个项目恰好出现一次，不丢不重', () => {
 });
 
 test('需要 Supabase 的项目被钉进独立 lane 并打上标记', () => {
-  const result = plan(['rxdb-adapter-supabase', 'heavy', 'light']);
+  const result = plan(['rx-adapter-supabase', 'heavy', 'light']);
   const supabaseLanes = result.include.filter(lane => lane.supabase);
 
   assert.equal(supabaseLanes.length, 1);
-  assert.deepEqual(supabaseLanes[0].projects.split(','), ['rxdb-adapter-supabase']);
+  assert.deepEqual(supabaseLanes[0].projects.split(','), ['rx-adapter-supabase']);
   assert.ok(result.include.filter(lane => !lane.supabase).every(lane => !lane.projects.includes('supabase')));
 });
 
@@ -84,7 +84,7 @@ test('输入顺序不影响分桶结果', () => {
 });
 
 test('lane 名唯一，可直接当 job 名用', () => {
-  const lanes = plan(['rxdb-adapter-supabase', 'heavy', 'mid', 'light']).include.map(lane => lane.lane);
+  const lanes = plan(['rx-adapter-supabase', 'heavy', 'mid', 'light']).include.map(lane => lane.lane);
 
   assert.equal(new Set(lanes).size, lanes.length);
 });
@@ -106,14 +106,14 @@ test('lane 只有一个项目时 label 不带 +N', () => {
 });
 
 test('Supabase lane 的 label 是 supabase —— 要能一眼看出是那条起 Docker 的', () => {
-  const result = plan(['rxdb-adapter-supabase', 'heavy', 'light']);
+  const result = plan(['rx-adapter-supabase', 'heavy', 'light']);
   const supabaseLane = result.include.find(lane => lane.supabase);
 
   assert.equal(supabaseLane.label, 'supabase');
 });
 
 test('label 唯一：每条 lane 的最重项目互不相同', () => {
-  const labels = plan(['rxdb-adapter-supabase', 'heavy', 'mid', 'light', 'a', 'b']).include.map(lane => lane.label);
+  const labels = plan(['rx-adapter-supabase', 'heavy', 'mid', 'light', 'a', 'b']).include.map(lane => lane.label);
 
   assert.equal(new Set(labels).size, labels.length);
 });
@@ -147,7 +147,7 @@ test('lane 里只要混进一个采集覆盖率的项目就标 coverage: true �
 });
 
 test('Supabase lane 照常标 coverage: true', () => {
-  const result = plan(['rxdb-adapter-supabase'], { noCoverageProjects: ['website'] });
+  const result = plan(['rx-adapter-supabase'], { noCoverageProjects: ['website'] });
 
   assert.equal(result.include[0].coverage, true);
 });
@@ -162,7 +162,7 @@ test('真实常量自洽：Supabase 项目非空、lane 数为正', () => {
 });
 
 test('每条 lane 都带 target：常规 lane 与 Supabase lane 跑 test', () => {
-  const result = plan(['rxdb-adapter-supabase', 'heavy', 'light']);
+  const result = plan(['rx-adapter-supabase', 'heavy', 'light']);
 
   assert.ok(result.include.length > 0);
   assert.ok(result.include.every(lane => lane.target === 'test'));

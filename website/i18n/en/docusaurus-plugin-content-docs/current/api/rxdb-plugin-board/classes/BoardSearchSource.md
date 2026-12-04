@@ -29,7 +29,7 @@ Defined in: [packages/rxdb-plugin-board/src/search/board-search-source.ts:80](ht
 
 | Parameter  | Type                                                                    |
 | ---------- | ----------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                                    |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                      |
 | `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md)           |
 | `upstream` | [`BoardSearchUpstream`](../interfaces/BoardSearchUpstream.md)           |
 | `options?` | [`BoardSearchSourceOptions`](../interfaces/BoardSearchSourceOptions.md) |

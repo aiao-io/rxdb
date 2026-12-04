@@ -79,7 +79,7 @@ pnpm add @aiao/rx
 Choose the framework binding and storage adapter required by your application.
 
 ```sh
-pnpm add @aiao/rx-react @aiao/rxdb-adapter-pglite
+pnpm add @aiao/rx-react @aiao/rx-adapter-pglite
 ```
 
 The Admin, I18n, Board, and P2P packages currently require this repository workspace. Use the corresponding workspace example until those packages are published.

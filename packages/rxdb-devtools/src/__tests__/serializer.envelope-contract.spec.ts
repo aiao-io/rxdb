@@ -1,5 +1,5 @@
 /**
- * @fileoverview RDT-015：devtools 内联的信封正则 vs. `@aiao/rxdb-adapter-encrypted` 的权威实现。
+ * @fileoverview RDT-015：devtools 内联的信封正则 vs. `@aiao/rx-adapter-encrypted` 的权威实现。
  *
  * @remarks
  * devtools 会被所有消费者装上，把加密适配器拖进它的运行时依赖图不可接受，
@@ -10,11 +10,11 @@
  * - 副本比权威**松**：`1|A1|b|c||d` 这类普通业务字符串被当密文吃掉，
  *   调试工具吞掉了要调试的数据。
  *
- * 本文件把 `@aiao/rxdb-adapter-encrypted` 作为**仅 devDependency** 引入，
+ * 本文件把 `@aiao/rx-adapter-encrypted` 作为**仅 devDependency** 引入，
  * 用权威实现真实产出的信封与它明确拒绝的相似串双向对拍这份副本。
  */
-import type { CryptoEnvelope } from '@aiao/rxdb-adapter-encrypted';
-import { encodeEnvelope, ENVELOPE_ALG, ENVELOPE_VERSION, isEnvelope } from '@aiao/rxdb-adapter-encrypted';
+import type { CryptoEnvelope } from '@aiao/rx-adapter-encrypted';
+import { encodeEnvelope, ENVELOPE_ALG, ENVELOPE_VERSION, isEnvelope } from '@aiao/rx-adapter-encrypted';
 import { describe, expect, it } from 'vitest';
 import { serializeDevToolsValue } from '../serializer.js';
 

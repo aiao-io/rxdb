@@ -2,7 +2,7 @@
 
 US-229 在远端加了一张只记不同步的历史表 `rxdb_change_history`：登记了同步的业务表每次生效的写入记一条完整的前后快照、操作者与写入路径。读取只经 `rxdb_entity_history`，只对当前能编辑这一行的成员开放，正文按列权限脱敏。用法见 <a href="/docs/adapters/supabase#远端变更历史">Supabase 适配器的远端变更历史</a>。
 
-同步日志 `rxdb_change` 的规则不变：分区日志仍不带正文，未分区日志与原来一致。已有客户端不升级也能照常同步；要读历史，升级到带 `getEntityHistory` 的 `@aiao/rxdb-adapter-supabase`。
+同步日志 `rxdb_change` 的规则不变：分区日志仍不带正文，未分区日志与原来一致。已有客户端不升级也能照常同步；要读历史，升级到带 `getEntityHistory` 的 `@aiao/rx-adapter-supabase`。
 
 ## 变化
 

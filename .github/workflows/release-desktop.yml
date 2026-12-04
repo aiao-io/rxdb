@@ -6,7 +6,7 @@ name: Release Desktop
 #
 #   1. Electron 打包产物在三个平台上都能起来、写库、重启后数据还在（US-207 AC#8）
 #   2. Tauri 打包产物同上（US-210 AC#1 + AC#9）
-#   3. `@aiao/rxdb-adapter-electron` 与 `@aiao/rxdb-adapter-tauri` 的发布 tarball
+#   3. `@aiao/rx-adapter-electron` 与 `@aiao/rx-adapter-tauri` 的发布 tarball
 #      可解析、可类型检查、可运行（US-207 的「三条发布性质」，E7 后两个包各跑一遍）
 #   4. 任一平台打包产物备份出的归档，能在其余两个平台的打包产物上恢复并启动
 #      （US-217 AC#20，见 backup-cross-os）
@@ -48,10 +48,10 @@ on:
       - 'apps/rxdb-devtools-extension/**'
       - 'apps/rxdb-devtools-extension-e2e/**'
       - 'packages/rxdb-adapter-desktop/**'
-      - 'packages/rxdb-adapter-tauri/**'
-      - 'packages/rxdb-adapter-electron/**'
-      - 'packages/rxdb-adapter-sqlite-core/**'
-      - 'packages/rxdb-adapter-encrypted/**'
+      - 'packages/rx-adapter-tauri/**'
+      - 'packages/rx-adapter-electron/**'
+      - 'packages/rx-adapter-sqlite-core/**'
+      - 'packages/rx-adapter-encrypted/**'
       - 'packages/rxdb-devtools/**'
       - 'packages/rxdb-plugin-storage/**'
       - 'modules/rxdb-devtools-panel/**'
@@ -297,7 +297,7 @@ jobs:
         if: runner.os == 'Linux'
 
       # 刻意**不缓存**任何 cargo target 目录（US-210 T2 之后有两个：
-      # `apps/dev-rxdb-tauri/src-tauri/target/` 与 `packages/rxdb-adapter-tauri/rust/target/`）：
+      # `apps/dev-rxdb-tauri/src-tauri/target/` 与 `packages/rx-adapter-tauri/rust/target/`）：
       #   - 照抄 ci-template 的 key 会与 PR 门禁的 rust job 撞上，但两边 profile 不同
       #     （debug vs release）—— 白读约 800MB 又一条都用不上，且本 workflow 不回写。
       #   - 换独立 key 则 3 OS × ~1GB 会啃掉 10GB 配额的一大块，而 ci-template 里已经
@@ -476,7 +476,7 @@ jobs:
       - name: Build packages under audit
         run: |
           pnpm exec nx run-many -t build --output-style=stream \
-            --projects=utils,rx,rxdb-adapter-encrypted,rxdb-adapter-sqlite-core,rxdb-adapter-electron,rxdb-adapter-tauri
+            --projects=utils,rx,rx-adapter-encrypted,rx-adapter-sqlite-core,rx-adapter-electron,rx-adapter-tauri
 
       # 脚本用 `process.cwd()` 当 workspace root，必须从仓库根目录跑。
       - name: Audit published consumer

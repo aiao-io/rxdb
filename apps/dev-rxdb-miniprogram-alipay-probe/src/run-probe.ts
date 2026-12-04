@@ -10,7 +10,7 @@ import {
   resolveMiniProgramRuntimeGlobal,
   type MiniProgramHost,
   type MiniProgramRuntimeSources
-} from '@aiao/rxdb-adapter-miniprogram/runtime';
+} from '@aiao/rx-adapter-miniprogram/runtime';
 import type { AlipayApi, StandardWasmApi } from './alipay-api.js';
 import { wrapAlipayFileSystem, type AlipayProbeFileSystem } from './alipay-fs.js';
 import {

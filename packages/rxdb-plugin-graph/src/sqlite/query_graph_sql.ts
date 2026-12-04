@@ -4,7 +4,7 @@
  */
 
 import { EntityMetadata, RuleGroup } from '@aiao/rx';
-import { GenerateSqlResult, ROWID, type RxDBAdapterSqliteBase, buildRuleGroup } from '@aiao/rxdb-adapter-sqlite-core';
+import { GenerateSqlResult, ROWID, type RxDBAdapterSqliteBase, buildRuleGroup } from '@aiao/rx-adapter-sqlite-core';
 
 import { GRAPH_DEFAULT_RESULT_LIMIT, GRAPH_MAX_PATH_EXPANSIONS } from '../constants.js';
 import {

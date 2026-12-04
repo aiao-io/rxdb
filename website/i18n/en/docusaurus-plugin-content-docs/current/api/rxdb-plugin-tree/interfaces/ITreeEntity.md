@@ -8,7 +8,7 @@ All entity classes should implement this interface
 
 ## Extends
 
-- [`IEntity`](../../rxdb/interfaces/IEntity.md)
+- [`IEntity`](../../rx/interfaces/IEntity.md)
 
 ## Extended by
 
@@ -28,7 +28,7 @@ Creation time
 
 #### Inherited from
 
-[`IEntity`](../../rxdb/interfaces/IEntity.md).[`createdAt`](../../rxdb/interfaces/IEntity.md#createdat)
+[`IEntity`](../../rx/interfaces/IEntity.md).[`createdAt`](../../rx/interfaces/IEntity.md#createdat)
 
 ---
 
@@ -44,7 +44,7 @@ Creator
 
 #### Inherited from
 
-[`IEntity`](../../rxdb/interfaces/IEntity.md).[`createdBy`](../../rxdb/interfaces/IEntity.md#createdby)
+[`IEntity`](../../rx/interfaces/IEntity.md).[`createdBy`](../../rx/interfaces/IEntity.md#createdby)
 
 ---
 
@@ -72,7 +72,7 @@ id
 
 #### Inherited from
 
-[`IEntity`](../../rxdb/interfaces/IEntity.md).[`id`](../../rxdb/interfaces/IEntity.md#id)
+[`IEntity`](../../rx/interfaces/IEntity.md).[`id`](../../rx/interfaces/IEntity.md#id)
 
 ---
 
@@ -84,7 +84,7 @@ parentId?: RxDBEntityId | null;
 
 Defined in: [rxdb-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts#L14)
 
-Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rxdb/type-aliases/RxDBEntityId.md) domain as [IEntity.id](#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
+Primary key of the parent node. Belongs to the same [RxDBEntityId](../../rx/type-aliases/RxDBEntityId.md) domain as [IEntity.id](#id) — a tree's `parentId` points at exactly another node's `id`, so both must allow the same types (`string | number | bigint`); otherwise a tree with numeric primary keys could not be expressed at the type level at all.
 
 ---
 
@@ -100,7 +100,7 @@ Update time
 
 #### Inherited from
 
-[`IEntity`](../../rxdb/interfaces/IEntity.md).[`updatedAt`](../../rxdb/interfaces/IEntity.md#updatedat)
+[`IEntity`](../../rx/interfaces/IEntity.md).[`updatedAt`](../../rx/interfaces/IEntity.md#updatedat)
 
 ---
 
@@ -116,4 +116,4 @@ Updater
 
 #### Inherited from
 
-[`IEntity`](../../rxdb/interfaces/IEntity.md).[`updatedBy`](../../rxdb/interfaces/IEntity.md#updatedby)
+[`IEntity`](../../rx/interfaces/IEntity.md).[`updatedBy`](../../rx/interfaces/IEntity.md#updatedby)

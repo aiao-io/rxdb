@@ -1,6 +1,6 @@
 # Supabase 本地测试环境
 
-这里提供的是 `@aiao/rxdb-adapter-supabase` 的本地测试环境，不是通用生产部署模板。目标很明确：在本机拉起一套可控的 Supabase 依赖，跑适配器测试、联调 RPC 和 Realtime 链路。
+这里提供的是 `@aiao/rx-adapter-supabase` 的本地测试环境，不是通用生产部署模板。目标很明确：在本机拉起一套可控的 Supabase 依赖，跑适配器测试、联调 RPC 和 Realtime 链路。
 
 ## 快速开始
 
@@ -261,4 +261,4 @@ docker/
 
 - [Supabase Self-Hosting 文档](https://supabase.com/docs/guides/self-hosting)
 - [Supabase Docker 官方仓库](https://github.com/supabase/supabase/tree/master/docker)
-- [rxdb-adapter-supabase 包](../packages/rxdb-adapter-supabase/)
+- [rxdb-adapter-supabase 包](../packages/rx-adapter-supabase/)

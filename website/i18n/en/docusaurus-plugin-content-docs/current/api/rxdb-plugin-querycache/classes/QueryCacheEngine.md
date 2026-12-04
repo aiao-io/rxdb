@@ -32,9 +32,9 @@ Constructing this class directly is not part of the 1.0 compatibility promise; t
 
 ## Type Parameters
 
-| Type Parameter                                                                                            | Default type                                                  | Description |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](../../rxdb/type-aliases/EntityBaseType.md) | [`EntityBaseType`](../../rxdb/type-aliases/EntityBaseType.md) | Entity type |
+| Type Parameter                                                                                          | Default type                                                | Description |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](../../rx/type-aliases/EntityBaseType.md) | [`EntityBaseType`](../../rx/type-aliases/EntityBaseType.md) | Entity type |
 
 ## Constructors
 
@@ -56,13 +56,13 @@ Defined in: [rxdb-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.
 
 #### Parameters
 
-| Parameter         | Type                                                                                                       | Description                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `entityName`      | `string`                                                                                                   | Entity name                                                                                |
-| `remoteAdapter`   | [`QueryCacheRemoteAdapter`](../../rxdb/interfaces/QueryCacheRemoteAdapter.md)                              | Remote adapter                                                                             |
-| `localAdapter`    | [`QueryCacheLocalAdapter`](../../rxdb/interfaces/QueryCacheLocalAdapter.md)                                | Local adapter, responsible for the write side (upsert / delete) and single-entity metadata |
-| `localReader`     | [`QueryCacheLocalReader`](../../rxdb/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | Local row read outlet, usually the entity's local `IRepository` (US-020 D8)                |
-| `pendingWriteIds` | [`QueryCachePendingWriteIds`](../../rxdb/type-aliases/QueryCachePendingWriteIds.md)                        | Which ids the outbound queue currently holds; queried once before each sync round's writes |
+| Parameter         | Type                                                                                                     | Description                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `entityName`      | `string`                                                                                                 | Entity name                                                                                |
+| `remoteAdapter`   | [`QueryCacheRemoteAdapter`](../../rx/interfaces/QueryCacheRemoteAdapter.md)                              | Remote adapter                                                                             |
+| `localAdapter`    | [`QueryCacheLocalAdapter`](../../rx/interfaces/QueryCacheLocalAdapter.md)                                | Local adapter, responsible for the write side (upsert / delete) and single-entity metadata |
+| `localReader`     | [`QueryCacheLocalReader`](../../rx/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | Local row read outlet, usually the entity's local `IRepository` (US-020 D8)                |
+| `pendingWriteIds` | [`QueryCachePendingWriteIds`](../../rx/type-aliases/QueryCachePendingWriteIds.md)                        | Which ids the outbound queue currently holds; queried once before each sync round's writes |
 
 #### Returns
 
@@ -201,9 +201,9 @@ When `localCacheFirst: true` (SWR mode):
 
 #### Parameters
 
-| Parameter | Type                                                                                 | Description   |
-| --------- | ------------------------------------------------------------------------------------ | ------------- |
-| `options` | [`QueryCacheFindOptions`](../../rxdb/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | Query options |
+| Parameter | Type                                                                               | Description   |
+| --------- | ---------------------------------------------------------------------------------- | ------------- |
+| `options` | [`QueryCacheFindOptions`](../../rx/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | Query options |
 
 #### Returns
 
@@ -241,9 +241,9 @@ Queries a single entity by ID
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description |
-| --------- | ---------------------------------------------------------------------------------------- | ----------- |
-| `id`      | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID   |
+| Parameter | Type                                                                                   | Description |
+| --------- | -------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity ID   |
 
 #### Returns
 

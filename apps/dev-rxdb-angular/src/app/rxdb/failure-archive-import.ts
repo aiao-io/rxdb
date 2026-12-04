@@ -1,5 +1,5 @@
 import { RxDBBackupArchiveReader } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { createMainThreadIdbRxDB, DEMO_ADAPTER_NAME } from './demo-rxdb-config';
 import { dbNameFromManifest } from './failure-archive';
 

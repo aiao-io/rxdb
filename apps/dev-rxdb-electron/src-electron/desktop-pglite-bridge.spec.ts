@@ -15,7 +15,7 @@
  * 在源码树里怎么测都是测另一件事。
  */
 
-import { RxDBAdapterDesktopError, type DesktopPgliteResponse } from '@aiao/rxdb-adapter-electron/pglite-host';
+import { RxDBAdapterDesktopError, type DesktopPgliteResponse } from '@aiao/rx-adapter-electron/pglite-host';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

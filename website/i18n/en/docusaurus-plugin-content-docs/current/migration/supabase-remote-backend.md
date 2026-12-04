@@ -1,6 +1,6 @@
 # Supabase remote identity and remote resets
 
-When `@aiao/rxdb-adapter-supabase` pulls remote changes, it uses the auto-increment `id` of `rxdb_change` as the cursor. That `id` is only monotonic within one database: after the database is torn down and rebuilt, or after the change log is wiped with `TRUNCATE ... RESTART IDENTITY`, `id` counting restarts from the beginning, and an existing client's cursor skips past all of the new database's `id`s:
+When `@aiao/rx-adapter-supabase` pulls remote changes, it uses the auto-increment `id` of `rxdb_change` as the cursor. That `id` is only monotonic within one database: after the database is torn down and rebuilt, or after the change log is wiped with `TRUNCATE ... RESTART IDENTITY`, `id` counting restarts from the beginning, and an existing client's cursor skips past all of the new database's `id`s:
 
 - Pulls silently return 0 rows, with no error in `SyncState`;
 - Pushes proceed as usual, and local changes are written into a database that lacks their history.

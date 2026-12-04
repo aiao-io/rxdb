@@ -23,7 +23,7 @@ import {
   createElectronPgliteHost,
   type ElectronPgliteHost,
   type ElectronPgliteRuntime
-} from '@aiao/rxdb-adapter-electron/pglite-host';
+} from '@aiao/rx-adapter-electron/pglite-host';
 import { PGlite } from '@electric-sql/pglite';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';

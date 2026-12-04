@@ -351,9 +351,9 @@ jobs:
             'apps/dev-rxdb-tauri/' 'apps/dev-rxdb-tauri-e2e/'
             'apps/dev-rxdb-electron/' 'apps/dev-rxdb-electron-e2e/'
             'apps/rxdb-devtools-extension/' 'apps/rxdb-devtools-extension-e2e/'
-            'packages/rxdb-adapter-desktop/' 'packages/rxdb-adapter-tauri/'
-            'packages/rxdb-adapter-electron/' 'packages/rxdb-adapter-sqlite-core/'
-            'packages/rxdb-adapter-encrypted/' 'packages/rxdb-devtools/'
+            'packages/rxdb-adapter-desktop/' 'packages/rx-adapter-tauri/'
+            'packages/rx-adapter-electron/' 'packages/rx-adapter-sqlite-core/'
+            'packages/rx-adapter-encrypted/' 'packages/rxdb-devtools/'
             'packages/rxdb-plugin-storage/' 'modules/rxdb-devtools-panel/'
           )
           DESKTOP_CHANGED=false
@@ -629,7 +629,7 @@ jobs:
       # 最后的升级原子性检查执行真实的升级命令并在中途注入失败，同样整批回滚。
       - name: Supabase SQL security regressions
         if: matrix.supabase
-        run: pnpm exec nx run rxdb-adapter-supabase:sql-security-regressions
+        run: pnpm exec nx run rx-adapter-supabase:sql-security-regressions
 
       # final + summary 必须同时生成：覆盖率门禁会从 final 重算原始计数，
       # 拒绝损坏或跨代的 summary（见 scripts/coverage-artifacts.mjs）。
@@ -1039,7 +1039,7 @@ jobs:
       # 现在 key 只由 Cargo.lock 决定：lockfile 不变就只有一份，命中即精确命中，
       # save 步骤会自动跳过（同 key 已存在）。
       #
-      # 两个 target 目录、两份 lockfile：宿主 crate 在 packages/rxdb-adapter-tauri/rust，
+      # 两个 target 目录、两份 lockfile：宿主 crate 在 packages/rx-adapter-tauri/rust，
       # demo 应用在 apps/dev-rxdb-tauri/src-tauri 且 path 依赖前者（US-210 T2/T6）。
       # 刻意**不建 cargo workspace**：那会把 target/ 挪到仓库根，连带 HOST_BINARY、
       # e2e 的二进制路径、.gitignore 与本处 key 全要改一遍。代价是 rusqlite(bundled)
@@ -1053,8 +1053,8 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             apps/dev-rxdb-tauri/src-tauri/target
-            packages/rxdb-adapter-tauri/rust/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('apps/dev-rxdb-tauri/src-tauri/Cargo.lock', 'packages/rxdb-adapter-tauri/rust/Cargo.lock') }}
+            packages/rx-adapter-tauri/rust/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('apps/dev-rxdb-tauri/src-tauri/Cargo.lock', 'packages/rx-adapter-tauri/rust/Cargo.lock') }}
           restore-keys: |
             cargo-${{ runner.os }}-
 
@@ -1085,8 +1085,8 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             apps/dev-rxdb-tauri/src-tauri/target
-            packages/rxdb-adapter-tauri/rust/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('apps/dev-rxdb-tauri/src-tauri/Cargo.lock', 'packages/rxdb-adapter-tauri/rust/Cargo.lock') }}
+            packages/rx-adapter-tauri/rust/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('apps/dev-rxdb-tauri/src-tauri/Cargo.lock', 'packages/rx-adapter-tauri/rust/Cargo.lock') }}
 
   # ---------------------------------------------------------------------------
   # extras：七个进不了别的 job 的 target，共用一个 job（各自单开要多交七次

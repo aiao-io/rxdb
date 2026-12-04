@@ -36,14 +36,14 @@ class User extends EntityBase {
 
 ## Extends
 
-- [`Repository`](../../rxdb/classes/Repository.md)&lt;`T`, `RepositoryType`&gt;
+- [`Repository`](../../rx/classes/Repository.md)&lt;`T`, `RepositoryType`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                                         | Default type                                                     | Description                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) & (new (...`args`) => [`ITreeEntity`](../interfaces/ITreeEntity.md)) | -                                                                | Must be an entity type implementing the ITreeEntity interface (usually extending TreeAdjacencyListEntityBase) |
-| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`ITreeRepository`](../interfaces/ITreeRepository.md)&lt;`T`&gt;                                 | [`ITreeRepository`](../interfaces/ITreeRepository.md)&lt;`T`&gt; | -                                                                                                             |
+| Type Parameter                                                                                                                                                       | Default type                                                     | Description                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) & (new (...`args`) => [`ITreeEntity`](../interfaces/ITreeEntity.md)) | -                                                                | Must be an entity type implementing the ITreeEntity interface (usually extending TreeAdjacencyListEntityBase) |
+| <a id="type-parameter-repositorytype"></a> `RepositoryType` _extends_ [`ITreeRepository`](../interfaces/ITreeRepository.md)&lt;`T`&gt;                               | [`ITreeRepository`](../interfaces/ITreeRepository.md)&lt;`T`&gt; | -                                                                                                             |
 
 ## Constructors
 
@@ -57,10 +57,10 @@ Defined in: [rxdb-plugin-tree/src/repository/TreeRepository.ts:50](https://githu
 
 #### Parameters
 
-| Parameter    | Type                                 |
-| ------------ | ------------------------------------ |
-| `rxdb`       | [`RxDB`](../../rxdb/classes/RxDB.md) |
-| `EntityType` | `T`                                  |
+| Parameter    | Type                               |
+| ------------ | ---------------------------------- |
+| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md) |
+| `EntityType` | `T`                                |
 
 #### Returns
 
@@ -68,7 +68,7 @@ Defined in: [rxdb-plugin-tree/src/repository/TreeRepository.ts:50](https://githu
 
 #### Overrides
 
-[`Repository`](../../rxdb/classes/Repository.md).[`constructor`](../../rxdb/classes/Repository.md#constructor)
+[`Repository`](../../rx/classes/Repository.md).[`constructor`](../../rx/classes/Repository.md#constructor)
 
 ## Properties
 
@@ -94,7 +94,7 @@ Sets the state to local
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`_setLocal`](../../rxdb/classes/Repository.md#_setlocal)
+[`Repository`](../../rx/classes/Repository.md).[`_setLocal`](../../rx/classes/Repository.md#_setlocal)
 
 ---
 
@@ -118,7 +118,7 @@ Defined in: rxdb/dist/repository/Repository.d.ts:175
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`_setLocals`](../../rxdb/classes/Repository.md#_setlocals)
+[`Repository`](../../rx/classes/Repository.md).[`_setLocals`](../../rx/classes/Repository.md#_setlocals)
 
 ---
 
@@ -132,7 +132,7 @@ Defined in: rxdb/dist/repository/RepositoryBase.d.ts:20
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`EntityType`](../../rxdb/classes/Repository.md#entitytype)
+[`Repository`](../../rx/classes/Repository.md).[`EntityType`](../../rx/classes/Repository.md#entitytype)
 
 ---
 
@@ -148,7 +148,7 @@ Local repository
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`local$`](../../rxdb/classes/Repository.md#local)
+[`Repository`](../../rx/classes/Repository.md).[`local$`](../../rx/classes/Repository.md#local)
 
 ---
 
@@ -167,7 +167,7 @@ Primary repository (chooses local or remote based on SyncOptions)
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`primary$`](../../rxdb/classes/Repository.md#primary)
+[`Repository`](../../rx/classes/Repository.md).[`primary$`](../../rx/classes/Repository.md#primary)
 
 ---
 
@@ -183,7 +183,7 @@ Query cache manager
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`queryManager`](../../rxdb/classes/Repository.md#querymanager)
+[`Repository`](../../rx/classes/Repository.md).[`queryManager`](../../rx/classes/Repository.md#querymanager)
 
 ---
 
@@ -199,7 +199,7 @@ Remote repository
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`remote$`](../../rxdb/classes/Repository.md#remote)
+[`Repository`](../../rx/classes/Repository.md).[`remote$`](../../rx/classes/Repository.md#remote)
 
 ---
 
@@ -213,7 +213,7 @@ Defined in: rxdb/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`rxdb`](../../rxdb/classes/Repository.md#rxdb)
+[`Repository`](../../rx/classes/Repository.md).[`rxdb`](../../rx/classes/Repository.md#rxdb)
 
 ---
 
@@ -233,7 +233,7 @@ Read-only: entities overridden by `syncOverrides` receive a frozen snapshot of t
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`sync`](../../rxdb/classes/Repository.md#sync)
+[`Repository`](../../rx/classes/Repository.md).[`sync`](../../rx/classes/Repository.md#sync)
 
 ---
 
@@ -245,7 +245,7 @@ protected static _STATIC_METHODS: string[];
 
 Defined in: [rxdb-plugin-tree/src/repository/TreeRepository.ts:48](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-tree/src/repository/TreeRepository.ts#L48)
 
-The list of "static method names" declared by a subclass, used to inject methods like `User.findOne(...)` onto the entity class (attached at [EntityManager.init](../../rxdb/interfaces/EntityManager.md#init)).
+The list of "static method names" declared by a subclass, used to inject methods like `User.findOne(...)` onto the entity class (attached at [EntityManager.init](../../rx/interfaces/EntityManager.md#init)).
 
 #### Remarks
 
@@ -253,7 +253,7 @@ Declared as a class field `static` rather than assigned in the constructor — f
 
 #### Overrides
 
-[`Repository`](../../rxdb/classes/Repository.md).[`_STATIC_METHODS`](../../rxdb/classes/Repository.md#_static_methods)
+[`Repository`](../../rx/classes/Repository.md).[`_STATIC_METHODS`](../../rx/classes/Repository.md#_static_methods)
 
 ## Accessors
 
@@ -279,7 +279,7 @@ Does **not** accumulate along the prototype chain: each subclass writes its own 
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`staticMethods`](../../rxdb/classes/Repository.md#staticmethods)
+[`Repository`](../../rx/classes/Repository.md).[`staticMethods`](../../rx/classes/Repository.md#staticmethods)
 
 ## Methods
 
@@ -295,9 +295,9 @@ Counts entities
 
 #### Parameters
 
-| Parameter | Type                                                               | Description                                  |
-| --------- | ------------------------------------------------------------------ | -------------------------------------------- |
-| `options` | [`CountOptions`](../../rxdb/interfaces/CountOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                             | Description                                  |
+| --------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| `options` | [`CountOptions`](../../rx/interfaces/CountOptions.md)&lt;`T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -305,7 +305,7 @@ Counts entities
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`count`](../../rxdb/classes/Repository.md#count)
+[`Repository`](../../rx/classes/Repository.md).[`count`](../../rx/classes/Repository.md#count)
 
 ---
 
@@ -375,19 +375,19 @@ Creates an entity
 
 #### Throws
 
-[RxDBReadOnlyError](../../rxdb/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](../../rx/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
 
 #### Throws
 
-[PermissionDeniedError](../../rxdb/classes/PermissionDeniedError.md) the entity declares `create: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](../../rx/classes/PermissionDeniedError.md) the entity declares `create: 'system'` (delivered as a rejected Promise)
 
 #### Throws
 
-[WorktreeTableSetMismatchError](../../rxdb/classes/WorktreeTableSetMismatchError.md) the entity was not created on the table set currently mounted by this instance (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](../../rx/classes/WorktreeTableSetMismatchError.md) the entity was not created on the table set currently mounted by this instance (delivered as a rejected Promise)
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`create`](../../rxdb/classes/Repository.md#create)
+[`Repository`](../../rx/classes/Repository.md).[`create`](../../rx/classes/Repository.md#create)
 
 ---
 
@@ -403,15 +403,15 @@ Creates (or reuses) an entity reference
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description                                                        |
-| --------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `data`    | [`EntityUpdateData`](../../rxdb/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | Initial field values; `id` is generated automatically when omitted |
+| Parameter | Type                                                                       | Description                                                        |
+| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `data`    | [`EntityUpdateData`](../../rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | Initial field values; `id` is generated automatically when omitted |
 
 #### Returns
 
-[`EntityInstanceType`](../../rxdb/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+[`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 
-The entity instance attached to the [EntityManager](../../rxdb/interfaces/EntityManager.md) cache
+The entity instance attached to the [EntityManager](../../rx/interfaces/EntityManager.md) cache
 
 #### Remarks
 
@@ -419,7 +419,7 @@ Whether or not the input `id` already exists in the cache, the cached instance i
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`createEntityRef`](../../rxdb/classes/Repository.md#createentityref)
+[`Repository`](../../rx/classes/Repository.md).[`createEntityRef`](../../rx/classes/Repository.md#createentityref)
 
 ---
 
@@ -437,7 +437,7 @@ Defined in: rxdb/dist/repository/Repository.d.ts:61
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`destroy`](../../rxdb/classes/Repository.md#destroy)
+[`Repository`](../../rx/classes/Repository.md).[`destroy`](../../rx/classes/Repository.md#destroy)
 
 ---
 
@@ -453,9 +453,9 @@ Finds multiple entities
 
 #### Parameters
 
-| Parameter | Type                                                             | Description                                                       |
-| --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `options` | [`FindOptions`](../../rxdb/interfaces/FindOptions.md)&lt;`T`&gt; | Query options, including the where condition, limit, offset, etc. |
+| Parameter | Type                                                           | Description                                                       |
+| --------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `options` | [`FindOptions`](../../rx/interfaces/FindOptions.md)&lt;`T`&gt; | Query options, including the where condition, limit, offset, etc. |
 
 #### Returns
 
@@ -463,7 +463,7 @@ Finds multiple entities
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`find`](../../rxdb/classes/Repository.md#find)
+[`Repository`](../../rx/classes/Repository.md).[`find`](../../rx/classes/Repository.md#find)
 
 ---
 
@@ -479,9 +479,9 @@ Finds all entities
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description                                                          |
-| --------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `options` | [`FindAllOptions`](../../rxdb/interfaces/FindAllOptions.md)&lt;`T`&gt; | Query options, including the where condition and ordering (no limit) |
+| Parameter | Type                                                                 | Description                                                          |
+| --------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `options` | [`FindAllOptions`](../../rx/interfaces/FindAllOptions.md)&lt;`T`&gt; | Query options, including the where condition and ordering (no limit) |
 
 #### Returns
 
@@ -489,7 +489,7 @@ Finds all entities
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`findAll`](../../rxdb/classes/Repository.md#findall)
+[`Repository`](../../rx/classes/Repository.md).[`findAll`](../../rx/classes/Repository.md#findall)
 
 ---
 
@@ -527,9 +527,9 @@ Paginated query via cursor
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                                                               |
-| --------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `options` | [`FindByCursorOptions`](../../rxdb/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | Cursor pagination options, including orderBy and the before/after cursors |
+| Parameter | Type                                                                           | Description                                                               |
+| --------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `options` | [`FindByCursorOptions`](../../rx/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | Cursor pagination options, including orderBy and the before/after cursors |
 
 #### Returns
 
@@ -543,7 +543,7 @@ The cursor anchors on the **row** of `after` / `before`, not on its value at cal
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`findByCursor`](../../rxdb/classes/Repository.md#findbycursor)
+[`Repository`](../../rx/classes/Repository.md).[`findByCursor`](../../rx/classes/Repository.md#findbycursor)
 
 ---
 
@@ -581,9 +581,9 @@ Finds one entity
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description                                  |
-| --------- | ---------------------------------------------------------------------- | -------------------------------------------- |
-| `options` | [`FindOneOptions`](../../rxdb/interfaces/FindOneOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                 | Description                                  |
+| --------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| `options` | [`FindOneOptions`](../../rx/interfaces/FindOneOptions.md)&lt;`T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -591,7 +591,7 @@ Finds one entity
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`findOne`](../../rxdb/classes/Repository.md#findone)
+[`Repository`](../../rx/classes/Repository.md).[`findOne`](../../rx/classes/Repository.md#findone)
 
 ---
 
@@ -607,9 +607,9 @@ Finds one entity, throws when none is found
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                  |
-| --------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
-| `options` | [`FindOneOrFailOptions`](../../rxdb/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                             | Description                                  |
+| --------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `options` | [`FindOneOrFailOptions`](../../rx/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -617,7 +617,7 @@ Finds one entity, throws when none is found
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`findOneOrFail`](../../rxdb/classes/Repository.md#findoneorfail)
+[`Repository`](../../rx/classes/Repository.md).[`findOneOrFail`](../../rx/classes/Repository.md#findoneorfail)
 
 ---
 
@@ -633,9 +633,9 @@ Gets an entity by id
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description                    |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
-| `id`      | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | The entity's unique identifier |
+| Parameter | Type                                                                                   | Description                    |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------ |
+| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | The entity's unique identifier |
 
 #### Returns
 
@@ -643,7 +643,7 @@ Gets an entity by id
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`get`](../../rxdb/classes/Repository.md#get)
+[`Repository`](../../rx/classes/Repository.md).[`get`](../../rx/classes/Repository.md#get)
 
 ---
 
@@ -661,20 +661,20 @@ Looks up an entity in the current process's entity cache by ID
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description        |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                   | Description        |
+| --------- | -------------------------------------------------------------------------------------- | ------------------ |
+| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
 
 #### Returns
 
-\| [`EntityInstanceType`](../../rxdb/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| [`EntityInstanceType`](../../rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
 \| `undefined`
 
 Returns the instance on cache hit, `undefined` on miss (**does not** trigger a database query)
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`getEntityRef`](../../rxdb/classes/Repository.md#getentityref)
+[`Repository`](../../rx/classes/Repository.md).[`getEntityRef`](../../rx/classes/Repository.md#getentityref)
 
 ---
 
@@ -690,9 +690,9 @@ Determines whether the given ID is present in the current process's entity cache
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description        |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
-| `id`      | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
+| Parameter | Type                                                                                   | Description        |
+| --------- | -------------------------------------------------------------------------------------- | ------------------ |
+| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | Entity primary key |
 
 #### Returns
 
@@ -706,7 +706,7 @@ Equivalent to `getEntityRef(id) !== undefined`; provided separately so hot paths
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`hasEntityRef`](../../rxdb/classes/Repository.md#hasentityref)
+[`Repository`](../../rx/classes/Repository.md).[`hasEntityRef`](../../rx/classes/Repository.md#hasentityref)
 
 ---
 
@@ -730,11 +730,11 @@ For scenarios like conditional UPDATE that need to bypass the ORM
 
 #### Returns
 
-`Promise`&lt;[`RawQueryResult`](../../rxdb/interfaces/RawQueryResult.md)&gt;
+`Promise`&lt;[`RawQueryResult`](../../rx/interfaces/RawQueryResult.md)&gt;
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`rawQuery`](../../rxdb/classes/Repository.md#rawquery)
+[`Repository`](../../rx/classes/Repository.md).[`rawQuery`](../../rx/classes/Repository.md#rawquery)
 
 ---
 
@@ -756,7 +756,7 @@ Re-runs all live queries of this repository (US-314 B1.4): this instance switche
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`refreshAllQueries`](../../rxdb/classes/Repository.md#refreshallqueries)
+[`Repository`](../../rx/classes/Repository.md).[`refreshAllQueries`](../../rx/classes/Repository.md#refreshallqueries)
 
 ---
 
@@ -782,19 +782,19 @@ Deletes an entity
 
 #### Throws
 
-[RxDBReadOnlyError](../../rxdb/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](../../rx/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
 
 #### Throws
 
-[PermissionDeniedError](../../rxdb/classes/PermissionDeniedError.md) the entity declares `delete: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](../../rx/classes/PermissionDeniedError.md) the entity declares `delete: 'system'` (delivered as a rejected Promise)
 
 #### Throws
 
-[WorktreeTableSetMismatchError](../../rxdb/classes/WorktreeTableSetMismatchError.md) the entity was not read from the table set currently mounted by this instance (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](../../rx/classes/WorktreeTableSetMismatchError.md) the entity was not read from the table set currently mounted by this instance (delivered as a rejected Promise)
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`remove`](../../rxdb/classes/Repository.md#remove)
+[`Repository`](../../rx/classes/Repository.md).[`remove`](../../rx/classes/Repository.md#remove)
 
 ---
 
@@ -810,10 +810,10 @@ Moves a row to a target position (only for entities with `manualOrder` enabled)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                        | Description                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`      | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                    | Id of the row being moved                                                                                                                                                                                                                                                                                                                                                                                    |
-| `target`  | [`ReorderTarget`](../../rxdb/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | Target position: adjacent neighbors `{ prevId, nextId }`, or append to the end of a group `{ group }` (the key happens to be the grouping field; whole-table ordering is `{}`); neighbor targets may carry `expectedGroup`, which rejects neighbors that changed groups inside the transaction. Fields of the two target kinds must not be mixed (`{ group, expectedGroup }` is rejected as `invalidTarget`) |
+| Parameter | Type                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`      | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                  | Id of the row being moved                                                                                                                                                                                                                                                                                                                                                                                    |
+| `target`  | [`ReorderTarget`](../../rx/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | Target position: adjacent neighbors `{ prevId, nextId }`, or append to the end of a group `{ group }` (the key happens to be the grouping field; whole-table ordering is `{}`); neighbor targets may carry `expectedGroup`, which rejects neighbors that changed groups inside the transaction. Fields of the two target kinds must not be mixed (`{ group, expectedGroup }` is rejected as `invalidTarget`) |
 
 #### Returns
 
@@ -823,15 +823,15 @@ The entity after the move; returned unchanged with zero writes when it is alread
 
 #### Throws
 
-[RxDBReadOnlyError](../../rxdb/classes/RxDBReadOnlyError.md) read-only instance, thrown before the transaction opens
+[RxDBReadOnlyError](../../rx/classes/RxDBReadOnlyError.md) read-only instance, thrown before the transaction opens
 
 #### Throws
 
-[PermissionDeniedError](../../rxdb/classes/PermissionDeniedError.md) the entity declares `update: 'system'`, thrown before the transaction opens
+[PermissionDeniedError](../../rx/classes/PermissionDeniedError.md) the entity declares `update: 'system'`, thrown before the transaction opens
 
 #### Throws
 
-[SortOrderError](../../rxdb/classes/SortOrderError.md) see [SortOrderErrorReason](../../rxdb/type-aliases/SortOrderErrorReason.md) (a neighbor no longer in `expectedGroup` is `'staleTarget'`);
+[SortOrderError](../../rx/classes/SortOrderError.md) see [SortOrderErrorReason](../../rx/type-aliases/SortOrderErrorReason.md) (a neighbor no longer in `expectedGroup` is `'staleTarget'`);
 thrown before any write is committed
 
 #### Remarks
@@ -849,7 +849,7 @@ await todos.reorder(todoId, { group: { completed: true } }); // grouped ordering
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`reorder`](../../rxdb/classes/Repository.md#reorder)
+[`Repository`](../../rx/classes/Repository.md).[`reorder`](../../rx/classes/Repository.md#reorder)
 
 ---
 
@@ -876,19 +876,19 @@ Updates an entity
 
 #### Throws
 
-[RxDBReadOnlyError](../../rxdb/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
+[RxDBReadOnlyError](../../rx/classes/RxDBReadOnlyError.md) read-only instance (delivered as a rejected Promise)
 
 #### Throws
 
-[PermissionDeniedError](../../rxdb/classes/PermissionDeniedError.md) the entity declares `update: 'system'` (delivered as a rejected Promise)
+[PermissionDeniedError](../../rx/classes/PermissionDeniedError.md) the entity declares `update: 'system'` (delivered as a rejected Promise)
 
 #### Throws
 
-[SortOrderError](../../rxdb/classes/SortOrderError.md) invalid manual ordering key; changing the grouping field while the primary side is remote-only / QueryCache
+[SortOrderError](../../rx/classes/SortOrderError.md) invalid manual ordering key; changing the grouping field while the primary side is remote-only / QueryCache
 
 #### Throws
 
-[WorktreeTableSetMismatchError](../../rxdb/classes/WorktreeTableSetMismatchError.md) the entity was not read from the table set currently mounted by this instance (delivered as a rejected Promise)
+[WorktreeTableSetMismatchError](../../rx/classes/WorktreeTableSetMismatchError.md) the entity was not read from the table set currently mounted by this instance (delivered as a rejected Promise)
 
 #### Remarks
 
@@ -896,7 +896,7 @@ When a grouped manual-ordering entity changes its grouping field without providi
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`update`](../../rxdb/classes/Repository.md#update)
+[`Repository`](../../rx/classes/Repository.md).[`update`](../../rx/classes/Repository.md#update)
 
 ---
 
@@ -923,8 +923,8 @@ Overwrites entity fields with `update`
 
 #### Remarks
 
-Goes through [EntityStatus.applyExternal](../../rxdb/interfaces/EntityStatus.md#applyexternal), ensuring dirty tracking and patch generation take the same path, and when the entity has unsaved edits it avoids field by field instead of overwriting the whole row — batch backfills of live queries can hit entities the user has already modified, and an unconditional `replace` would silently eat those edits.
+Goes through [EntityStatus.applyExternal](../../rx/interfaces/EntityStatus.md#applyexternal), ensuring dirty tracking and patch generation take the same path, and when the entity has unsaved edits it avoids field by field instead of overwriting the whole row — batch backfills of live queries can hit entities the user has already modified, and an unconditional `replace` would silently eat those edits.
 
 #### Inherited from
 
-[`Repository`](../../rxdb/classes/Repository.md).[`updateEntity`](../../rxdb/classes/Repository.md#updateentity)
+[`Repository`](../../rx/classes/Repository.md).[`updateEntity`](../../rx/classes/Repository.md#updateentity)

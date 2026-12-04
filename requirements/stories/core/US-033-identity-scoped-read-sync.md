@@ -100,7 +100,7 @@ INVEST 检查清单:
 - `rxdb-adapter-supabase` 测试通过 47 个文件、679 个测试，review regression 通过 103 个测试，覆盖身份读取、按分区拉取、filter 约束与旧协议兼容。
 - 覆盖率门禁 `pnpm audit:coverage --check --projects=rxdb-plugin-sync,rxdb-adapter-supabase` 通过。`rxdb-plugin-sync` 的 statements / branches / functions / lines 为 94.97% / 87.73% / 95.40% / 96.24%，`rxdb-adapter-supabase` 为 93.98% / 85.98% / 95.71% / 95.54%。
 - 基于 `64555bbc2` 的 affected 校验通过 98 个项目、83 个任务，命令为 `pnpm nx affected -t lint test typecheck --base=64555bbc2 --parallel=4 --nxBail --output-style=static`。
-- 文档验收对应 `website/docs/adapters/supabase.md` 与 `packages/rxdb-adapter-supabase/README.md`。
+- 文档验收对应 `website/docs/adapters/supabase.md` 与 `packages/rx-adapter-supabase/README.md`。
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -118,7 +118,7 @@ INVEST 检查清单:
 
 - `docker/sql/` — 日志的分区列与索引、触发器写分区与行换区、`rxdb_caller_buckets()`、按区快照与按区拉取的函数、分区 RLS、测试夹具
 - `packages/rxdb-plugin-sync/` — 按区进度、加入与退出区、条件指纹、自动清理、身份绑定守卫、按身份算库名的工具
-- `packages/rxdb-adapter-supabase/` — 按区拉取与快照；真栈契约测试
+- `packages/rx-adapter-supabase/` — 按区拉取与快照；真栈契约测试
 - `website/docs/` — 按授权分区同步
 
 ## References

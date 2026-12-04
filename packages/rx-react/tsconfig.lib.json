@@ -39,7 +39,7 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "nx": {
     "sync": {
-      "ignoredDependencies": ["rxdb-adapter-wa-sqlite"]
+      "ignoredDependencies": ["rx-adapter-wa-sqlite"]
     }
   },
   "references": [

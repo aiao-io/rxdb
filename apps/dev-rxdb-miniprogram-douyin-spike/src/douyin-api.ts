@@ -5,11 +5,11 @@
  * 这里一律按 `unknown` 处理，不做假设。
  */
 // 纯类型 import，esbuild 会擦掉：页面包不能真的拉进 adapter 主入口
-import type { MiniProgramWasmRuntime } from '@aiao/rxdb-adapter-miniprogram';
+import type { MiniProgramWasmRuntime } from '@aiao/rx-adapter-miniprogram';
 import type {
   MiniProgramFileSystemManager,
   MiniProgramRandomValuesOptions
-} from '@aiao/rxdb-adapter-miniprogram/runtime';
+} from '@aiao/rx-adapter-miniprogram/runtime';
 
 /** `FileSystemManager.statSync` 返回的 Stat。 */
 export interface DouyinStat {

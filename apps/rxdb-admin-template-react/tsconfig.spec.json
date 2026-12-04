@@ -50,7 +50,7 @@
       "path": "../../packages/rx-model-react/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

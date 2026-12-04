@@ -12,7 +12,7 @@ Writes the target commit's contents back into the current working tree as new un
 
 | Parameter  | Type                                                                    | Description                                                                                                              |
 | ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md)   | The executor of the caller's write transaction; this function does **not open its own transaction**                      |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)     | The executor of the caller's write transaction; this function does **not open its own transaction**                      |
 | `context`  | `CommitWriteContext`                                                    | See CommitWriteContext: the entity manager for building entry rows and the codec resolution context                      |
 | `target`   | [`WorkingTreeRestoreTarget`](../interfaces/WorkingTreeRestoreTarget.md) | See [WorkingTreeRestoreTarget](../interfaces/WorkingTreeRestoreTarget.md); default `entities` means the whole commit     |
 | `options`  | [`WorkingTreeCredentials`](../interfaces/WorkingTreeCredentials.md)     | See [WorkingTreeRestoreOptions](../type-aliases/WorkingTreeRestoreOptions.md); the three captured slots are all required |

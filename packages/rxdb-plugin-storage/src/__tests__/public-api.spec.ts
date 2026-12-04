@@ -84,10 +84,10 @@ describe('./desktop 子入口', () => {
 
   // 走的必须是协议层，而不是某一个运行时适配器包：本后端对 Electron 与 Tauri 一视同仁，
   // 依赖上哪一个都会逼另一端的用户装一个用不到的包（US-207 E3）。
-  // `@aiao/rxdb-adapter-electron/host` 更是禁区——它会把 node:sqlite 一起拖进 renderer bundle。
+  // `@aiao/rx-adapter-electron/host` 更是禁区——它会把 node:sqlite 一起拖进 renderer bundle。
   it('只依赖共享协议层', () => {
     const specifiers = [...collectSpecifiers(resolve(SOURCE_ROOT, 'desktop.ts'))];
-    expect(specifiers).toContain('@aiao/rxdb-adapter-sqlite-core/desktop-host');
+    expect(specifiers).toContain('@aiao/rx-adapter-sqlite-core/desktop-host');
     expect(specifiers.filter(specifier => /rxdb-adapter-(electron|tauri)/.test(specifier))).toEqual([]);
   });
 });

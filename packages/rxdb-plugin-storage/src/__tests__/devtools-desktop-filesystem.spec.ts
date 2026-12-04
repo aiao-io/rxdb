@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
-import { createElectronFileHost, type ElectronFileHost } from '@aiao/rxdb-adapter-electron/host';
+import { type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { createElectronFileHost, type ElectronFileHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

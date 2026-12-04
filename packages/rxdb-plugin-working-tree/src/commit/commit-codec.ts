@@ -38,7 +38,7 @@
  *
  * 一个 `PropertyType.string` 的加密列，明文与密文**都是字符串**——脱离具体加密方案，
  * 「这是不是已加密的形态」在形状上无法判定，自己猜一套规则等于给 FR-038 装一个会看走眼的
- * 门卫。权威判定器是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`，而 `@aiao/rx`
+ * 门卫。权威判定器是 `@aiao/rx-adapter-encrypted` 的 `isEnvelope`，而 `@aiao/rx`
  * **不能**依赖它：后者 peer-depend 前者，依赖方向是反的（既有先例见
  * `../entity/metadata-transition.ts`）。所以判定器从
  * {@link CommitPatchCodecContext.isEncryptedAtRest} 注入，适配器侧把 `isEnvelope` 传进来即可。
@@ -79,7 +79,7 @@ import type { CommitChangeSet } from './commit-change-set.entity.js';
  * @returns 是落库形态返回 `true`
  *
  * @remarks
- * 真实实现是 `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope`。收成回调而不是在本包里
+ * 真实实现是 `@aiao/rx-adapter-encrypted` 的 `isEnvelope`。收成回调而不是在本包里
  * 认形状的理由见本文件 fileoverview「判定器由调用方注入」。
  */
 export type CommitEncryptedAtRestRecognizer = (value: unknown) => boolean;
@@ -133,7 +133,7 @@ export type CommitChangeSetRow = Pick<
  * **不带那个值本身**——`errorSurfaceOf` 之类的诊断会把错误的自有属性整体序列化，
  * 而这里被拒的值恰好有很大概率就是明文，带上它等于把明文写进日志。
  *
- * 实体主键可以带：`@aiao/rxdb-adapter-encrypted` 的 `validateEncryptedPropertyMetadata`
+ * 实体主键可以带：`@aiao/rx-adapter-encrypted` 的 `validateEncryptedPropertyMetadata`
  * 禁止把主键声明成加密列，所以 `entityId` 永远不是加密字段值。
  *
  * 没有对应的 {@link CommitErrorCode}：那张码表由 `commit-error-codes.spec.ts` 钉成

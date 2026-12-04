@@ -27,14 +27,14 @@ integrity must call it **itself** and cannot expect `find_switch_branch_step` to
 
 ## Parameters
 
-| Parameter   | Type                                                                            | Description                              |
-| ----------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
-| `branch`    | [`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)                                | The start branch                         |
-| `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)&gt; | Branch id → branch; must be the full set |
+| Parameter   | Type                                                                          | Description                              |
+| ----------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| `branch`    | [`RxDBBranch`](../../rx/classes/RxDBBranch.md)                                | The start branch                         |
+| `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt; | Branch id → branch; must be the full set |
 
 ## Returns
 
-[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)[]
+[`RxDBBranch`](../../rx/classes/RxDBBranch.md)[]
 
 The path from `branch` to the root, with `branch` at position 0
 

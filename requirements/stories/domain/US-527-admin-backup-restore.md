@@ -31,7 +31,7 @@ tags: [domain, admin-framework, backup, restore]
 ### In Scope
 
 - 复用 [US-217](../adapter/US-217-local-database-backup-restore.md) 已交付的备份 / 恢复能力
-  （[`RxDBBackupResult`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 及其错误分类），
+  （[`RxDBBackupResult`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 及其错误分类），
   本故事只做工作台接线：入口、进度 / 结果反馈与失败语义
 - 备份产物落到用户文件（下载），恢复从用户文件读入
 - 失败结果明确：备份失败（存储满 / IO 错误）与恢复失败（归档损坏 / 能力组合不支持 / 恢复中断）
@@ -96,4 +96,4 @@ US-217 已交付的契约（证据见其[阶段 A / B 验收记录](../adapter/U
 - [admin-framework 候选分析](../../domain-research/admin-framework.md) — 设计依据（首版边界第 4 条）
 - [US-217 本地数据库一致性备份与恢复](../adapter/US-217-local-database-backup-restore.md) — 前置（已 Done）；只承诺同 adapter 恢复
 - [US-526 模型驱动数据工作台](US-526-admin-workbench.md) — 前置：工作台应用壳
-- [`RxDBBackupResult`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) — 备份结果契约的证据锚点
+- [`RxDBBackupResult`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) — 备份结果契约的证据锚点

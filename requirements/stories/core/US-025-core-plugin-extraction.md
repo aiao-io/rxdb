@@ -37,7 +37,7 @@ QueryCache 归 `@aiao/rxdb-plugin-querycache`、树归 `@aiao/rxdb-plugin-tree`�
 
 2. **「不需要」今天只能用 flag 表达，且表达不全。** 跨 tab 网关已经是可选的——
    [`RxDB.init()`](../../../packages/rx/src/RxDB.ts) 里 `if (this.#config.multiInstance !== false) this.#init_gateway();`，
-   小程序接入必须写 `multiInstance: false`（见 `packages/rxdb-adapter-miniprogram/README.md`）。
+   小程序接入必须写 `multiInstance: false`（见 `packages/rx-adapter-miniprogram/README.md`）。
    也就是说这条边界已经被承认存在，只是以配置项而非安装与否表达：代码照样进包，
    而 `version` / `QueryCache` / `tree` 连对应的 flag 都没有——三者现已各自成包，
    边界改由「装不装插件」表达。
@@ -431,8 +431,8 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
   与 changelog 原语同一性质，属适配器契约。因此 B1「依赖图里没有 QueryCache」能过，但**六个适配器
   仍要实现这五个方法**，适配器侧的包体不因阶段 B 变小。
 
-**归属（两处）**：[`RxDBAdapterHttp`](../../../packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts)
-v1 只服务一种同步类型（拒绝原因见 [`errors.ts`](../../../packages/rxdb-adapter-http/src/errors.ts)）——
+**归属（两处）**：[`RxDBAdapterHttp`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)
+v1 只服务一种同步类型（拒绝原因见 [`errors.ts`](../../../packages/rx-adapter-http/src/errors.ts)）——
 
 ```ts
 readonly reason = 'v1 supports SyncType.QueryCache only'

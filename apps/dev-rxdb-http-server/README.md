@@ -1,20 +1,20 @@
 # dev-rxdb-http-server
 
-`@aiao/rxdb-adapter-http` 的**参考后端**，也是 [`website/docs/adapters/http-protocol.md`](../../website/docs/adapters/http-protocol.md) 的活靶场：那篇文档「端到端示例」里的 curl，把 baseUrl 换掉之后逐字可跑。
+`@aiao/rx-adapter-http` 的**参考后端**，也是 [`website/docs/adapters/http-protocol.md`](../../website/docs/adapters/http-protocol.md) 的活靶场：那篇文档「端到端示例」里的 curl，把 baseUrl 换掉之后逐字可跑。
 
 前端 demo 在 [`apps/dev-rxdb-http`](../dev-rxdb-http)，两者**故意不同源**（前端 4300 / 后端 4301），跨源现象才有得看。
 
 ## 依赖
 
 后端由 RxDB 引擎驱动：协议端点的读写走 `@aiao/rx` 的 `Repository` / `EntityManager`，存储走
-`@aiao/rxdb-adapter-pglite`（PostgreSQL 方言、WASM，Node 下主线程直跑），Recipe 的 schema 与查询逻辑
+`@aiao/rx-adapter-pglite`（PostgreSQL 方言、WASM，Node 下主线程直跑），Recipe 的 schema 与查询逻辑
 来自共享模块 `@modules/recipes-domain`。`package.json` 声明了这三个 **workspace 依赖**：
 
-| 依赖                        | 用途                                       |
-| --------------------------- | ------------------------------------------ |
-| `@aiao/rx`                  | Repository / EntityManager / 实体事件      |
-| `@aiao/rxdb-adapter-pglite` | pglite 本地存储（Node `dataDir` 文件落盘） |
-| `@modules/recipes-domain`   | Recipe schema + 共享查询函数的单一来源     |
+| 依赖                      | 用途                                       |
+| ------------------------- | ------------------------------------------ |
+| `@aiao/rx`                | Repository / EntityManager / 实体事件      |
+| `@aiao/rx-adapter-pglite` | pglite 本地存储（Node `dataDir` 文件落盘） |
+| `@modules/recipes-domain` | Recipe schema + 共享查询函数的单一来源     |
 
 它们都是仓库内 workspace 包，不是外部第三方库。运行时仍是 Node 26 的原生类型剥离直跑；
 引入 workspace 依赖后，`serve` 前需先构建这几个包的 `dist`：`serve` target 没有 `dependsOn`，要手动构建，只有 e2e 会经 `build-deps` 自动先建。
@@ -134,7 +134,7 @@ pnpm nx run-many -t lint typecheck test --projects=dev-rxdb-http-server
 - 不是可发布产物，不进 `dist`、不发 npm。
 - 不为「以后换 PostgreSQL」预留抽象层。SQL 方言由 `rxdb-adapter-pglite` 生成，换库时换适配器。
 - 没有真实身份认证、没有 Full / Filter 同步、没有离线写队列与冲突解决。
-- 与 `packages/rxdb-adapter-http/tests/reference-server.ts`（US-213）**不共享代码**。那份服务的是包内测试，这份服务的是浏览器 demo，各自演进。
+- 与 `packages/rx-adapter-http/tests/reference-server.ts`（US-213）**不共享代码**。那份服务的是包内测试，这份服务的是浏览器 demo，各自演进。
 
 ## 国际化目录资源（US-911）
 

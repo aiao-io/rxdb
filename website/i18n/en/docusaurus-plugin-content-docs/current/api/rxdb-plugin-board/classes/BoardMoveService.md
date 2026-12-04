@@ -30,7 +30,7 @@ Defined in: [packages/rxdb-plugin-board/src/move-service.ts:22](https://github.c
 
 | Parameter  | Type                                                          |
 | ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                          |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
 | `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](BoardWriteNotifier.md)                 |
 

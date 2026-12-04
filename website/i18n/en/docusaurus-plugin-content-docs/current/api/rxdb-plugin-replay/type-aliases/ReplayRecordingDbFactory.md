@@ -10,14 +10,14 @@ Recording database factory: receives this plugin's entity list and returns a **s
 
 ## Parameters
 
-| Parameter  | Type                                                             |
-| ---------- | ---------------------------------------------------------------- |
-| `entities` | readonly [`EntityType`](../../rxdb/type-aliases/EntityType.md)[] |
+| Parameter  | Type                                                           |
+| ---------- | -------------------------------------------------------------- |
+| `entities` | readonly [`EntityType`](../../rx/type-aliases/EntityType.md)[] |
 
 ## Returns
 
-\| [`RxDB`](../../rxdb/classes/RxDB.md)
-\| `Promise`&lt;[`RxDB`](../../rxdb/classes/RxDB.md)&gt;
+\| [`RxDB`](../../rx/classes/RxDB.md)
+\| `Promise`&lt;[`RxDB`](../../rx/classes/RxDB.md)&gt;
 
 ## Remarks
 

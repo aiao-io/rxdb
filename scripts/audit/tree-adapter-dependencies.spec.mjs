@@ -8,7 +8,7 @@ const adapters = ['pglite', 'sqlite-core', 'supabase', 'sqlite-wasm'];
 const packages = new URL('../../packages/', import.meta.url);
 
 for (const adapter of adapters) {
-  const root = new URL(`rxdb-adapter-${adapter}/`, packages);
+  const root = new URL(`rx-adapter-${adapter}/`, packages);
 
   test(`${adapter} 不强制安装 tree 插件`, async () => {
     const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));

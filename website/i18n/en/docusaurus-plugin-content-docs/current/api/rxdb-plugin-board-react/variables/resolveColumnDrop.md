@@ -21,14 +21,14 @@ Column header dragged horizontally → the two neighbors before/after; returns `
 | Parameter   | Type                                                                                |
 | ----------- | ----------------------------------------------------------------------------------- |
 | `columns`   | readonly [`ColumnDropView`](../../rxdb-plugin-board/interfaces/ColumnDropView.md)[] |
-| `columnIds` | readonly [`UUID`](../../rxdb/type-aliases/UUID.md)[]                                |
-| `movedId`   | [`UUID`](../../rxdb/type-aliases/UUID.md)                                           |
+| `columnIds` | readonly [`UUID`](../../rx/type-aliases/UUID.md)[]                                  |
+| `movedId`   | [`UUID`](../../rx/type-aliases/UUID.md)                                             |
 | `x`         | `number`                                                                            |
 
 ## Returns
 
 \| \{
-`nextId`: [`UUID`](../../rxdb/type-aliases/UUID.md) \| `null`;
-`prevId`: [`UUID`](../../rxdb/type-aliases/UUID.md) \| `null`;
+`nextId`: [`UUID`](../../rx/type-aliases/UUID.md) \| `null`;
+`prevId`: [`UUID`](../../rx/type-aliases/UUID.md) \| `null`;
 \}
 \| `null`

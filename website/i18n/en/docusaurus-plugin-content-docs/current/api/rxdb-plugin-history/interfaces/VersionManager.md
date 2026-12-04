@@ -182,7 +182,7 @@ Creates a new branch
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
 
 ---
 
@@ -219,7 +219,7 @@ Gets the current branch; activates (or creates) `main` when no branch is active.
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
 
 #### Remarks
 
@@ -250,9 +250,9 @@ Gets the system table repositories on the local adapter.
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`LocalRxDBAdapter`](../../rxdb/type-aliases/LocalRxDBAdapter.md);
-`branchRepository`: [`LocalRxDBBranchRepository`](../../rxdb/interfaces/LocalRxDBBranchRepository.md);
-`changeRepository`: [`LocalRxDBChangeRepository`](../../rxdb/interfaces/LocalRxDBChangeRepository.md);
+`adapter`: [`LocalRxDBAdapter`](../../rx/type-aliases/LocalRxDBAdapter.md);
+`branchRepository`: [`LocalRxDBBranchRepository`](../../rx/interfaces/LocalRxDBBranchRepository.md);
+`changeRepository`: [`LocalRxDBChangeRepository`](../../rx/interfaces/LocalRxDBChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` together with the local adapter they belong to
@@ -281,9 +281,9 @@ Gets the system table repositories on the remote adapter.
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](../../rxdb/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](../../rxdb/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](../../rxdb/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteRxDBAdapter`](../../rx/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](../../rx/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](../../rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` together with the remote adapter they belong to
@@ -307,9 +307,9 @@ Gets the history API for a specific scope
 
 #### Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) |
+| Type Parameter                                                                                  |
+| ----------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
@@ -319,7 +319,7 @@ Gets the history API for a specific scope
 
 #### Returns
 
-[`HistoryScopeAPI`](../../rxdb/interfaces/HistoryScopeAPI.md)
+[`HistoryScopeAPI`](../../rx/interfaces/HistoryScopeAPI.md)
 
 The unified history API interface
 
@@ -378,14 +378,14 @@ Merges the source branch's changes into the currently active branch (the target 
 
 #### Parameters
 
-| Parameter        | Type                                                                | Description          |
-| ---------------- | ------------------------------------------------------------------- | -------------------- |
-| `sourceBranchId` | `string`                                                            | The source branch ID |
-| `options?`       | [`MergeBranchOptions`](../../rxdb/interfaces/MergeBranchOptions.md) | Merge options        |
+| Parameter        | Type                                                              | Description          |
+| ---------------- | ----------------------------------------------------------------- | -------------------- |
+| `sourceBranchId` | `string`                                                          | The source branch ID |
+| `options?`       | [`MergeBranchOptions`](../../rx/interfaces/MergeBranchOptions.md) | Merge options        |
 
 #### Returns
 
-`Promise`&lt;[`MergeBranchResult`](../../rxdb/interfaces/MergeBranchResult.md)&gt;
+`Promise`&lt;[`MergeBranchResult`](../../rx/interfaces/MergeBranchResult.md)&gt;
 
 The merge result
 
@@ -542,16 +542,16 @@ the restore operation itself generates a new RxDBChange record (which can be pus
 
 #### Type Parameters
 
-| Type Parameter                                                                                      |
-| --------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                                                                           |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                                               | The deleted entity instance (needs to carry the metadata)                             |
-| `options` | [`RestoreEntityOptions`](../../rxdb/interfaces/RestoreEntityOptions.md) | Restore options, including the changeId (the ID of the DELETE-type RxDBChange record) |
+| Parameter | Type                                                                  | Description                                                                           |
+| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                             | The deleted entity instance (needs to carry the metadata)                             |
+| `options` | [`RestoreEntityOptions`](../../rx/interfaces/RestoreEntityOptions.md) | Restore options, including the changeId (the ID of the DELETE-type RxDBChange record) |
 
 #### Returns
 
@@ -573,10 +573,10 @@ Switches to the given branch
 
 #### Parameters
 
-| Parameter        | Type                                                                                        | Description                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `branchId`       | `string`                                                                                    | The target branch ID                                                                                              |
-| `preconditions?` | [`RxDBBranchSwitchPreconditions`](../../rxdb/type-aliases/RxDBBranchSwitchPreconditions.md) | [Optional] conditions that must hold before switching; when omitted, behavior is byte-for-byte the same as before |
+| Parameter        | Type                                                                                      | Description                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `branchId`       | `string`                                                                                  | The target branch ID                                                                                              |
+| `preconditions?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) | [Optional] conditions that must hold before switching; when omitted, behavior is byte-for-byte the same as before |
 
 #### Returns
 

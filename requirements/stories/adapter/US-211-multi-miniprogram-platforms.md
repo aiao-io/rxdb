@@ -57,9 +57,9 @@ INVEST 检查清单:
    验证口径见 [compatibility.md](../../../website/docs/compatibility.md)。QQ / 百度的脚本刻意保留：删掉只是把症状盖住，能力并没有交付。
    `build` 聚合三端。支付宝产物在 `dist-alipay/`，demo 已接支付宝宿主，开发者工具模拟器走查通过（AC#16）；
    各平台产物目录单列，不与微信共用 `dist/`（Taro 开跑先清空产物目录），见技术笔记「新平台 host 的落点」。
-2. 平台登记表 [`MINI_PROGRAM_PLATFORM_IDS`](../../../packages/rxdb-adapter-miniprogram/src/mini-program.interface.ts)
+2. 平台登记表 [`MINI_PROGRAM_PLATFORM_IDS`](../../../packages/rx-adapter-miniprogram/src/mini-program.interface.ts)
    登记 `wechat`、`douyin` 与 `alipay` 三个平台，用 `host` 注入别的平台会抛 `MiniProgramUnknownPlatformError`
-   （[host.ts](../../../packages/rxdb-adapter-miniprogram/src/host.ts)）。
+   （[host.ts](../../../packages/rx-adapter-miniprogram/src/host.ts)）。
 3. 微信便利形状 `wechat` 仍是结构化类型：形状吻合的 `tt` 可以当 `wechat` 传进去，运行时被当成微信 host，
    报错前缀、能力名、随机源 `source` 全写成微信。这条路没被拦住，但不是支持。
 
@@ -115,16 +115,16 @@ INVEST 检查清单:
 
 ### 阶段 A — 宿主契约与可行性矩阵
 
-| #   | 前置条件                                            | 操作                                                                                                | 预期结果                                                                                                                                                                                                                                                                                                                 | 状态 |
-| --- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 现有微信接入代码只传 `wechat` + `wasmRuntime`       | 跑 `pnpm nx test rxdb-adapter-miniprogram`                                                          | 全绿；公开微信 API、能力名、错误文案与 US-209 一致                                                                                                                                                                                                                                                                       | ✅   |
-| 2   | 包主入口                                            | 阅读 `WaSqliteMiniProgramOptions`                                                                   | 新增平台无关的 `host` 注入点（`WaSqliteMiniProgramHostOptions`，adapter 收二者联合 `WaSqliteMiniProgramAdapterOptions`）；`WaSqliteMiniProgramOptions` 仍是可 `extends` 的微信形状 interface，标明为微信 host 的便利形状                                                                                                 | ✅   |
-| 3   | 微信 host 已连接                                    | 对同一数据库文件开第二个连接                                                                        | 仍抛「不支持同一数据库的并发连接」，语义与 `wechat-file-vfs.ts` 的 `ACTIVE_DATABASES` 一致                                                                                                                                                                                                                               | ✅   |
-| 4   | 仓库 `requirements/`                                | 查阅本故事旁的可行性文件                                                                            | 微信 / 支付宝 / 抖音 / 百度 / QQ 五行齐全，每行含 WASM 实例化、同步 FS、随机源、用户目录、`fsync`/锁/原子 rename 的证据链接，以及 `supported`/`unsupported`/`unknown`。见[可行性矩阵](./miniprogram-platform-feasibility.md)                                                                                             | ✅   |
-| 5   | 阶段 A 合并前                                       | 阅读 `website/docs/compatibility.md` 小程序专节与根 README                                          | 仍写「仅微信、实验性」；不出现「支持支付宝 / 抖音 / 百度 / QQ」                                                                                                                                                                                                                                                          | ✅   |
-| 6   | 调用方传入未知 `platform` id                        | 创建 adapter / 准备 runtime                                                                         | 抛稳定错误，列出已知平台 id，不回退到微信全局                                                                                                                                                                                                                                                                            | ✅   |
-| 7   | `createWechatFileVFS` / `prepareMiniProgramRuntime` | 对照 [api-baseline/rxdb-adapter-miniprogram.json](../../api-baseline/rxdb-adapter-miniprogram.json) | 旧符号仍在；若新增通用符号，走 API baseline 更新，不静默改名                                                                                                                                                                                                                                                             | ✅   |
-| 8   | 阶段 A 的可行性结论                                 | 复核「第一个非微信平台」                                                                            | 正文或可行性文件写明阶段 B 锁定的平台 id；若第一档全部 `unsupported`，阶段 B/C 在本表标注跳过原因，不进入实现。结论：阶段 B 锁定抖音 `tt`，v9 实验后改判 `supported`（caveat：Android 未验证）；百度 / QQ 判 `unsupported`；支付宝经 v7 判 `supported`（caveat：`android-unverified`、`quota-unobserved`），见可行性矩阵 | ✅   |
+| #   | 前置条件                                            | 操作                                                                                            | 预期结果                                                                                                                                                                                                                                                                                                                 | 状态 |
+| --- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | 现有微信接入代码只传 `wechat` + `wasmRuntime`       | 跑 `pnpm nx test rxdb-adapter-miniprogram`                                                      | 全绿；公开微信 API、能力名、错误文案与 US-209 一致                                                                                                                                                                                                                                                                       | ✅   |
+| 2   | 包主入口                                            | 阅读 `WaSqliteMiniProgramOptions`                                                               | 新增平台无关的 `host` 注入点（`WaSqliteMiniProgramHostOptions`，adapter 收二者联合 `WaSqliteMiniProgramAdapterOptions`）；`WaSqliteMiniProgramOptions` 仍是可 `extends` 的微信形状 interface，标明为微信 host 的便利形状                                                                                                 | ✅   |
+| 3   | 微信 host 已连接                                    | 对同一数据库文件开第二个连接                                                                    | 仍抛「不支持同一数据库的并发连接」，语义与 `wechat-file-vfs.ts` 的 `ACTIVE_DATABASES` 一致                                                                                                                                                                                                                               | ✅   |
+| 4   | 仓库 `requirements/`                                | 查阅本故事旁的可行性文件                                                                        | 微信 / 支付宝 / 抖音 / 百度 / QQ 五行齐全，每行含 WASM 实例化、同步 FS、随机源、用户目录、`fsync`/锁/原子 rename 的证据链接，以及 `supported`/`unsupported`/`unknown`。见[可行性矩阵](./miniprogram-platform-feasibility.md)                                                                                             | ✅   |
+| 5   | 阶段 A 合并前                                       | 阅读 `website/docs/compatibility.md` 小程序专节与根 README                                      | 仍写「仅微信、实验性」；不出现「支持支付宝 / 抖音 / 百度 / QQ」                                                                                                                                                                                                                                                          | ✅   |
+| 6   | 调用方传入未知 `platform` id                        | 创建 adapter / 准备 runtime                                                                     | 抛稳定错误，列出已知平台 id，不回退到微信全局                                                                                                                                                                                                                                                                            | ✅   |
+| 7   | `createWechatFileVFS` / `prepareMiniProgramRuntime` | 对照 [api-baseline/rx-adapter-miniprogram.json](../../api-baseline/rx-adapter-miniprogram.json) | 旧符号仍在；若新增通用符号，走 API baseline 更新，不静默改名                                                                                                                                                                                                                                                             | ✅   |
+| 8   | 阶段 A 的可行性结论                                 | 复核「第一个非微信平台」                                                                        | 正文或可行性文件写明阶段 B 锁定的平台 id；若第一档全部 `unsupported`，阶段 B/C 在本表标注跳过原因，不进入实现。结论：阶段 B 锁定抖音 `tt`，v9 实验后改判 `supported`（caveat：Android 未验证）；百度 / QQ 判 `unsupported`；支付宝经 v7 判 `supported`（caveat：`android-unverified`、`quota-unobserved`），见可行性矩阵 | ✅   |
 
 ### 阶段 B — 第一个非微信 host（抖音）
 
@@ -251,32 +251,32 @@ adapter、demo 与支付宝 wasm 指纹锁的也是 1.3.1：1.4.0 的 glue 读 w
 
 ## 实现文件
 
-| 阶段 | 路径                                                                                     | 职责                                                                                                |
-| ---- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A    | `packages/rxdb-adapter-miniprogram/src/mini-program.interface.ts`                        | `MiniProgramHost` / 平台登记表 `MINI_PROGRAM_PLATFORM_IDS`                                          |
-| A    | `packages/rxdb-adapter-miniprogram/src/host.ts`                                          | `resolveMiniProgramHost`、微信 host 工厂、未知平台错误                                              |
-| A    | `packages/rxdb-adapter-miniprogram/src/error-message.ts`                                 | 从 `errMsg` / `message` 取报错文案，VFS 与 host 共用                                                |
-| A    | `packages/rxdb-adapter-miniprogram/src/wechat-file-vfs.ts`                               | 通用文件 VFS；微信封装保留                                                                          |
-| A    | `packages/rxdb-adapter-miniprogram/src/runtime-capabilities.ts`                          | 按 host 预检；微信文案不变                                                                          |
-| A    | `packages/rxdb-adapter-miniprogram/src/runtime-polyfills.ts`                             | host 随机源；`wx` 路径保留                                                                          |
-| A    | `requirements/stories/adapter/miniprogram-platform-feasibility.md`                       | 可行性矩阵                                                                                          |
-| B/C  | `packages/rxdb-adapter-miniprogram/src/hosts/<id>.ts`                                    | 每平台一个 host 工厂，禁止共享「像 wx 的全局」                                                      |
-| B/C  | `packages/rxdb-adapter-miniprogram/src/__tests__/`                                       | 每平台 fixture，不碰真实微信全局                                                                    |
-| B/C  | `website/docs/compatibility.md`、包 README、根 README、`examples/README.md`              | 按已关闭阶段改口径                                                                                  |
-| B    | `packages/rxdb-adapter-miniprogram/src/hosts/douyin.ts`                                  | `createDouyinMiniProgramHost`：分块布局、绝对 wasm 路径、`tt.getRandomValues`                       |
-| B    | `apps/dev-rxdb-miniprogram-douyin-spike/`                                                | 真机实验与报告（矩阵抖音一节的证据）                                                                |
-| B    | `apps/dev-rxdb-miniprogram/`                                                             | 按 host 注入；`build-tt` / `serve-tt` 手工入口（构建随 `build` 进 CI，走查手工）                    |
-| C    | `packages/rxdb-adapter-miniprogram/src/host.ts`                                          | `MiniProgramUnsupportedPlatformError`                                                               |
-| C    | `packages/rxdb-adapter-miniprogram/src/unsupported-platforms.ts`                         | 拒绝表 `MINI_PROGRAM_UNSUPPORTED_PLATFORMS`（单独成模块，测试才能整表替换）                         |
-| C    | `packages/rxdb-adapter-miniprogram/src/__tests__/unsupported-platform.spec.ts`           | `?raw` 解析可行性矩阵，核对登记表 / 拒绝表 / 观察档 / 改判标准                                      |
-| C    | `packages/rxdb-adapter-miniprogram/src/__tests__/unsupported-platform-rejection.spec.ts` | 拒绝表换成演示条目，走一遍带原因的拒绝路径                                                          |
-| C    | `apps/dev-rxdb-miniprogram/`                                                             | `build-alipay` / `serve-alipay`（随聚合 `build` 进 CI）、`project.alipay.json`；demo 已接支付宝宿主 |
-| C    | `patches/@tarojs__vite-runner@4.3.0.patch`                                               | `mini/emit.js` 一段：支付宝平台插件新增的 `.browserslistrc` 改走 `emitFile`                         |
+| 阶段 | 路径                                                                                   | 职责                                                                                                |
+| ---- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A    | `packages/rx-adapter-miniprogram/src/mini-program.interface.ts`                        | `MiniProgramHost` / 平台登记表 `MINI_PROGRAM_PLATFORM_IDS`                                          |
+| A    | `packages/rx-adapter-miniprogram/src/host.ts`                                          | `resolveMiniProgramHost`、微信 host 工厂、未知平台错误                                              |
+| A    | `packages/rx-adapter-miniprogram/src/error-message.ts`                                 | 从 `errMsg` / `message` 取报错文案，VFS 与 host 共用                                                |
+| A    | `packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts`                               | 通用文件 VFS；微信封装保留                                                                          |
+| A    | `packages/rx-adapter-miniprogram/src/runtime-capabilities.ts`                          | 按 host 预检；微信文案不变                                                                          |
+| A    | `packages/rx-adapter-miniprogram/src/runtime-polyfills.ts`                             | host 随机源；`wx` 路径保留                                                                          |
+| A    | `requirements/stories/adapter/miniprogram-platform-feasibility.md`                     | 可行性矩阵                                                                                          |
+| B/C  | `packages/rx-adapter-miniprogram/src/hosts/<id>.ts`                                    | 每平台一个 host 工厂，禁止共享「像 wx 的全局」                                                      |
+| B/C  | `packages/rx-adapter-miniprogram/src/__tests__/`                                       | 每平台 fixture，不碰真实微信全局                                                                    |
+| B/C  | `website/docs/compatibility.md`、包 README、根 README、`examples/README.md`            | 按已关闭阶段改口径                                                                                  |
+| B    | `packages/rx-adapter-miniprogram/src/hosts/douyin.ts`                                  | `createDouyinMiniProgramHost`：分块布局、绝对 wasm 路径、`tt.getRandomValues`                       |
+| B    | `apps/dev-rxdb-miniprogram-douyin-spike/`                                              | 真机实验与报告（矩阵抖音一节的证据）                                                                |
+| B    | `apps/dev-rxdb-miniprogram/`                                                           | 按 host 注入；`build-tt` / `serve-tt` 手工入口（构建随 `build` 进 CI，走查手工）                    |
+| C    | `packages/rx-adapter-miniprogram/src/host.ts`                                          | `MiniProgramUnsupportedPlatformError`                                                               |
+| C    | `packages/rx-adapter-miniprogram/src/unsupported-platforms.ts`                         | 拒绝表 `MINI_PROGRAM_UNSUPPORTED_PLATFORMS`（单独成模块，测试才能整表替换）                         |
+| C    | `packages/rx-adapter-miniprogram/src/__tests__/unsupported-platform.spec.ts`           | `?raw` 解析可行性矩阵，核对登记表 / 拒绝表 / 观察档 / 改判标准                                      |
+| C    | `packages/rx-adapter-miniprogram/src/__tests__/unsupported-platform-rejection.spec.ts` | 拒绝表换成演示条目，走一遍带原因的拒绝路径                                                          |
+| C    | `apps/dev-rxdb-miniprogram/`                                                           | `build-alipay` / `serve-alipay`（随聚合 `build` 进 CI）、`project.alipay.json`；demo 已接支付宝宿主 |
+| C    | `patches/@tarojs__vite-runner@4.3.0.patch`                                             | `mini/emit.js` 一段：支付宝平台插件新增的 `.browserslistrc` 改走 `emitFile`                         |
 
 ## References
 
 - [US-209 微信小程序 wa-sqlite 适配器](./US-209-miniprogram-adapter.md) — 本故事的前置与不可回退边界
-- [包 README：能力边界](../../../packages/rxdb-adapter-miniprogram/README.md)
+- [包 README：能力边界](../../../packages/rx-adapter-miniprogram/README.md)
 - [compatibility.md 小程序专节](../../../website/docs/compatibility.md)
 - [apps/dev-rxdb-miniprogram/](../../../apps/dev-rxdb-miniprogram/) — Taro 多端命令与各端验证状态的落点
 - [US-207 / US-210](./US-207-desktop-local-database.md) — 「先抽 host、再按运行时拆阶段」的同构先例；契约本身不复用

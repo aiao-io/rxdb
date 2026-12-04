@@ -10,7 +10,7 @@ The two public batch write methods of the adapter that are subject to the gate.
 
 ## Remarks
 
-**An alias of the core's [InterceptedBulkWrite](../../rxdb/type-aliases/InterceptedBulkWrite.md), not a second
+**An alias of the core's [InterceptedBulkWrite](../../rx/type-aliases/InterceptedBulkWrite.md), not a second
 declaration.** This set changes with the **core's write primitives** (one more batch write method means one
 more mount point), and by the line drawn in `capture/index.ts` it belongs to the core; the plugin side just
 gives the same set a local name.

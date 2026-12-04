@@ -112,7 +112,7 @@ Eleven tables, in creation order:
 `WorkingTreeMaterializationPage`, `Worktree` (the worktree registration table, shared by read-only and writable worktrees).
 
 They enter the core's system table identity set via `registerSystemEntities()`, so `isSystemEntity()` recognizes them —
-cross-package consumers such as `@aiao/rxdb-adapter-http` will not push them to the remote as integration-side data.
+cross-package consumers such as `@aiao/rx-adapter-http` will not push them to the remote as integration-side data.
 
 ## Framework bindings
 

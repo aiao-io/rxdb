@@ -23,10 +23,10 @@ INVEST 检查清单:
 
 ## 交付阶段
 
-| 阶段 | 交付                                                                                                                                                                | 直接前置 | AC 区段            | 状态 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------ | ---- |
-| A    | `@aiao/rxdb-adapter-http`：RemoteBase + **适配器持有 transport** + 协议 mapping handler + QueryCache ducks + 翻页/分块 + 发射契约 + 错误分类 + wire 契约 + 结构隔离 | 无       | AC#1～26、#31～34  | ✅   |
-| B    | REST resource URL 模板（AC#27，2026-08-23 交付）；ETag / If-None-Match 条件请求（AC#28，2026-08-24 判定 owner = **本包**并交付）                                    | 阶段 A   | AC#27 ✅、AC#28 ✅ | ✅   |
+| 阶段 | 交付                                                                                                                                                              | 直接前置 | AC 区段            | 状态 |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------ | ---- |
+| A    | `@aiao/rx-adapter-http`：RemoteBase + **适配器持有 transport** + 协议 mapping handler + QueryCache ducks + 翻页/分块 + 发射契约 + 错误分类 + wire 契约 + 结构隔离 | 无       | AC#1～26、#31～34  | ✅   |
+| B    | REST resource URL 模板（AC#27，2026-08-23 交付）；ETag / If-None-Match 条件请求（AC#28，2026-08-24 判定 owner = **本包**并交付）                                  | 阶段 A   | AC#27 ✅、AC#28 ✅ | ✅   |
 
 **前置与发布门禁：无。** 本故事零前置，按 `stable` 发布。
 
@@ -48,7 +48,7 @@ Full-sync changelog 传输（`pullChanges` / `mergeChanges` 真实现）是另�
 
 ### In Scope
 
-- 新包 `@aiao/rxdb-adapter-http`，继承 `RxDBAdapterRemoteBase`
+- 新包 `@aiao/rx-adapter-http`，继承 `RxDBAdapterRemoteBase`
 - `ADAPTER_NAME = 'http'`；`declare module` 扩 `RxDBAdapters`；注册流程见 AC#1（`new RxDB(...)` + `rxdb.adapter('http', factory)`）
 - **transport 由适配器持有**：本包负责 `fetch`、auth header 注入、HTTP status 提取与错误分类；handler 只做协议 mapping（产出请求描述 + 解析响应体），**不碰网络**。签名与终止判据见[「Handler 契约」](#handler-契约阶段-a)
 - 阶段 A handler：`onFetchMetadata` / `onFindByIds` / 可选 `onCreate|onUpdate|onDelete`
@@ -286,7 +286,7 @@ type FindByIdsHandler = {
 
 它在 [`RxDBAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rx/src/rxdb-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
 
-supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[RxDBAdapterSupabase.ts](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
+supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[RxDBAdapterSupabase.ts](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
 
 ### 生命周期成员的 HTTP 语义
 
@@ -399,7 +399,7 @@ AC#19 是这条的可执行形式。注意它**不是**「调用这两个方法�
 
 ### 必须复制的 supabase 契约
 
-[RxDBAdapterSupabase](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts) 的 `pullBranches` 用 `select_all_pages`，注释写明：分支数超过 PostgREST `max-rows` 时单次 select 会被**静默截断**。QueryCache 的 `fetchMetadata` 同一类坑：截断的 id 变成假孤儿，再叠加 US-020 阶段 B 的真 `deleteByIds`，会把还活着的远端行从本地抹掉。
+[RxDBAdapterSupabase](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 的 `pullBranches` 用 `select_all_pages`，注释写明：分支数超过 PostgREST `max-rows` 时单次 select 会被**静默截断**。QueryCache 的 `fetchMetadata` 同一类坑：截断的 id 变成假孤儿，再叠加 US-020 阶段 B 的真 `deleteByIds`，会把还活着的远端行从本地抹掉。
 
 分块 `findByIds` 同理。不要发明「一次 POST 全量 id」然后在网关 413 时返回空。
 
@@ -444,7 +444,7 @@ core 已经把口径冻结在 [`isNetworkError`](../../../packages/rx/src/reposi
 
 **「原样上抛 `TypeError`」不是等价选项，会在 Node 侧漏判。** 判据第 5 步的正则 `FETCH_FAILURE_MESSAGE` 只收了三家浏览器的消息（`failed to fetch` / `networkerror when attempting to fetch` / `load failed` / `network request failed`），而 Node / undici 的 fetch 失败消息是 **`fetch failed`**，一条都不命中；真正的 errno（`ECONNREFUSED` 等）挂在 `error.cause` 上，而判据第 3 步读的是 `error` 自身的 `code`，读不到 `cause`。于是在 vitest（node 环境）、Electron 主进程、Tauri JS 侧，原样上抛的 `TypeError` 会被判 `false`，`offlineFallback` 静默失效，AC#13 直接挂。
 
-**本包是仓库里第一个直接用原生 `fetch` 的适配器**，所以这条只能在本包关掉：supabase 走 SDK，postgrest-js 在 fetch 失败时不 reject 而是返回 `status: 0`，它是靠这个哨兵状态码分类的（见 [`postgrest-error.ts`](../../../packages/rxdb-adapter-supabase/src/postgrest-error.ts) 的 `classify_postgrest_error`），本包没有这个便利。
+**本包是仓库里第一个直接用原生 `fetch` 的适配器**，所以这条只能在本包关掉：supabase 走 SDK，postgrest-js 在 fetch 失败时不 reject 而是返回 `status: 0`，它是靠这个哨兵状态码分类的（见 [`postgrest-error.ts`](../../../packages/rx-adapter-supabase/src/postgrest-error.ts) 的 `classify_postgrest_error`），本包没有这个便利。
 
 放宽 core 的正则不是可走的捷径，理由 `postgrest-error.ts` 的 `@packageDocumentation` 已写明：去掉 `instanceof TypeError` 限制后，RLS 或约束错误的 message 里出现 `load failed` 就会被误判成离线。**本故事不改 core**——本包自己分类，是成本最低也最稳的做法。
 
@@ -533,15 +533,15 @@ YAML 没有 `depends-on` 字段。本故事**零前置**。
 
 | 文件 / 动作                                                  | 阶段 | 说明                                                                                |
 | ------------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------- |
-| `packages/rxdb-adapter-http/`（新包）                        | A    | RemoteBase 实现、handlers、翻页/分块、unsupported changelog                         |
+| `packages/rx-adapter-http/`（新包）                          | A    | RemoteBase 实现、handlers、翻页/分块、unsupported changelog                         |
 | Nx project / `package.json` workspace 链接                   | A    | 用 workspace 协议链接，不手改 tsconfig paths                                        |
-| `requirements/api-baseline/rxdb-adapter-http.json`           | A    | 新包公开 API 基线                                                                   |
+| `requirements/api-baseline/rx-adapter-http.json`             | A    | 新包公开 API 基线                                                                   |
 | `declare module` 扩 `RxDBAdapters` + 注册解析契约测试        | A    | AC#1。**不是** `inject`——那是插件字段，适配器身上没有                               |
 | transport 归属契约测试（auth / status / 不包装）             | A    | AC#12 / #13 / #16，断言主体是本包的 transport 而非 handler                          |
 | 结构隔离契约测试                                             | A    | AC#19                                                                               |
 | website / [capability-matrix.md](../../capability-matrix.md) | A    | AC#21（含具名适配器计数 9 → 10）                                                    |
-| `packages/rxdb-adapter-http/src/rest.ts` + `rest.spec.ts`    | B    | AC#27。工厂产出普通 handler，适配器一行没改                                         |
-| `packages/rxdb-adapter-http/README.md` + `LICENSE`           | B    | npm 页面的包说明与许可证                                                            |
+| `packages/rx-adapter-http/src/rest.ts` + `rest.spec.ts`      | B    | AC#27。工厂产出普通 handler，适配器一行没改                                         |
+| `packages/rx-adapter-http/README.md` + `LICENSE`             | B    | npm 页面的包说明与许可证                                                            |
 | website `docs/adapters/http.md` 的「REST 模板」小节          | B    | AC#27 的公开文档：默认模板表、构造期校验、`delete` 的取舍                           |
 | ETag 条件请求缓存 + single-flight（transport 内）            | B    | AC#28。owner = 本包（2026-08-24 判定）                                              |
 | SSE / invalidation、eviction                                 | —    | AC#29 由 US-023 交付；AC#30 见 [roadmap「明确不排期」](../../roadmap.md#明确不排期) |

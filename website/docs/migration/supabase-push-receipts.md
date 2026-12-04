@@ -1,13 +1,13 @@
 # Supabase 推送回执迁移
 
-`rxdb_mutations` 的推送路径从「整批成功或整批失败」改为**逐实体回执**：一批推送里的某一条被行级权限拒绝（或目标行已不存在、依赖的父实体被拒），不再拖垮同一批里其它能成功的变更。这是一次**破坏性变更**：远端合并结果的契约 `RemoteMergeResult` 改了形状，自定义远端适配器作者必须跟着改；只用 `@aiao/rxdb-adapter-supabase` 的开发者不用改业务代码，但要先升级参考 SQL 再升级客户端依赖，并了解被拒变更的新语义。
+`rxdb_mutations` 的推送路径从「整批成功或整批失败」改为**逐实体回执**：一批推送里的某一条被行级权限拒绝（或目标行已不存在、依赖的父实体被拒），不再拖垮同一批里其它能成功的变更。这是一次**破坏性变更**：远端合并结果的契约 `RemoteMergeResult` 改了形状，自定义远端适配器作者必须跟着改；只用 `@aiao/rx-adapter-supabase` 的开发者不用改业务代码，但要先升级参考 SQL 再升级客户端依赖，并了解被拒变更的新语义。
 
 ## 影响范围
 
 | 你是谁                                                     | 要做什么                                                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
 | 实现了 `RxDBAdapterRemoteBase.mergeChanges` 的自定义适配器 | 必须改：返回值形状变了（见下节），否则编译不过                           |
-| 只用 `@aiao/rxdb-adapter-supabase`                         | 不用改业务代码；升级前先跑新版参考 SQL；了解 `lastRejections` 新语义即可 |
+| 只用 `@aiao/rx-adapter-supabase`                           | 不用改业务代码；升级前先跑新版参考 SQL；了解 `lastRejections` 新语义即可 |
 
 ## `mergeChanges` 返回值变了（自定义远端适配器作者）
 
@@ -104,7 +104,7 @@ abstract mergeChanges(
 这次改动同时动了参考 SQL 与客户端，**必须先执行新版 SQL，再升级客户端依赖**：
 
 1. 在 Supabase 数据库执行新版 `docker/sql/04-rxdb-utils-functions.sql`。`rxdb_mutations` 从 5 参签名换成 6 参签名，新增的第 6 个参数 `p_receipts boolean DEFAULT false` 带默认值，旧客户端按名匹配到前 5 个参数，行为不变。
-2. 升级客户端依赖 `@aiao/rxdb-adapter-supabase`（连带 `@aiao/rx`、`@aiao/rxdb-plugin-sync`，若要读 `lastRejections` 还要升级对应框架绑定包）。
+2. 升级客户端依赖 `@aiao/rx-adapter-supabase`（连带 `@aiao/rx`、`@aiao/rxdb-plugin-sync`，若要读 `lastRejections` 还要升级对应框架绑定包）。
 
 反过来做（先升级客户端）会在推送时直接报错，见下节。
 

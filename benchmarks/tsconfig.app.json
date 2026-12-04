@@ -49,16 +49,16 @@
       "path": "../packages/rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
-      "path": "../packages/rxdb-adapter-sqliteai/tsconfig.lib.json"
+      "path": "../packages/rx-adapter-sqliteai/tsconfig.lib.json"
     },
     {
-      "path": "../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
-      "path": "../packages/rxdb-adapter-sqlite/tsconfig.lib.json"
+      "path": "../packages/rx-adapter-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../packages/orbit/tsconfig.lib.json"
@@ -82,7 +82,7 @@
       "path": "../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../packages/rxdb-adapter-pglite/tsconfig.lib.json"
+      "path": "../packages/rx-adapter-pglite/tsconfig.lib.json"
     },
     {
       "path": "../packages/rx/tsconfig.lib.json"

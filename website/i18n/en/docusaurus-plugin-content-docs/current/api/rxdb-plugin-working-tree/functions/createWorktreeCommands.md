@@ -12,7 +12,7 @@ Builds a set of worktree commands.
 
 | Parameter  | Type                                                          | Description       |
 | ---------- | ------------------------------------------------------------- | ----------------- |
-| `database` | [`RxDB`](../../rxdb/classes/RxDB.md)                          | The main instance |
+| `database` | [`RxDB`](../../rx/classes/RxDB.md)                            | The main instance |
 | `patch`    | [`WorktreeStatePatch`](../type-aliases/WorktreeStatePatch.md) | Where state lands |
 
 ## Returns

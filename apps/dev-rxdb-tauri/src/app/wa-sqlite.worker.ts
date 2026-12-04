@@ -1,4 +1,4 @@
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 import { resolveWaSqliteWorkerRole } from './wa-sqlite-worker-role';
 

@@ -37,7 +37,7 @@
     "@aiao/utils": "workspace:^"
   },
   "devDependencies": {
-    "@aiao/rxdb-adapter-wa-sqlite": "workspace:*",
+    "@aiao/rx-adapter-wa-sqlite": "workspace:*",
     "@aiao/rxdb-plugin-graph": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "react": "^19.3.1",

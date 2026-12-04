@@ -1,4 +1,4 @@
-import type { MiniProgramRuntimeCapability } from '@aiao/rxdb-adapter-miniprogram';
+import type { MiniProgramRuntimeCapability } from '@aiao/rx-adapter-miniprogram';
 // 懒加载的是重的主入口（rxdb-demo.ts）；预检要在引导前同步跑，只用轻量的 /runtime 入口，nx 规则按包判定分不出入口
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import {
@@ -8,7 +8,7 @@ import {
   type AlipayRandomWorker,
   type MiniProgramHost,
   type MiniProgramRuntimeGlobal
-} from '@aiao/rxdb-adapter-miniprogram/runtime';
+} from '@aiao/rx-adapter-miniprogram/runtime';
 import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
 
 /** demo 预检项：adapter 的能力项，外加「缺失但运行时可补齐」标记。 */

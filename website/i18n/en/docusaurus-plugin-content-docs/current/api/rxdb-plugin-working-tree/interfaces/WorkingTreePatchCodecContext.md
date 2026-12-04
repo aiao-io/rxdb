@@ -53,5 +53,5 @@ Resolves the patch's owning entity's metadata by `(entity, namespace)`
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](../../rxdb/interfaces/EntityMetadataType.md)&gt;
+\| `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;
 \| `undefined`

@@ -34,7 +34,7 @@ npm install @aiao/rxdb-plugin-replay-vue
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 
 db.use(rxDBPluginReplay, {

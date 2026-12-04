@@ -26,7 +26,7 @@ const input = {
   skillTemplate: await readFile(new URL('skill-template.md', fixture), 'utf8'),
   sample: await readFile(new URL('sample.ts', fixture), 'utf8'),
   compilerOptions: { strict: true },
-  install: ['@aiao/rx', '@aiao/rxdb-adapter-pglite']
+  install: ['@aiao/rx', '@aiao/rx-adapter-pglite']
 };
 const build = (changed = copy(), list = records, inputs = input, snapshot = release) =>
   buildKnowledge(analyzePackageGraph(changed, list), snapshot, inputs);
@@ -62,15 +62,15 @@ for (const [name, mutate, expected] of [
   ['共享实现占槽位', f => f.packages.find(p => p.role === 'shared-impl').slots.push('local'), 'slots'],
   ['情景悬空', f => f.scenarios[0].packages.push('@aiao/unknown'), '@aiao/unknown'],
   ['插件悬空', f => f.scenarios[0].plugins.push('@aiao/unknown'), '@aiao/unknown'],
-  ['同槽双后端', f => f.scenarios[0].packages.push('@aiao/rxdb-adapter-sqlite-core'), ''],
-  ['槽位错配', f => (f.scenarios[0].slots.local = '@aiao/rxdb-adapter-http'), 'local']
+  ['同槽双后端', f => f.scenarios[0].packages.push('@aiao/rx-adapter-sqlite-core'), ''],
+  ['槽位错配', f => (f.scenarios[0].slots.local = '@aiao/rx-adapter-http'), 'local']
 ]) {
   test(name, () => {
     const changed = copy();
     mutate(changed);
     if (!expected) {
-      changed.packages.find(p => p.name === '@aiao/rxdb-adapter-sqlite-core').role = 'backend';
-      changed.packages.find(p => p.name === '@aiao/rxdb-adapter-sqlite-core').slots = ['local'];
+      changed.packages.find(p => p.name === '@aiao/rx-adapter-sqlite-core').role = 'backend';
+      changed.packages.find(p => p.name === '@aiao/rx-adapter-sqlite-core').slots = ['local'];
     }
     const errors = auditPackageGraph(changed, records);
     assert.ok(errors.length, JSON.stringify(errors));
@@ -86,35 +86,35 @@ test('SQLite 双槽位与加密能力合法，实现依赖和 optional peer 不�
   const knowledge = build();
   const scenarios = new Map(knowledge.development.scenarios.map(scenario => [scenario.id, scenario]));
   assert.deepEqual(scenarios.get('wa-sqlite-supabase').slots, {
-    local: '@aiao/rxdb-adapter-wa-sqlite',
-    remote: '@aiao/rxdb-adapter-supabase'
+    local: '@aiao/rx-adapter-wa-sqlite',
+    remote: '@aiao/rx-adapter-supabase'
   });
   assert.deepEqual(scenarios.get('sqlite-http-querycache').packages, [
     '@aiao/rx',
-    '@aiao/rxdb-adapter-http',
-    '@aiao/rxdb-adapter-wa-sqlite',
+    '@aiao/rx-adapter-http',
+    '@aiao/rx-adapter-wa-sqlite',
     '@aiao/rxdb-plugin-history',
     '@aiao/rxdb-plugin-querycache',
     '@aiao/rxdb-plugin-sync'
   ]);
-  assert.ok(scenarios.get('local-encrypted').packages.includes('@aiao/rxdb-adapter-encrypted'));
+  assert.ok(scenarios.get('local-encrypted').packages.includes('@aiao/rx-adapter-encrypted'));
   assert.deepEqual(scenarios.get('local-encrypted').plugins, []);
-  assert.deepEqual(scenarios.get('miniprogram').slots, { local: '@aiao/rxdb-adapter-miniprogram' });
-  assert.deepEqual(scenarios.get('electron').slots, { local: '@aiao/rxdb-adapter-electron' });
-  assert.ok(!scenarios.get('electron').packages.includes('@aiao/rxdb-adapter-pglite'));
+  assert.deepEqual(scenarios.get('miniprogram').slots, { local: '@aiao/rx-adapter-miniprogram' });
+  assert.deepEqual(scenarios.get('electron').slots, { local: '@aiao/rx-adapter-electron' });
+  assert.ok(!scenarios.get('electron').packages.includes('@aiao/rx-adapter-pglite'));
   const packages = new Map(knowledge.development.packages.map(pkg => [pkg.name, pkg]));
   const implementationEdge = packages
-    .get('@aiao/rxdb-adapter-wa-sqlite')
-    .implementationDependencies.find(edge => edge.name === '@aiao/rxdb-adapter-sqlite-core');
+    .get('@aiao/rx-adapter-wa-sqlite')
+    .implementationDependencies.find(edge => edge.name === '@aiao/rx-adapter-sqlite-core');
   assert.equal(implementationEdge.kind, 'dependencies');
   assert.equal(implementationEdge.optional, false);
   const backendEdge = packages
-    .get('@aiao/rxdb-adapter-miniprogram')
-    .implementationDependencies.find(edge => edge.name === '@aiao/rxdb-adapter-wa-sqlite');
+    .get('@aiao/rx-adapter-miniprogram')
+    .implementationDependencies.find(edge => edge.name === '@aiao/rx-adapter-wa-sqlite');
   assert.equal(backendEdge.kind, 'dependencies');
   const optionalEdge = packages
-    .get('@aiao/rxdb-adapter-electron')
-    .implementationDependencies.find(edge => edge.name === '@aiao/rxdb-adapter-pglite');
+    .get('@aiao/rx-adapter-electron')
+    .implementationDependencies.find(edge => edge.name === '@aiao/rx-adapter-pglite');
   assert.equal(optionalEdge.kind, 'peerDependencies');
   assert.equal(optionalEdge.optional, true);
 });
@@ -142,19 +142,19 @@ test('QueryCache 的 inject 指向已删除的 history 提供者时定位情景�
 
 test('损坏的包字段先返回 schema 错误，不能继续情景计算并抛异常', () => {
   const changed = copy();
-  changed.packages.find(pkg => pkg.name === '@aiao/rxdb-adapter-pglite').slots = null;
+  changed.packages.find(pkg => pkg.name === '@aiao/rx-adapter-pglite').slots = null;
   const errors = auditPackageGraph(changed, records, 'fixture/facts.json');
   assert.ok(
     errors.some(
       error =>
-        error.includes('fixture/facts.json') && error.includes('@aiao/rxdb-adapter-pglite') && error.includes('slots')
+        error.includes('fixture/facts.json') && error.includes('@aiao/rx-adapter-pglite') && error.includes('slots')
     )
   );
 });
 
 test('manifest 安装边循环与未知兄弟包均被拒绝', () => {
   const cyclic = structuredClone(records);
-  cyclic.find(p => p.name === '@aiao/rx').manifest.dependencies = { '@aiao/rxdb-adapter-pglite': 'workspace:*' };
+  cyclic.find(p => p.name === '@aiao/rx').manifest.dependencies = { '@aiao/rx-adapter-pglite': 'workspace:*' };
   assert.ok(auditPackageGraph(copy(), cyclic).some(error => error.includes('循环')));
   cyclic[0].manifest.optionalDependencies = { '@aiao/missing': '*' };
   assert.ok(auditPackageGraph(copy(), cyclic).some(error => error.includes('@aiao/missing')));
@@ -181,7 +181,7 @@ test('@aiao/rx 放 dependencies / optionalDependencies 均被拒绝', () => {
 for (const range of ['*', 'workspace:*', '>=1.2.3', '^1.2.3']) {
   test(`@aiao/* peer 写成 ${range} 被拒绝`, () => {
     const changed = structuredClone(records);
-    const target = changed.find(p => p.name === '@aiao/rxdb-adapter-http');
+    const target = changed.find(p => p.name === '@aiao/rx-adapter-http');
     target.manifest.peerDependencies['@aiao/rx'] = range;
     const errors = auditPackageGraph(copy(), changed);
     assert.ok(
@@ -193,11 +193,11 @@ for (const range of ['*', 'workspace:*', '>=1.2.3', '^1.2.3']) {
 
 test('留在 dependencies 的 @aiao/* 兄弟边不是 workspace:^ 被拒绝', () => {
   const changed = structuredClone(records);
-  const target = changed.find(p => p.name === '@aiao/rxdb-adapter-wa-sqlite');
-  target.manifest.dependencies['@aiao/rxdb-adapter-sqlite-core'] = 'workspace:*';
+  const target = changed.find(p => p.name === '@aiao/rx-adapter-wa-sqlite');
+  target.manifest.dependencies['@aiao/rx-adapter-sqlite-core'] = 'workspace:*';
   const errors = auditPackageGraph(copy(), changed);
   assert.ok(
-    errors.some(error => error.includes('兄弟依赖 @aiao/rxdb-adapter-sqlite-core') && error.includes('workspace:*')),
+    errors.some(error => error.includes('兄弟依赖 @aiao/rx-adapter-sqlite-core') && error.includes('workspace:*')),
     errors.join('\n')
   );
 });
@@ -205,14 +205,13 @@ test('留在 dependencies 的 @aiao/* 兄弟边不是 workspace:^ 被拒绝', ()
 test('发布标签树标过的 optional peer 被删即失败，保留则通过（AC#4 正反例）', () => {
   const baseline = structuredClone(records);
   const deleted = structuredClone(records);
-  const target = deleted.find(p => p.name === '@aiao/rxdb-adapter-electron');
-  delete target.manifest.peerDependenciesMeta['@aiao/rxdb-adapter-pglite'];
+  const target = deleted.find(p => p.name === '@aiao/rx-adapter-electron');
+  delete target.manifest.peerDependenciesMeta['@aiao/rx-adapter-pglite'];
   const errors = auditPackageGraph(copy(), deleted, undefined, baseline);
   assert.ok(
     errors.some(
       error =>
-        error.includes('rxdb-adapter-electron/package.json') &&
-        error.includes('optional peer @aiao/rxdb-adapter-pglite')
+        error.includes('rxdb-adapter-electron/package.json') && error.includes('optional peer @aiao/rx-adapter-pglite')
     ),
     errors.join('\n')
   );

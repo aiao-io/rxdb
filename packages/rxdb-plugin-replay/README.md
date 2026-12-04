@@ -16,7 +16,7 @@ pnpm add @aiao/rxdb-plugin-working-tree
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
 
 // 录制库工厂：返回另一个 RxDB，不要返回被录的应用库

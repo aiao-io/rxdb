@@ -14,7 +14,7 @@
  * @module desktop-pglite-worker-protocol
  */
 
-import type { DesktopPgliteNotifyMessage } from '@aiao/rxdb-adapter-electron/pglite-host';
+import type { DesktopPgliteNotifyMessage } from '@aiao/rx-adapter-electron/pglite-host';
 
 /**
  * worker 启动数据里的角色标记。

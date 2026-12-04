@@ -44,7 +44,7 @@ export default defineConfig(() => ({
       checks: { pluginTimings: false },
       // `.` 与 `./vite` 跑在 Taro CLI 的 Node 进程里：node: 内建必须外置，否则会被换成空的浏览器 stub，构建照样成功、运行才炸。
       // `./runtime` 跑在小程序逻辑层，adapter 由 app 自己的构建打进去，宿主工厂要与 adapter 主入口是同一份
-      external: [/^node:/, /^@aiao\/rxdb-adapter-miniprogram/]
+      external: [/^node:/, /^@aiao\/rx-adapter-miniprogram/]
     }
   },
   test: {

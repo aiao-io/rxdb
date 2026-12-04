@@ -2,7 +2,7 @@
 
 本文记录 US-225 的旧协议权限迁移，重点是未分区 `rxdb_change` 日志、通用拉取、推送、分支登记和实时通知。当前按授权分区同步见<a href="/docs/adapters/supabase#按授权分区同步">Supabase 适配器文档</a>。分区实体部署新版 SQL 后，anon 可以通过按区只读 RPC 读取授权的 `public` 区，authenticated 可以读取 `rxdb_caller_buckets()` 返回的分区。
 
-`@aiao/rxdb-adapter-supabase` 的参考 SQL 收紧了变更日志的访问。旧版本里：
+`@aiao/rx-adapter-supabase` 的参考 SQL 收紧了变更日志的访问。旧版本里：
 
 - 生产权限脚本保留了 `GRANT SELECT ON public.rxdb_change TO anon, authenticated`，日志表本身也没开 RLS。anon key 随前端发布，拿着它就能读到日志全文，包括每一行的 `beforeData` / `afterData`。
 - 适配器订阅日志表的 `postgres_changes`，每条变更连同 `patch` 推给所有订阅者。
@@ -31,7 +31,7 @@
 只给 `supabaseUrl` + `supabaseKey` 时，适配器自建的客户端没有会话，升级 SQL 之后拉取与推送都会得到 `42501`。把应用里已经登录的客户端交给适配器：
 
 ```ts
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(url, anonKey);

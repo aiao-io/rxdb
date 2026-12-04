@@ -380,8 +380,8 @@ const gitTagSupportsProtocol = tag => {
   const requiredFiles = [
     'packages/rx/src/RxDB.ts',
     'packages/rx/src/rxdb-adapter.ts',
-    'packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts',
-    'packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
+    'packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts',
+    'packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
   ];
   return requiredFiles.every(file => {
     try {

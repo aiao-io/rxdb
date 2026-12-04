@@ -42,7 +42,7 @@ const total = useCountDescendants(Category, () => ({ entityId: props.rootId }));
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-都是 [`useRepositoryQuery`](../rxdb-vue) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与生命周期全部由 `@aiao/rx-vue` 的 effect scope 负责。
+都是 [`useRepositoryQuery`](../rx-vue) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与生命周期全部由 `@aiao/rx-vue` 的 effect scope 负责。
 
 泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 

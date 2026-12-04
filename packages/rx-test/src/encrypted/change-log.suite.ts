@@ -1,8 +1,8 @@
 /**
  * spec 004-local-field-encryption 的 **change log** 契约套件（SC-001 的历史部分）。
  *
- * runner 位于 `packages/rxdb-adapter-wa-sqlite/src/__tests__/encrypted-change-log.spec.ts`
- * 与 `packages/rxdb-adapter-pglite/src/__tests__/encrypted-change-log.spec.ts`。
+ * runner 位于 `packages/rx-adapter-wa-sqlite/src/__tests__/encrypted-change-log.spec.ts`
+ * 与 `packages/rx-adapter-pglite/src/__tests__/encrypted-change-log.spec.ts`。
  *
  * 为什么单独一个套件：`crud.suite.ts` 里那条
  * `leaks zero plaintext sentinels across entity tables + change log + caches`

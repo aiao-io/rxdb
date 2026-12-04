@@ -1,5 +1,5 @@
 import { getEntityMetadata, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';

@@ -5,7 +5,7 @@
  * 每个文件垫 1 字节帧头让空文件也有字节可写。这里逐个 VFS 实际会碰到的场景制造错误，记原文并给出判定；
  * VFS 碰不到的场景（例如写进不存在的目录：VFS 先建根目录、库文件平铺其下）不在这里判，平台原样由 rawFs 记录。
  */
-import type { MiniProgramFileSystemManager } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramFileSystemManager } from '@aiao/rx-adapter-miniprogram/runtime';
 import { adapterErrorText, describeError } from '../describe-error.js';
 import type { Probe } from '../probe.js';
 import { VFS_MISSING_FILE_PATTERN, VFS_QUOTA_EXCEEDED_PATTERN, vfsSaysAlreadyExists } from '../vfs-classifiers.js';

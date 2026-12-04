@@ -71,7 +71,7 @@ export interface TransactionSuiteDatabase {
  *
  * @example
  * ```ts
- * // packages/rxdb-adapter-sqlite-wasm/src/__tests__/transaction-contract.spec.ts
+ * // packages/rx-adapter-sqlite-wasm/src/__tests__/transaction-contract.spec.ts
  * runReadinessSuite({ factory: sqliteWasmTransactionFactory });
  * ```
  */

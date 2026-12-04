@@ -12,7 +12,7 @@ Reads all change units of a commit.
 
 | Parameter  | Type                                                                            | Description                                                                                                               |
 | ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md)           | The executor of the caller's transaction; this function does **not open its own transaction**                             |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)             | The executor of the caller's transaction; this function does **not open its own transaction**                             |
 | `codec`    | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | The metadata resolution context for decoding; no at-rest recognizer is needed (this function does not judge, nor decrypt) |
 | `commitId` | `string`                                                                        | The commit id to read                                                                                                     |
 

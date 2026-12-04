@@ -19,7 +19,7 @@ Reads a branch's current tip: the largest-id change among its own un-reverted ch
 
 ## Returns
 
-`Promise`&lt;[`RxDBChange`](../../rxdb/classes/RxDBChange.md) \| `undefined`&gt;
+`Promise`&lt;[`RxDBChange`](../../rx/classes/RxDBChange.md) \| `undefined`&gt;
 
 The tip change row; `undefined` when the branch has no own changes at all (the caller falls back to the fork point)
 

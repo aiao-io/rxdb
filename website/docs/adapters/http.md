@@ -1,6 +1,6 @@
 # HTTP 适配器
 
-`@aiao/rxdb-adapter-http` 让**你自己的 REST API** 充当 QueryCache 的远端事实源：
+`@aiao/rx-adapter-http` 让**你自己的 REST API** 充当 QueryCache 的远端事实源：
 本地 SQLite 只做行缓存，读写都以远端为准。适合已有一套后端接口、不打算把数据库结构暴露给客户端的场景。
 
 :::tip 后端对接者请看协议规范
@@ -17,7 +17,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-http
+npm install @aiao/rx @aiao/rx-adapter-http
 ```
 
 无运行时依赖：请求由包内的 transport 用全局 `fetch` 发出。
@@ -28,7 +28,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 | 槽位     | 谁来做                           | 职责                                                              |
 | :------- | :------------------------------- | :---------------------------------------------------------------- |
-| `remote` | `@aiao/rxdb-adapter-http`        | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
+| `remote` | `@aiao/rx-adapter-http`          | `fetchMetadata` / `findByIds` + 可选的 `create`/`update`/`delete` |
 | `local`  | 任一 SQLite 适配器（**你注册**） | 行缓存：`getMetadataByIds` / `upsertMany` / `deleteByIds`         |
 
 本包**不持有也不创建**任何本地存储——不 `new` SQLite、不打开 OPFS / IndexedDB。
@@ -37,8 +37,8 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'catalog',
@@ -61,7 +61,7 @@ rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl: 'https://api.examp
 handler 拿不到网络，也就不可能绕过这些担保。
 
 ```typescript
-import type { HttpHandlers } from '@aiao/rxdb-adapter-http';
+import type { HttpHandlers } from '@aiao/rx-adapter-http';
 
 const handlers: HttpHandlers = {
   // 必选：只拉 { id, updatedAt } 做新鲜度比较
@@ -103,7 +103,7 @@ const handlers: HttpHandlers = {
 适配器一行没改，翻页、分块、单次发射、错误分类全部照旧。
 
 ```typescript
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
+import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 
 rxdb.adapter(
   'http',

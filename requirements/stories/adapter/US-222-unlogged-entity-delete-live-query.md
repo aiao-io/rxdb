@@ -120,14 +120,14 @@ owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）
 
 ## 实现文件
 
-- `packages/rxdb-adapter-sqlite-core/src/unlogged-removal-events.ts`、`packages/rxdb-adapter-pglite/src/unlogged-removal-events.ts` — 派发
+- `packages/rx-adapter-sqlite-core/src/unlogged-removal-events.ts`、`packages/rx-adapter-pglite/src/unlogged-removal-events.ts` — 派发
 - 两个适配器的 `rxdb_adapter_mutations.ts`（批量写入）与 `repository/*Repository.ts` 的 `remove()`（单删）— 挂载点
 - 两个适配器的 `handle_rxdb_change.ts` — 行号回查跳过关掉变更日志的表的删除
 - 用例：SQLite 共享分支套件「分支表的活查询跟得上建分支、删分支（US-222）」（五个 SQLite 后端与 Tauri）、
   PGlite `version/branch_live_query.spec.ts`、两个适配器的 `handle_rxdb_change.spec.ts`（行号回查不派删除）、
   三端 e2e `working-tree.spec.ts`「删分支（US-222）」
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/test-utils.ts` — 清库之后等时钟走过清空 undo 会话的那一毫秒（单测见同目录 `test-utils.spec.ts`）
-- `packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts`、`transaction/PGliteTransactionExecutor.ts` 的 `dispatchAfterCommit` — PGlite 删除通知随事务提交（AC#6）；
+- `packages/rx-adapter-sqlite-core/src/__tests__/test-utils.ts` — 清库之后等时钟走过清空 undo 会话的那一毫秒（单测见同目录 `test-utils.spec.ts`）
+- `packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts`、`transaction/PGliteTransactionExecutor.ts` 的 `dispatchAfterCommit` — PGlite 删除通知随事务提交（AC#6）；
   用例：PGlite `unlogged-removal-commit.spec.ts`、sqlite-core `shared-repository.suite.ts`「无日志实体的删除通知随事务提交（INC-002）」
 
 ## References

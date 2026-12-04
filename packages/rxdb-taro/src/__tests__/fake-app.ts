@@ -22,12 +22,12 @@ function writePackage(dir: string, packageJson: object, files: Record<string, st
  */
 export function createFakeApp(): string {
   const appRoot = mkdtempSync(join(tmpdir(), 'rxdb-taro-app-'));
-  const adapterDir = join(appRoot, 'node_modules/@aiao/rxdb-adapter-miniprogram');
+  const adapterDir = join(appRoot, 'node_modules/@aiao/rx-adapter-miniprogram');
   writePackage(appRoot, { name: 'fake-app' }, {});
   writePackage(
     adapterDir,
     {
-      name: '@aiao/rxdb-adapter-miniprogram',
+      name: '@aiao/rx-adapter-miniprogram',
       exports: { './package.json': './package.json', './alipay-random-worker.js': './worker.js' }
     },
     { 'worker.js': FAKE_WORKER }

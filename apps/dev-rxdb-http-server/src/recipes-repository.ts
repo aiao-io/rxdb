@@ -13,7 +13,7 @@
 
 import type { Repository, RuleGroup } from '@aiao/rx';
 import { RxDBError } from '@aiao/rx';
-import { INVALID_QUERY_ERROR_CODE } from '@aiao/rxdb-adapter-pglite';
+import { INVALID_QUERY_ERROR_CODE } from '@aiao/rx-adapter-pglite';
 import type { RecipeMetadataRow, RecipeWireRow } from '@modules/recipes-domain';
 import {
   RECIPE_ORDER_BY,

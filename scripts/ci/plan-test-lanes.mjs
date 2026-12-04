@@ -38,14 +38,14 @@ export const LANE_COUNT = 4;
  * 需要本地 Supabase Docker 栈的项目。
  * 钉死在同一条 lane：起一次 Supabase 约 60s，散在多条 lane 上就要交多次这笔税。
  */
-export const SUPABASE_PROJECTS = ['rxdb-adapter-supabase', 'dev-rxdb-supabase'];
+export const SUPABASE_PROJECTS = ['rx-adapter-supabase', 'dev-rxdb-supabase'];
 
 /**
  * 内存用例的 target 名。有这个 target 的项目（`--memory-projects`）另开一条 lane 跑它。
  *
  * 按子进程常驻内存判「不随库线性增长」的用例要独占整台机器、串行执行（`fileParallelism: false`），
  * 与别的文件并行时操作系统换页会让测量值飘出几百 MiB。放在 `test` 里时它们排在最后，
- * 一个项目就把整条 lane 拖成长尾：PR #101 上 `rxdb-adapter-electron` 的两份内存用例串行 469s，
+ * 一个项目就把整条 lane 拖成长尾：PR #101 上 `rx-adapter-electron` 的两份内存用例串行 469s，
  * 那条 lane 的 Test step 跑了 29 分钟。拆成独立 target 后它与常规用例并行，且不带覆盖率——
  * v8 插桩本身就会抬高 RSS。
  */
@@ -73,23 +73,23 @@ export const NO_COVERAGE_PROJECTS = ['website', 'e2e-parity'];
  * lane 的实测负载落在 534–887s，更新后约 760–761s。不要拿缓存命中或本地机器耗时回填。
  */
 export const WEIGHTS = {
-  'rxdb-adapter-pglite': 709,
-  'rxdb-adapter-electron': 393,
+  'rx-adapter-pglite': 709,
+  'rx-adapter-electron': 393,
   'dev-rxdb-angular': 350,
-  'rxdb-adapter-sqliteai': 125,
+  'rx-adapter-sqliteai': 125,
   'rx-model-angular': 111,
-  'rxdb-adapter-sqlite': 107,
+  'rx-adapter-sqlite': 107,
   'rxdb-plugin-replay': 105,
   'rx-client-generator': 98,
-  'rxdb-adapter-wa-sqlite': 86,
+  'rx-adapter-wa-sqlite': 86,
   'rxdb-devtools-panel': 83,
   'dev-rxdb-http-server': 75,
-  'rxdb-adapter-sqlite-wasm': 71,
+  'rx-adapter-sqlite-wasm': 71,
   'dev-rxdb-tauri': 59,
   rx: 55,
   'angular-todo': 54,
-  'rxdb-adapter-sqlite-core': 47,
-  'rxdb-adapter-supabase': 37,
+  'rx-adapter-sqlite-core': 47,
+  'rx-adapter-supabase': 37,
   'dev-rxdb-supabase': 35,
   'rxdb-devtools-extension': 34,
   'rxdb-plugin-search': 27,
@@ -112,7 +112,7 @@ export const WEIGHTS = {
   'rxdb-plugin-search-angular': 11,
   'dev-rxdb-http': 10,
   'rxdb-plugin-tree-angular': 10,
-  'rxdb-adapter-miniprogram': 9,
+  'rx-adapter-miniprogram': 9,
   'rxdb-plugin-querycache': 8,
   'rx-react': 8,
   angular: 7,
@@ -122,8 +122,8 @@ export const WEIGHTS = {
   'code-editor-angular': 6,
   'dev-rxdb-miniprogram-douyin-spike': 6,
   'rxdb-plugin-storage': 6,
-  'rxdb-adapter-encrypted': 5,
-  'rxdb-adapter-http': 5,
+  'rx-adapter-encrypted': 5,
+  'rx-adapter-http': 5,
   'rx-vue': 5,
   'code-editor-vue': 4,
   'rxdb-plugin-search-react': 4,
@@ -132,7 +132,7 @@ export const WEIGHTS = {
   'code-editor-react': 3,
   'rxdb-admin-template-react': 3,
   'recipes-domain': 3,
-  'rxdb-adapter-tauri': 3,
+  'rx-adapter-tauri': 3,
   'rxdb-plugin-tree-react': 3,
   'rxdb-plugin-tree-vue': 3,
   'rxdb-plugin-working-tree-react': 3,
@@ -174,7 +174,7 @@ const packLanes = (projects, laneCount, weightOf) => {
 };
 
 /**
- * lane 的展示名：最重的那个项目 + 「还有几个」，例如 `rxdb-adapter-pglite +8`。
+ * lane 的展示名：最重的那个项目 + 「还有几个」，例如 `rx-adapter-pglite +8`。
  *
  * 为什么不直接用 `t1`：序号在 PR 的 checks 列表里等于没说 —— 红了必须点进去
  * 才知道是哪个包。最重的项目既是这条 lane 的耗时主因，也是它最可能红的地方。

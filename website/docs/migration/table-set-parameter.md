@@ -1,6 +1,6 @@
 # 表名与 SQL 生成函数改为必传表集
 
-`@aiao/rxdb-adapter-sqlite-core` 与 `@aiao/rxdb-adapter-pglite` 里推导物理表名、生成建表 / 读写 / 触发器 SQL 的公开函数，多了一个**必填**参数：表集（`WorktreeTableSet`）。四个 SQLite 后端包重新导出的 `sqliteGetTableNameByMetadata` 跟着变。
+`@aiao/rx-adapter-sqlite-core` 与 `@aiao/rx-adapter-pglite` 里推导物理表名、生成建表 / 读写 / 触发器 SQL 的公开函数，多了一个**必填**参数：表集（`WorktreeTableSet`）。四个 SQLite 后端包重新导出的 `sqliteGetTableNameByMetadata` 跟着变。
 
 这是一次**破坏性变更**，只影响直接调用这些底层函数的代码（自己拼 raw SQL、自己生成建表语句）。只用仓库、实体与查询 API 的应用不受影响。主检出位的物理名与之前**逐字相同**，库文件不需要任何迁移。
 
@@ -16,7 +16,7 @@
 
 ```typescript
 import { getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
-import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
+import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
 
 // 之前
 // const table = quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(Todo)));
@@ -35,7 +35,7 @@ const table = get_table_name_by_metadata(metadata, adapter.tableSet);
 
 ## 签名对照
 
-**`@aiao/rxdb-adapter-sqlite-core`**（四个 SQLite 后端包的 `sqliteGetTableNameByMetadata` 同 `get_table_name_by_metadata`）
+**`@aiao/rx-adapter-sqlite-core`**（四个 SQLite 后端包的 `sqliteGetTableNameByMetadata` 同 `get_table_name_by_metadata`）
 
 | 函数                            | 新签名                                                    |
 | ------------------------------- | --------------------------------------------------------- |
@@ -61,7 +61,7 @@ const table = get_table_name_by_metadata(metadata, adapter.tableSet);
 
 查询类函数（`find_sql`、`count_sql`、关联与树查询）本来就收 `adapter`，签名不变，内部取 `adapter.tableSet`。
 
-**`@aiao/rxdb-adapter-pglite`**
+**`@aiao/rx-adapter-pglite`**
 
 | 函数                       | 新签名                                                   |
 | -------------------------- | -------------------------------------------------------- |

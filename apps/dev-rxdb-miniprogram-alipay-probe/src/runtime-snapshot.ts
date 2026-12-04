@@ -4,7 +4,7 @@
  * 模拟器逻辑层同时缺 `BigInt` 与 `queueMicrotask`，iOS 真机只缺 `queueMicrotask`（v3–v6 探针实测）；
  * 补丁本身在 adapter 的 `hosts/alipay-runtime.ts`，探针只看结果。
  */
-import type { MiniProgramRuntimeGlobal } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramRuntimeGlobal } from '@aiao/rx-adapter-miniprogram/runtime';
 
 /** 正式 host 可能补上的全局，按补的顺序。 */
 export const REPAIRABLE_GLOBALS = ['BigInt', 'queueMicrotask'] as const;

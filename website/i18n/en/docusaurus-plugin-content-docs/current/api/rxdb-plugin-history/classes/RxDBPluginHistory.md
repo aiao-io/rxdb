@@ -16,7 +16,7 @@ Both host mutations are registered on the `scope` and released in reverse order 
 1. the `rxdb.versionManager` instance slot — on release it is taken down together with `destroy()`, not leaving the next
    epoch a manager pointing at a dismantled event bus. The slot is acquired first and therefore released last, so `destroy()`
    runs within the window where the slot is still readable;
-2. the pushable-count subscription on [RxDB.syncState](../../rxdb/classes/RxDB.md#syncstate) — the hub lives as long as the instance, but the count only means something during a
+2. the pushable-count subscription on [RxDB.syncState](../../rx/classes/RxDB.md#syncstate) — the hub lives as long as the instance, but the count only means something during a
    connection, so it goes through `bindPushableCount()` to get an unbind function instead of being passed in when the hub is constructed.
 
 The "recompute pullable count" trampoline on the same hub is **not here**: `refreshPullableCount()` went to
@@ -25,11 +25,11 @@ Installing only history without sync sends that request into the void — which 
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -43,9 +43,9 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -53,7 +53,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Declares that this plugin has migrated to scoped teardown.
 
 #### Remarks
 
-With the value `'scoped'`, the host stops once it has released the plugin scope and **no longer** calls [IRxDBPlugin.destroy](../../rxdb/interfaces/IRxDBPlugin.md#destroy).
+With the value `'scoped'`, the host stops once it has released the plugin scope and **no longer** calls [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy).
 Dual-version plugins (that must install into both old and new hosts) write both: an old host does not know this field and only calls
 `destroy()`; a new host knows it and only runs the scope, so neither side cleans up twice.
 
@@ -78,7 +78,7 @@ and minifiers all rewrite the parameter count, so treating it as a contract woul
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -94,7 +94,7 @@ Plugin name, used for logs and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -141,4 +141,4 @@ Implementations that omit the parameter do not break the contract — `install()
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

@@ -10,9 +10,9 @@ import {
   type EntityUpdateData,
   type RuleGroup
 } from '@aiao/rx';
-import { RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
-import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
+import { RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
+import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';

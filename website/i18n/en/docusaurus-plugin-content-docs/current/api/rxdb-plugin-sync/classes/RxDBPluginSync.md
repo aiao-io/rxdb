@@ -26,14 +26,14 @@ All six host mutations are registered on `scope` and released by the host in rev
 
 1. The `rxdb.syncManager` instance slot — undone together with `destroy()` on
    release, leaving the next epoch no manager pointing at a dismantled event bus;
-2. The "recalculate pullable count" relay on [RxDB.syncState](../../rxdb/classes/RxDB.md#syncstate) —
+2. The "recalculate pullable count" relay on [RxDB.syncState](../../rx/classes/RxDB.md#syncstate) —
    the remote adapter signals via `syncState.requestPullableRefresh()` after a
    live subscription resumes; it does not know [SyncManager](../interfaces/SyncManager.md),
    and catching this hop is this plugin's job (before US-025 phase D this
    binding sat on the history plugin and moved over together with
    `refreshPullableCount`). With no plugin installed that request goes into the
    void — the truth of "pullable count maintained by nobody".
-3. The [RxDB.queryCacheOutbox](../../rxdb/classes/RxDB.md#querycacheoutbox) outbound
+3. The [RxDB.queryCacheOutbox](../../rx/classes/RxDB.md#querycacheoutbox) outbound
    queue slot — the read engine of QueryCache entities relies on it to tell
    "remote returned nothing" from "wrote offline locally". This one has **no**
    absent form: with the slot empty the core throws `RxDBMissingPluginError` at
@@ -43,7 +43,7 @@ All six host mutations are registered on `scope` and released by the host in rev
    events is this package's sync listeners (`wakeup$` drives auto-push retries).
    A database without sync should not permanently gain a pair of listeners
    outliving the instance just because of `new RxDB()` (US-025 D2).
-5. The [RxDB.branchMaterializationSource](../../rxdb/classes/RxDB.md#branchmaterializationsource)
+5. The [RxDB.branchMaterializationSource](../../rx/classes/RxDB.md#branchmaterializationsource)
    branch materialization source slot — branches pulled down by `syncBranches()`
    have only metadata, and the working tree plugin must materialize them from
    the paginated snapshots the source hands out before switching to one for the
@@ -55,11 +55,11 @@ All six host mutations are registered on `scope` and released by the host in rev
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -73,9 +73,9 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -83,7 +83,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -138,7 +138,7 @@ async install(scope: LifecycleScope) {
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`inject`](../../rxdb/interfaces/IRxDBPlugin.md#inject)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`inject`](../../rx/interfaces/IRxDBPlugin.md#inject)
 
 ---
 
@@ -155,7 +155,7 @@ Declares that this plugin has migrated to scope teardown.
 #### Remarks
 
 With the value `'scoped'`, the host stops after releasing the plugin scope and
-does **not** call [IRxDBPlugin.destroy](../../rxdb/interfaces/IRxDBPlugin.md#destroy).
+does **not** call [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy).
 Dual-version plugins (that must install into both old and new hosts) write
 both: the old host doesn't know this field and only runs `destroy()`; the new
 host does know it and only runs the scope — neither side cleans up twice.
@@ -166,7 +166,7 @@ all rewrite the parameter count, and treating it as a contract would misjudge.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -182,7 +182,7 @@ The plugin name, used for logging and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -196,7 +196,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -232,4 +232,4 @@ An implementor not writing the parameter breaks no contract — `install()` and
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

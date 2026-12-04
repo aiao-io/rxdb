@@ -37,7 +37,7 @@ URL 带尾斜杠、路径段、显式端口或大小写差异时，同一个后�
 快照 `b739b164a7dec9093c2e27c124563fd99a250400`：
 
 - `packages/rx/src/system/identity-binding.ts:252`：`if (reported.scope === identity.scope && reported.subject === identity.subject) return;`——无归一化、无两侧原文提示。
-- `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:1486-1491`：`normalizeSupabaseScope` 返回 `new URL(...).origin`，适配器报告值必然与「带尾斜杠/路径的原始串」不等。
+- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1486-1491`：`normalizeSupabaseScope` 返回 `new URL(...).origin`，适配器报告值必然与「带尾斜杠/路径的原始串」不等。
 - `packages/rx/src/system/identity-binding.ts:131`：文档示例 `scope: supabaseUrl` 原文传参，与上一条组合出必然失败的配置。
 - `apps/dev-rxdb-supabase/src/app/runtime-config.ts:73`：demo 已改为 `originOf`；`runtime-config.spec.ts:17-29` 明言「尾斜杠、路径段都会被判成换了身份」——demo 规避了，核心没有。
 

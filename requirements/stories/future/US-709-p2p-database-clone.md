@@ -28,7 +28,7 @@ tags: [p2p, clone, backup, restore, sync]
 
 ### In Scope
 
-- **克隆流程**：源端用本地适配器的一致性备份（[`RxDBAdapterSqliteBase.backup`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)，即 [US-217](../adapter/US-217-local-database-backup-restore.md)）生成归档，经 P2P 会话传给目标端；目标端用 `restore` 恢复后再连接。
+- **克隆流程**：源端用本地适配器的一致性备份（[`RxDBAdapterSqliteBase.backup`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)，即 [US-217](../adapter/US-217-local-database-backup-restore.md)）生成归档，经 P2P 会话传给目标端；目标端用 `restore` 恢复后再连接。
 - **源端检查**：
   - 源端没有待推送的本地变更；
   - 请求方与源端属于同一认证主体（epic-012 规则 R3）。

@@ -45,12 +45,12 @@ export const CONFORMANCE_SUITE_NAMES = Object.freeze([
 
 /** v1 运行矩阵的 6 个后端，见 epic-006「启用与存储边界」。Tauri Rust host 不在 v1 内。 */
 export const V1_ADAPTER_PACKAGES = Object.freeze([
-  'rxdb-adapter-pglite',
-  'rxdb-adapter-wa-sqlite',
-  'rxdb-adapter-sqlite-wasm',
-  'rxdb-adapter-sqlite',
-  'rxdb-adapter-sqliteai',
-  'rxdb-adapter-electron'
+  'rx-adapter-pglite',
+  'rx-adapter-wa-sqlite',
+  'rx-adapter-sqlite-wasm',
+  'rx-adapter-sqlite',
+  'rx-adapter-sqliteai',
+  'rx-adapter-electron'
 ]);
 
 /** 三套套件的导出处，供 {@link findMissingSuiteExports} 核对改名。 */

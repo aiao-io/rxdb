@@ -1,7 +1,7 @@
 import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，
 // `import type` 会被擦除，不会把适配器拉进运行时图。
-import type { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createPgTsvectorBackend } from '../../backend/pg/pg-backend.js';
@@ -100,7 +100,7 @@ describe('pg-tsvector backend against a real PGlite database', () => {
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
     rxdb.adapter('pglite', async db => {
-      const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rxdb-adapter-pglite');
+      const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
       adapter = new PGliteAdapter(db, { store: 'memory' });
       return adapter;
     });

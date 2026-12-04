@@ -11,7 +11,7 @@ export const WA_SQLITE_ADAPTER_NAME = 'wa-sqlite';
  * Tauri 适配器在 `RxDBAdapters` 注册表中的名字。
  *
  * @remarks
- * 这里刻意**抄一份字面量**，而不是 `import { TAURI_ADAPTER_NAME } from '@aiao/rxdb-adapter-tauri'`。
+ * 这里刻意**抄一份字面量**，而不是 `import { TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri'`。
  * 本模块在主 chunk 里（候选表要在建库之前就能报出后端身份），而那句 import 会把适配器包的
  * barrel 拽进主 chunk —— 实测连 `createTauriHostTransport` 的 `rxdb_desktop_request` /
  * `rxdb-desktop-change` 一起进了 `main.js`，正是 US-207 E11 与 US-505 AC#10 要挡的

@@ -1,7 +1,7 @@
 /**
  * PostgreSQL 多语句拆分。
  *
- * 为什么需要：`@aiao/rxdb-adapter-pglite` 的 `fts/` 模块（已进 API 基线，签名不动）
+ * 为什么需要：`@aiao/rx-adapter-pglite` 的 `fts/` 模块（已进 API 基线，签名不动）
  * 把 DDL 以 `;` 拼接成一段返回，而插件手里只有 {@link RuntimeSqlExecutor.rawQuery}，
  * 它落到 PGlite 的 `query()` 上走的是 **extended query protocol**——一次只接受一条语句，
  * 多条会直接报 `cannot insert multiple commands into a prepared statement`。

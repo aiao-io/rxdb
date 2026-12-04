@@ -69,7 +69,7 @@ pr: null
 - 结论：成立。`IRepository.create(entity: InstanceType<T>)` 只收实体实例，普通对象没有实体元数据，在写入前被 `assertMountedTableSet` 拒绝；README 的快速开始、事务速查第 1 / 2 条与迁移示例都传普通对象。本机用 `1b5fb4e4` 构建的 `dist` + 真实 PGlite 内存库复现：普通对象报 `Target has no entity metadata: it is not decorated with @Entity`。修正为：有实例在作用域里的示例用 `rxdb.entityManager.instantiate(Todo, {...})`（与生成的 `SKILL.md` 同一写法，同一个类绑多个实例时也指得清是哪一个），迁移示例在 `init()` 之后执行、实体类已绑定，用 `new Seed({...})`；同时点明实体实例方法永远是外部调用。
 - 改动：`packages/rx/README.md`（快速开始的 `create`、事务速查第 1 / 2 条、迁移示例，各加一行说明）。
 - 验证：文档类，没有能把 README 片段类型检查进门禁的现成机制（`scripts/check-doc-code.mjs` 只查 `website/docs` 的 import 路径与语法）。按修正后的写法在真实 PGlite 内存库上跑闭环（`/tmp/claude-rvfix/G04/probe-readme-tx.mjs`，`dist` + `RxDBAdapterPGlite` memory）：普通对象被拒；`instantiate` 后 `create` 成功，`find` 读回 1 行（`title` = `write docs`、`done` = `false`）。
-- 剩余事项：同一错误写法还出现在 `website/docs/model-mutation/transaction.md:86`、`website/docs/adapters/pglite.md:164-165, 263`、`website/docs/adapters/sqlite.md:241`、`packages/rxdb-adapter-sqlite-core/README.md:28`（G10 / G06 范围，本条不改，已在报告列为跨组线索）。生成物 `packages/rx/skills/aiao-rxdb/SKILL.md` 若收录 README 片段需重新生成，交主会话。
+- 剩余事项：同一错误写法还出现在 `website/docs/model-mutation/transaction.md:86`、`website/docs/adapters/pglite.md:164-165, 263`、`website/docs/adapters/sqlite.md:241`、`packages/rx-adapter-sqlite-core/README.md:28`（G10 / G06 范围，本条不改，已在报告列为跨组线索）。生成物 `packages/rx/skills/aiao-rxdb/SKILL.md` 若收录 README 片段需重新生成，交主会话。
 
 ### EV-01a1c0528f687171832b7e6cced891c0：复核
 
@@ -91,9 +91,9 @@ pr: null
 - 输入快照：`1b5fb4e43f449bace1d6f67df78e55a129863f50`（提交视图）
 - 输出快照：工作区树 `14bcdb7ce13ca6569bec0ab10e2745b9da40fa31`（`ai-review snapshot --worktree`，基于 `ebba026b`（外部自动提交，含各组 WIP））
 - 状态：Resolved（不变）
-- 结论：修复事件剩余事项里点名的 `packages/rxdb-adapter-sqlite-core/README.md:28` 是同一错误写法（事务示例 `repo.create({ title: 'inside tx' })` 传普通对象），按核心 README 的同一改法补上。
-- 改动：`packages/rxdb-adapter-sqlite-core/README.md` 事务 API 示例改为 `repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }))`，注释补「仓库只收实体实例，不收普通对象」。
-- 验证：`./node_modules/.bin/prettier --check packages/rxdb-adapter-sqlite-core/README.md` 通过；写法与已复核的核心 README 一致（`EntityManager.instantiate` 见 `packages/rx/src/entity/entity-manager.ts:306`），文档类无自动化回归。
+- 结论：修复事件剩余事项里点名的 `packages/rx-adapter-sqlite-core/README.md:28` 是同一错误写法（事务示例 `repo.create({ title: 'inside tx' })` 传普通对象），按核心 README 的同一改法补上。
+- 改动：`packages/rx-adapter-sqlite-core/README.md` 事务 API 示例改为 `repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }))`，注释补「仓库只收实体实例，不收普通对象」。
+- 验证：`./node_modules/.bin/prettier --check packages/rx-adapter-sqlite-core/README.md` 通过；写法与已复核的核心 README 一致（`EntityManager.instantiate` 见 `packages/rx/src/entity/entity-manager.ts:306`），文档类无自动化回归。
 - 剩余事项：网站文档的同类写法仍归 G10。
 
 ### EV-01a1c16b1b09740fbeb53ec60fa06a86：修复（网站文档同根因补修）

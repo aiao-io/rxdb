@@ -1,5 +1,5 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

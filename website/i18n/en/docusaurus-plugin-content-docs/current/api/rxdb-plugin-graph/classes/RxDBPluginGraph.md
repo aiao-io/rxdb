@@ -28,11 +28,11 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -46,9 +46,9 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -72,13 +72,13 @@ Declares that this plugin has migrated to scope-based teardown.
 
 #### Remarks
 
-When the value is `'scoped'`, the host stops after releasing the plugin's scope and **no longer** calls [IRxDBPlugin.destroy](../../rxdb/interfaces/IRxDBPlugin.md#destroy). Dual-version plugins (that must install into both old and new hosts) implement both: an old host does not recognize this field and only calls `destroy()`; a new host recognizes it and only releases the scope — neither side cleans up twice.
+When the value is `'scoped'`, the host stops after releasing the plugin's scope and **no longer** calls [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy). Dual-version plugins (that must install into both old and new hosts) implement both: an old host does not recognize this field and only calls `destroy()`; a new host recognizes it and only releases the scope — neither side cleans up twice.
 
 The reason this is an explicit marker rather than checking whether `install.length` has a parameter: transpiled output, `Function.prototype.bind` and minifiers all rewrite parameter counts, so treating it as a contract would misjudge.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -94,7 +94,7 @@ Plugin name, used for logging and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -140,4 +140,4 @@ Implementations that omit the parameter do not break the contract — `install()
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

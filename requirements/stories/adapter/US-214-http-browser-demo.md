@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 打算把自己的 REST 后端接上 `@aiao/rxdb-adapter-http`、并在**浏览器里**跑 RxDB 的开发者
+**作为** 打算把自己的 REST 后端接上 `@aiao/rx-adapter-http`、并在**浏览器里**跑 RxDB 的开发者
 **我想要** 一个能一键起起来的完整 demo——Angular 前端（`SyncType.QueryCache` + wa-sqlite 行缓存）
 打一个由 **RxDB + PGlite 持久化**的 node 后端，两端**不同源**，页面上能看见每一次真实请求
 **以便** 我在写自己的后端之前，先有一份**照抄就能跑**的参考实现，并且那些 vitest 用例结构上
@@ -48,7 +48,7 @@ INVEST 检查清单:
 
 ### Out of Scope
 
-- **改 `packages/rxdb-adapter-http/src/`**。若 demo 暴露出客户端**本身**的缺陷（最可能的一条：
+- **改 `packages/rx-adapter-http/src/`**。若 demo 暴露出客户端**本身**的缺陷（最可能的一条：
   跨源读不到 ETag 时应不应该告警而不是静默降级），本故事只把症状冻结成用例并记为
   「→ 另开 US」，不动已按 `stable` 发布的包。同 US-213 的处置口径（[roadmap 约束 13](../../roadmap.md#排期约束)）
 - **把 demo 后端做成可发布产物或"官方 SDK"**。它是 `apps/` 下的参考实现，不进 `dist`、不发 npm
@@ -168,7 +168,7 @@ demo 后端两处落地定形：`?pageMode=token` 走不了 `createRestHandlers(
 ### 后端选型：`node:http` + RxDB 引擎（pglite），不引入服务端框架
 
 后端路由用 `node:http`，存储与查询由 RxDB 引擎承担（[US-216](./US-216-server-side-rxdb.md)）：
-`@aiao/rx` + `@aiao/rxdb-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
+`@aiao/rx` + `@aiao/rx-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
 不是外部第三方库。不引入 express / fastify / knex 中的任何一个：
 
 - 与 US-213 参考后端同风格（路由手写），两份实现的对照才有意义；
@@ -210,7 +210,7 @@ if (etag === null) {
 }
 ```
 
-（[transport.ts](../../../packages/rxdb-adapter-http/src/transport.ts) 的 `HttpTransport.#cacheAndReturn`）
+（[transport.ts](../../../packages/rx-adapter-http/src/transport.ts) 的 `HttpTransport.#cacheAndReturn`）
 
 这个分支写得对——它处理的是「后端停发 ETag」。但**跨源**下还有第二种命中方式：后端明明发了
 `ETag`，浏览器却因为响应里没有 `Access-Control-Expose-Headers: ETag` 而**不把它交给 JS**，
@@ -229,7 +229,7 @@ AC#10 把这条冻结成**已知症状**用例（后端故意不发暴露头）�
 
 ### 默认配置会让 demo 白跑
 
-`DEFAULT_HTTP_CONFIG`（[config.ts](../../../packages/rxdb-adapter-http/src/config.ts)）：
+`DEFAULT_HTTP_CONFIG`（[config.ts](../../../packages/rx-adapter-http/src/config.ts)）：
 
 ```ts
 pageSize: 1000,
@@ -314,7 +314,7 @@ COEP `require-corp` 会给跨源响应再叠一层策略判定——**推断**�
 - 客户端文档：[website/docs/adapters/http.md](../../../website/docs/adapters/http.md)
 - 上游故事：[US-212 HTTP 远程适配器](./US-212-http-adapter.md)（已 Done，按 `stable` 发布）
 - 姊妹故事：[US-213 wire 级集成测试](./US-213-http-wire-integration-test.md)（node 侧，与本故事无先后）
-- ETag 读取点：[transport.ts](../../../packages/rxdb-adapter-http/src/transport.ts) 的 `HttpTransport.#cacheAndReturn`
-- 默认数值配置：[config.ts](../../../packages/rxdb-adapter-http/src/config.ts) 的 `DEFAULT_HTTP_CONFIG`
+- ETag 读取点：[transport.ts](../../../packages/rx-adapter-http/src/transport.ts) 的 `HttpTransport.#cacheAndReturn`
+- 默认数值配置：[config.ts](../../../packages/rx-adapter-http/src/config.ts) 的 `DEFAULT_HTTP_CONFIG`
 - 接线范例：[apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts](../../../apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts)
-- 后端的存储层：[packages/rxdb-adapter-pglite](../../../packages/rxdb-adapter-pglite/)（见 [US-216](./US-216-server-side-rxdb.md)）
+- 后端的存储层：[packages/rx-adapter-pglite](../../../packages/rx-adapter-pglite/)（见 [US-216](./US-216-server-side-rxdb.md)）

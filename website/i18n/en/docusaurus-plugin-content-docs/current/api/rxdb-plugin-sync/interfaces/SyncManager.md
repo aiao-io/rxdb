@@ -364,7 +364,7 @@ Gets the current branch; activates (or creates) `main` when no branch is active.
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)&gt;
 
 #### Remarks
 
@@ -390,9 +390,9 @@ Gets the system table repositories on the local adapter
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`LocalRxDBAdapter`](../../rxdb/type-aliases/LocalRxDBAdapter.md);
-`branchRepository`: [`LocalRxDBBranchRepository`](../../rxdb/interfaces/LocalRxDBBranchRepository.md);
-`changeRepository`: [`LocalRxDBChangeRepository`](../../rxdb/interfaces/LocalRxDBChangeRepository.md);
+`adapter`: [`LocalRxDBAdapter`](../../rx/type-aliases/LocalRxDBAdapter.md);
+`branchRepository`: [`LocalRxDBBranchRepository`](../../rx/interfaces/LocalRxDBBranchRepository.md);
+`changeRepository`: [`LocalRxDBChangeRepository`](../../rx/interfaces/LocalRxDBChangeRepository.md);
 \}&gt;
 
 ---
@@ -414,9 +414,9 @@ Gets the system table repositories on the remote adapter
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](../../rxdb/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](../../rxdb/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](../../rxdb/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteRxDBAdapter`](../../rx/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](../../rx/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](../../rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;
 
 ---
@@ -474,7 +474,7 @@ Determines the correct sync order based on dependencies via topological sorting.
 
 #### Returns
 
-[`RepositoryIdentifier`](../../rxdb/interfaces/RepositoryIdentifier.md)[]
+[`RepositoryIdentifier`](../../rx/interfaces/RepositoryIdentifier.md)[]
 
 The ordered repository list
 
@@ -562,13 +562,13 @@ When autoSync=false, changes cached by Realtime are applied first, then remote c
 
 #### Parameters
 
-| Parameter  | Type                                                  | Description            |
-| ---------- | ----------------------------------------------------- | ---------------------- |
-| `options?` | [`PullOptions`](../../rxdb/interfaces/PullOptions.md) | Optional configuration |
+| Parameter  | Type                                                | Description            |
+| ---------- | --------------------------------------------------- | ---------------------- |
+| `options?` | [`PullOptions`](../../rx/interfaces/PullOptions.md) | Optional configuration |
 
 #### Returns
 
-`Promise`&lt;[`PullResult`](../../rxdb/interfaces/PullResult.md)&gt;
+`Promise`&lt;[`PullResult`](../../rx/interfaces/PullResult.md)&gt;
 
 The pull result
 
@@ -608,15 +608,15 @@ automatically pull related entities.
 
 #### Parameters
 
-| Parameter   | Type                                                                      | Description                          |
-| ----------- | ------------------------------------------------------------------------- | ------------------------------------ |
-| `namespace` | `string`                                                                  | The entity namespace (e.g. "public") |
-| `entity`    | `string`                                                                  | The entity name (e.g. "Todo")        |
-| `options?`  | [`PullRepositoryOptions`](../../rxdb/interfaces/PullRepositoryOptions.md) | Pull options                         |
+| Parameter   | Type                                                                    | Description                          |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------ |
+| `namespace` | `string`                                                                | The entity namespace (e.g. "public") |
+| `entity`    | `string`                                                                | The entity name (e.g. "Todo")        |
+| `options?`  | [`PullRepositoryOptions`](../../rx/interfaces/PullRepositoryOptions.md) | Pull options                         |
 
 #### Returns
 
-`Promise`&lt;[`PullRepositoryResult`](../../rxdb/interfaces/PullRepositoryResult.md)&gt;
+`Promise`&lt;[`PullRepositoryResult`](../../rx/interfaces/PullRepositoryResult.md)&gt;
 
 The pull result
 
@@ -660,13 +660,13 @@ Pushing automatically:
 
 #### Parameters
 
-| Parameter  | Type                                                  | Description            |
-| ---------- | ----------------------------------------------------- | ---------------------- |
-| `options?` | [`PushOptions`](../../rxdb/interfaces/PushOptions.md) | Optional configuration |
+| Parameter  | Type                                                | Description            |
+| ---------- | --------------------------------------------------- | ---------------------- |
+| `options?` | [`PushOptions`](../../rx/interfaces/PushOptions.md) | Optional configuration |
 
 #### Returns
 
-`Promise`&lt;[`PushResult`](../../rxdb/interfaces/PushResult.md)&gt;
+`Promise`&lt;[`PushResult`](../../rx/interfaces/PushResult.md)&gt;
 
 The push result
 
@@ -714,7 +714,7 @@ automatically push dependent entities.
 
 #### Returns
 
-`Promise`&lt;[`PushRepositoryResult`](../../rxdb/interfaces/PushRepositoryResult.md)&gt;
+`Promise`&lt;[`PushRepositoryResult`](../../rx/interfaces/PushRepositoryResult.md)&gt;
 
 The push result
 
@@ -828,15 +828,15 @@ Recommended after reconnecting, ensuring:
 
 #### Parameters
 
-| Parameter       | Type                                                                                                                                  | Description            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `options?`      | \{ `pull?`: [`PullOptions`](../../rxdb/interfaces/PullOptions.md); `push?`: [`PushOptions`](../../rxdb/interfaces/PushOptions.md); \} | Optional configuration |
-| `options.pull?` | [`PullOptions`](../../rxdb/interfaces/PullOptions.md)                                                                                 | -                      |
-| `options.push?` | [`PushOptions`](../../rxdb/interfaces/PushOptions.md)                                                                                 | -                      |
+| Parameter       | Type                                                                                                                              | Description            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `options?`      | \{ `pull?`: [`PullOptions`](../../rx/interfaces/PullOptions.md); `push?`: [`PushOptions`](../../rx/interfaces/PushOptions.md); \} | Optional configuration |
+| `options.pull?` | [`PullOptions`](../../rx/interfaces/PullOptions.md)                                                                               | -                      |
+| `options.push?` | [`PushOptions`](../../rx/interfaces/PushOptions.md)                                                                               | -                      |
 
 #### Returns
 
-`Promise`&lt;[`SyncResult`](../../rxdb/interfaces/SyncResult.md)&gt;
+`Promise`&lt;[`SyncResult`](../../rx/interfaces/SyncResult.md)&gt;
 
 The sync result (with pull and push results)
 

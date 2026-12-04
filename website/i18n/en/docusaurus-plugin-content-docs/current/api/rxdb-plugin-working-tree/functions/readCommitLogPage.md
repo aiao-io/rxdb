@@ -10,11 +10,11 @@ Reads a branch's commit history, translated into one page of the public surface.
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                                            |
-| ---------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The caller's transaction executor; this function does **not open its own transaction** |
-| `branchId` | `string`                                                              | The branch to read; the caller (the facade) takes it from the active branch token      |
-| `options?` | [`CommitLogOptions`](../interfaces/CommitLogOptions.md)               | See [CommitLogOptions](../interfaces/CommitLogOptions.md)                              |
+| Parameter  | Type                                                                | Description                                                                            |
+| ---------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's transaction executor; this function does **not open its own transaction** |
+| `branchId` | `string`                                                            | The branch to read; the caller (the facade) takes it from the active branch token      |
+| `options?` | [`CommitLogOptions`](../interfaces/CommitLogOptions.md)             | See [CommitLogOptions](../interfaces/CommitLogOptions.md)                              |
 
 ## Returns
 

@@ -69,7 +69,7 @@ tags: [p2p, hub, sync, querycache, pglite]
 
 ## 技术笔记
 
-- **阶段 A 与 HTTP 适配器的语义对齐**：HTTP 适配器 v1 只有缓存模式，变更日志方法一律抛 `HttpChangelogUnsupportedError`（[`RxDBAdapterHttp.pullChanges`](../../../packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts)）。枢纽的阶段 A 承诺相同的语义面。
+- **阶段 A 与 HTTP 适配器的语义对齐**：HTTP 适配器 v1 只有缓存模式，变更日志方法一律抛 `HttpChangelogUnsupportedError`（[`RxDBAdapterHttp.pullChanges`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)）。枢纽的阶段 A 承诺相同的语义面。
 - **阶段 B 的复用路径**：云端的拉取与合并语义写在 Postgres 函数里——`docker/sql/02-rxdb-sync-functions.sql` 的 `rxdb_pull_changes`，以及 `docker/sql/04-rxdb-utils-functions.sql` 的 `rxdb_mutations`、`rxdb_insert_changes`；幂等靠 `ON CONFLICT ("clientId", "localId")`。让枢纽用 PGlite 跑同一套函数，合并语义就与云端同源。
 - **阶段 B 待验证**（**推断**，未实测）：
   - PGlite 能否完整执行这些函数及其触发器；

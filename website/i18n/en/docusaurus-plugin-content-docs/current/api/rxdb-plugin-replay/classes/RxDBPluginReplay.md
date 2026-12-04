@@ -11,11 +11,11 @@ between epochs all members reject with `not_installed` — "the plugin is not in
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -31,7 +31,7 @@ Defined in: [packages/rxdb-plugin-replay/src/plugin.ts:41](https://github.com/ai
 
 | Parameter  | Type                                                      |
 | ---------- | --------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                      |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                        |
 | `options?` | [`RxDBReplayOptions`](../interfaces/RxDBReplayOptions.md) |
 
 #### Returns
@@ -44,7 +44,7 @@ Defined in: [packages/rxdb-plugin-replay/src/plugin.ts:41](https://github.com/ai
 
 #### Overrides
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -60,7 +60,7 @@ Only to align with the connection epoch: the plugin never reads from or writes t
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`inject`](../../rxdb/interfaces/IRxDBPlugin.md#inject)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`inject`](../../rx/interfaces/IRxDBPlugin.md#inject)
 
 ---
 
@@ -76,7 +76,7 @@ Declares that this plugin has migrated to scope teardown.
 
 #### Remarks
 
-When the value is `'scoped'`, the host stops after releasing the plugin scope and does **not** call [IRxDBPlugin.destroy](../../rxdb/interfaces/IRxDBPlugin.md#destroy) anymore.
+When the value is `'scoped'`, the host stops after releasing the plugin scope and does **not** call [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy) anymore.
 Dual-version plugins (which must install into both old and new hosts) write both: an old host does not recognize this field and only runs
 `destroy()`; a new host recognizes it and only runs the scope, so neither side cleans up twice.
 
@@ -85,7 +85,7 @@ and minifiers all rewrite the parameter count, so treating it as a contract lead
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -113,7 +113,7 @@ Plugin name, used for logging and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -139,7 +139,7 @@ Defined in: packages/rx/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -172,4 +172,4 @@ Implementations may omit the parameter without breaking the contract — `instal
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

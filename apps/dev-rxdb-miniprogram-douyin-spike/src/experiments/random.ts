@@ -1,7 +1,7 @@
 /**
  * @fileoverview 实验 ②：直接调用 `tt.getRandomValues`，不经 host 包装，记录平台原始的成功与失败形态。
  */
-import type { MiniProgramRandomValuesResult } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramRandomValuesResult } from '@aiao/rx-adapter-miniprogram/runtime';
 import type { DouyinApi } from '../douyin-api.js';
 import { probe, withTimeout, type Probe } from '../probe.js';
 

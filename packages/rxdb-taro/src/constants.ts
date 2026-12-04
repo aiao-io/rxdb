@@ -1,5 +1,5 @@
 /** adapter 的包名：wasm 与支付宝 Worker 都按它的依赖解析。 */
-export const ADAPTER_PACKAGE = '@aiao/rxdb-adapter-miniprogram';
+export const ADAPTER_PACKAGE = '@aiao/rx-adapter-miniprogram';
 
 /**
  * `@subframe7536/sqlite-wasm` 的 wasm 子路径，同 adapter 的 `SUBFRAME_WASM_SUBPATH`（单测对拍）。

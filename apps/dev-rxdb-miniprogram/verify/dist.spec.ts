@@ -16,7 +16,7 @@ const REALM_BINDING = '__rxdbRealm';
 const REALM_MODULE = 'rxdb-realm.js';
 
 const appRequire = createRequire(join(APP_ROOT, 'package.json'));
-const adapterRequire = createRequire(appRequire.resolve('@aiao/rxdb-adapter-miniprogram/package.json'));
+const adapterRequire = createRequire(appRequire.resolve('@aiao/rx-adapter-miniprogram/package.json'));
 const wasm = readFileSync(adapterRequire.resolve('@subframe7536/sqlite-wasm/wasm'));
 
 function scriptsIn(outputRoot: string): Map<string, string> {

@@ -1,0 +1,25 @@
+# extractEntityFields()
+
+```ts
+function extractEntityFields(metadata): EntityFieldConfig[];
+```
+
+Defined in: packages/rx-model/dist/entity-field.utils.d.ts:69
+
+Extracts all business field configurations from entity metadata
+
+## Parameters
+
+| Parameter  | Type                                                        | Description     |
+| ---------- | ----------------------------------------------------------- | --------------- |
+| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Entity metadata |
+
+## Returns
+
+[`EntityFieldConfig`](../interfaces/EntityFieldConfig.md)[]
+
+List of field configurations
+
+## Remarks
+
+Skips system fields and collects regular properties, computed properties, and relation fields in order

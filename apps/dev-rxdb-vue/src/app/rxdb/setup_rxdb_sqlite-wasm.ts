@@ -1,9 +1,9 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
 import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { Article, Comment, ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
-import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { i18nEntities } from '@aiao/rxdb-i18n';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';

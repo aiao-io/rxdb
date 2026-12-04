@@ -24,7 +24,7 @@ Constructed by the working tree facade, one per RxDB instance.
 
 | Parameter    | Type                                                                        | Description                                                                            |
 | ------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rxdb/classes/RxDB.md)                                        | The main instance                                                                      |
+| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md)                                          | The main instance                                                                      |
 | `runEnabled` | [`WorktreeTransactionRunner`](../type-aliases/WorktreeTransactionRunner.md) | The facade's managed transaction; all main-database transactions pass through its gate |
 | `options`    | [`WorktreeOptions`](../interfaces/WorktreeOptions.md) \| `undefined`        | The plugin's `worktrees` option                                                        |
 

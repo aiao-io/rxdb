@@ -12,7 +12,7 @@ Board domain bridge: data signals + action set. Must be called in an injection c
 
 | Parameter  | Type                                                  | Description                                                                               |
 | ---------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                  | Connected board RxDB instance (entities include the five entities of the board namespace) |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                    | Connected board RxDB instance (entities include the five entities of the board namespace) |
 | `options?` | [`UseBoardOptions`](../interfaces/UseBoardOptions.md) | Local record storage (localStorage by default)                                            |
 
 ## Returns

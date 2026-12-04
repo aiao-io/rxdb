@@ -57,8 +57,8 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 零 DOM 依赖；查询面全部是 Observable——[`Repository.find()`](../../../packages/rx/src/repository/Repository.ts)
 返回 `Observable<InstanceType<T>[]>`，`findOne` / `findByCursor` / `count` / `get(id)` 同构。存储侧，
 `RxDBAdapterPGlite` 自己的 vitest 套件就在 Node 环境里初始化
-（[test-menu.spec.ts](../../../packages/rxdb-adapter-pglite/src/__tests__/test-menu.spec.ts)，`store: 'memory'`）；
-[`shouldUsePGliteWorker()`](../../../packages/rxdb-adapter-pglite/src/PGliteClient.ts) 只在 `dataDir`
+（[test-menu.spec.ts](../../../packages/rx-adapter-pglite/src/__tests__/test-menu.spec.ts)，`store: 'memory'`）；
+[`shouldUsePGliteWorker()`](../../../packages/rx-adapter-pglite/src/PGliteClient.ts) 只在 `dataDir`
 以 `opfs-ahp://` 开头时才要求 Worker，Node 下主线程直跑。
 
 真正挡路的只有一处：**同步策略写在实体装饰器上**。前端 `Recipe` 类声明 `SyncType.QueryCache + http/wa-sqlite`，
@@ -80,7 +80,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
   是 US-021 的验收行为，属既有结论引用。
 - wire 不变的总判据：本故事落地前后各跑一次 `dev-rxdb-http-server` 的 `server.spec.ts`（端点级契约，断言内容不变）
   与 `dev-rxdb-http-e2e`，差异必须为零。US-213 套件测的是适配器 vs 它自己的
-  `tests/reference-server.ts`（[`startReferenceServer`](../../../packages/rxdb-adapter-http/tests/wire-integration.spec.ts)
+  `tests/reference-server.ts`（[`startReferenceServer`](../../../packages/rx-adapter-http/tests/wire-integration.spec.ts)
   的导入证实），本故事不触碰两者，只要求保持绿——它**不作**本后端的一致性证据。
 
 ## 范围边界
@@ -100,7 +100,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 
 - **单实体类收敛**：已由 [US-026](../core/US-026-instance-sync-override.md) 完成（见 D1），本故事 A / B 不阻塞于它
 - **Full-sync / 离线写队列 / 冲突解决**：`RxDBAdapterHttp` v1 刻意不实现 changelog
-  （`pullChanges` 抛 `HttpChangelogUnsupportedError`，[RxDBAdapterHttp.ts:478](../../../packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts#L478)），
+  （`pullChanges` 抛 `HttpChangelogUnsupportedError`，[RxDBAdapterHttp.ts:478](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L478)），
   本故事不改变这条边界
 - 真实身份认证与行级作用域：demo 保持假认证；D9 只记录真实后端的模式（租户过滤 AND 组合、写授权、
   每请求审计身份）。「每请求审计身份」若需要 core 的按操作/事务级 context 覆盖，另立 core story
@@ -131,12 +131,12 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 ### D2 — 后端存储用 pglite，数据落盘到 `dataDir`
 
 PGlite 的 Node 可用性有本仓测试套件实证：`PGliteClient` 只在 `dataDir` 以 `opfs-ahp://` 开头时才创建
-Worker（[`shouldUsePGliteWorker()`](../../../packages/rxdb-adapter-pglite/src/PGliteClient.ts)），Node 下主线程直跑。
+Worker（[`shouldUsePGliteWorker()`](../../../packages/rx-adapter-pglite/src/PGliteClient.ts)），Node 下主线程直跑。
 不选与前端行缓存同款的 wa-sqlite：它的 Node 路径无本仓用例背书（Worker 可选、memory VFS 在形状上支持，
 但没有任何 Node 测试）。
 
 一条**必须接受的取舍**：pglite 的 RuleGroup 编译是独立实现
-（`packages/rxdb-adapter-pglite/src/query/query_sql.ts`），与前端行缓存（sqlite-core 家族）不是同一份代码，
+（`packages/rx-adapter-pglite/src/query/query_sql.ts`），与前端行缓存（sqlite-core 家族）不是同一份代码，
 语义对齐靠测试背书而不是结构保证——`server.spec.ts`（端点级契约）与 dev-rxdb-http-e2e 套件正是这道背书，
 本故事把它们当验收主体（D3）的原因也在这里。
 
@@ -325,7 +325,7 @@ demo 的变更通知开关就是留给这类实验的。
 | [apps/dev-rxdb-http-server/README.md](../../../apps/dev-rxdb-http-server/README.md)                                           | B    | 「零依赖」节与确定性种子表述修订（B6）                                  |
 | [apps/dev-rxdb-http/src/app/recipe.ts](../../../apps/dev-rxdb-http/src/app/recipe.ts)                                         | A    | 改为从共享模块导入；demo 特有注释与 `syncStaleTime: 0` 保留             |
 | 两个 server spec 文件（`rule-group-to-sql.spec.ts` / `server.spec.ts`）                                                       | A/B  | 前者退役；后者改为「引擎化后端」的端点级契约，断言内容不变              |
-| [packages/rxdb-adapter-http/tests/reference-server.ts](../../../packages/rxdb-adapter-http/tests/reference-server.ts)         | —    | 不动——协议第二份独立实现，保留独立性（Out of Scope）                    |
+| [packages/rx-adapter-http/tests/reference-server.ts](../../../packages/rx-adapter-http/tests/reference-server.ts)             | —    | 不动——协议第二份独立实现，保留独立性（Out of Scope）                    |
 
 ## References
 
@@ -335,5 +335,5 @@ demo 的变更通知开关就是留给这类实验的。
 - [US-023 QueryCache 远端变更的失效上报口与实时同步](../../../requirements/stories/core/US-023-querycache-remote-invalidation.md) — SSE 通道的客户端一侧
 - [http-protocol.md](../../../website/docs/adapters/http-protocol.md) — wire 契约，逐字不可变
 - [US-207 Electron 连接本地 SQLite 文件](../../../requirements/stories/adapter/US-207-desktop-local-database.md) — `NodeSqliteEngine` 的出处（node:sqlite + sqlite-core），Out of Scope 里纯 Node 抽包的前置
-- [NodeSqliteEngine](../../../packages/rxdb-adapter-electron/src/node-sqlite-engine.ts) — 文件路径落盘、同步接口、触发器驱动变更事件
+- [NodeSqliteEngine](../../../packages/rx-adapter-electron/src/node-sqlite-engine.ts) — 文件路径落盘、同步接口、触发器驱动变更事件
 - [US-026 实例级实体同步配置覆盖](../../../requirements/stories/core/US-026-instance-sync-override.md) — 承接 D1 的单类收敛，A / B 不阻塞于它

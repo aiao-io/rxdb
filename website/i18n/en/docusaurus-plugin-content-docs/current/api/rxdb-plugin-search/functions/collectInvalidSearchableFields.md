@@ -10,9 +10,9 @@ Scans all fields in entity metadata that are explicitly marked `searchable: true
 
 ## Parameters
 
-| Parameter   | Type                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rxdb/interfaces/EntityMetadataType.md)&gt;[] |
+| Parameter   | Type                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](../../rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns
 

@@ -30,7 +30,7 @@ INVEST 检查清单:
 ## 修复前症状（`7bb16a90`）
 
 [US-220](US-220-supabase-update-push-semantics.md) 只改了推送路径（`mergeChanges`）。直写路径
-[`RxDBAdapterSupabase.mutations()`](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
+[`RxDBAdapterSupabase.mutations()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
 仍把修改并进 upsert：
 
 ```ts
@@ -41,7 +41,7 @@ const upserts = [
 ```
 
 `rxdb_mutations` 对 `p_upserts` 执行 `INSERT … ON CONFLICT DO UPDATE`，拟插入行要先过 INSERT 策略与 `WITH CHECK`。
-真实 Supabase 上的复现（[`mutations-update-rls-repro.spec.ts`](../../../packages/rxdb-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts)，
+真实 Supabase 上的复现（[`mutations-update-rls-repro.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts)，
 夹具表 `rls_mutations_owner` / `rls_mutations_shared` 在 `docker/sql/03-business-tables.sql`）：
 
 - owner 型策略（`FOR ALL USING ("createdBy" = auth.uid()::text)`）：改自己的行被 `SupabaseDataError` 42501 拒绝，行不变——
@@ -116,14 +116,14 @@ const upserts = [
 
 ## 实现文件
 
-- `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts` — `mutations()` 的修改半边
-- `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.utils.ts` — 修改载荷不论有无身份都不下发 `createdBy`
+- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — `mutations()` 的修改半边
+- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.utils.ts` — 修改载荷不论有无身份都不下发 `createdBy`
 - `docker/sql/04-rxdb-utils-functions.sql` — UPDATE 返回行、兼容计数入口与事务结果汇总
-- `packages/rxdb-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts` — 复现用例翻成正向断言
-- `packages/rxdb-adapter-supabase/src/__tests__/mutations-update-payload.spec.ts` — INSERT / UPDATE 载荷拆分、完整结果与审计字段回归
-- `packages/rxdb-adapter-supabase/src/__tests__/review-regressions.spec.ts` — 旧直写断言对齐普通 UPDATE 与服务器返回行
-- `packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — UPDATE 错误、返回行与计数入口列权限回归
-- `packages/rxdb-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 独立用例与单事务组合执行入口
+- `packages/rx-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts` — 复现用例翻成正向断言
+- `packages/rx-adapter-supabase/src/__tests__/mutations-update-payload.spec.ts` — INSERT / UPDATE 载荷拆分、完整结果与审计字段回归
+- `packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts` — 旧直写断言对齐普通 UPDATE 与服务器返回行
+- `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — UPDATE 错误、返回行与计数入口列权限回归
+- `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 独立用例与单事务组合执行入口
 
 ## References
 

@@ -1,13 +1,13 @@
 # Supabase push receipts migration
 
-The push path of `rxdb_mutations` changed from "the whole batch succeeds or the whole batch fails" to **per-entity receipts**: when one change in a pushed batch is rejected by row-level permissions (or its target row no longer exists, or a parent entity it depends on was rejected), it no longer drags down the other changes in the same batch that could succeed. This is a **breaking change**: the remote merge result contract `RemoteMergeResult` changed shape, and custom remote adapter authors must follow; developers who only use `@aiao/rxdb-adapter-supabase` need no business code changes, but must upgrade the reference SQL before upgrading the client dependency, and understand the new semantics for rejected changes.
+The push path of `rxdb_mutations` changed from "the whole batch succeeds or the whole batch fails" to **per-entity receipts**: when one change in a pushed batch is rejected by row-level permissions (or its target row no longer exists, or a parent entity it depends on was rejected), it no longer drags down the other changes in the same batch that could succeed. This is a **breaking change**: the remote merge result contract `RemoteMergeResult` changed shape, and custom remote adapter authors must follow; developers who only use `@aiao/rx-adapter-supabase` need no business code changes, but must upgrade the reference SQL before upgrading the client dependency, and understand the new semantics for rejected changes.
 
 ## Blast radius
 
 | Who you are                                                                  | What to do                                                                                                          |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Author of a custom adapter implementing `RxDBAdapterRemoteBase.mergeChanges` | Must change: the return shape changed (see the next section), otherwise it does not compile                         |
-| Only using `@aiao/rxdb-adapter-supabase`                                     | No business code changes; run the new reference SQL before upgrading; understand the new `lastRejections` semantics |
+| Only using `@aiao/rx-adapter-supabase`                                       | No business code changes; run the new reference SQL before upgrading; understand the new `lastRejections` semantics |
 
 ## The `mergeChanges` return value changed (custom remote adapter authors)
 
@@ -104,7 +104,7 @@ The framework side reads the latest round's rejection list through `SyncState.la
 This change touches both the reference SQL and the client; **you must run the new SQL before upgrading the client dependency**:
 
 1. Run the new `docker/sql/04-rxdb-utils-functions.sql` on the Supabase database. `rxdb_mutations` goes from a 5-parameter signature to a 6-parameter signature; the new sixth parameter `p_receipts boolean DEFAULT false` has a default, so old clients match the first 5 parameters by name and behave unchanged.
-2. Upgrade the client dependency `@aiao/rxdb-adapter-supabase` (along with `@aiao/rx`, `@aiao/rxdb-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
+2. Upgrade the client dependency `@aiao/rx-adapter-supabase` (along with `@aiao/rx`, `@aiao/rxdb-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
 
 Doing it the other way around (client first) errors at push time, see the next section.
 

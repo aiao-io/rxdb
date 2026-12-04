@@ -12,7 +12,7 @@ Wires the fourteen commands onto the state slots.
 
 | Parameter  | Type                                                                | Description                                                                                           |
 | ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `database` | [`RxDB`](../../rxdb/classes/RxDB.md)                                | The host database; the commands take its `workingTree` and `versionManager` entries                   |
+| `database` | [`RxDB`](../../rx/classes/RxDB.md)                                  | The host database; the commands take its `workingTree` and `versionManager` entries                   |
 | `patch`    | [`WorkingTreeStatePatch`](../type-aliases/WorkingTreeStatePatch.md) | Where every phase change lands; see [WorkingTreeStatePatch](../type-aliases/WorkingTreeStatePatch.md) |
 
 ## Returns

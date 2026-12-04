@@ -449,10 +449,10 @@ Switches to another branch; throws `WorkingTreeDirtyError` when rejected by `req
 
 #### Parameters
 
-| Parameter  | Type                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                    |
-| `options?` | [`RxDBBranchSwitchPreconditions`](../../rxdb/type-aliases/RxDBBranchSwitchPreconditions.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                  |
+| `options?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 

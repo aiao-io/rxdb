@@ -3,7 +3,7 @@
  *
  * @remarks
  * 为什么是 monkey-patch 而不是配置项：`HttpAdapterOptions` **没有** transport / fetch 覆盖点，
- * 这是 `@aiao/rxdb-adapter-http` 的明确设计（「适配器持有 transport」，见 `http.interface.ts`
+ * 这是 `@aiao/rx-adapter-http` 的明确设计（「适配器持有 transport」，见 `http.interface.ts`
  * 的开头注释）。而本故事不允许改那个包的 `src/`。于是观测点只能落在浏览器这一层。
  *
  * 记的是**客户端视角**的现象：状态码、耗时、是否 304。服务端视角（预检有没有真发生）

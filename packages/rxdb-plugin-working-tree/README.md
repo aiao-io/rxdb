@@ -110,7 +110,7 @@ db.use(rxDBPluginHistory);
 `WorkingTreeMaterializationPage`、`Worktree`（检出位登记表，只读与可写共用）。
 
 它们经 `registerSystemEntities()` 进入核心的系统表身份集，因此 `isSystemEntity()` 认得它们——
-`@aiao/rxdb-adapter-http` 等跨包消费者不会把它们当接入方数据推上远端。
+`@aiao/rx-adapter-http` 等跨包消费者不会把它们当接入方数据推上远端。
 
 ## 框架绑定
 

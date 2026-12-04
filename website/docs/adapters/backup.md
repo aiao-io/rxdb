@@ -104,7 +104,7 @@ const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 备份能力随 adapter 一起提供，无需额外安装：
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite
 ```
 
 ## 备份
@@ -123,7 +123,7 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -151,7 +151,7 @@ SQLite 的备份是**逻辑转储**：在 adapter 串行队列里开一个读事
 调用方式完全相同：
 
 ```typescript
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
 const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
@@ -186,7 +186,7 @@ await adapter.backup(sink, {
 `restore()` 必须在 `rxdb.connect()` **之前**调用，目标实例本身不能已经连接：
 
 ```typescript
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // 目标实例：只注册 adapter，不 connect
 const target = new RxDB({
@@ -215,7 +215,7 @@ PGlite 的恢复是**自由函数**（目标还没连接、没有 adapter 可调
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'idb' };
 const target = new RxDB({
@@ -235,7 +235,7 @@ IndexedDB 目标：验证通过之前不落盘，提交点是一次性刷入 Ind
 **内存目标**：内存库没有「之后再打开同一个位置」这回事，恢复结果经 `PGliteRestoredDatabase` 句柄交给 adapter 领取。句柄只能被领取一次，且只能被恢复时校验过的那个 RxDB 实例、以同一组扩展领取：
 
 ```typescript
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'memory' };
 const target = new RxDB({
@@ -256,7 +256,7 @@ await target.connect('pglite');
 
 ```typescript
 import { isRxDBBackupError } from '@aiao/rx';
-import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
+import { cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 try {
   await restorePGliteDatabase(archiveStream, { rxdb: target, options });
@@ -299,7 +299,7 @@ await adapter.restore(archiveStream, {
 
 以下是 adapter 之上的自由函数与常量，供 adapter 实现者与高级场景使用；应用代码优先用上面的 adapter 方法。
 
-来自 `@aiao/rxdb-adapter-sqlite-core`：
+来自 `@aiao/rx-adapter-sqlite-core`：
 
 | 导出                                 | 签名                                                                                                                              |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -314,7 +314,7 @@ await adapter.restore(archiveStream, {
 
 其中 `describeSqliteDatabase` 描述一个库的对象清单、结构与全部行，恢复用它判定目标是否「恰好等于引擎新建的空库」（先比对象清单与每表行数，一致才读行，引擎表里攒了大量行的目标不会被整库读进内存）。`SqliteRestoreOutcome.client` 只在内存目标恢复时非空，由 adapter 接管。
 
-来自 `@aiao/rxdb-adapter-pglite`：
+来自 `@aiao/rx-adapter-pglite`：
 
 | 导出                             | 签名                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

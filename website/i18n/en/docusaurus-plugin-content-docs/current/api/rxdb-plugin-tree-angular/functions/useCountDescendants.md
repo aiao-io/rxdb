@@ -16,10 +16,10 @@ Counts the descendants in the tree structure
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                          | Description               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `EntityType` | `T`                                                                                                                           | The entity class          |
-| `options`    | `UseOptions`&lt;[`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | The tree query parameters |
+| Parameter    | Type                                                                                                                        | Description               |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `EntityType` | `T`                                                                                                                         | The entity class          |
+| `options`    | `UseOptions`&lt;[`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | The tree query parameters |
 
 ## Returns
 

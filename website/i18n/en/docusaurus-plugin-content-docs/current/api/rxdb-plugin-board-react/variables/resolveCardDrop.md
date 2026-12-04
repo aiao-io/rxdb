@@ -13,7 +13,7 @@ Pointer coordinates → column start / between two neighbors / column end / empt
 | Parameter | Type                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------- |
 | `columns` | readonly [`CardDropColumnView`](../../rxdb-plugin-board/interfaces/CardDropColumnView.md)[] |
-| `movedId` | [`UUID`](../../rxdb/type-aliases/UUID.md)                                                   |
+| `movedId` | [`UUID`](../../rx/type-aliases/UUID.md)                                                     |
 | `x`       | `number`                                                                                    |
 | `y`       | `number`                                                                                    |
 

@@ -244,7 +244,7 @@ export class SyncStateHub {
    * 请求重算待拉数
    *
    * @remarks
-   * 由**远端适配器**在实时订阅恢复后调用（`@aiao/rxdb-adapter-supabase` 的
+   * 由**远端适配器**在实时订阅恢复后调用（`@aiao/rx-adapter-supabase` 的
    * `SUBSCRIBED` 回调）：断线期间远端攒下的变更本地一条都没听见，重新订阅只保证
    * 「从现在起听得见」，不补历史，所以必须回头按各仓库的水位线重数一遍。
    *

@@ -9,7 +9,7 @@
  */
 
 import { WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
-import { get_table_name_by_metadata, type FtsField } from '@aiao/rxdb-adapter-sqlite-core';
+import { get_table_name_by_metadata, type FtsField } from '@aiao/rx-adapter-sqlite-core';
 import { SearchEncryptedFieldError } from '../types.js';
 import { SEARCHABLE_PROPERTY_TYPES } from './schema-validator.js';
 

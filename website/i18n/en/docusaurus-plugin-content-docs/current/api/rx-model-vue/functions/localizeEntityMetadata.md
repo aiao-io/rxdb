@@ -1,0 +1,26 @@
+# localizeEntityMetadata()
+
+```ts
+function localizeEntityMetadata(metadata, i18n?): EntityMetadata;
+```
+
+Defined in: packages/rx-model/dist/localized-metadata.d.ts:11
+
+Clones the display metadata and resolves entity, property and relation copy; the original entity declaration and storage contract stay unchanged.
+
+## Parameters
+
+| Parameter  | Type                                                        | Description                                         |
+| ---------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | The entity metadata declared by the database.       |
+| `i18n?`    | [`ModelI18n`](../interfaces/ModelI18n.md)                   | The component runtime that can inspect the catalog. |
+
+## Returns
+
+[`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)
+
+The metadata with localized display names; the original reference is kept when no copy is hit.
+
+## Remarks
+
+The catalog lives in rxdb-model, with keys entity.namespace.name.displayName, property.field or relation.field.

@@ -33,7 +33,7 @@ const MIB = 1024 * 1024;
 
 // 锚定在 adapter 包上解析：本 app 没有自己的 package.json，wasm 依赖挂在 adapter 名下
 const adapterRequire = createRequire(
-  new URL('../../../../packages/rxdb-adapter-miniprogram/package.json', import.meta.url)
+  new URL('../../../../packages/rx-adapter-miniprogram/package.json', import.meta.url)
 );
 
 /** 与 adapter 打包的 glue 同源的 wasm 字节。 */
@@ -41,7 +41,7 @@ export const wasmBytes = Uint8Array.from(readFileSync(adapterRequire.resolve('@s
 
 /** adapter 包里的 Worker 脚本原文，构建脚本原样拷进 `dist/workers/index.js`。 */
 export const randomWorkerScript = readFileSync(
-  adapterRequire.resolve('@aiao/rxdb-adapter-miniprogram/alipay-random-worker.js'),
+  adapterRequire.resolve('@aiao/rx-adapter-miniprogram/alipay-random-worker.js'),
   'utf8'
 );
 

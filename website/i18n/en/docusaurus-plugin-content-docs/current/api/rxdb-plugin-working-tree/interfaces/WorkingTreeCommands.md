@@ -285,10 +285,10 @@ Switches to another branch; re-reads the status once as a side effect after succ
 
 #### Parameters
 
-| Parameter  | Type                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                    |
-| `options?` | [`RxDBBranchSwitchPreconditions`](../../rxdb/type-aliases/RxDBBranchSwitchPreconditions.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                  |
+| `options?` | [`RxDBBranchSwitchPreconditions`](../../rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 

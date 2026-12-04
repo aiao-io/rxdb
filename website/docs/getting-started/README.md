@@ -28,7 +28,7 @@ pnpm nx serve dev-rxdb-vue
 ### 核心包
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 ### 框架集成（按需）
@@ -70,7 +70,7 @@ export class Todo extends EntityBase {}
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',

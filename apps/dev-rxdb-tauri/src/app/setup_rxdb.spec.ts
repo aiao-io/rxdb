@@ -1,4 +1,4 @@
-import { TAURI_ADAPTER_NAME as PACKAGE_TAURI_ADAPTER_NAME } from '@aiao/rxdb-adapter-tauri';
+import { TAURI_ADAPTER_NAME as PACKAGE_TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { vi } from 'vitest';
@@ -20,7 +20,7 @@ const read = (file: string): string => readFileSync(resolve(import.meta.dirname,
  * @remarks
  * 下面几条门禁挡的都是某个具体写法，而源码里**解释为什么不这么写**的那句 TSDoc
  * 恰好逐字包含它 —— 「本模块不调用 `inject()`」「`inject(RxDB)` 会撞上尚未就绪」
- * 「而不是 import `@aiao/rxdb-adapter-tauri`」。不剥注释的话，写得越清楚红得越快。
+ * 「而不是 import `@aiao/rx-adapter-tauri`」。不剥注释的话，写得越清楚红得越快。
  *
  * 只剥不含引号的行注释：`'https://…'` 这类字符串里的 `//` 不该被当成注释切掉。
  * 本仓的源码里没有「字符串里带 `//` 且同行还有真注释」的写法，这个近似足够了。
@@ -148,7 +148,7 @@ describe('本地后端按需加载', () => {
   });
 
   /**
-   * `setup_rxdb.ts` 里的 `'sqlite-tauri'` 是**抄**的字面量，不是从 `@aiao/rxdb-adapter-tauri`
+   * `setup_rxdb.ts` 里的 `'sqlite-tauri'` 是**抄**的字面量，不是从 `@aiao/rx-adapter-tauri`
    * import 来的常量：本模块在主 chunk 里（候选表要在建库之前就报出后端身份），而那句 import
    * 会把适配器包的 barrel 一起拽进主 chunk —— 实测连 `createTauriHostTransport` 的
    * `rxdb_desktop_request` / `rxdb-desktop-change` 都进了 `main.js`，正是 E11 与 US-505 AC#10
@@ -160,7 +160,7 @@ describe('本地后端按需加载', () => {
   it('适配器名与包里的常量一致，且不靠 import 保证', () => {
     expect(TAURI_ADAPTER_NAME).toBe(PACKAGE_TAURI_ADAPTER_NAME);
     // 剥注释：上面那段 TSDoc 里逐字写着这个包名 —— 解释理由的话不该把断言打红。
-    expect(stripTsComments(read('setup_rxdb.ts'))).not.toContain('@aiao/rxdb-adapter-tauri');
+    expect(stripTsComments(read('setup_rxdb.ts'))).not.toContain('@aiao/rx-adapter-tauri');
   });
 
   it('库名走 db-names.ts，不从工厂模块里 import', () => {

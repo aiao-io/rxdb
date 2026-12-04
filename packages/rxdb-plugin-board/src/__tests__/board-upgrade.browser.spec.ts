@@ -1,6 +1,6 @@
 import type { RxDB } from '@aiao/rx';
 import { PropertyType } from '@aiao/rx';
-import { sqliteWasmFactory } from '@aiao/rxdb-adapter-sqlite-wasm/testing';
+import { sqliteWasmFactory } from '@aiao/rx-adapter-sqlite-wasm/testing';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';

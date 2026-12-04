@@ -15,7 +15,7 @@
       "path": "../../packages/rxdb-i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-pglite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-pglite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"
@@ -30,10 +30,10 @@
       "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-http/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-http/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-electron/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-electron/tsconfig.lib.json"
     }
   ]
 }

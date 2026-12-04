@@ -1,7 +1,7 @@
 import { RxDB } from '@aiao/rx';
+import { AdapterEncryptionFacade } from '@aiao/rx-adapter-sqlite-core';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
-import { AdapterEncryptionFacade } from '@aiao/rxdb-adapter-sqlite-core';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

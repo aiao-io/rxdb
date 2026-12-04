@@ -1,6 +1,6 @@
 import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
-import { createElectronSqliteHost } from '@aiao/rxdb-adapter-electron/host';
+import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -13,13 +13,13 @@
       "path": "./packages/rx"
     },
     {
-      "path": "./packages/rxdb-adapter-pglite"
+      "path": "./packages/rx-adapter-pglite"
     },
     {
-      "path": "./packages/rxdb-adapter-wa-sqlite"
+      "path": "./packages/rx-adapter-wa-sqlite"
     },
     {
-      "path": "./packages/rxdb-adapter-sqlite-wasm"
+      "path": "./packages/rx-adapter-sqlite-wasm"
     },
     {
       "path": "./packages/rx-client-generator"
@@ -46,7 +46,7 @@
       "path": "./packages/code-editor"
     },
     {
-      "path": "./packages/rxdb-adapter-supabase"
+      "path": "./packages/rx-adapter-supabase"
     },
     {
       "path": "./packages/code-editor-react"
@@ -103,13 +103,13 @@
       "path": "./apps/rxdb-devtools-extension"
     },
     {
-      "path": "./packages/rxdb-adapter-sqlite-core"
+      "path": "./packages/rx-adapter-sqlite-core"
     },
     {
-      "path": "./packages/rxdb-adapter-sqliteai"
+      "path": "./packages/rx-adapter-sqliteai"
     },
     {
-      "path": "./packages/rxdb-adapter-sqlite"
+      "path": "./packages/rx-adapter-sqlite"
     },
     {
       "path": "./packages/rxdb-plugin-replay"
@@ -148,31 +148,31 @@
       "path": "./apps/dev-rxdb-vue"
     },
     {
-      "path": "./packages/rxdb-adapter-encrypted"
+      "path": "./packages/rx-adapter-encrypted"
     },
     {
       "path": "./apps/dev-rxdb-electron-e2e"
     },
     {
-      "path": "./packages/rxdb-adapter-miniprogram"
+      "path": "./packages/rx-adapter-miniprogram"
     },
     {
       "path": "./packages/rxdb-taro"
     },
     {
-      "path": "./packages/rxdb-adapter-electron"
+      "path": "./packages/rx-adapter-electron"
     },
     {
       "path": "./apps/dev-rxdb-tauri-e2e"
     },
     {
-      "path": "./packages/rxdb-adapter-tauri"
+      "path": "./packages/rx-adapter-tauri"
     },
     {
       "path": "./modules/orbit"
     },
     {
-      "path": "./packages/rxdb-adapter-http"
+      "path": "./packages/rx-adapter-http"
     },
     {
       "path": "./modules/rxdb-devtools-panel"

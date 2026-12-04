@@ -34,7 +34,7 @@ const CHARS_PER_WORD = 6;
 /**
  * 合法的 PostgreSQL 文本搜索配置名。
  *
- * 与 `@aiao/rxdb-adapter-pglite` 的 `REGCONFIG_PATTERN` 保持一致。这里不复用那个常量，
+ * 与 `@aiao/rx-adapter-pglite` 的 `REGCONFIG_PATTERN` 保持一致。这里不复用那个常量，
  * 是因为它在适配器里是私有的，导出它会改动一个已进基线的包的公开面。
  */
 const PG_REGCONFIG_PATTERN = /^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)?$/;
@@ -64,14 +64,14 @@ export const assertPgRegconfig = (regconfig: string): string => {
 /** 双引号标识符转义，与 `pgDialect.escapeIdentifier` 同语义。 */
 const quote = (identifier: string): string => `"${identifier.replace(/"/g, '""')}"`;
 
-/** 物化 tsvector 列名（`"_fts"`），由 `@aiao/rxdb-adapter-pglite` 的建表器定义。 */
+/** 物化 tsvector 列名（`"_fts"`），由 `@aiao/rx-adapter-pglite` 的建表器定义。 */
 const FTS_COLUMN_SQL = quote(FTS_COLUMN);
 
 /**
  * 一张 PostgreSQL 表的定位。
  *
  * @remarks
- * schema 与表名必须**分开**存：`@aiao/rxdb-adapter-pglite` 把实体建成
+ * schema 与表名必须**分开**存：`@aiao/rx-adapter-pglite` 把实体建成
  * `"<namespace>"."<table>"`，而 `"public.article"` 是一个名字里带点的表、
  * 不是 public schema 下的 article。把两段拼成一个字符串再转义，正是此前
  * 整个 pg 后端指向不存在的 `"public$article"` 的原因。

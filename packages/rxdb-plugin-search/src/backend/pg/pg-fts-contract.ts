@@ -1,8 +1,8 @@
 /**
- * pg-tsvector 后端与 `@aiao/rxdb-adapter-pglite/fts` 之间的**唯一**接触面。
+ * pg-tsvector 后端与 `@aiao/rx-adapter-pglite/fts` 之间的**唯一**接触面。
  *
  * @remarks
- * 存在的理由是加载图，不是代码整洁：`@aiao/rxdb-adapter-pglite` 是本包的**可选** peer
+ * 存在的理由是加载图，不是代码整洁：`@aiao/rx-adapter-pglite` 是本包的**可选** peer
  * 依赖，而 `index.ts` 导出的 `createPgTsvectorBackend` 会把它整条依赖链拉进静态图。
  * 于是只装了 sqlite adapter 的下游连 `import '@aiao/rxdb-plugin-search'` 都做不到——
  * 「可选」就成了一句空话。三个框架绑定包的 spec 全红正是这么炸出来的。
@@ -31,7 +31,7 @@ type FtsField = FtsInstallPlan['fields'][number];
 /**
  * 数组列的物理存储形态。
  *
- * 结构性复制自 `@aiao/rxdb-adapter-pglite/fts` 的同名类型。
+ * 结构性复制自 `@aiao/rx-adapter-pglite/fts` 的同名类型。
  *
  * @public
  */
@@ -83,7 +83,7 @@ interface PgFtsAdapterModule {
  * 惰性取出适配器的 DDL 构造器与 schema 解析。
  *
  * @remarks
- * 缺包时不做任何降级：没有 `@aiao/rxdb-adapter-pglite` 就意味着当前根本不可能是
+ * 缺包时不做任何降级：没有 `@aiao/rx-adapter-pglite` 就意味着当前根本不可能是
  * pglite 连接，此处继续往下走只会用错误的 DDL 污染一个真实数据库。让 `import()`
  * 的原始错误直接抛出去，它比任何自造消息都更能指明缺的是哪个包。
  *
@@ -91,7 +91,7 @@ interface PgFtsAdapterModule {
  * @internal
  */
 export const loadPgFtsAdapter = async (): Promise<PgFtsAdapterModule> => {
-  const mod = await import('@aiao/rxdb-adapter-pglite/fts');
+  const mod = await import('@aiao/rx-adapter-pglite/fts');
   return {
     buildCreateFtsTableSql: mod.buildCreateFtsTableSql,
     buildFtsTriggersSql: mod.buildFtsTriggersSql,

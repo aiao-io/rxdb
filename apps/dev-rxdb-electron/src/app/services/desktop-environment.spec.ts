@@ -1,4 +1,4 @@
-import { DESKTOP_HOST_TRANSPORT_KEY } from '@aiao/rxdb-adapter-electron';
+import { DESKTOP_HOST_TRANSPORT_KEY } from '@aiao/rx-adapter-electron';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isDesktopHostRuntime } from './desktop-environment';
@@ -46,6 +46,6 @@ describe('isDesktopHostRuntime', () => {
     // 那句说明理由的话不该把断言打红。
     const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^'"`\n]*?\/\/.*$/gm, '');
 
-    expect(code).not.toContain('@aiao/rxdb-adapter-electron');
+    expect(code).not.toContain('@aiao/rx-adapter-electron');
   });
 });

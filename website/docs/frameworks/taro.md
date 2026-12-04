@@ -7,7 +7,7 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rx-adapter-miniprogram
 npm install -D @aiao/rxdb-taro
 ```
 
@@ -48,14 +48,14 @@ wasm 走 vite 的 `emitFile`，落点相对 `outputRoot`，不依赖 `copy.patte
 - `TARO_ENV` 不是 `weapp` / `tt`：直接报错，列出支持的平台（支付宝见[下文](#支付宝实验性)）。
 - 编译器不是 vite（包括缺省的 webpack5）：直接报错。
 - `compiler.vitePlugins` 不是数组：直接报错（Taro 会把它当没配，插件也就悄悄没挂上）。
-- app 根解析不到 `@aiao/rxdb-adapter-miniprogram`：构建一开始就报错。
+- app 根解析不到 `@aiao/rx-adapter-miniprogram`：构建一开始就报错。
 
 ## 运行时入口
 
 小程序逻辑层里按构建平台取 adapter 宿主与平台 WASM 运行时（包的 `/runtime` 子路径），不用自己写 `wx` / `tt` 的分支：
 
 ```ts
-import { prepareMiniProgramHostRuntime } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
 import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();

@@ -85,7 +85,7 @@ RxDB 把这些能力统一到一份模型声明里：同一份实体定义，同
 
 ```ts
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import waSqliteAsync from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 
 @Entity({
@@ -110,7 +110,7 @@ await rxdb.connect('wa-sqlite');
 await new Todo({ title: '读完 README' }).save();
 ```
 
-完整安装、三框架 `useFind` 响应式查询与 Worker / WASM 接线见[快速开始](https://rxdb.aiao.io/docs/getting-started/)。 wa-sqlite 默认使用 IndexedDB；OPFS VFS 仍为实验性，支持边界见[适配器说明](packages/rxdb-adapter-wa-sqlite/README.zh-CN.md)。
+完整安装、三框架 `useFind` 响应式查询与 Worker / WASM 接线见[快速开始](https://rxdb.aiao.io/docs/getting-started/)。 wa-sqlite 默认使用 IndexedDB；OPFS VFS 仍为实验性，支持边界见[适配器说明](packages/rx-adapter-wa-sqlite/README.zh-CN.md)。
 
 ## 现在有什么？
 

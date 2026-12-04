@@ -1,16 +1,16 @@
 # Tauri adapter
 
-`@aiao/rxdb-adapter-tauri` lands data in **real SQLite files inside the Tauri app's private directory**: data is read and written directly by the Rust side using `rusqlite`, and the WebView only sends protocol requests through `invoke` / `listen` — so it gets neither file system handles nor physical paths, and the app does **not** need to be granted any `sql` / `fs` / `shell` plugin permissions.
+`@aiao/rx-adapter-tauri` lands data in **real SQLite files inside the Tauri app's private directory**: data is read and written directly by the Rust side using `rusqlite`, and the WebView only sends protocol requests through `invoke` / `listen` — so it gets neither file system handles nor physical paths, and the app does **not** need to be granted any `sql` / `fs` / `shell` plugin permissions.
 
 ## Positioning
 
 From npm, this package is **only the WebView side**: `createTauriHostTransport` is a pipe connecting `invoke` / `listen` to the protocol, plus `RxDBAdapterTauri` the adapter itself (with JSON tag codec). The `rusqlite` host that actually opens the database on the other end of the pipe is a Rust crate shipped with the app binary — npm cannot install it.
 
-The protocol, renderer client, storage union, and error types **share one implementation with the Electron side** (in `@aiao/rxdb-adapter-sqlite-core/desktop-host`); the only difference is whether the privileged side is Rust or `node:sqlite`. Queries, transactions, and branch switching all come from `@aiao/rxdb-adapter-sqlite-core`, with the same semantics as wa-sqlite / sqlite-wasm.
+The protocol, renderer client, storage union, and error types **share one implementation with the Electron side** (in `@aiao/rx-adapter-sqlite-core/desktop-host`); the only difference is whether the privileged side is Rust or `node:sqlite`. Queries, transactions, and branch switching all come from `@aiao/rx-adapter-sqlite-core`, with the same semantics as wa-sqlite / sqlite-wasm.
 
 :::warning Rust host: the same project, but not distributed via npm
 
-The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-tauri/rust) under this package's directory (crate name `aiao-rxdb-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
+The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rxdb-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
 
 **The crate is not yet published to crates.io**, so today it can only be referenced as a git dependency:
 
@@ -20,14 +20,14 @@ The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/pack
 aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
 ```
 
-See [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-adapter-tauri/rust/README.md) for the limitations and plans.
+See [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.
 
 :::
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-tauri
+npm install @aiao/rx-adapter-tauri
 ```
 
 ## Rust side: register the command, manage the host, hook the two cleanups
@@ -76,7 +76,7 @@ Key points:
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rxdb-adapter-tauri';
+import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -115,7 +115,7 @@ Key points:
 | SQLite single file    | ✅ adapter name `sqlite-tauri`, Rust host ships itself                                  |
 | PGlite data directory | ❌ never supported: PGlite's synchronous file system contract needs a Node main process |
 
-Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rxdb-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`RxDBAdapterDesktopErrorCode`, defined in `@aiao/rxdb-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
+Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rxdb-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`RxDBAdapterDesktopErrorCode`, defined in `@aiao/rx-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
 
 ## DevTools debug window
 
@@ -136,6 +136,6 @@ When you need the PostgreSQL dialect or cross-window change events, Electron + P
 
 ## Reference
 
-- [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-tauri)
-- [rust/README.md](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-adapter-tauri/rust/README.md) (crate reference style and limitations)
+- [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri)
+- [rust/README.md](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) (crate reference style and limitations)
 - [dev-rxdb-tauri complete example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rxdb_desktop.ts` (WebView-side wiring)

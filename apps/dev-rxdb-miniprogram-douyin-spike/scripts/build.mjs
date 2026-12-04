@@ -23,9 +23,7 @@ import { subframeRealmPlugin } from '../../../scripts/esbuild/subframe-realm.mjs
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
 // 本 app 没有自己的 package.json，wasm 依赖挂在 adapter 名下
-const adapterRequire = createRequire(
-  new URL('../../../packages/rxdb-adapter-miniprogram/package.json', import.meta.url)
-);
+const adapterRequire = createRequire(new URL('../../../packages/rx-adapter-miniprogram/package.json', import.meta.url));
 
 /** 页面包里懒加载核心包的字面量路径，必须与 `src/page.ts` 一致。 */
 export const CORE_REQUEST = '../../spike-core.js';

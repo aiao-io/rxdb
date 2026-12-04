@@ -39,7 +39,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 ### Out of Scope
 
-- 把锁屏当作访问控制或数据加密使用；需要加密请使用 `@aiao/rxdb-adapter-encrypted`。
+- 把锁屏当作访问控制或数据加密使用；需要加密请使用 `@aiao/rx-adapter-encrypted`。
 - 服务端会话超时锁定、登录态联动。
 - 外壳文案之外的业务文案翻译（由应用的国际化运行时负责）。
 

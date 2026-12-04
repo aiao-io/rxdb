@@ -57,8 +57,8 @@ export default defineConfig(() => ({
       // 不打进库里的外部依赖。
       external: [
         '@aiao/rx',
-        '@aiao/rxdb-adapter-sqlite-core',
-        '@aiao/rxdb-adapter-wa-sqlite',
+        '@aiao/rx-adapter-sqlite-core',
+        '@aiao/rx-adapter-wa-sqlite',
         '@aiao/rx-client-generator',
         'rxjs'
       ],
@@ -90,7 +90,7 @@ export default defineConfig(() => ({
       '@aiao/rx-test/entities',
       '@aiao/rx',
       '@aiao/utils',
-      '@aiao/rxdb-adapter-wa-sqlite',
+      '@aiao/rx-adapter-wa-sqlite',
       'comlink',
       'rxjs',
       'wa-sqlite',

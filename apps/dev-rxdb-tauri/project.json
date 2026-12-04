@@ -111,7 +111,7 @@
       }
     },
     "tauri-build": {
-      "// 六个 dependsOn": "Rust 侧现在有两个 crate：本 demo（lib.rs / selfcheck.rs / main.rs）与它 path 依赖的宿主包 packages/rxdb-adapter-tauri/rust。cargo 只会把 path 依赖当普通依赖编译，clippy 一条 lint 都不会落在它上面 —— 所以打包前的门禁必须两边各点一次名，否则宿主那几千行在这条路径上不受任何检查。",
+      "// 六个 dependsOn": "Rust 侧现在有两个 crate：本 demo（lib.rs / selfcheck.rs / main.rs）与它 path 依赖的宿主包 packages/rx-adapter-tauri/rust。cargo 只会把 path 依赖当普通依赖编译，clippy 一条 lint 都不会落在它上面 —— 所以打包前的门禁必须两边各点一次名，否则宿主那几千行在这条路径上不受任何检查。",
       "executor": "nx:run-commands",
       "dependsOn": [
         "cargo-check",
@@ -165,7 +165,7 @@
       }
     },
     "cargo-check": {
-      "// 三个 cargo target 只管本 demo 的 crate": "桌面宿主已经搬进 packages/rxdb-adapter-tauri/rust（US-210 T2），它的 check / clippy / test 在那个项目里。这里剩下的是宿主应用自己的那一半：接线（lib.rs）、自检模式（selfcheck.rs）、入口（main.rs）。inputs 里保留 tauri.conf.json 与 capabilities/ —— 它们参与 tauri::generate_context! 的编译期展开，改了要重编，而它们同样没有跟着宿主走；再加上宿主 crate 的源码，因为 path 依赖变了本地也必须重编。",
+      "// 三个 cargo target 只管本 demo 的 crate": "桌面宿主已经搬进 packages/rx-adapter-tauri/rust（US-210 T2），它的 check / clippy / test 在那个项目里。这里剩下的是宿主应用自己的那一半：接线（lib.rs）、自检模式（selfcheck.rs）、入口（main.rs）。inputs 里保留 tauri.conf.json 与 capabilities/ —— 它们参与 tauri::generate_context! 的编译期展开，改了要重编，而它们同样没有跟着宿主走；再加上宿主 crate 的源码，因为 path 依赖变了本地也必须重编。",
       "executor": "nx:run-commands",
       "cache": true,
       "inputs": [
@@ -174,8 +174,8 @@
         "{projectRoot}/src-tauri/Cargo.lock",
         "{projectRoot}/src-tauri/tauri.conf.json",
         "{projectRoot}/src-tauri/capabilities/**/*.json",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/**/*.rs",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/Cargo.toml"
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/**/*.rs",
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/Cargo.toml"
       ],
       "metadata": {
         "description": "TAURI-FRESH-01：宿主应用侧的类型/编译门禁"
@@ -195,8 +195,8 @@
         "{projectRoot}/src-tauri/Cargo.lock",
         "{projectRoot}/src-tauri/tauri.conf.json",
         "{projectRoot}/src-tauri/capabilities/**/*.json",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/**/*.rs",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/Cargo.toml"
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/**/*.rs",
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/Cargo.toml"
       ],
       "metadata": {
         "description": "TAURI-FRESH-01：宿主应用侧的 lint 门禁（零警告）"
@@ -216,8 +216,8 @@
         "{projectRoot}/src-tauri/Cargo.lock",
         "{projectRoot}/src-tauri/tauri.conf.json",
         "{projectRoot}/src-tauri/capabilities/**/*.json",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/**/*.rs",
-        "{workspaceRoot}/packages/rxdb-adapter-tauri/rust/Cargo.toml"
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/**/*.rs",
+        "{workspaceRoot}/packages/rx-adapter-tauri/rust/Cargo.toml"
       ],
       "metadata": {
         "description": "TAURI-FRESH-01：宿主应用侧的 Rust 单元测试（接线 + 自检模式）"

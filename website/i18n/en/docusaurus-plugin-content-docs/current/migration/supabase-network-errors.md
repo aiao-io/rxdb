@@ -1,6 +1,6 @@
 # Supabase transport failure error type migration
 
-The error type thrown by `@aiao/rxdb-adapter-supabase` when it **cannot reach the remote** changed: it used to be the package's own `SupabaseDataError`, now it is core's `NetworkOfflineError`.
+The error type thrown by `@aiao/rx-adapter-supabase` when it **cannot reach the remote** changed: it used to be the package's own `SupabaseDataError`, now it is core's `NetworkOfflineError`.
 
 This is a **breaking change** affecting all code that catches network failures by `SupabaseDataError`. What it buys: the `offlineFallback` of `QueryCacheRepository` actually works on this adapter for the first time — before this, when the network was down you got an exception, not the cache.
 

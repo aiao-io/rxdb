@@ -6,7 +6,7 @@
  * 返回 { rxdb, adapter, plugin, resetSql, ranContainsFallback, executedSqlCount, cleanup }」。
  *
  * 套件本身只通过 `SearchBehaviorHarness` 的抽象面与后端交互，不 import 任何具体 adapter。
- * 各 adapter 通过 `@aiao/rxdb-adapter-sqlite-core/testing` 的 {@link AdapterFactory} 契约
+ * 各 adapter 通过 `@aiao/rx-adapter-sqlite-core/testing` 的 {@link AdapterFactory} 契约
  * 提供实现，由 {@link createSearchBehaviorHarnessFactory} 统一装配。
  *
  * 本文件是 `.suite.ts`，不会被 vitest 直接当作用例文件收集；由各 adapter 的
@@ -14,9 +14,9 @@
  */
 
 import { RxDB } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import { quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
-import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
+import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
 import { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,7 +50,7 @@ export interface SearchBehaviorHarness {
 /**
  * 搜索 harness 工厂契约：一个 adapter 名 → 构造该 adapter 的搜索 harness。
  *
- * 与 `@aiao/rxdb-adapter-sqlite-core/testing` 的 `AdapterFactory` 复用同一套实现，
+ * 与 `@aiao/rx-adapter-sqlite-core/testing` 的 `AdapterFactory` 复用同一套实现，
  * 由 {@link createSearchBehaviorHarnessFactory} 从它派生。
  */
 export interface SearchBehaviorHarnessFactory {
@@ -230,7 +230,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
 /**
  * 从 adapter factory 派生搜索 harness 工厂。
  *
- * @param adapterFactory - 各 adapter 在 `@aiao/rxdb-adapter-sqlite-core/testing` 契约下提供的实现
+ * @param adapterFactory - 各 adapter 在 `@aiao/rx-adapter-sqlite-core/testing` 契约下提供的实现
  * @returns 以 adapter 名标识的 harness 工厂
  */
 export const createSearchBehaviorHarnessFactory = (adapterFactory: AdapterFactory): SearchBehaviorHarnessFactory => ({

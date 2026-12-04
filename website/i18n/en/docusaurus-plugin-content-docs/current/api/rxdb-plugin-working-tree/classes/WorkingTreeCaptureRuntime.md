@@ -12,7 +12,7 @@ is never constructed.
 
 ## Implements
 
-- [`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md)
+- [`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md)
 
 ## Constructors
 
@@ -60,7 +60,7 @@ The versioned domain this runtime recognizes
 
 ##### Remarks
 
-**Not on the core's [WorkingTreeCaptureHook](../../rxdb/interfaces/WorkingTreeCaptureHook.md) contract**: the
+**Not on the core's [WorkingTreeCaptureHook](../../rx/interfaces/WorkingTreeCaptureHook.md) contract**: the
 core never reads it. Putting it there would have the core vouch for the shape of "what judgment recognizes",
 which is exactly the thing that changes with the capture rules and must stay in this package.
 
@@ -83,13 +83,13 @@ bindMountTarget(target): void;
 Defined in: [packages/rxdb-plugin-working-tree/src/working-tree/capture-hook.ts:356](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rxdb-plugin-working-tree/src/working-tree/capture-hook.ts#L356)
 
 Claims the install host and its unintercepted primitives; called once immediately after
-[installWorkingTreeCapture](../../rxdb/functions/installWorkingTreeCapture.md)
+[installWorkingTreeCapture](../../rx/functions/installWorkingTreeCapture.md)
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `target`  | [`WorkingTreeCaptureMountTarget`](../../rxdb/type-aliases/WorkingTreeCaptureMountTarget.md) | The adapter instance the mount points were installed on; also the scope key for adapter-level write intent declarations |
+| Parameter | Type                                                                                      | Description                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `target`  | [`WorkingTreeCaptureMountTarget`](../../rx/type-aliases/WorkingTreeCaptureMountTarget.md) | The adapter instance the mount points were installed on; also the scope key for adapter-level write intent declarations |
 
 #### Returns
 
@@ -98,14 +98,14 @@ Claims the install host and its unintercepted primitives; called once immediatel
 #### Remarks
 
 Both are known only to the installer, yet both are needed by the runtime: `target` is the scope identity
-used by [declareTrustedWrite](../../rxdb/functions/declareTrustedWrite.md) — mount points 2 / 3's callers
+used by [declareTrustedWrite](../../rx/functions/declareTrustedWrite.md) — mount points 2 / 3's callers
 declare their intent on the adapter, and the runtime must hold the same object to look it up; `raw` is the
 only safe entry for capture's own writes, since going through the intercepted one would immediately recurse
 back into the mount point itself.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`bindMountTarget`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#bindmounttarget)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`bindMountTarget`](../../rx/interfaces/WorkingTreeCaptureHook.md#bindmounttarget)
 
 ---
 
@@ -149,7 +149,7 @@ Thrown when the target is a versioned business entity; in that case not a single
 
 #### Remarks
 
-On this contract for the same reason as [gateRawWrite](../../rxdb/interfaces/WorkingTreeCaptureHook.md#gaterawwrite):
+On this contract for the same reason as [gateRawWrite](../../rx/interfaces/WorkingTreeCaptureHook.md#gaterawwrite):
 the core's `notifyExternalUpdate()` can intercept itself, but cannot answer "which class does this entity
 belong to" — that requires asking the domain, and the domain belongs to capture. The core therefore only
 hands over the entity identity, leaving the whole "which class, and does that class allow or reject on row
@@ -161,7 +161,7 @@ dispatch-then-check, a rejection could not stop events that have already gone ou
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`gateExternalNotify`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#gateexternalnotify)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`gateExternalNotify`](../../rx/interfaces/WorkingTreeCaptureHook.md#gateexternalnotify)
 
 ---
 
@@ -203,7 +203,7 @@ Thrown when the target lands on a versioned business table and satisfies no allo
 
 `rawQuery?()` is an **optional method** on the adapter interface, so the core cannot wrap it on the adapter's
 behalf the way it does the four mount points; the judgment can only be invoked by each adapter's own
-implementation calling [gateRawWrite](../../rxdb/interfaces/WorkingTreeCaptureHook.md#gaterawwrite). And that
+implementation calling [gateRawWrite](../../rx/interfaces/WorkingTreeCaptureHook.md#gaterawwrite). And that
 function in the core is reduced to a single dispatch: if the capability bit is false, allow it through; if
 true, hand it over here. **Not one word of the judgment implementation lives in the core** — it recognizes
 statement lexemes, the six physical forms of table names, and trusted intents, all three of which change with
@@ -211,7 +211,7 @@ the capture rules.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`gateRawWrite`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#gaterawwrite)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`gateRawWrite`](../../rx/interfaces/WorkingTreeCaptureHook.md#gaterawwrite)
 
 ---
 
@@ -232,12 +232,12 @@ Mount point 4: the gate for `upsertMany` / `deleteByIds`
 
 #### Parameters
 
-| Parameter    | Type                                                                      |
-| ------------ | ------------------------------------------------------------------------- |
-| `_host`      | [`WorkingTreeWriteHost`](../../rxdb/interfaces/WorkingTreeWriteHost.md)   |
-| `next`       | () => `Observable`&lt;`void`&gt;                                          |
-| `entityName` | `string`                                                                  |
-| `operation`  | [`InterceptedBulkWrite`](../../rxdb/type-aliases/InterceptedBulkWrite.md) |
+| Parameter    | Type                                                                    |
+| ------------ | ----------------------------------------------------------------------- |
+| `_host`      | [`WorkingTreeWriteHost`](../../rx/interfaces/WorkingTreeWriteHost.md)   |
+| `next`       | () => `Observable`&lt;`void`&gt;                                        |
+| `entityName` | `string`                                                                |
+| `operation`  | [`InterceptedBulkWrite`](../../rx/type-aliases/InterceptedBulkWrite.md) |
 
 #### Returns
 
@@ -255,7 +255,7 @@ back at the name the caller wrote.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`interceptBulkWrite`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#interceptbulkwrite)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`interceptBulkWrite`](../../rx/interfaces/WorkingTreeCaptureHook.md#interceptbulkwrite)
 
 ---
 
@@ -277,13 +277,13 @@ Mount point 2: local `mergeChanges`
 
 #### Parameters
 
-| Parameter          | Type                                                                     |
-| ------------------ | ------------------------------------------------------------------------ |
-| `host`             | [`WorkingTreeWriteHost`](../../rxdb/interfaces/WorkingTreeWriteHost.md)  |
-| `next`             | [`MergeChangesNext`](../../rxdb/type-aliases/MergeChangesNext.md)        |
-| `actions`          | [`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../../rxdb/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                                |
+| Parameter          | Type                                                                   |
+| ------------------ | ---------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](../../rx/interfaces/WorkingTreeWriteHost.md)  |
+| `next`             | [`MergeChangesNext`](../../rx/type-aliases/MergeChangesNext.md)        |
+| `actions`          | [`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](../../rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                              |
 
 #### Returns
 
@@ -303,7 +303,7 @@ not exist, `has()` is false, and not even that watermark read is issued.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`interceptMergeChanges`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#interceptmergechanges)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`interceptMergeChanges`](../../rx/interfaces/WorkingTreeCaptureHook.md#interceptmergechanges)
 
 ---
 
@@ -323,11 +323,11 @@ Mount point 3: `switchBranch`
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
-| `host`    | [`WorkingTreeWriteHost`](../../rxdb/interfaces/WorkingTreeWriteHost.md) |
-| `next`    | (`options`) => `Promise`&lt;`void`&gt;                                  |
-| `options` | [`SwitchBranchOptions`](../../rxdb/interfaces/SwitchBranchOptions.md)   |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `host`    | [`WorkingTreeWriteHost`](../../rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`    | (`options`) => `Promise`&lt;`void`&gt;                                |
+| `options` | [`SwitchBranchOptions`](../../rx/interfaces/SwitchBranchOptions.md)   |
 
 #### Returns
 
@@ -342,7 +342,7 @@ note on the §5 deviation at the top of this file.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`interceptSwitchBranch`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#interceptswitchbranch)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`interceptSwitchBranch`](../../rx/interfaces/WorkingTreeCaptureHook.md#interceptswitchbranch)
 
 ---
 
@@ -363,12 +363,12 @@ Mount point 1: the whole transaction shares one `unitId`
 
 #### Parameters
 
-| Parameter         | Type                                                                    |
-| ----------------- | ----------------------------------------------------------------------- |
-| `_host`           | [`WorkingTreeWriteHost`](../../rxdb/interfaces/WorkingTreeWriteHost.md) |
-| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;                |
-| `fun`             | [`TransactionFun`](../../rxdb/type-aliases/TransactionFun.md)           |
-| `transactionLog?` | `boolean`                                                               |
+| Parameter         | Type                                                                  |
+| ----------------- | --------------------------------------------------------------------- |
+| `_host`           | [`WorkingTreeWriteHost`](../../rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;              |
+| `fun`             | [`TransactionFun`](../../rx/type-aliases/TransactionFun.md)           |
+| `transactionLog?` | `boolean`                                                             |
 
 #### Returns
 
@@ -390,7 +390,7 @@ already been captured over there as trusted entrances.
 
 #### Implementation of
 
-[`WorkingTreeCaptureHook`](../../rxdb/interfaces/WorkingTreeCaptureHook.md).[`interceptTransaction`](../../rxdb/interfaces/WorkingTreeCaptureHook.md#intercepttransaction)
+[`WorkingTreeCaptureHook`](../../rx/interfaces/WorkingTreeCaptureHook.md).[`interceptTransaction`](../../rx/interfaces/WorkingTreeCaptureHook.md#intercepttransaction)
 
 ---
 
@@ -429,7 +429,7 @@ error shape at all.
 
 The system table list's two projections are chosen based on whether a namespace is at hand: with one, compare
 identities (`rxdb:RxDBBranch`); without, compare bare names. Both are computed from the same registry
-([getSystemEntityNames](../../rxdb/functions/getSystemEntityNames.md) / [getSystemEntityIdentities](../../rxdb/functions/getSystemEntityIdentities.md)),
+([getSystemEntityNames](../../rx/functions/getSystemEntityNames.md) / [getSystemEntityIdentities](../../rx/functions/getSystemEntityIdentities.md)),
 not two separate lists. The old `namespace === 'rxdb'` blanket cut is gone: namespaces are something
 integrations choose themselves, and a business entity that happens to be named `rxdb` has no reason to drop
 out of version control wholesale.

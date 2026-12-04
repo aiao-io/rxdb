@@ -11,9 +11,9 @@ Marks a class as a graph structure entity, handles graph-specific metadata, gene
 
 ## Parameters
 
-| Parameter         | Type                                                                      |
-| ----------------- | ------------------------------------------------------------------------- |
-| `metadataOptions` | [`EntityMetadataOptions`](../../rxdb/interfaces/EntityMetadataOptions.md) |
+| Parameter         | Type                                                                    |
+| ----------------- | ----------------------------------------------------------------------- |
+| `metadataOptions` | [`EntityMetadataOptions`](../../rx/interfaces/EntityMetadataOptions.md) |
 
 ## Returns
 

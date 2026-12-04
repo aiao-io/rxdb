@@ -35,13 +35,13 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 用 Taro 4（vite 编译器）同时打微信与抖音小程序、从 npm 安装 `@aiao/rxdb-adapter-miniprogram` 的开发者
+**作为** 用 Taro 4（vite 编译器）同时打微信与抖音小程序、从 npm 安装 `@aiao/rx-adapter-miniprogram` 的开发者
 **我想要** 在 `config/index.ts` 的 `plugins` 里加一行 `'@aiao/rxdb-taro'` 就完成 wasm 拷贝、glue 改写与抖音全局对象绑定
 **以便** 不必从 monorepo 的 demo 里照抄一百多行构建插件，并且平台或编译器不对时**构建期就失败**，而不是在开发者工具或真机上才报错
 
 ## 当前能力与剩余验证
 
-构建与运行时前提已有包内入口，adapter 的 [README](../../../packages/rxdb-adapter-miniprogram/README.md)
+构建与运行时前提已有包内入口，adapter 的 [README](../../../packages/rx-adapter-miniprogram/README.md)
 按插件用法接入。当前落点如下，复验时应查看包内实现：
 
 | 前提                                           | 当前实现                                                                              | 验收入口   |
@@ -95,7 +95,7 @@ demo 的 [`noBabelVitePlugin()`](../../../apps/dev-rxdb-miniprogram/config/no-ba
     `compiler.vitePlugins`（`compiler` 为字符串 `'vite'` 时换成对象）
   - `./vite`（实验性）：`miniProgramVitePlugins(platform, appRoot)`，按 `weapp` / `tt` / `alipay` 返回 glue 改写、realm（`tt` /
     `alipay`）、构建目标与资产（`alipay` 另含 wasm 的 base64 副本与随机数 Worker）四类 vite 插件。给支付宝与不走 Taro 插件机制的项目用
-- `peerDependencies`：`@tarojs/cli` `4.3.x`（只承诺实测过的版本线）与 `@aiao/rxdb-adapter-miniprogram`。不声明 `@tarojs/service`：
+- `peerDependencies`：`@tarojs/cli` `4.3.x`（只承诺实测过的版本线）与 `@aiao/rx-adapter-miniprogram`。不声明 `@tarojs/service`：
   它是 `@tarojs/cli` 的传递依赖，用户不直接装；插件上下文的类型按结构自定义，不引它的类型
 - 构建目标：只在仍是 Taro 写死的 `es6` 时抬到实测过的值（微信、抖音 es2020，支付宝 es2018）；用户经 `compiler.vitePlugins` 设的值不动
 - wasm 落点：产物根的 `wa-sqlite/wa-sqlite.wasm`，与 `DEFAULT_WASM_PATH` 和抖音 host 的 `defaultWasmPath` 一致；用 vite `emitFile`，
@@ -216,7 +216,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rxdb-miniprogram:verify-dist` 断言�
 ### AC#10 npm 安装路径的验证证据
 
 - **发布**：临时 verdaccio（`@aiao/*` 不设 uplink，npm 上已有 0.0.26，避免混用线上旧包），`nx release publish` 发到本地；
-  `@aiao/rxdb-adapter-pglite` 超过 verdaccio 默认 10 MB 被拒（413），依赖它的包随之跳过，都不在小程序 adapter 的依赖闭包里。
+  `@aiao/rx-adapter-pglite` 超过 verdaccio 默认 10 MB 被拒（413），依赖它的包随之跳过，都不在小程序 adapter 的依赖闭包里。
   已发包的 `workspace:*` 都改写成了 `0.0.26`，项目锁文件里的 integrity 与本地源一致。
 - **项目**：Taro 4.3.0 CLI 内置默认模板（React、Vue3 各一个；vite + TS + Sass；微信、抖音），等价于 `taro init` 选「CLI 内置默认模板」。
   交互式选择在 expect 下不稳，改为直接调 CLI 的 `Project.write()` 传同样的参数。pnpm 安装，只装 `@aiao/rx`、adapter、`@aiao/rxdb-taro`。
@@ -262,8 +262,8 @@ iOS 真机复验待做。
 | ---- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | A    | `packages/rxdb-taro/`                                                                                               | 新包：Taro 插件入口、`./vite`（glue 改写、realm、资产）、单测   |
 | A    | [`apps/dev-rxdb-miniprogram/config/`](../../../apps/dev-rxdb-miniprogram/config/)                                   | 改用插件，删除被搬走的实现；`verify-dist` 产物断言（`verify/`） |
-| A    | [`packages/rxdb-adapter-miniprogram/README.md`](../../../packages/rxdb-adapter-miniprogram/README.md)               | 构建说明改指向插件                                              |
-| B    | `packages/rxdb-taro/src/runtime.ts`、`packages/rxdb-adapter-miniprogram/src/runtime.ts`（补导出类型）               | 运行时入口                                                      |
+| A    | [`packages/rx-adapter-miniprogram/README.md`](../../../packages/rx-adapter-miniprogram/README.md)                   | 构建说明改指向插件                                              |
+| B    | `packages/rxdb-taro/src/runtime.ts`、`packages/rx-adapter-miniprogram/src/runtime.ts`（补导出类型）                 | 运行时入口                                                      |
 | B    | [`apps/dev-rxdb-miniprogram/src/runtime-preflight.ts`](../../../apps/dev-rxdb-miniprogram/src/runtime-preflight.ts) | 删微信、抖音分支，改用运行时入口                                |
 
 ## References

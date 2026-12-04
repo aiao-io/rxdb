@@ -130,7 +130,7 @@ shell.shortcuts.register({ id: 'sync', combo: 'Mod+Shift+S', label: 'Sync now', 
 
 ## Lock screen boundaries
 
-The lock screen is "privacy from prying eyes", not a security boundary: the password is stored locally as a salted PBKDF2-SHA256 (Web Crypto) hash, and the locked state persists and syncs across tabs, but **business data is not encrypted**. For encrypted data use `@aiao/rxdb-adapter-encrypted`. When the environment lacks `crypto.subtle` (not HTTPS and not localhost), setting a password errors out — it never falls back to a weaker hash.
+The lock screen is "privacy from prying eyes", not a security boundary: the password is stored locally as a salted PBKDF2-SHA256 (Web Crypto) hash, and the locked state persists and syncs across tabs, but **business data is not encrypted**. For encrypted data use `@aiao/rx-adapter-encrypted`. When the environment lacks `crypto.subtle` (not HTTPS and not localhost), setting a password errors out — it never falls back to a weaker hash.
 
 ## Internationalization
 

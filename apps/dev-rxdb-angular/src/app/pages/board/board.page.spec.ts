@@ -21,7 +21,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
     adapter = (name: string, factory: () => unknown) => void constructed.adapters.push([name, factory()]);
   }
 }));
-vi.mock('@aiao/rxdb-adapter-sqlite-wasm', () => ({
+vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({
   RxDBAdapterSqlite: class {
     constructor(
       readonly db: unknown,

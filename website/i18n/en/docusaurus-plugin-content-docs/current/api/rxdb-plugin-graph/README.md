@@ -7,14 +7,14 @@ The RxDB graph data plugin, providing directed/undirected graphs, optional edge 
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-adapter-wa-sqlite @aiao/rxdb-plugin-graph
+pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rxdb-plugin-graph
 ```
 
 ## Usage
 
 ```typescript
 import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { GraphEntity, GraphEntityBase, rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 // The SQLite implementation is imported from a subpath — the root entry no longer pulls it in,
 // so PGlite / Supabase-only users do not pay the bundle cost for it (GRAPH-010)

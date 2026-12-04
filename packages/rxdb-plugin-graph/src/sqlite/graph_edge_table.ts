@@ -7,7 +7,7 @@ import {
   get_table_name_by_metadata,
   quote_sql_identifier,
   type RxDBAdapterSqliteBase
-} from '@aiao/rxdb-adapter-sqlite-core';
+} from '@aiao/rx-adapter-sqlite-core';
 
 /**
  * 节点实体的边表在本实例挂的那套表里的物理名。

@@ -36,7 +36,7 @@ Creates a **not-yet-connected** board instance by database name: entities, plugi
 
 #### Returns
 
-[`RxDB`](../../rxdb/classes/RxDB.md)
+[`RxDB`](../../rx/classes/RxDB.md)
 
 ---
 
@@ -52,9 +52,9 @@ Host callback after the active board switch completes; temporary instances used 
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -86,9 +86,9 @@ Demo data loader (e.g. `seedReleaseBoardDataset`); when omitted, no demo data en
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 

@@ -1,8 +1,8 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { SqliteGraphRepository } from '@aiao/rxdb-plugin-graph/sqlite';

@@ -20,7 +20,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
     };
   })
 }));
-vi.mock('@aiao/rxdb-adapter-sqlite-wasm', () => ({
+vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({
   RxDBAdapterSqlite: vi.fn(function (_db: unknown, options: unknown) {
     return { options };
   })

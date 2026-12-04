@@ -47,7 +47,7 @@
 - **rxdb:** `EntityStatus` 新增 `writeMark()` / `applyWriteResult()`：写入开始时记下提交的值与编辑序号，成功后只把基线推进到提交值，提交之后才改的字段保留为未保存改动。
 - **utils:** `PersistedStateRegistry` 新增 `find(namespace, name)`：只查已登记的状态入口，不读盘、不登记、不做类型标签校验，没登记过时返回 `undefined`。
 - **rxdb / rxdb-adapter-sqlite-core / -pglite / -electron:** 备份清单新增可选的 `constraintFingerprint`（实体级 CHECK、条件唯一索引、区间排他的约束名指纹），恢复前与目标比对，只差这些约束的归档在写目标之前就以 `incompatible_archive` 拒绝，不再恢复出缺约束的库。旧归档没有这一项，照常恢复；旧版本读到新归档会忽略这个键，格式版本不变。新增 `getRxDBBackupConstraintFingerprint(rxdb)`。
-- **rxdb-adapter-electron:** `@aiao/rxdb-adapter-electron/host` 转出 `isDesktopHostTemporaryName`（宿主未提交写入的临时产物判据：点 + UUID + `.rxdb-tmp`），宿主应用的启动清扫按它识别遗留产物。
+- **rxdb-adapter-electron:** `@aiao/rx-adapter-electron/host` 转出 `isDesktopHostTemporaryName`（宿主未提交写入的临时产物判据：点 + UUID + `.rxdb-tmp`），宿主应用的启动清扫按它识别遗留产物。
 - **三端 demo:** Worktree 下拉、新建、改名、删除确认与分支右键检出；分支可选，失败可重试，换挂重读 Changes / History，写入期间禁止换挂，支持键盘与明暗主题（US-314 C2.2）
 
 - **rxdb:** 新增 `WorktreeTableSet`：一套业务表，`WorktreeTableSet.MAIN` 是主检出位那一套；两个适配器新增 `adapter.tableSet`（本实例挂的表集），sqlite-core 新增 `get_storage_object_name`，PGlite 新增 `getSchemaName` / `getChangeTriggerFunctionName`。业务实体的物理名只从两个适配器的表名解析器出，`pnpm audit:table-name-resolver` 守着解析器之外不推物理名（US-314）
@@ -223,18 +223,18 @@
 
 相对 0.0.25 共七组破坏性变更，均附迁移指南：
 
-- **rxdb / rxdb-adapter-sqlite-core:** 删除跨 realm writer lease。`@aiao/rx` 移除 16 个导出（`RxDBWriterLeaseError` 等常量、函数、类型），`@aiao/rxdb-adapter-sqlite-core/testing` 移除 `rowsAffectedConformanceSuite`，`RxDBAdapterLocalBase.startWriterLease()` 移除。PGlite 遗留的 `rxdb.rxdb_upgrade_guard` / `rxdb.rxdb_writer_lease` 表可保留。→ [writer-lease-removal](https://rxdb.aiao.io/docs/migration/writer-lease-removal) ([#10](https://github.com/aiao-io/rxdb/pull/10))
+- **rxdb / rxdb-adapter-sqlite-core:** 删除跨 realm writer lease。`@aiao/rx` 移除 16 个导出（`RxDBWriterLeaseError` 等常量、函数、类型），`@aiao/rx-adapter-sqlite-core/testing` 移除 `rowsAffectedConformanceSuite`，`RxDBAdapterLocalBase.startWriterLease()` 移除。PGlite 遗留的 `rxdb.rxdb_upgrade_guard` / `rxdb.rxdb_writer_lease` 表可保留。→ [writer-lease-removal](https://rxdb.aiao.io/docs/migration/writer-lease-removal) ([#10](https://github.com/aiao-io/rxdb/pull/10))
 - **rxdb:** 删除孤立类型 `RemoteSyncOptions`；冲突解决改用 `PullOptions.conflictResolver` / `PullRepositoryOptions.conflictResolver`。→ [remote-sync-options](https://rxdb.aiao.io/docs/migration/remote-sync-options) ([#52](https://github.com/aiao-io/rxdb/pull/52))
 - **rxdb:** 历史、同步、QueryCache 子系统外移到 `@aiao/rxdb-plugin-history` / `@aiao/rxdb-plugin-sync` / `@aiao/rxdb-plugin-querycache`，核心包 13 个导出随之迁出；`QueryCacheRepository` 更名为 `QueryCacheEngine`。→ [history-sync-plugins](https://rxdb.aiao.io/docs/migration/history-sync-plugins)、[querycache-plugin](https://rxdb.aiao.io/docs/migration/querycache-plugin) ([#61](https://github.com/aiao-io/rxdb/pull/61))
-- **rxdb-adapter-desktop:** 拆分为 `@aiao/rxdb-adapter-electron` 与 `@aiao/rxdb-adapter-tauri`，import 路径与适配器注册名随之变更，数据文件与线协议不变；旧包 `@aiao/rxdb-adapter-desktop` 停在 0.0.25，不标记 deprecated。→ [desktop-split](https://rxdb.aiao.io/docs/migration/desktop-split) ([#29](https://github.com/aiao-io/rxdb/pull/29))
+- **rxdb-adapter-desktop:** 拆分为 `@aiao/rx-adapter-electron` 与 `@aiao/rx-adapter-tauri`，import 路径与适配器注册名随之变更，数据文件与线协议不变；旧包 `@aiao/rxdb-adapter-desktop` 停在 0.0.25，不标记 deprecated。→ [desktop-split](https://rxdb.aiao.io/docs/migration/desktop-split) ([#29](https://github.com/aiao-io/rxdb/pull/29))
 - **rxdb:** 插件拆卸改为宿主下发 `LifecycleScope` + 逆序释放，第三方插件的 `install()` 需接收作用域；内置插件已迁移。→ [plugin-scope](https://rxdb.aiao.io/docs/migration/plugin-scope) ([#34](https://github.com/aiao-io/rxdb/pull/34))
 - **rxdb-adapter-supabase:** 连不上远端（`status === 0`）时改抛 core 的 `NetworkOfflineError`（原为 `SupabaseDataError`），QueryCache 的 `offlineFallback` 由此生效；401/403/409/5xx 仍为 `SupabaseDataError`。→ [supabase-network-errors](https://rxdb.aiao.io/docs/migration/supabase-network-errors) ([#39](https://github.com/aiao-io/rxdb/pull/39))
 - **rxdb-client-generator:** 实体元数据 `default` 的生成改为按运行时类型分派，不再先做 `JSON.stringify` / `JSON.parse` 往返。bigint、`Uint8Array`、`Date` 现在原样还原；函数默认值（`() => uuid()` 等）此前会被**静默丢弃**，现在生成期抛 `unsupportedDefaultFactory`；`NaN` / `Infinity`、非法 `Date`、循环引用、`Map` 等无法确定性还原的值抛 `unsupportedDefaultValue`。继承 `EntityBase` 的实体不受影响。→ [generator-default](https://rxdb.aiao.io/docs/migration/generator-default)（补录：0.0.26 发布时漏报）([#39](https://github.com/aiao-io/rxdb/pull/39))
 
 ### 📦 首次发布的包
 
-- `@aiao/rxdb-adapter-electron`、`@aiao/rxdb-adapter-tauri`（取代 `@aiao/rxdb-adapter-desktop`）
-- `@aiao/rxdb-adapter-http`
+- `@aiao/rx-adapter-electron`、`@aiao/rx-adapter-tauri`（取代 `@aiao/rxdb-adapter-desktop`）
+- `@aiao/rx-adapter-http`
 - `@aiao/rxdb-plugin-history`、`@aiao/rxdb-plugin-sync`、`@aiao/rxdb-plugin-querycache`
 
 ### 🚀 Features

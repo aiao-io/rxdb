@@ -13,7 +13,7 @@
  * @see requirements/stories/future/US-702-full-text-search.md
  */
 
-import { compileCjkToken } from '@aiao/rxdb-adapter-sqlite-core';
+import { compileCjkToken } from '@aiao/rx-adapter-sqlite-core';
 
 import { SearchQueryLimitError } from '../types.js';
 

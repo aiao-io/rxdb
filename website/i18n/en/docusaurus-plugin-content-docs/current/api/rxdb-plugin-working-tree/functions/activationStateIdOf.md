@@ -10,9 +10,9 @@ The primary key of a table set's activation state row: WORKING\_TREE\_ACTIVATION
 
 ## Parameters
 
-| Parameter  | Type                                                         | Description                               |
-| ---------- | ------------------------------------------------------------ | ----------------------------------------- |
-| `tableSet` | [`WorktreeTableSet`](../../rxdb/classes/WorktreeTableSet.md) | The table set this instance is mounted on |
+| Parameter  | Type                                                       | Description                               |
+| ---------- | ---------------------------------------------------------- | ----------------------------------------- |
+| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md) | The table set this instance is mounted on |
 
 ## Returns
 

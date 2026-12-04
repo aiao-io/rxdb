@@ -34,7 +34,19 @@ const RENAMED_PACKAGE_NAMES = new Map([
   ['@aiao/rxdb-client-generator', '@aiao/rx-client-generator'],
   ['@aiao/rxdb-angular', '@aiao/rx-angular'],
   ['@aiao/rxdb-react', '@aiao/rx-react'],
-  ['@aiao/rxdb-vue', '@aiao/rx-vue']
+  ['@aiao/rxdb-vue', '@aiao/rx-vue'],
+  ['@aiao/rxdb-adapter-electron', '@aiao/rx-adapter-electron'],
+  ['@aiao/rxdb-adapter-encrypted', '@aiao/rx-adapter-encrypted'],
+  ['@aiao/rxdb-adapter-http', '@aiao/rx-adapter-http'],
+  ['@aiao/rxdb-adapter-miniprogram', '@aiao/rx-adapter-miniprogram'],
+  ['@aiao/rxdb-adapter-pglite', '@aiao/rx-adapter-pglite'],
+  ['@aiao/rxdb-adapter-sqlite', '@aiao/rx-adapter-sqlite'],
+  ['@aiao/rxdb-adapter-sqlite-core', '@aiao/rx-adapter-sqlite-core'],
+  ['@aiao/rxdb-adapter-sqlite-wasm', '@aiao/rx-adapter-sqlite-wasm'],
+  ['@aiao/rxdb-adapter-sqliteai', '@aiao/rx-adapter-sqliteai'],
+  ['@aiao/rxdb-adapter-supabase', '@aiao/rx-adapter-supabase'],
+  ['@aiao/rxdb-adapter-tauri', '@aiao/rx-adapter-tauri'],
+  ['@aiao/rxdb-adapter-wa-sqlite', '@aiao/rx-adapter-wa-sqlite']
 ]);
 
 /** 发布标签树包名 → 现名（未改名者原样）。 */

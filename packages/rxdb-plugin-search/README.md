@@ -9,7 +9,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rxdb-adapter-sqlite-wasm rxjs
+pnpm add @aiao/rx @aiao/rxdb-plugin-search @aiao/rx-adapter-sqlite-wasm rxjs
 ```
 
 ## 用法

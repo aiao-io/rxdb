@@ -1,4 +1,4 @@
-import type { WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+import type { WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 
 /** 运行环境的存储/线程能力。 */
 export interface WaSqliteCapabilities {

@@ -10,12 +10,12 @@ Commits all uncommitted units in the current branch's working tree (FR-041).
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                                                          |
-| ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The caller's write-transaction executor; this function does **not open its own transaction**         |
-| `context`  | `CommitWriteContext`                                                  | See CommitWriteContext: the entity manager for creating commit rows and the at-rest judgment context |
-| `message`  | `string`                                                              | The user message; trimmed before persisting, an empty message is rejected by `writeCommit()`         |
-| `options`  | [`CommitOptions`](../interfaces/CommitOptions.md)                     | See [CommitOptions](../interfaces/CommitOptions.md); all three capture positions are required        |
+| Parameter  | Type                                                                | Description                                                                                          |
+| ---------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's write-transaction executor; this function does **not open its own transaction**         |
+| `context`  | `CommitWriteContext`                                                | See CommitWriteContext: the entity manager for creating commit rows and the at-rest judgment context |
+| `message`  | `string`                                                            | The user message; trimmed before persisting, an empty message is rejected by `writeCommit()`         |
+| `options`  | [`CommitOptions`](../interfaces/CommitOptions.md)                   | See [CommitOptions](../interfaces/CommitOptions.md); all three capture positions are required        |
 
 ## Returns
 

@@ -1,13 +1,13 @@
 # SQLite WASM 适配器
 
-`@aiao/rxdb-adapter-sqlite-wasm` 基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm) 提供跨平台 SQLite 支持，内置 FTS5 / UPDATE DELETE LIMIT 扩展，并提供类型安全的 VFS 预设。
+`@aiao/rx-adapter-sqlite-wasm` 基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm) 提供跨平台 SQLite 支持，内置 FTS5 / UPDATE DELETE LIMIT 扩展，并提供类型安全的 VFS 预设。
 
-与 `@aiao/rxdb-adapter-wa-sqlite` 共享 `@aiao/rxdb-adapter-sqlite-core` 核心；差异在于底层 WASM 由 subframe 包提供，VFS 预设更丰富，是 `@aiao/rxdb-plugin-search` **FTS5 后端的适配器之一**（sqlite / sqliteai 亦兼容，PGlite 走 pg-tsvector 后端）。
+与 `@aiao/rx-adapter-wa-sqlite` 共享 `@aiao/rx-adapter-sqlite-core` 核心；差异在于底层 WASM 由 subframe 包提供，VFS 预设更丰富，是 `@aiao/rxdb-plugin-search` **FTS5 后端的适配器之一**（sqlite / sqliteai 亦兼容，PGlite 走 pg-tsvector 后端）。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
+npm install @aiao/rx @aiao/rx-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
 ```
 
 下面的 Vite 示例直接导入底层 WASM 资源，因此安装命令显式声明与当前适配器一致的 `@subframe7536/sqlite-wasm@1.4.0`。适配器升级后，应按其 `dependencies` 中固定的版本同步更新；也可改用后文复制到 `public` 的方式。
@@ -26,7 +26,7 @@ npm install @aiao/rx @aiao/rxdb-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
 const rxdb = new RxDB({
@@ -51,7 +51,7 @@ await rxdb.connect('sqlite-wasm');
 
 `wasmUrl` 必须指向本适配器实际安装的 `@subframe7536/sqlite-wasm` 产物。主线程 IDB 示例与看板外壳使用 `dist/wa-sqlite-async.wasm`，OPFS 预设使用 `dist/wa-sqlite.wasm`。Vite 使用上面的 `?url` 导入解析包内资源；也可把对应文件复制到应用的 public 目录，再传入 `/sqlite-wasm/wa-sqlite-async.wasm` 等部署路径。
 
-仓库从 `packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` 复制资源，确保取到适配器的实际依赖。不要用官方 SQLite WASM 或另一份 wa-sqlite 的同名文件替代。
+仓库从 `packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` 复制资源，确保取到适配器的实际依赖。不要用官方 SQLite WASM 或另一份 wa-sqlite 的同名文件替代。
 
 ## OPFS 模式
 
@@ -59,7 +59,7 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 // sqlite.worker.ts
-import { SqliteClient } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 expose(new SqliteClient());
@@ -86,7 +86,7 @@ SharedWorker 里放一个客户端，每个连上来的标签页都 `expose` 同
 
 ```typescript
 // sqlite-shared.worker.ts
-import { SqliteClient } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -124,7 +124,7 @@ rxdb.adapter(
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 
 const rxdb = new RxDB({
@@ -159,7 +159,7 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    exclude: ['@aiao/rxdb-adapter-sqlite-wasm']
+    exclude: ['@aiao/rx-adapter-sqlite-wasm']
   }
 });
 ```

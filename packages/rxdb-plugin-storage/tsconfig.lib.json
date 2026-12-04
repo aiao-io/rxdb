@@ -24,7 +24,7 @@
   "include": ["src/**/*.ts"],
   "nx": {
     "sync": {
-      "ignoredDependencies": ["rxdb-adapter-wa-sqlite", "rxdb-adapter-electron"]
+      "ignoredDependencies": ["rx-adapter-wa-sqlite", "rx-adapter-electron"]
     }
   },
   "references": [
@@ -38,7 +38,7 @@
       "path": "../rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-adapter-sqlite-core/tsconfig.lib.json"
+      "path": "../rx-adapter-sqlite-core/tsconfig.lib.json"
     }
   ]
 }

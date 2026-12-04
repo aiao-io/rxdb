@@ -23,10 +23,10 @@
       "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-supabase/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-supabase/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-wa-sqlite/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

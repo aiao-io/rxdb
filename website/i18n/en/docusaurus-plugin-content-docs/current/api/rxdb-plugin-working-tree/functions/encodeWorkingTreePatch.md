@@ -28,4 +28,4 @@ The shallow-copied encoded result; the input is not mutated
 
 ## Remarks
 
-The actual encoding is done entirely by [encodeRxDBChangePatch](../../rxdb/functions/encodeRxDBChangePatch.md), including "columns with `encrypted: true` are always skipped" — the encryption package carries its own envelope, and wrapping again would make the read side decode a blob of bytes without reporting an error.
+The actual encoding is done entirely by [encodeRxDBChangePatch](../../rx/functions/encodeRxDBChangePatch.md), including "columns with `encrypted: true` are always skipped" — the encryption package carries its own envelope, and wrapping again would make the read side decode a blob of bytes without reporting an error.

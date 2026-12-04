@@ -8,7 +8,7 @@
  * `类.prototype` 上写实例相关的槽位，第二个实例注册同一个类就会撞上第一个实例留下的那份。
  * 克隆给每个实例一份**独立的构造器对象**，于是那些写各自落在各自的克隆体上。
  *
- * 这份实现原本在 `@aiao/rxdb-adapter-sqlite-core/testing` 与 `@aiao/rxdb-adapter-pglite/testing`
+ * 这份实现原本在 `@aiao/rx-adapter-sqlite-core/testing` 与 `@aiao/rx-adapter-pglite/testing`
  * 各有一份逐字等价的副本，两份都靠 `symbol.description === 'ɵMetadata'` 找元数据槽位。
  * 那个字面量**从来没匹配上过**——核心的槽位是 `Symbol.for('@aiao/rx/ɵMetadata')`，
  * 描述字符串带包名前缀。后果不是报错而是静默降级：元数据分支是死代码，元数据槽位被当成

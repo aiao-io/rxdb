@@ -1,8 +1,8 @@
 import {
   DESKTOP_HOST_TRANSPORT_KEY,
   ELECTRON_ADAPTER_NAME as PACKAGE_ELECTRON_ADAPTER_NAME
-} from '@aiao/rxdb-adapter-electron';
-import { ELECTRON_PGLITE_ADAPTER_NAME as PACKAGE_ELECTRON_PGLITE_ADAPTER_NAME } from '@aiao/rxdb-adapter-electron/pglite';
+} from '@aiao/rx-adapter-electron';
+import { ELECTRON_PGLITE_ADAPTER_NAME as PACKAGE_ELECTRON_PGLITE_ADAPTER_NAME } from '@aiao/rx-adapter-electron/pglite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DESKTOP_DEMO_DB_NAME, DESKTOP_PGLITE_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
@@ -108,7 +108,7 @@ describe('本地后端按需加载', () => {
 
   /**
    * `setup_rxdb.ts` 里的 `'sqlite-electron'` 是**抄**的字面量，不是从
-   * `@aiao/rxdb-adapter-electron` import 来的常量：本模块在主 chunk 里（候选表要在建库之前
+   * `@aiao/rx-adapter-electron` import 来的常量：本模块在主 chunk 里（候选表要在建库之前
    * 就报出后端身份），而那句 import 会把适配器包的 barrel 一起拽进主 chunk ——
    * barrel 转出的 `DesktopSqliteClient` 于是跟着进了 `main.js`，正是 E11 与 US-505 AC#10
    * 要挡的「桌面传输客户端代码进浏览器 bundle」。
@@ -120,7 +120,7 @@ describe('本地后端按需加载', () => {
     expect(ELECTRON_ADAPTER_NAME).toBe(PACKAGE_ELECTRON_ADAPTER_NAME);
     expect(ELECTRON_PGLITE_ADAPTER_NAME).toBe(PACKAGE_ELECTRON_PGLITE_ADAPTER_NAME);
     // 剥注释：上面那段 TSDoc 里逐字写着这个包名 —— 解释理由的话不该把断言打红。
-    expect(stripTsComments(read('setup_rxdb.ts'))).not.toContain('@aiao/rxdb-adapter-electron');
+    expect(stripTsComments(read('setup_rxdb.ts'))).not.toContain('@aiao/rx-adapter-electron');
   });
 
   it('库名走 db-names.ts，不从工厂模块里 import', () => {
@@ -164,7 +164,7 @@ describe('本地后端按需加载', () => {
     expect(service).toMatch(/await import\('\.\.\/setup_rxdb_desktop'\)\)\.archiveOps/);
     expect(service).toMatch(/await import\('\.\.\/setup_rxdb_desktop_pglite'\)\)\.archiveOps/);
     expect(service).not.toMatch(/^import .*setup_rxdb_desktop/m);
-    expect(service).not.toContain('@aiao/rxdb-adapter-electron');
+    expect(service).not.toContain('@aiao/rx-adapter-electron');
     expect(service).toContain('installBackupProbe(globalThis, mode, database');
     // 调用点（`start()` 里的 `await this.#armBackupProbe(`）要排在连接之前。
     const armed = service.indexOf('await this.#armBackupProbe(database)');

@@ -61,7 +61,7 @@
   },
   "devDependencies": {
     "@aiao/rx": "workspace:*",
-    "@aiao/rxdb-adapter-pglite": "workspace:*",
+    "@aiao/rx-adapter-pglite": "workspace:*",
     "@aiao/rxdb-plugin-board": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-plugin-search": "workspace:*",

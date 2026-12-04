@@ -3,7 +3,7 @@
  *
  * @remarks
  * 这是 {@link @aiao/rxdb-devtools!DevToolsNativeFilesystem} 接口在桌面 host 上的实现：
- * 把「已校验的逻辑段序列」翻译成 `@aiao/rxdb-adapter-sqlite-core/desktop-host` 的 `file.*`
+ * 把「已校验的逻辑段序列」翻译成 `@aiao/rx-adapter-sqlite-core/desktop-host` 的 `file.*`
  * 请求，同时负责字节按需搬运（`file.read` 分帧拉取、`file.writeBegin/Chunk/Commit/Abort`
  * 分帧落盘），绝不让整份文件驻留在 renderer 堆上。
  *
@@ -23,7 +23,7 @@ import {
   type DesktopHostFileResponse,
   type DesktopHostTransport,
   type RxDBAdapterDesktopErrorCode
-} from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import type {
   DevToolsChunkSink,
   DevToolsChunkSource,

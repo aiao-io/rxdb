@@ -1,5 +1,5 @@
 {
-  "name": "@aiao/rxdb-adapter-sqlite-core",
+  "name": "@aiao/rx-adapter-sqlite-core",
   "version": "1.2.3",
   "type": "module",
   "peerDependencies": {

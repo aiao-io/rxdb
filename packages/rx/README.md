@@ -8,7 +8,7 @@ The core stays independent from storage. Add an adapter such as wa-sqlite, SQLit
 
 ```bash
 pnpm add @aiao/rx rxjs
-pnpm add @aiao/rxdb-adapter-wa-sqlite
+pnpm add @aiao/rx-adapter-wa-sqlite
 ```
 
 The repository targets Node.js 26+, pnpm 10+, TypeScript 6, and RxJS 7.8+.
@@ -40,7 +40,7 @@ Serve `wa-sqlite-async.wasm` from the installed adapter’s `wa-sqlite/dist` dep
 ```ts
 import { firstValueFrom } from 'rxjs';
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const database = new RxDB({
   dbName: 'demo',
@@ -69,11 +69,11 @@ Queries return RxJS observables. Writes update active query results through the 
 
 ## Choose an adapter
 
-- `@aiao/rxdb-adapter-wa-sqlite` for the default browser-local SQLite path.
-- `@aiao/rxdb-adapter-sqlite` or `@aiao/rxdb-adapter-sqlite-wasm` for SQLite WASM variants.
-- `@aiao/rxdb-adapter-pglite` for PostgreSQL semantics in the browser.
-- `@aiao/rxdb-adapter-supabase` and `@aiao/rxdb-adapter-http` for remote synchronization and QueryCache.
-- `@aiao/rxdb-adapter-electron` or `@aiao/rxdb-adapter-tauri` for desktop storage.
+- `@aiao/rx-adapter-wa-sqlite` for the default browser-local SQLite path.
+- `@aiao/rx-adapter-sqlite` or `@aiao/rx-adapter-sqlite-wasm` for SQLite WASM variants.
+- `@aiao/rx-adapter-pglite` for PostgreSQL semantics in the browser.
+- `@aiao/rx-adapter-supabase` and `@aiao/rx-adapter-http` for remote synchronization and QueryCache.
+- `@aiao/rx-adapter-electron` or `@aiao/rx-adapter-tauri` for desktop storage.
 
 ## Public contracts
 

@@ -1,7 +1,7 @@
 import { getEntityMetadata, getRxDBIdentityDatabaseName, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import type { SupabaseAdapterOptions } from '@aiao/rx-adapter-supabase';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
-import type { SupabaseAdapterOptions } from '@aiao/rxdb-adapter-supabase';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
@@ -99,7 +99,7 @@ export default () => {
     .adapter('supabase', async db => {
       if (!prepared) await prepareSupabaseSession();
       if (!prepared) throw new Error('Supabase session is required before the remote adapter can connect.');
-      const { RxDBAdapterSupabase } = await import('@aiao/rxdb-adapter-supabase');
+      const { RxDBAdapterSupabase } = await import('@aiao/rx-adapter-supabase');
       // 访客的客户端没有会话，适配器以 anon 身份读公开区；登录之后是 authenticated。
       // 应用与适配器各自解析到 supabase-js 的 ESM / CJS 两份类型声明，结构相同却被当作无关类型（与 dev-rxdb-p2p 同样处理）
       return new RxDBAdapterSupabase(db, {

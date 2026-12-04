@@ -13,7 +13,7 @@
  * - **codec 层「加密列原样穿过」**：`working-tree-patch-codec.spec.ts`（T020）。
  * - **`log: false`（条目不进变更日志）**：`__tests__/system/system-entity-registration.spec.ts`。
  * - **磁盘上真的没有明文**：`workingTreeCaptureConformanceSuite` 在六个后端上用
- *   `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()` 做（T067/T068）。单元测试跑不出真
+ *   `@aiao/rx-adapter-encrypted` 的 `scanForPlaintext()` 做（T067/T068）。单元测试跑不出真
  *   加密后端，本文件因此不假装能证明那一条。
  *
  * 它能证明的是**库自己不是泄漏源**，具体是这四处，每一处都是「写错了也全程不报错」的形态：
@@ -107,7 +107,7 @@ const codecContext: WorkingTreePatchCodecContext = {
  * 把一批行摊成一个字符串，供子串搜索。
  *
  * @remarks
- * 跨后端的权威扫描器是 `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()`，但
+ * 跨后端的权威扫描器是 `@aiao/rx-adapter-encrypted` 的 `scanForPlaintext()`，但
  * `packages/rx` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：把每个值变成人能
  * 读的文本再搜。`Uint8Array` 按 UTF-8 宽松解码——密文解出来是乱码，而**明文**解出来就是明文，
  * 这正是要抓的那一种。

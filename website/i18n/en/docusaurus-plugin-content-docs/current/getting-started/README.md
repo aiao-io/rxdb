@@ -26,7 +26,7 @@ See [capabilities and examples](/getting-started/capabilities.md) for the comple
 ## Install the core packages
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 Add a framework binding when needed.
@@ -68,7 +68,7 @@ Queries, writes, and type inference use this model as their shared boundary.
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',

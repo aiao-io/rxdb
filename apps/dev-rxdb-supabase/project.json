@@ -165,7 +165,7 @@
       "executor": "nx:run-commands",
       "dependsOn": [
         {
-          "projects": ["rxdb-adapter-supabase"],
+          "projects": ["rx-adapter-supabase"],
           "target": "test-env"
         }
       ],
@@ -180,7 +180,7 @@
       "dependsOn": [
         "dev-ports",
         {
-          "projects": ["rxdb-adapter-supabase"],
+          "projects": ["rx-adapter-supabase"],
           "target": "test-env"
         }
       ],

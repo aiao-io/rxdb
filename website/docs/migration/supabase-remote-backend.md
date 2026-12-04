@@ -1,6 +1,6 @@
 # Supabase 远端身份与远端重置
 
-`@aiao/rxdb-adapter-supabase` 拉取远端变更时，以 `rxdb_change` 的自增 `id` 为游标。这个 `id` 只在同一个库里单调：
+`@aiao/rx-adapter-supabase` 拉取远端变更时，以 `rxdb_change` 的自增 `id` 为游标。这个 `id` 只在同一个库里单调：
 库被推倒重建，或者变更日志被 `TRUNCATE ... RESTART IDENTITY` 清空之后，`id` 从头计数，已有客户端的游标会越过新库的全部 `id`：
 
 - 拉取静默返回 0 条，`SyncState` 里没有任何错误；

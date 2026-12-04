@@ -10,9 +10,9 @@ Entity metadata reader function.
 
 ## Parameters
 
-| Parameter | Type                                                  |
-| --------- | ----------------------------------------------------- |
-| `entity`  | [`EntityType`](../../rxdb/type-aliases/EntityType.md) |
+| Parameter | Type                                                |
+| --------- | --------------------------------------------------- |
+| `entity`  | [`EntityType`](../../rx/type-aliases/EntityType.md) |
 
 ## Returns
 

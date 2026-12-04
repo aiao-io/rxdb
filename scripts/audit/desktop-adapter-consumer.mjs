@@ -1,6 +1,6 @@
 /**
- * 桌面适配器的**消费者测试**：验证 `@aiao/rxdb-adapter-electron` 与
- * `@aiao/rxdb-adapter-tauri` 的发布 tarball 在临时 ESM 消费者项目中
+ * 桌面适配器的**消费者测试**：验证 `@aiao/rx-adapter-electron` 与
+ * `@aiao/rx-adapter-tauri` 的发布 tarball 在临时 ESM 消费者项目中
  * 可解析、可类型检查、可运行。
  *
  * @remarks
@@ -16,7 +16,7 @@
  *    出现文件系统能力。
  *
  *    US-207 E1 之后这条必须**跟着依赖图走**，只读入口那一个文件已经不够：协议层搬去了
- *    `@aiao/rxdb-adapter-sqlite-core/desktop-host`，被 external 出去，两个包的 `dist/index.js`
+ *    `@aiao/rx-adapter-sqlite-core/desktop-host`，被 external 出去，两个包的 `dist/index.js`
  *    如今基本只是一层转出壳子——串味会发生在壳子后面。
  * 2. **`./host` 真能打开数据库并跑出结果。** 只断言 `typeof === 'function'` 挡不住
  *    「导出在、但 `node:sqlite` 被 external 错了导致一调用就炸」这类产物级故障。
@@ -55,10 +55,10 @@ const writePnpmWorkspace = (root, overrides) =>
 const SHARED_PACKAGE_DIRECTORIES = [
   'utils',
   'rx',
-  'rxdb-adapter-encrypted',
+  'rx-adapter-encrypted',
   'rx-client-generator',
   'rxdb-plugin-tree',
-  'rxdb-adapter-sqlite-core'
+  'rx-adapter-sqlite-core'
 ];
 
 /**
@@ -67,8 +67,8 @@ const SHARED_PACKAGE_DIRECTORIES = [
  */
 const TARGETS = [
   {
-    directory: 'rxdb-adapter-electron',
-    packageName: '@aiao/rxdb-adapter-electron',
+    directory: 'rx-adapter-electron',
+    packageName: '@aiao/rx-adapter-electron',
     // 名字带引擎与运行时两段：同一个运行时上还会有别的引擎（US-208 的 `pglite-electron`）。
     adapterNameExport: 'ELECTRON_ADAPTER_NAME',
     adapterName: 'sqlite-electron',
@@ -79,8 +79,8 @@ const TARGETS = [
     hasHostEntry: true
   },
   {
-    directory: 'rxdb-adapter-tauri',
-    packageName: '@aiao/rxdb-adapter-tauri',
+    directory: 'rx-adapter-tauri',
+    packageName: '@aiao/rx-adapter-tauri',
     adapterNameExport: 'TAURI_ADAPTER_NAME',
     adapterName: 'sqlite-tauri',
     adapterClass: 'RxDBAdapterTauri',

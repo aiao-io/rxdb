@@ -1,6 +1,6 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { i18nEntities, RemoteMessageEntry } from '@aiao/rxdb-i18n';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';

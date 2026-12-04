@@ -39,7 +39,7 @@ function generateEventId(): string {
  * 加密信封判定。
  *
  * @remarks
- * **必须与 `@aiao/rxdb-adapter-encrypted` 的 `envelope.ts` 逐段一致。**
+ * **必须与 `@aiao/rx-adapter-encrypted` 的 `envelope.ts` 逐段一致。**
  * 这里刻意不 import 那个包：devtools 会被所有消费者装上，
  * 把加密适配器拖进依赖图不可接受。代价是有两份正则，
  * 因此 `serializer.envelope-contract.spec.ts` 用**真实 codec 产出的密文**

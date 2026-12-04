@@ -21,7 +21,7 @@ const knowledge = {
         homepage: 'https://rxdb.aiao.io/docs/getting-started'
       },
       {
-        name: '@aiao/rxdb-adapter-pglite',
+        name: '@aiao/rx-adapter-pglite',
         description: '本地后端',
         role: 'backend',
         slots: ['local'],
@@ -56,8 +56,8 @@ const knowledge = {
     scenarios: [
       {
         description: '纯本地',
-        packages: ['@aiao/rx', '@aiao/rxdb-adapter-pglite'],
-        slots: { local: '@aiao/rxdb-adapter-pglite' },
+        packages: ['@aiao/rx', '@aiao/rx-adapter-pglite'],
+        slots: { local: '@aiao/rx-adapter-pglite' },
         plugins: [],
         timing: ['use-before-connect']
       },
@@ -74,11 +74,11 @@ const knowledge = {
     packages: [
       { name: '@aiao/rx-model', description: '开发包' },
       { name: '@aiao/rx', description: '核心' },
-      { name: '@aiao/rxdb-adapter-pglite', description: '本地后端' }
+      { name: '@aiao/rx-adapter-pglite', description: '本地后端' }
     ]
   },
   sample: {
-    install: 'pnpm add @aiao/rx@^1.2.3 @aiao/rxdb-adapter-pglite@^1.2.3',
+    install: 'pnpm add @aiao/rx@^1.2.3 @aiao/rx-adapter-pglite@^1.2.3',
     devInstall: 'pnpm add -D typescript@~6.0.3',
     source: 'console.log("offline");'
   }
@@ -116,7 +116,7 @@ test('baseUrl prefixes every site link', () => {
 test('retired packages and notes are marked; plugins render as an unordered set', () => {
   const rendered = render();
   assert.match(rendered.index, /rxdb-adapter-desktop[\s\S]*?状态：已从仓库移除，`v1\.2\.3` 之后不再发布/);
-  assert.match(rendered.index, /rxdb-adapter-pglite[\s\S]*?备注：仅 memory 存储/);
+  assert.match(rendered.index, /rx-adapter-pglite[\s\S]*?备注：仅 memory 存储/);
   assert.match(rendered.index, /插件（顺序不限）：`rxDBPluginHistory`、`rxDBPluginQueryCache`/);
   assert.doesNotMatch(rendered.index, /→/);
 });

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { maskEncryptedFields, resetEventIdCounter, serialize, serializeDevToolsValue } from '../serializer.js';
 
 /**
- * 一条形状合法的信封：`v|alg|kid|iv|ct|tag`，段长与 `@aiao/rxdb-adapter-encrypted` 一致
+ * 一条形状合法的信封：`v|alg|kid|iv|ct|tag`，段长与 `@aiao/rx-adapter-encrypted` 一致
  * （kid 11 / iv 16 / tag 22 字符）。
  *
  * @remarks

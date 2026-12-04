@@ -1,5 +1,5 @@
 import { Entity, EntityBase, PropertyType, RxDB, SyncType, type EntityType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { mkdtemp, rm } from 'node:fs/promises';

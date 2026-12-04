@@ -28,13 +28,13 @@ import {
   FTS_BIGRAM_SQL_FUNCTION,
   quote_sql_identifier,
   type FtsField
-} from '@aiao/rxdb-adapter-sqlite-core';
+} from '@aiao/rx-adapter-sqlite-core';
 
 import { SearchSchemaMismatchError } from '../types.js';
 import { ftsMigrationName, type FtsInstallPlan } from './fts5-installer.js';
 
 /**
- * 原子 SQL 执行接口。与 `@aiao/rxdb-adapter-sqlite-core` 的
+ * 原子 SQL 执行接口。与 `@aiao/rx-adapter-sqlite-core` 的
  * `RxDBAdapterSqliteBase.rawQuery` 形状一致。
  *
  * @public

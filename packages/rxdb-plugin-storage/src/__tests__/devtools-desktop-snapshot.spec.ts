@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { type DesktopHostTransport } from '@aiao/rxdb-adapter-electron';
-import { createElectronFileHost, type ElectronFileHost } from '@aiao/rxdb-adapter-electron/host';
-import { DESKTOP_HOST_TEMPORARY_SUFFIX, isDesktopHostTemporaryName } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
+import { type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { createElectronFileHost, type ElectronFileHost } from '@aiao/rx-adapter-electron/host';
+import { DESKTOP_HOST_TEMPORARY_SUFFIX, isDesktopHostTemporaryName } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import type { DevToolsNativeFilesystem } from '@aiao/rxdb-devtools';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

@@ -97,30 +97,30 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：连接纪元、`connection-epoch`、scope 过期
 - 🟢 全部保留；`lifecycle-scope.interface.ts` 的「重新取得当前纪元的作用域」已是项目内标准译
 
-### `packages/rxdb-adapter-sqlite-core`
+### `packages/rx-adapter-sqlite-core`
 
 - 词：就绪门（`ready()` gate）、放行、半成品、撑满、撑爆、裸
 - 🟢 就绪门、放行、半成品、裸 保留
 - 🟡 撑满 / 撑爆 按语境改为“用尽预算 / 超出上限”。
 
-### `packages/rxdb-adapter-electron`
+### `packages/rx-adapter-electron`
 
 - 词：半成品桥接、管子、桥、宿主、**钉住**
 - 🔴 “钉住”按语境改为“约束 / 固定 / 卡死”，不要全局替换成“锁死”。
 - 🟢 半成品、管子、桥、宿主 保留
 
-### `packages/rxdb-adapter-supabase`
+### `packages/rx-adapter-supabase`
 
 - 词：同步水位线（`sinceId`）、**撑爆**、活查询
 - 🟢 同步水位线、活查询保留
 - 🟡 “撑爆”按语境改为“超出上限 / 超出 URL 限制”。
 
-### `packages/rxdb-adapter-tauri`
+### `packages/rx-adapter-tauri`
 
 - 词：Rust 宿主、传输层、`node:sqlite` 宿主
 - 🟢 全部保留（标准术语）
 
-### `packages/rxdb-adapter-pglite`
+### `packages/rx-adapter-pglite`
 
 - 词：宿主、拦腰截断、影子表
 - 🟢 宿主、影子表保留；“拦腰截断”只在确实表达解析或字符串截断时保留。
@@ -152,7 +152,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 🔴 “挂在 RxDB 上”按语境改“注册到 RxDB”或“由 RxDB 持有”。
 - 🟢 纪元 保留
 
-### `packages/rxdb-adapter-http`
+### `packages/rx-adapter-http`
 
 - 词：**吃掉**（`RxDBAdapterHttp.ts`、`transport.ts`）
 - 🔴 “吃掉”按语境改“丢掉”（用户选择被重连清掉）或“覆盖 / 截断”（URL 拼接丢掉 `/v1`）。

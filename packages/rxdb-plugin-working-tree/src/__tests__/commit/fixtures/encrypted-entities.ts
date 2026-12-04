@@ -7,7 +7,7 @@
  * `encryptedPropertyMap` 的话，「加了加密列却忘了同步另一份」会让其中一条线永远绿——
  * 而那条线恰好是负责证明检查真的在跑的那条。
  *
- * 这里造的是**元数据**而不是 `@Entity` 类：`@aiao/rxdb-adapter-encrypted` 的
+ * 这里造的是**元数据**而不是 `@Entity` 类：`@aiao/rx-adapter-encrypted` 的
  * `@Encrypted()` 装饰器住在加密包里，而本包不依赖它（依赖方向见 `commit-codec.ts`
  * 的 fileoverview）。手写元数据是本包能表达「这一列是加密列」的唯一形态。
  */
@@ -26,7 +26,7 @@ export const ENVELOPE = 'v1|A256GCM|kid-1|3q2-7w|3q2-78A|f39_AA';
 export const RAW_CIPHERTEXT = Uint8Array.of(0xde, 0xad, 0xbe, 0xef);
 
 /**
- * `@aiao/rxdb-adapter-encrypted` 的 `isEnvelope` 在本包内的替身。
+ * `@aiao/rx-adapter-encrypted` 的 `isEnvelope` 在本包内的替身。
  *
  * @remarks
  * 判定口径刻意写得比真品松（只看分段数与版本前缀）：用例要证明的是

@@ -75,7 +75,7 @@ interface IEntityObject {
   /**
    * 是否为加密列（透明字段级加密）
    *
-   * 由 `@aiao/rxdb-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
+   * 由 `@aiao/rx-adapter-encrypted` 在写入前用 AES-GCM-256 加密、
    * 读取后透明解密。加密列不能同时是：
    * 主键 / 外键 / 唯一 / 可排序 / 索引 / 计算属性 / FTS 列。
    *

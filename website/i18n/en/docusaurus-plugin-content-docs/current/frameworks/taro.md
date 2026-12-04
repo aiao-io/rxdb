@@ -7,7 +7,7 @@ Platform guarantees follow the [miniprogram adapter](/adapters/miniprogram.md): 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-miniprogram
+npm install @aiao/rx @aiao/rx-adapter-miniprogram
 npm install -D @aiao/rxdb-taro
 ```
 
@@ -48,14 +48,14 @@ The wasm goes through vite's `emitFile`, landing relative to `outputRoot` — no
 - `TARO_ENV` is not `weapp` / `tt`: errors outright, listing the supported platforms (Alipay — see [below](#alipay-experimental)).
 - The compiler is not vite (including the default webpack5): errors outright.
 - `compiler.vitePlugins` is not an array: errors outright (Taro would treat it as unset, and the plugin would silently never attach).
-- The app root cannot resolve `@aiao/rxdb-adapter-miniprogram`: errors at the very start of the build.
+- The app root cannot resolve `@aiao/rx-adapter-miniprogram`: errors at the very start of the build.
 
 ## Runtime entry
 
 In the miniprogram logic layer, pick the adapter host and platform WASM runtime by build platform (the package's `/runtime` subpath) — no hand-written `wx` / `tt` branching:
 
 ```ts
-import { prepareMiniProgramHostRuntime } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
 import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();

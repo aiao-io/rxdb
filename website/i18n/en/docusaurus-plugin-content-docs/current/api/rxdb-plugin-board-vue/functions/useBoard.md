@@ -12,7 +12,7 @@ Board domain bridge: Vue refs + action set. Subscriptions are cleaned up automat
 
 | Parameter  | Type                                                  | Description                                                                                                            |
 | ---------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                  | Connected board RxDB instance (entities include the five entities in the board namespace; requires the history plugin) |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                    | Connected board RxDB instance (entities include the five entities in the board namespace; requires the history plugin) |
 | `options?` | [`UseBoardOptions`](../interfaces/UseBoardOptions.md) | Local storage (defaults to localStorage)                                                                               |
 
 ## Returns

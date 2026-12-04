@@ -46,7 +46,7 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 快照 `45114a4aa36d2649ce281855e4beac56c6d7000c`（与发现快照 `b739b164` 相同）：
 
 - 同一身份不冲突：插件指纹 `packages/rxdb-plugin-sync/src/scoped-sync.ts:158-161` 与核心身份键 `packages/rx/src/system/identity-binding.ts:113-116` 同一编码；
-  插件取的是 `syncIdentity()`，Supabase 实现即 `callerIdentity()`（`packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:634-635`）。
+  插件取的是 `syncIdentity()`，Supabase 实现即 `callerIdentity()`（`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:634-635`）。
 - 核心就地补绑只读 `rxdb_migration`：`packages/rx/src/RxDB.ts:1285` 在既有库、声明了身份、库里没有核心绑定时调 `#recordIdentityBinding`，
   事务体 `#writeIdentityBinding`（`:2417`）只看迁移表的行名，看不到插件的 `RxDBSyncIdentityBinding`。
 - 插件只写自己那一行：`packages/rxdb-plugin-sync/src/remote-backend.ts:135-160` 的 `bindScopedIdentity` 在首次绑定事务里只建插件绑定行（`:159`）。
@@ -84,7 +84,7 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 - 输出快照：同输入（只改评审记录）
 - 状态：Open（不变）；定级 P1 → P2
 - 结论：原触发链不成立，残留是一条更窄的路径；已改写标题、「问题与影响」「证据与根因」「修复方向」：
-  - 插件指纹与核心身份键同一编码（`packages/rxdb-plugin-sync/src/scoped-sync.ts:158-161`、`packages/rx/src/system/identity-binding.ts:113-116`），取的都是适配器报告的会话身份；声明了身份时 `bindScopedIdentity` 先过核心的会话核对（`packages/rxdb-plugin-sync/src/remote-backend.ts:135-140`），写下的插件指纹就是声明身份的键。同一个用户从不声明升级到声明，两边的键相等。US-035 AC#3 的证据测的正是这条路径（`requirements/stories/core/US-035-evidence.md:9`，真栈 `packages/rxdb-adapter-supabase/src/__tests__/identity-guard.spec.ts:205-228`：插件绑定 A 一条、以 A 的键结尾的水位行一条）；
+  - 插件指纹与核心身份键同一编码（`packages/rxdb-plugin-sync/src/scoped-sync.ts:158-161`、`packages/rx/src/system/identity-binding.ts:113-116`），取的都是适配器报告的会话身份；声明了身份时 `bindScopedIdentity` 先过核心的会话核对（`packages/rxdb-plugin-sync/src/remote-backend.ts:135-140`），写下的插件指纹就是声明身份的键。同一个用户从不声明升级到声明，两边的键相等。US-035 AC#3 的证据测的正是这条路径（`requirements/stories/core/US-035-evidence.md:9`，真栈 `packages/rx-adapter-supabase/src/__tests__/identity-guard.spec.ts:205-228`：插件绑定 A 一条、以 A 的键结尾的水位行一条）；
   - 只有 X ≠ Y（真换了人）时才停，拒绝同步是守卫的本职。原修复方向「把插件绑定行重建为 X / 显式改绑」等于把 Y 的数据交给 X，与 `identity-binding.ts:13-14`「不提供自动改绑」相悖，不采用；
   - 真实残留：核心就地补绑（`packages/rx/src/RxDB.ts:1285`，事务体 `:2417`）只读 `rxdb_migration`，看不到插件已有的绑定行。固定库名、未声明期以 Y 同步过、首次声明打开时是 X（换号或会话过期成 anon）时，核心把装着 Y 数据的库补绑给 X：X 读得到 Y 的本地数据，之后 Y 打开被核心拒绝，Y 的待推变更困在库里。US-035 AC#8「本功能之前建的库首次带身份打开就地绑定」覆盖的是没有任何绑定证据的旧库，不覆盖这条已有插件绑定的路径。
 - 验证：静态阅读上述行号，核对 US-035 AC#3 / AC#8 的证据；复现见下一个修复事件的红灯用例。
@@ -122,6 +122,6 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 - 输出快照：工作区树 `10dff253d738defe79f10c55809862563ff88081`（`ai-review snapshot --worktree`，基于 `2b12192f`）；本记录不在该树内。
 - 状态：Fixed（不变）
 - 结论：上一修复事件的单测都用替身，没有覆盖「连接之后在普通事务里写 `rxdb_migration`」在真实本地适配器上的表现。补一条真栈端到端回归，真实 wa-sqlite（`IDBBatchAtomicVFS` 持久化）加真实 Supabase，照原记录的触发链走一遍，通过。
-- 改动：`packages/rxdb-adapter-supabase/src/__tests__/identity-guard.spec.ts:268` 新增「没声明身份时以 A 同步过的库：之后以 B 声明打开被拒，以 A 声明打开照常同步」：不声明身份，以 A 推一条、再留一条待推，销毁实例 → 以 B 声明打开同一个库名，`connect()` 抛 `RxDBIdentityMismatchError`、仓储读不到行 → 以 A 声明打开照常连接，未声明期留下的待推变更推得出去，远端两条都在。`openDatabase` / `createClient` 的 `declared` 改为可传 `null`（不声明身份），其余用例不变。
+- 改动：`packages/rx-adapter-supabase/src/__tests__/identity-guard.spec.ts:268` 新增「没声明身份时以 A 同步过的库：之后以 B 声明打开被拒，以 A 声明打开照常同步」：不声明身份，以 A 推一条、再留一条待推，销毁实例 → 以 B 声明打开同一个库名，`connect()` 抛 `RxDBIdentityMismatchError`、仓储读不到行 → 以 A 声明打开照常连接，未声明期留下的待推变更推得出去，远端两条都在。`openDatabase` / `createClient` 的 `declared` 改为可传 `null`（不声明身份），其余用例不变。
 - 验证：`pnpm nx test rxdb-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts src/__tests__/caller-identity.spec.ts --coverage.enabled=false`，2 个文件 27 条通过（新用例 855ms）。只跑这两个 spec：它们只删自己建的 todo 与日志行（`identity-guard.spec.ts` 的 `afterAll` 按 `todoIds` 删），不碰 dev demo 共用的数据；`test-env` 重跑的初始化 SQL 幂等。修复前的红灯没有在真栈上实跑：那要临时回退已提交的 `remote-backend.ts`，按代码推演修复前 B 的声明打开会被就地补绑、`connect()` 成功，这条必红；缺陷本身已由上一事件的核心与插件单测红过。
 - 剩余事项：复核（verify）。

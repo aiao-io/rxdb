@@ -282,7 +282,7 @@ const recordConsumedChanges = async (executor: TransactionExecutor, watermark: n
  * @returns 拆出的实体名与命名空间；没写限定的话命名空间是 `undefined`
  *
  * @remarks
- * 与 `resolveQueryCacheTarget`（`@aiao/rxdb-adapter-pglite`）、`RxDBAdapterSupabase` 的
+ * 与 `resolveQueryCacheTarget`（`@aiao/rx-adapter-pglite`）、`RxDBAdapterSupabase` 的
  * `resolveEntityScope` 同口径——包括 `separatorIndex > 0` 这个细节：以冒号开头的名字整体
  * 当裸名，那样才不会拆出一个空命名空间去跟 `'public'` 比对。
  *

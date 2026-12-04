@@ -22,8 +22,8 @@ import {
   type RxDB,
   type TransactionExecutor
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
-import type { AdapterFactory } from '@aiao/rxdb-adapter-sqlite-core/testing';
+import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
 import { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -61,7 +61,7 @@ export interface WorktreeSearchHarnessFactory {
 export const searchPluginForWorktreeSuite = (db: RxDB) => rxDBPluginSearch(db, { debounce: 0 });
 
 /**
- * SQLite 系后端的 harness：经 `@aiao/rxdb-adapter-sqlite-core/testing` 的适配器工厂建库。
+ * SQLite 系后端的 harness：经 `@aiao/rx-adapter-sqlite-core/testing` 的适配器工厂建库。
  *
  * @param adapterFactory - 后端的适配器工厂
  * @returns harness 工厂

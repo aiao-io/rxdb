@@ -527,7 +527,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 口径：不支持列加密的适配器不实现它。缺席**不等于放行**——调用方（提交写路径）拿不到
    * 判定器却确实有加密列要判时，fail-closed 地抛错，而不是跳过检查。
    *
-   * 声明在这里、实现留给适配器，是因为权威判定器是 `@aiao/rxdb-adapter-encrypted` 的
+   * 声明在这里、实现留给适配器，是因为权威判定器是 `@aiao/rx-adapter-encrypted` 的
    * `isEnvelope`，而 `@aiao/rx` **不能**依赖它：后者 peer-depend 前者，依赖方向是反的。
    * 一个 `PropertyType.string` 的加密列，明文与密文都是字符串，核心自己猜形状等于装一个
    * 会看走眼的门卫。

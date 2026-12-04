@@ -3,8 +3,8 @@
  * 的跨 adapter 契约套件。
  *
  * runner 位于
- * `packages/rxdb-adapter-wa-sqlite/src/__tests__/encrypted-crud.spec.ts`
- * 与 `packages/rxdb-adapter-pglite/src/__tests__/encrypted-crud.spec.ts`，
+ * `packages/rx-adapter-wa-sqlite/src/__tests__/encrypted-crud.spec.ts`
+ * 与 `packages/rx-adapter-pglite/src/__tests__/encrypted-crud.spec.ts`，
  * 用各自的 adapter factory 和后端专有的 `readDatabaseFile` 读取器调用
  * `runCrudSuite` + `runQueryValidationSuite`。套件断言 spec 004 的两份契约：
  * adapter-hooks（encrypt / decrypt hooks、patch walker、encryption 门面）

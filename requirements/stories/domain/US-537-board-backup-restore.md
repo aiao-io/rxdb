@@ -85,10 +85,10 @@ US-217 已交付一致快照、连接前恢复到空目标、完整性检查与�
 
 **支持配置先固定。** sqlite-wasm 主线程 `vfs: 'idb'` 在 US-217 阶段 B 的支持范围内：
 `RxDBAdapterSqlite.backupStorage()` 只拒绝 Worker 与 SharedWorker 传输，`idb` 走持久化存储，
-`storageKey` 为 `<adapter>:<label>:<dbName>`（[`persistentBackupStorage`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)）。
+`storageKey` 为 `<adapter>:<label>:<dbName>`（[`persistentBackupStorage`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)）。
 恢复入口 `RxDBAdapterSqliteBase.restore()` 的 TSDoc 写明「必须在 `rxdb.connect()` 之前调用
 （经 `rxdb.getAdapter(name)` 拿到尚未连接的实例）」，只写入空目标，兼容性在写入第一条语句之前判定。
-能力表 [`VFS_CONFIGS`](../../../packages/rxdb-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 声明 `idb`
+能力表 [`VFS_CONFIGS`](../../../packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 声明 `idb`
 可在主线程运行且支持多连接；多页并发写不丢更新、另一标签页打开时导出，由 epic 第 0 步实测确认。
 US-909 实测的 OPFS 专用 Worker / IDB SharedWorker 仍明确拒绝；不可用内存目标冒充「重开恢复」。
 

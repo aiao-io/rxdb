@@ -10,11 +10,11 @@ QueryCache read engine plugin.
 
 ## Extends
 
-- [`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md)
+- [`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md)
 
 ## Implements
 
-- [`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md)
+- [`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md)
 
 ## Constructors
 
@@ -28,9 +28,9 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:184
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`constructor`](../../rxdb/classes/RxDBPluginBase.md#constructor)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`constructor`](../../rx/classes/RxDBPluginBase.md#constructor)
 
 ## Properties
 
@@ -54,13 +54,13 @@ Declares that this plugin has migrated to scope teardown.
 
 #### Remarks
 
-When set to `'scoped'`, the host stops after releasing the plugin scope and no longer calls [IRxDBPlugin.destroy](../../rxdb/interfaces/IRxDBPlugin.md#destroy). Dual-version plugins (must work in both old and new hosts) implement both: the old host doesn't know this field and only runs `destroy()`; the new host knows it and only runs the scope path — neither side cleans up twice.
+When set to `'scoped'`, the host stops after releasing the plugin scope and no longer calls [IRxDBPlugin.destroy](../../rx/interfaces/IRxDBPlugin.md#destroy). Dual-version plugins (must work in both old and new hosts) implement both: the old host doesn't know this field and only runs `destroy()`; the new host knows it and only runs the scope path — neither side cleans up twice.
 
 Why an explicit marker instead of checking whether `install.length` has a parameter: transpiled output, `Function.prototype.bind`, and minifiers all rewrite the parameter count; treating it as a contract would misjudge.
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rxdb/interfaces/IRxDBPlugin.md#lifecycle)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`lifecycle`](../../rx/interfaces/IRxDBPlugin.md#lifecycle)
 
 ---
 
@@ -76,7 +76,7 @@ Plugin name, used for logging and host-side error attribution
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`name`](../../rxdb/interfaces/IRxDBPlugin.md#name)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`name`](../../rx/interfaces/IRxDBPlugin.md#name)
 
 ---
 
@@ -90,7 +90,7 @@ Defined in: rxdb/dist/rxdb-plugin.d.ts:183
 
 #### Inherited from
 
-[`RxDBPluginBase`](../../rxdb/classes/RxDBPluginBase.md).[`rxdb`](../../rxdb/classes/RxDBPluginBase.md#rxdb)
+[`RxDBPluginBase`](../../rx/classes/RxDBPluginBase.md).[`rxdb`](../../rx/classes/RxDBPluginBase.md#rxdb)
 
 ## Methods
 
@@ -122,4 +122,4 @@ Implementations that omit the parameter do not break the contract — `install()
 
 #### Implementation of
 
-[`IRxDBPlugin`](../../rxdb/interfaces/IRxDBPlugin.md).[`install`](../../rxdb/interfaces/IRxDBPlugin.md#install)
+[`IRxDBPlugin`](../../rx/interfaces/IRxDBPlugin.md).[`install`](../../rx/interfaces/IRxDBPlugin.md#install)

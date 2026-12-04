@@ -99,6 +99,404 @@
         "version": "0.0.28"
       },
       {
+        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "electron"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx-adapter-pglite",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-electron",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
+        "hosts": [
+          "browser",
+          "node",
+          "electron",
+          "tauri"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-encrypted",
+        "notes": "依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。",
+        "role": "capability",
+        "slots": [],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/http",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-http",
+        "role": "backend",
+        "slots": [
+          "remote"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "miniprogram"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-wa-sqlite",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-miniprogram",
+        "notes": "实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/pglite",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-encrypted",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-pglite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的官方 SQLite 适配器，基于 SQLite 官方 WASM 构建，为核心引擎提供 SQLite 存储后端。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的 SQLite 适配器共享内核。它把「实体 → SQL」的映射、表名解析、规则组构建、基础 Repository 与变更事件等能力抽象为后端无关的基类，供各具体 SQLite 适配器复用。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "browser",
+          "node",
+          "electron",
+          "tauri",
+          "miniprogram"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-encrypted",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx-test",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-history",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite-core",
+        "role": "shared-impl",
+        "slots": [],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite-wasm",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite-wasm",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqliteai",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqliteai",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-supabase",
+        "role": "backend",
+        "slots": [
+          "remote"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
+        "framework": null,
+        "homepage": null,
+        "hosts": [
+          "tauri"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-tauri",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-wa-sqlite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
         "description": "Angular 框架集成库，为 Angular 应用提供 RxDB 支持。基于 Angular Signals 实现响应式数据流。",
         "framework": "angular",
         "homepage": "https://rxdb.aiao.io/docs/frameworks/angular",
@@ -383,404 +781,6 @@
         "version": "0.0.28"
       },
       {
-        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "electron"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-pglite",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-electron",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
-        "hosts": [
-          "browser",
-          "node",
-          "electron",
-          "tauri"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-encrypted",
-        "notes": "依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。",
-        "role": "capability",
-        "slots": [],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/http",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-http",
-        "role": "backend",
-        "slots": [
-          "remote"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "miniprogram"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-wa-sqlite",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-miniprogram",
-        "notes": "实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/pglite",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-encrypted",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-pglite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的官方 SQLite 适配器，基于 SQLite 官方 WASM 构建，为核心引擎提供 SQLite 存储后端。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的 SQLite 适配器共享内核。它把「实体 → SQL」的映射、表名解析、规则组构建、基础 Repository 与变更事件等能力抽象为后端无关的基类，供各具体 SQLite 适配器复用。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "browser",
-          "node",
-          "electron",
-          "tauri",
-          "miniprogram"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx-test",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-encrypted",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-history",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite-core",
-        "role": "shared-impl",
-        "slots": [],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite-wasm",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite-wasm",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqliteai",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqliteai",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-supabase",
-        "role": "backend",
-        "slots": [
-          "remote"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
-        "framework": null,
-        "homepage": null,
-        "hosts": [
-          "tauri"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-tauri",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-wa-sqlite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
         "description": "RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/devtools",
@@ -817,13 +817,13 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rx-client-generator",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": false,
             "range": "workspace:^"
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -1035,19 +1035,19 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-pglite",
+            "name": "@aiao/rx-adapter-pglite",
             "optional": true,
             "range": "workspace:^"
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": false,
             "range": "workspace:^"
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-wasm",
+            "name": "@aiao/rx-adapter-sqlite-wasm",
             "optional": true,
             "range": "workspace:^"
           },
@@ -1163,7 +1163,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": true,
             "range": "workspace:^"
           },
@@ -1538,7 +1538,7 @@
         "implementationDependencies": [
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-miniprogram",
+            "name": "@aiao/rx-adapter-miniprogram",
             "optional": false,
             "range": "workspace:^"
           }
@@ -1572,12 +1572,12 @@
         "id": "binding-angular",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-angular",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-angular"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -1588,12 +1588,12 @@
         "id": "binding-react",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-react",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-react"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -1604,12 +1604,12 @@
         "id": "binding-vue",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-vue",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-vue"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -1630,7 +1630,7 @@
         "id": "graph",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-graph"
         ],
         "plugins": [
@@ -1642,7 +1642,7 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-init"
@@ -1653,8 +1653,8 @@
         "id": "http-querycache",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-http",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-http",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-history",
           "@aiao/rxdb-plugin-querycache",
           "@aiao/rxdb-plugin-sync"
@@ -1682,8 +1682,8 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite",
-          "remote": "@aiao/rxdb-adapter-http"
+          "local": "@aiao/rx-adapter-wa-sqlite",
+          "remote": "@aiao/rx-adapter-http"
         },
         "timing": [
           "use-before-connect"
@@ -1694,11 +1694,11 @@
         "id": "local",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-pglite"
+          "@aiao/rx-adapter-pglite"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-pglite"
+          "local": "@aiao/rx-adapter-pglite"
         },
         "timing": [
           "use-before-connect"
@@ -1709,8 +1709,8 @@
         "id": "supabase",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-supabase",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-supabase",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-history",
           "@aiao/rxdb-plugin-sync"
         ],
@@ -1731,8 +1731,8 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite",
-          "remote": "@aiao/rxdb-adapter-supabase"
+          "local": "@aiao/rx-adapter-wa-sqlite",
+          "remote": "@aiao/rx-adapter-supabase"
         },
         "timing": [
           "use-before-connect"
@@ -1743,7 +1743,7 @@
         "id": "tree",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-tree"
         ],
         "plugins": [
@@ -1755,7 +1755,7 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-init"
@@ -1860,6 +1860,404 @@
         "name": "@aiao/rx",
         "role": "core",
         "slots": [],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "electron"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx-adapter-pglite",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-electron",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
+        "hosts": [
+          "browser",
+          "node",
+          "electron",
+          "tauri"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-encrypted",
+        "notes": "依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。",
+        "role": "capability",
+        "slots": [],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/http",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-http",
+        "role": "backend",
+        "slots": [
+          "remote"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "miniprogram"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-wa-sqlite",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-miniprogram",
+        "notes": "实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/pglite",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-encrypted",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-pglite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的官方 SQLite 适配器，基于 SQLite 官方 WASM 构建，为核心引擎提供 SQLite 存储后端。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的 SQLite 适配器共享内核。它把「实体 → SQL」的映射、表名解析、规则组构建、基础 Repository 与变更事件等能力抽象为后端无关的基类，供各具体 SQLite 适配器复用。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "browser",
+          "node",
+          "electron",
+          "tauri",
+          "miniprogram"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-encrypted",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx-test",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-history",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite-core",
+        "role": "shared-impl",
+        "slots": [],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite-wasm",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqlite-wasm",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "`@aiao/rx` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/sqliteai",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-sqliteai",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
+        "hosts": [
+          "browser",
+          "node"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rxdb-plugin-tree",
+            "optional": true,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-supabase",
+        "role": "backend",
+        "slots": [
+          "remote"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
+        "framework": null,
+        "homepage": null,
+        "hosts": [
+          "tauri"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-tauri",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
+        "version": "0.0.28"
+      },
+      {
+        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
+        "framework": null,
+        "homepage": "https://rxdb.aiao.io/docs/adapters",
+        "hosts": [
+          "browser"
+        ],
+        "implementationDependencies": [
+          {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/rx-adapter-sqlite-core",
+            "optional": false,
+            "range": "workspace:^"
+          },
+          {
+            "kind": "dependencies",
+            "name": "@aiao/utils",
+            "optional": false,
+            "range": "workspace:^"
+          }
+        ],
+        "name": "@aiao/rx-adapter-wa-sqlite",
+        "role": "backend",
+        "slots": [
+          "local"
+        ],
         "version": "0.0.28"
       },
       {
@@ -2174,404 +2572,6 @@
         "name": "@aiao/rx-vue",
         "role": "binding",
         "slots": [],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "electron"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-pglite",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-electron",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "Local field-level **AES-GCM-256** envelope encryption for [`@aiao/rx`](../rxdb).",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
-        "hosts": [
-          "browser",
-          "node",
-          "electron",
-          "tauri"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-encrypted",
-        "notes": "依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。",
-        "role": "capability",
-        "slots": [],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB HTTP 适配器 — 让**你自己的 REST API** 充当 QueryCache 的远端事实源。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/http",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-http",
-        "role": "backend",
-        "slots": [
-          "remote"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "miniprogram"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-wa-sqlite",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-miniprogram",
-        "notes": "实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，使用 PGlite 在浏览器中运行 PostgreSQL。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/pglite",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-encrypted",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-pglite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的官方 SQLite 适配器，基于 SQLite 官方 WASM 构建，为核心引擎提供 SQLite 存储后端。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的 SQLite 适配器共享内核。它把「实体 → SQL」的映射、表名解析、规则组构建、基础 Repository 与变更事件等能力抽象为后端无关的基类，供各具体 SQLite 适配器复用。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "browser",
-          "node",
-          "electron",
-          "tauri",
-          "miniprogram"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx-test",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-encrypted",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-history",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite-core",
-        "role": "shared-impl",
-        "slots": [],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB SQLite 适配器，基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite-wasm",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqlite-wasm",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "`@aiao/rx` 的 [sqliteai](https://github.com/sqliteai) 存储适配器，为核心引擎提供基于 sqliteai 运行时的 SQLite 后端。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/sqliteai",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-sqliteai",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB Supabase 适配器 — 基于 PostgreSQL 的远程同步实现。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
-        "hosts": [
-          "browser",
-          "node"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rxdb-plugin-tree",
-            "optional": true,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-supabase",
-        "role": "backend",
-        "slots": [
-          "remote"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**。",
-        "framework": null,
-        "homepage": null,
-        "hosts": [
-          "tauri"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-tauri",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
-        "version": "0.0.28"
-      },
-      {
-        "description": "RxDB 适配器，使用 wa-sqlite 在浏览器中运行 SQLite。",
-        "framework": null,
-        "homepage": "https://rxdb.aiao.io/docs/adapters",
-        "hosts": [
-          "browser"
-        ],
-        "implementationDependencies": [
-          {
-            "kind": "peerDependencies",
-            "name": "@aiao/rx",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
-            "optional": false,
-            "range": "workspace:^"
-          },
-          {
-            "kind": "dependencies",
-            "name": "@aiao/utils",
-            "optional": false,
-            "range": "workspace:^"
-          }
-        ],
-        "name": "@aiao/rxdb-adapter-wa-sqlite",
-        "role": "backend",
-        "slots": [
-          "local"
-        ],
         "version": "0.0.28"
       },
       {
@@ -2896,13 +2896,13 @@
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rx-client-generator",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": false,
             "range": "workspace:^"
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-client-generator",
             "optional": false,
             "range": "workspace:^"
           },
@@ -3142,19 +3142,19 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-pglite",
+            "name": "@aiao/rx-adapter-pglite",
             "optional": true,
             "range": "workspace:^"
           },
           {
             "kind": "dependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": false,
             "range": "workspace:^"
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-wasm",
+            "name": "@aiao/rx-adapter-sqlite-wasm",
             "optional": true,
             "range": "workspace:^"
           },
@@ -3270,7 +3270,7 @@
           },
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-sqlite-core",
+            "name": "@aiao/rx-adapter-sqlite-core",
             "optional": true,
             "range": "workspace:^"
           },
@@ -3645,7 +3645,7 @@
         "implementationDependencies": [
           {
             "kind": "peerDependencies",
-            "name": "@aiao/rxdb-adapter-miniprogram",
+            "name": "@aiao/rx-adapter-miniprogram",
             "optional": false,
             "range": "workspace:^"
           }
@@ -3679,12 +3679,12 @@
         "id": "binding-angular",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-angular",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-angular"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -3695,12 +3695,12 @@
         "id": "binding-react",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-react",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-react"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -3711,12 +3711,12 @@
         "id": "binding-vue",
         "packages": [
           "@aiao/rx",
-          "@aiao/rx-vue",
-          "@aiao/rxdb-adapter-wa-sqlite"
+          "@aiao/rx-adapter-wa-sqlite",
+          "@aiao/rx-vue"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-connect"
@@ -3737,7 +3737,7 @@
         "id": "graph",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-graph"
         ],
         "plugins": [
@@ -3749,7 +3749,7 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-init"
@@ -3760,8 +3760,8 @@
         "id": "http-querycache",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-http",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-http",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-history",
           "@aiao/rxdb-plugin-querycache",
           "@aiao/rxdb-plugin-sync"
@@ -3789,8 +3789,8 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite",
-          "remote": "@aiao/rxdb-adapter-http"
+          "local": "@aiao/rx-adapter-wa-sqlite",
+          "remote": "@aiao/rx-adapter-http"
         },
         "timing": [
           "use-before-connect"
@@ -3801,11 +3801,11 @@
         "id": "local",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-pglite"
+          "@aiao/rx-adapter-pglite"
         ],
         "plugins": [],
         "slots": {
-          "local": "@aiao/rxdb-adapter-pglite"
+          "local": "@aiao/rx-adapter-pglite"
         },
         "timing": [
           "use-before-connect"
@@ -3816,8 +3816,8 @@
         "id": "supabase",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-supabase",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-supabase",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-history",
           "@aiao/rxdb-plugin-sync"
         ],
@@ -3838,8 +3838,8 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite",
-          "remote": "@aiao/rxdb-adapter-supabase"
+          "local": "@aiao/rx-adapter-wa-sqlite",
+          "remote": "@aiao/rx-adapter-supabase"
         },
         "timing": [
           "use-before-connect"
@@ -3850,7 +3850,7 @@
         "id": "tree",
         "packages": [
           "@aiao/rx",
-          "@aiao/rxdb-adapter-wa-sqlite",
+          "@aiao/rx-adapter-wa-sqlite",
           "@aiao/rxdb-plugin-tree"
         ],
         "plugins": [
@@ -3862,7 +3862,7 @@
           }
         ],
         "slots": {
-          "local": "@aiao/rxdb-adapter-wa-sqlite"
+          "local": "@aiao/rx-adapter-wa-sqlite"
         },
         "timing": [
           "use-before-init"
@@ -3870,7 +3870,7 @@
       }
     ]
   },
-  "digest": "77856ff56b91dfce263944fe89890bcd2f812b3f70e468915a4f1a5ba215abba",
+  "digest": "557a0c699e04aca585fe567a1d0ca3d981bdd560098c5b2b4385553d8ac8bf58",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,
@@ -3885,8 +3885,8 @@
       ]
     },
     "devInstall": "pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6",
-    "install": "pnpm add @aiao/rx@^0.0.28 @aiao/rxdb-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28",
-    "source": "import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';\nimport { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';\nimport { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';\nimport assert from 'node:assert/strict';\n\n@Entity({\n  name: 'AiNote',\n  namespace: 'ai_example',\n  tableName: 'notes',\n  log: false,\n  properties: [{ name: 'label', type: PropertyType.string, required: true }]\n})\nexport class Note extends EntityBase {\n  label!: string;\n}\n\nconst database = new RxDB({\n  dbName: 'aiao-ai-local',\n  context: { userId: 'ai-example' },\n  entities: [Note],\n  sync: { local: { adapter: 'pglite' }, type: SyncType.None }\n});\n\ndatabase.use(rxDBPluginHistory);\ndatabase.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));\n\ntry {\n  const adapter = await database.connect('pglite');\n  assert.ok(adapter instanceof RxDBAdapterPGlite);\n  await adapter.transaction(async executor => {\n    const repository = executor.getRepository(Note);\n    const draft = database.entityManager.instantiate(Note);\n    draft.label = 'created';\n    const created = await repository.create(draft);\n    const query = { where: { combinator: 'and' as const, rules: [] } };\n    const rows = await repository.find(query);\n    assert.equal(rows.length, 1);\n    assert.equal(rows[0]?.label, 'created');\n    await repository.update(created, { label: 'updated' });\n    assert.equal((await repository.find(query))[0]?.label, 'updated');\n    await repository.remove(created);\n    assert.equal((await repository.find(query)).length, 0);\n  });\n  console.log('✅ 离线样例：初始化、CRUD 与事务执行器全部通过');\n} finally {\n  await database.disconnectAll();\n}\n"
+    "install": "pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28",
+    "source": "import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';\nimport { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';\nimport { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';\nimport assert from 'node:assert/strict';\n\n@Entity({\n  name: 'AiNote',\n  namespace: 'ai_example',\n  tableName: 'notes',\n  log: false,\n  properties: [{ name: 'label', type: PropertyType.string, required: true }]\n})\nexport class Note extends EntityBase {\n  label!: string;\n}\n\nconst database = new RxDB({\n  dbName: 'aiao-ai-local',\n  context: { userId: 'ai-example' },\n  entities: [Note],\n  sync: { local: { adapter: 'pglite' }, type: SyncType.None }\n});\n\ndatabase.use(rxDBPluginHistory);\ndatabase.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));\n\ntry {\n  const adapter = await database.connect('pglite');\n  assert.ok(adapter instanceof RxDBAdapterPGlite);\n  await adapter.transaction(async executor => {\n    const repository = executor.getRepository(Note);\n    const draft = database.entityManager.instantiate(Note);\n    draft.label = 'created';\n    const created = await repository.create(draft);\n    const query = { where: { combinator: 'and' as const, rules: [] } };\n    const rows = await repository.find(query);\n    assert.equal(rows.length, 1);\n    assert.equal(rows[0]?.label, 'created');\n    await repository.update(created, { label: 'updated' });\n    assert.equal((await repository.find(query))[0]?.label, 'updated');\n    await repository.remove(created);\n    assert.equal((await repository.find(query)).length, 0);\n  });\n  console.log('✅ 离线样例：初始化、CRUD 与事务执行器全部通过');\n} finally {\n  await database.disconnectAll();\n}\n"
   },
   "schemaVersion": 1,
   "version": "v0.0.28"

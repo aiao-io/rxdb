@@ -69,7 +69,7 @@
       "path": "../../packages/rxdb-admin-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+      "path": "../../packages/rx-adapter-sqlite-wasm/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"

@@ -20,7 +20,7 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../rxdb-adapter-miniprogram/tsconfig.lib.json"
+      "path": "../rx-adapter-miniprogram/tsconfig.lib.json"
     }
   ]
 }

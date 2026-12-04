@@ -1,4 +1,4 @@
-import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
 
 export const GRAPH_REPOSITORY_NAME = 'GraphRepository' as const;
 

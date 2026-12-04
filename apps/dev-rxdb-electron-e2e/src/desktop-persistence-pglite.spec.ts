@@ -34,13 +34,13 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *   `setup_rxdb_desktop_pglite.ts` 的 `DESKTOP_PGLITE_DATA_DIRECTORY`）。
  *
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把
- * Electron 主进程与 `@aiao/rxdb-adapter-electron` 一起拖进 e2e 依赖。写死也不会悄悄放行——
+ * Electron 主进程与 `@aiao/rx-adapter-electron` 一起拖进 e2e 依赖。写死也不会悄悄放行——
  * 值一旦对不上，下面「目录在不在」的断言直接红。
  */
 const PGLITE_DATA_DIR = join('rxdb-pglite', 'desktop_demo_pg');
 
 /**
- * PGlite 适配器的注册名，与 `@aiao/rxdb-adapter-electron/pglite` 的
+ * PGlite 适配器的注册名，与 `@aiao/rx-adapter-electron/pglite` 的
  * `ELECTRON_PGLITE_ADAPTER_NAME` 一致（US-208「ADAPTER_NAME 为 pglite-electron」）。
  */
 const PGLITE_ADAPTER_NAME = 'pglite-electron';

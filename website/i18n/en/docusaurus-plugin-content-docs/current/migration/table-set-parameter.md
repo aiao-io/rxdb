@@ -1,6 +1,6 @@
 # Table name and SQL generation functions now require a table set
 
-The public functions in `@aiao/rxdb-adapter-sqlite-core` and `@aiao/rxdb-adapter-pglite` that derive physical table names and generate create-table / read-write / trigger SQL gained a **required** parameter: the table set (`WorktreeTableSet`). The `sqliteGetTableNameByMetadata` re-exported by the four SQLite backend packages changes with them.
+The public functions in `@aiao/rx-adapter-sqlite-core` and `@aiao/rx-adapter-pglite` that derive physical table names and generate create-table / read-write / trigger SQL gained a **required** parameter: the table set (`WorktreeTableSet`). The `sqliteGetTableNameByMetadata` re-exported by the four SQLite backend packages changes with them.
 
 This is a **breaking change** that only affects code calling these low-level functions directly (hand-built raw SQL, hand-generated create-table statements). Applications that only use repositories, entities, and query APIs are unaffected. The physical name for the main checkout is **character-for-character identical** to before; database files need no migration.
 
@@ -16,7 +16,7 @@ Applications that only use the main checkout (every usage before writable checko
 
 ```typescript
 import { getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
-import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
+import { get_table_name_by_metadata, quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
 
 // Before
 // const table = quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(Todo)));
@@ -35,7 +35,7 @@ System tables (branches, change log, migration watermark, and so on) exist once 
 
 ## Signature comparison
 
-**`@aiao/rxdb-adapter-sqlite-core`** (the four SQLite backend packages' `sqliteGetTableNameByMetadata` matches `get_table_name_by_metadata`)
+**`@aiao/rx-adapter-sqlite-core`** (the four SQLite backend packages' `sqliteGetTableNameByMetadata` matches `get_table_name_by_metadata`)
 
 | Function                        | New signature                                                   |
 | ------------------------------- | --------------------------------------------------------------- |
@@ -61,7 +61,7 @@ Adapters implementing `TransactionExecutor` themselves must add the read-only me
 
 Query functions (`find_sql`, `count_sql`, relation and tree queries) already took `adapter`, so their signatures are unchanged; internally they take `adapter.tableSet`.
 
-**`@aiao/rxdb-adapter-pglite`**
+**`@aiao/rx-adapter-pglite`**
 
 | Function                   | New signature                                                   |
 | -------------------------- | --------------------------------------------------------------- |

@@ -18,13 +18,13 @@
           },
           {
             "glob": "wa-sqlite.wasm",
-            "input": "./packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "input": "./packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
             "output": "./sqlite-wasm/",
             "followSymlinks": true
           },
           {
             "glob": "wa-sqlite-async.wasm",
-            "input": "./packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "input": "./packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
             "output": "./sqlite-wasm/",
             "followSymlinks": true
           }

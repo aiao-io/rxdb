@@ -1,6 +1,6 @@
 # Supabase 传输失败错误类型迁移
 
-`@aiao/rxdb-adapter-supabase` 在**连不上远端**时抛出的错误类型变了：过去是本包的 `SupabaseDataError`，现在是 core 的 `NetworkOfflineError`。
+`@aiao/rx-adapter-supabase` 在**连不上远端**时抛出的错误类型变了：过去是本包的 `SupabaseDataError`，现在是 core 的 `NetworkOfflineError`。
 
 这是一次**破坏性变更**，影响所有按 `SupabaseDataError` 捕获网络失败的代码。它换来的是：`QueryCacheRepository` 的 `offlineFallback` 在这个适配器上第一次真的能工作——在此之前，断网时你拿到的不是缓存，是异常。
 

@@ -2,7 +2,7 @@
  * @fileoverview 运行环境快照。必须在 `prepareMiniProgramHostRuntime` 之前采集，
  * 否则看到的是 adapter 补丁而不是平台原生能力。
  */
-import { getMiniProgramRuntimeSources, type MiniProgramRuntimeSources } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import { getMiniProgramRuntimeSources, type MiniProgramRuntimeSources } from '@aiao/rx-adapter-miniprogram/runtime';
 import type { AlipayApi } from '../alipay-api.js';
 import { probe, type Probe } from '../probe.js';
 import { readProbedRuntimeGlobal } from '../realm-probe.js';

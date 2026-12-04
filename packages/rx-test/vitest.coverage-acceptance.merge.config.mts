@@ -66,8 +66,8 @@ export default defineConfig({
               replacement: path.join(packageRoot, 'shop/index.ts')
             },
             {
-              find: /^@aiao\/rxdb-adapter-encrypted$/,
-              replacement: path.join(workspaceRoot, 'packages/rxdb-adapter-encrypted/src/index.ts')
+              find: /^@aiao\/rx-adapter-encrypted$/,
+              replacement: path.join(workspaceRoot, 'packages/rx-adapter-encrypted/src/index.ts')
             },
             {
               find: /^@aiao\/rx$/,

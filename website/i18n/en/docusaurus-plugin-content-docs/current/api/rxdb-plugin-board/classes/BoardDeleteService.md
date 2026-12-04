@@ -18,7 +18,7 @@ Defined in: [packages/rxdb-plugin-board/src/delete-service.ts:59](https://github
 
 | Parameter | Type                                                          |
 | --------- | ------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md)                          |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md)                            |
 | `ctx`     | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
 
 #### Returns

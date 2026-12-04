@@ -11,7 +11,7 @@
  * 这也正是这条回调存在的理由：适配器知道这件事，此前只是没有嘴。
  */
 
-import type { HttpEtagUnreadableReport } from '@aiao/rxdb-adapter-http';
+import type { HttpEtagUnreadableReport } from '@aiao/rx-adapter-http';
 
 /** 一条诊断记录。 */
 export interface EtagDiagnosticEntry {

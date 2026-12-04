@@ -15,7 +15,7 @@
  * 拿它当「已接通」正是 RV-01a1bb52dedb 那个顶栏一直显示已接通的缺陷。
  */
 
-import type { HttpChangeFeedNotificationReport, HttpChangeFeedUnavailableReport } from '@aiao/rxdb-adapter-http';
+import type { HttpChangeFeedNotificationReport, HttpChangeFeedUnavailableReport } from '@aiao/rx-adapter-http';
 
 /**
  * 通道此刻的连接状况，只由适配器报来的事实推出。

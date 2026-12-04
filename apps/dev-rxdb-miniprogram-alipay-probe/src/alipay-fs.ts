@@ -5,7 +5,7 @@
  * 这一层只给探针清理实验目录、列库文件、测配额计费用。失败返回值转抛错与错误码归一复用正式 host 的
  * `unwrapAlipayFsResult`，写入一律走「base64 串 + `'base64'`」（v2 探针模拟器与 iOS 实测只有它两端字节一致）。
  */
-import type { MiniProgramFileSystemManager } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramFileSystemManager } from '@aiao/rx-adapter-miniprogram/runtime';
 import type { AlipayApi, AlipayRawFileSystem, AlipayStats } from './alipay-api.js';
 import type { DatabaseFile } from './core-contract.js';
 import { unwrapAlipayFsResult } from './official-host.js';

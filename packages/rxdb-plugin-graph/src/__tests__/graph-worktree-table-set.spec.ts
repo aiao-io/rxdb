@@ -7,7 +7,7 @@ import {
   type EntityType,
   type SwitchVersionActions
 } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';

@@ -124,8 +124,8 @@ INVEST 检查清单:
 | AC                      | 证据                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | #1～#6、#10、#11        | 单测 [push-repository.spec.ts](../../../packages/rxdb-plugin-sync/src/__tests__/push-repository.spec.ts) 的「推送按外键依赖排序（US-037）」：替身上端到端跑 `push()` / `bulkSync` / `pushRepository`，按 `mergeChanges` 的调用序列断言顺序（子在前声明、三层、删旧建新、`repositoryFilter`、单推子仓带父仓、单推子仓取整个连通分量），并断言汇总计数、关联仓失败进 `failures`、每个仓库只规划一次、事件与结果里没有系统表 |
-| #1、#3、#5、#7、#9、#11 | 真实 PGlite 本地 + 按外键回执的远端替身 [sync-push-integrity.spec.ts](../../../packages/rxdb-adapter-pglite/src/__tests__/sync-push-integrity.spec.ts)：远端收到的顺序、本地子行保留并拿到 `remoteId`、远端父行已删时子行仍以 `dependency` 被拒并对齐本地、仓库事件只有 `public` 命名空间                                                                                                                                 |
-| #1、#3、#5、#7          | Supabase 真栈 [push-fk-order.spec.ts](../../../packages/rxdb-adapter-supabase/src/__tests__/push-fk-order.spec.ts)：`shop."order"` → `shop."user"` 的 `order_ownerId_fkey`，实体按 `[Order, User]` 声明；改动前同一用例得到 `pushed: 1, rejected: 1`、本地订单被删                                                                                                                                                        |
+| #1、#3、#5、#7、#9、#11 | 真实 PGlite 本地 + 按外键回执的远端替身 [sync-push-integrity.spec.ts](../../../packages/rx-adapter-pglite/src/__tests__/sync-push-integrity.spec.ts)：远端收到的顺序、本地子行保留并拿到 `remoteId`、远端父行已删时子行仍以 `dependency` 被拒并对齐本地、仓库事件只有 `public` 命名空间                                                                                                                                   |
+| #1、#3、#5、#7          | Supabase 真栈 [push-fk-order.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/push-fk-order.spec.ts)：`shop."order"` → `shop."user"` 的 `order_ownerId_fkey`，实体按 `[Order, User]` 声明；改动前同一用例得到 `pushed: 1, rejected: 1`、本地订单被删                                                                                                                                                          |
 | #8、#9                  | 依赖图单测 [dependency-graph.spec.ts](../../../packages/rxdb-plugin-sync/src/__tests__/dependency-graph.spec.ts) 用真实装饰器元数据断言父类上的关系与实体级 `foreignKeys` 都成边；推送顺序由 push-repository.spec.ts 的同名用例断言。AC#8 没进 PGlite 用例：在 PGlite 本地保存「关系声明在父类上」的实体本身就抛 `DataCloneError`（`EntityStatus.replace` 的 `structuredClone`），与推送无关，另行处理                    |
 
 复验命令：`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-adapter-pglite -- src/__tests__/sync-push-integrity.spec.ts`；真栈先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- src/__tests__/push-fk-order.spec.ts`（只写、只删本文件自己的 shop 行与日志行）。
@@ -150,8 +150,8 @@ INVEST 检查清单:
 - `packages/rxdb-plugin-sync/src/push-repository.ts` — `runCascade`、连通分量
 - `packages/rxdb-plugin-sync/src/bulk-sync.ts`、`push.ts` — 全量推送的跨仓顺序、系统表排除与汇总
 - `packages/rxdb-plugin-sync/src/__tests__/` — 顺序与计数单测
-- `packages/rxdb-adapter-pglite/src/__tests__/sync-push-integrity.spec.ts` — 子在前声明的端到端用例
-- `packages/rxdb-adapter-supabase/src/__tests__/` — shop 表外键真栈用例
+- `packages/rx-adapter-pglite/src/__tests__/sync-push-integrity.spec.ts` — 子在前声明的端到端用例
+- `packages/rx-adapter-supabase/src/__tests__/` — shop 表外键真栈用例
 
 ## References
 

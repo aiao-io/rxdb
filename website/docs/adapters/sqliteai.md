@@ -1,18 +1,18 @@
 # SQLiteAI 适配器
 
-`@aiao/rxdb-adapter-sqliteai` 基于 [@sqliteai/sqlite-wasm](https://www.npmjs.com/package/@sqliteai/sqlite-wasm) 提供带 AI 扩展的 SQLite 支持，在标准 SQLite 能力之上内置向量存储与相似度搜索，适合需要本地 AI 推理或语义检索的场景。
+`@aiao/rx-adapter-sqliteai` 基于 [@sqliteai/sqlite-wasm](https://www.npmjs.com/package/@sqliteai/sqlite-wasm) 提供带 AI 扩展的 SQLite 支持，在标准 SQLite 能力之上内置向量存储与相似度搜索，适合需要本地 AI 推理或语义检索的场景。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-sqliteai
+npm install @aiao/rx @aiao/rx-adapter-sqliteai
 ```
 
 ## 基础使用
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
+import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -80,7 +80,7 @@ rxdb.adapter(
 
 ```typescript
 // sqliteai.worker.ts
-import { SqliteaiClient } from '@aiao/rxdb-adapter-sqliteai';
+import { SqliteaiClient } from '@aiao/rx-adapter-sqliteai';
 import { expose } from 'comlink';
 
 expose(new SqliteaiClient());
@@ -102,7 +102,7 @@ rxdb.adapter(
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqliteai } from '@aiao/rxdb-adapter-sqliteai';
+import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
 const rxdb = new RxDB({
   dbName: 'app',

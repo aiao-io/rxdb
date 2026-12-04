@@ -9,8 +9,8 @@ export default defineConfig({
   resolve: {
     // 包的 exports 不带 `@aiao/source` 条件时指向 dist/，单测不该依赖上游 build。/runtime 入口的依赖闭包全是包内相对路径
     alias: {
-      '@aiao/rxdb-adapter-miniprogram/runtime': fileURLToPath(
-        new URL('../../packages/rxdb-adapter-miniprogram/src/runtime.ts', import.meta.url)
+      '@aiao/rx-adapter-miniprogram/runtime': fileURLToPath(
+        new URL('../../packages/rx-adapter-miniprogram/src/runtime.ts', import.meta.url)
       ),
       '@aiao/rxdb-taro/runtime': fileURLToPath(new URL('../../packages/rxdb-taro/src/runtime.ts', import.meta.url))
     }

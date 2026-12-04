@@ -1,11 +1,11 @@
 import { RxDB, SyncType } from '@aiao/rx';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   ELECTRON_PGLITE_ADAPTER_NAME,
   restoreElectronPGliteDatabase,
   RxDBAdapterElectronPGlite,
   type ElectronPGliteOptions
-} from '@aiao/rxdb-adapter-electron/pglite';
+} from '@aiao/rx-adapter-electron/pglite';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
@@ -53,7 +53,7 @@ export const archiveOps: BackupProbeArchiveOps = {
  * @remarks
  * 与 `setup_rxdb_desktop.ts` 同构，唯一的差别是本地适配器：那份把 SQL 交给主进程的
  * `node:sqlite`，这份交给活在 worker 线程里的 PGlite 单实例。渲染进程这边**没有**
- * PostgreSQL 运行时，只有一层协议代理（见 `@aiao/rxdb-adapter-electron/pglite` 的模块说明）。
+ * PostgreSQL 运行时，只有一层协议代理（见 `@aiao/rx-adapter-electron/pglite` 的模块说明）。
  *
  * **本模块没有接进 `setup_rxdb.ts` 的候选表**，是有意的：候选表的顺序即优先级，往里加一个
  * 桌面候选就会悄悄改变 demo 到底写进哪一份物理存储 —— 而 SQLite 与 PGlite 是两棵互不相通

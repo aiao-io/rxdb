@@ -12,7 +12,7 @@ Finds the first incompatible node along an **already-selected** path.
 
 | Parameter  | Type                                                                            | Description                                                                |
 | ---------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md)           | The current transaction executor                                           |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md)             | The current transaction executor                                           |
 | `codec`    | [`WorkingTreePatchCodecContext`](../interfaces/WorkingTreePatchCodecContext.md) | The metadata resolution context; only `resolveTargetMetadata` is used here |
 | `path`     | readonly `string`[]                                                             | The replay path, in replay order                                           |
 

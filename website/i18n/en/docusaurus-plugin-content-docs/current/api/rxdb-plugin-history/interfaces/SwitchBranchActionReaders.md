@@ -31,13 +31,13 @@ Queries branches by condition
 
 ##### Parameters
 
-| Parameter | Type                                                                                                                                                                                            | Description   |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `options` | [`FindOptions`](../../rxdb/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](../../rxdb/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](../../rxdb/type-aliases/RxDBBranchRuleGroup.md)&gt; | Query options |
+| Parameter | Type                                                                                                                                                                                      | Description   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `options` | [`FindOptions`](../../rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](../../rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](../../rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | Query options |
 
 ##### Returns
 
-`Promise`&lt;[`RxDBBranch`](../../rxdb/classes/RxDBBranch.md)[]&gt;
+`Promise`&lt;[`RxDBBranch`](../../rx/classes/RxDBBranch.md)[]&gt;
 
 The matching branch rows
 

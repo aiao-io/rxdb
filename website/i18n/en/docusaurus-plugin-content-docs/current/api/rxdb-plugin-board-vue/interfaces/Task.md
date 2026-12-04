@@ -10,11 +10,11 @@ No separate `board_id`: the board is derived from the owning column, a single so
 
 ## Extends
 
-- [`EntityBase`](../../rxdb/classes/EntityBase.md)
+- [`EntityBase`](../../rx/classes/EntityBase.md)
 
 ## Implements
 
-- [`ISortableEntity`](../../rxdb/interfaces/ISortableEntity.md)
+- [`ISortableEntity`](../../rx/interfaces/ISortableEntity.md)
 
 ## Properties
 
@@ -41,7 +41,7 @@ Automatically set to the current time when the entity is created.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`createdAt`](../../rxdb/classes/EntityBase.md#createdat)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdAt`](../../rx/classes/EntityBase.md#createdat)
 
 ---
 
@@ -58,7 +58,7 @@ Records the ID of the user who created this entity.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`createdBy`](../../rxdb/classes/EntityBase.md#createdby)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdBy`](../../rx/classes/EntityBase.md#createdby)
 
 ---
 
@@ -95,7 +95,7 @@ An automatically generated UUID used as the primary key.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`id`](../../rxdb/classes/EntityBase.md#id)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`id`](../../rx/classes/EntityBase.md#id)
 
 ---
 
@@ -115,7 +115,7 @@ Deletes the entity.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`remove`](../../rxdb/classes/EntityBase.md#remove)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`remove`](../../rx/classes/EntityBase.md#remove)
 
 ---
 
@@ -135,7 +135,7 @@ Resets the data.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`reset`](../../rxdb/classes/EntityBase.md#reset)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`reset`](../../rx/classes/EntityBase.md#reset)
 
 ---
 
@@ -155,11 +155,11 @@ Saves the entity.
 
 #### Remarks
 
-This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rxdb/interfaces/TransactionExecutor.md#getrepository) instead. See [RxDBAdapterLocalBase.transaction](../../rxdb/classes/RxDBAdapterLocalBase.md#transaction) for complete positive and negative examples.
+This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository) instead. See [RxDBAdapterLocalBase.transaction](../../rx/classes/RxDBAdapterLocalBase.md#transaction) for complete positive and negative examples.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`save`](../../rxdb/classes/EntityBase.md#save)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`save`](../../rx/classes/EntityBase.md#save)
 
 ---
 
@@ -202,7 +202,7 @@ Automatically set to the current time when the entity is created or updated.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`updatedAt`](../../rxdb/classes/EntityBase.md#updatedat)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedAt`](../../rx/classes/EntityBase.md#updatedat)
 
 ---
 
@@ -219,4 +219,4 @@ Records the ID of the user who last updated this entity.
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`updatedBy`](../../rxdb/classes/EntityBase.md#updatedby)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedBy`](../../rx/classes/EntityBase.md#updatedby)

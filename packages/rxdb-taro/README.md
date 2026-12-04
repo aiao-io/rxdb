@@ -1,14 +1,14 @@
 # @aiao/rxdb-taro
 
 **实验性。** 给 Taro 4.3（vite 编译器）项目一行接入
-[`@aiao/rxdb-adapter-miniprogram`](../rxdb-adapter-miniprogram/README.md) 的构建前提，目前支持微信（`weapp`）与抖音（`tt`）。
+[`@aiao/rx-adapter-miniprogram`](../rx-adapter-miniprogram/README.md) 的构建前提，目前支持微信（`weapp`）与抖音（`tt`）。
 
 平台口径以 adapter 为准：抖音为实验性、Android 未验证，单连接，不保证崩溃恢复。本包不扩大支持面。
 
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rxdb-adapter-miniprogram
+pnpm add @aiao/rx @aiao/rx-adapter-miniprogram
 pnpm add -D @aiao/rxdb-taro
 ```
 
@@ -44,7 +44,7 @@ wasm 走 vite 的 `emitFile`，落点相对 `outputRoot`，不依赖 `copy.patte
 - `TARO_ENV` 不是 `weapp` / `tt`：直接报错，列出支持的平台（支付宝见下一节）。
 - 编译器不是 vite（包括缺省的 webpack5）：直接报错。
 - `compiler.vitePlugins` 不是数组：直接报错（Taro 会把它当没配，插件也就悄悄没挂上）。
-- app 根解析不到 `@aiao/rxdb-adapter-miniprogram`：构建一开始就报错。
+- app 根解析不到 `@aiao/rx-adapter-miniprogram`：构建一开始就报错。
 
 ### 不做的事
 
@@ -64,7 +64,7 @@ wasm 走 vite 的 `emitFile`，落点相对 `outputRoot`，不依赖 `copy.patte
 小程序逻辑层里按构建平台取 adapter 宿主与平台 WASM 运行时，不用自己写 `wx` / `tt` 的分支：
 
 ```ts
-import { prepareMiniProgramHostRuntime } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
 import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();

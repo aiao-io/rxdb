@@ -10,13 +10,13 @@ Tree repository interface
 
 ## Extends
 
-- [`IRepository`](../../rxdb/interfaces/IRepository.md)&lt;`T`&gt;
+- [`IRepository`](../../rx/interfaces/IRepository.md)&lt;`T`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                    |
-| ------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rxdb/type-aliases/EntityType.md) |
+| Type Parameter                                                                                  |
+| ----------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) |
 
 ## Methods
 
@@ -32,9 +32,9 @@ Counts entities
 
 #### Parameters
 
-| Parameter | Type                                                                                           | Description                                                               |
-| --------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `options` | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | Query options (see [CountOptions](../../rxdb/interfaces/CountOptions.md)) |
+| Parameter | Type                                                                                         | Description                                                             |
+| --------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | Query options (see [CountOptions](../../rx/interfaces/CountOptions.md)) |
 
 #### Returns
 
@@ -44,7 +44,7 @@ Number of rows matching the condition
 
 #### Inherited from
 
-[`IRepository`](../../rxdb/interfaces/IRepository.md).[`count`](../../rxdb/interfaces/IRepository.md#count)
+[`IRepository`](../../rx/interfaces/IRepository.md).[`count`](../../rx/interfaces/IRepository.md#count)
 
 ---
 
@@ -114,9 +114,9 @@ Creates an entity
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                                          |
-| --------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | Entity instance (usually created by [EntityManager.instantiate](../../rxdb/interfaces/EntityManager.md#instantiate)) |
+| Parameter | Type                      | Description                                                                                                        |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt; | Entity instance (usually created by [EntityManager.instantiate](../../rx/interfaces/EntityManager.md#instantiate)) |
 
 #### Returns
 
@@ -126,7 +126,7 @@ The entity after persistence; **not** the same reference as the input (implement
 
 #### Inherited from
 
-[`IRepository`](../../rxdb/interfaces/IRepository.md).[`create`](../../rxdb/interfaces/IRepository.md#create)
+[`IRepository`](../../rx/interfaces/IRepository.md).[`create`](../../rx/interfaces/IRepository.md#create)
 
 ---
 
@@ -142,9 +142,9 @@ Finds multiple entities
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description                                                             |
-| --------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `options` | [`EntityStaticType`](../../rxdb/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | Query options (see [FindOptions](../../rxdb/interfaces/FindOptions.md)) |
+| Parameter | Type                                                                                        | Description                                                           |
+| --------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `options` | [`EntityStaticType`](../../rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | Query options (see [FindOptions](../../rx/interfaces/FindOptions.md)) |
 
 #### Returns
 
@@ -158,7 +158,7 @@ Returns entity instances (with the state machine), not bare data — later `save
 
 #### Inherited from
 
-[`IRepository`](../../rxdb/interfaces/IRepository.md).[`find`](../../rxdb/interfaces/IRepository.md#find)
+[`IRepository`](../../rx/interfaces/IRepository.md).[`find`](../../rx/interfaces/IRepository.md#find)
 
 ---
 
@@ -240,7 +240,7 @@ The entity after deletion (fields cleared, `local` set to `false`)
 
 #### Inherited from
 
-[`IRepository`](../../rxdb/interfaces/IRepository.md).[`remove`](../../rxdb/interfaces/IRepository.md#remove)
+[`IRepository`](../../rx/interfaces/IRepository.md).[`remove`](../../rx/interfaces/IRepository.md#remove)
 
 ---
 
@@ -269,4 +269,4 @@ The entity after persistence
 
 #### Inherited from
 
-[`IRepository`](../../rxdb/interfaces/IRepository.md).[`update`](../../rxdb/interfaces/IRepository.md#update)
+[`IRepository`](../../rx/interfaces/IRepository.md).[`update`](../../rx/interfaces/IRepository.md#update)

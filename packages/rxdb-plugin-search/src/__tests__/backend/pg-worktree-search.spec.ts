@@ -9,7 +9,7 @@
 
 import { RxDB, SyncType, type WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，适配器本体在下面按需 `import()`。
-import type { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 import type { RxDBPluginSearch } from '../../plugin.js';
 import {
@@ -47,7 +47,7 @@ const openPgHarness = async (): Promise<WorktreeSearchHarness> => {
   });
   let adapter: RxDBAdapterPGlite | undefined;
   rxdb.adapter('pglite', async db => {
-    const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rxdb-adapter-pglite');
+    const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
     adapter = new PGliteAdapter(db, { store: 'memory' });
     return adapter;
   });

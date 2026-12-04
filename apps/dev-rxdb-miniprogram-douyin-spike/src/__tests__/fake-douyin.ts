@@ -27,7 +27,7 @@ const DOCUMENTED_RANDOM_MAX_LENGTH = 1_048_576;
 
 // 锚定在 adapter 包上解析：本 app 没有自己的 package.json，wasm 依赖挂在 adapter 名下
 const adapterRequire = createRequire(
-  new URL('../../../../packages/rxdb-adapter-miniprogram/package.json', import.meta.url)
+  new URL('../../../../packages/rx-adapter-miniprogram/package.json', import.meta.url)
 );
 
 /** 与 adapter 打包的 glue 同源的 wasm 字节。 */

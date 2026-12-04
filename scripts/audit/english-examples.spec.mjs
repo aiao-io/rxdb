@@ -62,7 +62,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
       ...frameworks,
       ...frameworks.map(name => `i18n-${name}`)
     ].map(name =>
-      name === 'model' || frameworks.includes(name) ?
+      name === 'model' || frameworks.includes(name) || name.startsWith('adapter-') ?
         `packages/rx-${name}/README.md`
       : `packages/rxdb-${name}/README.md`
     ),
@@ -121,7 +121,7 @@ test('英文安装指南复制适配器实际依赖的 WASM 文件', t => {
   writeFileSync(script, snippet[1]);
   execFileSync(process.execPath, [script], { cwd: app });
 
-  const fromAdapter = createRequire(join(root, 'packages/rxdb-adapter-wa-sqlite/package.json'));
+  const fromAdapter = createRequire(join(root, 'packages/rx-adapter-wa-sqlite/package.json'));
   const expected = readFileSync(fromAdapter.resolve('wa-sqlite/dist/wa-sqlite-async.wasm'));
   assert.deepEqual(readFileSync(join(app, 'public/wa-sqlite/wa-sqlite-async.wasm')), expected);
 });

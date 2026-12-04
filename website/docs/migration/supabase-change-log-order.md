@@ -1,6 +1,6 @@
 # Supabase 变更日志提交顺序修复
 
-`@aiao/rxdb-adapter-supabase` 拉取远端变更时，以 `rxdb_change` 的自增 `id` 为游标，每次只取 `id` 大于上次位置的变更。
+`@aiao/rx-adapter-supabase` 拉取远端变更时，以 `rxdb_change` 的自增 `id` 为游标，每次只取 `id` 大于上次位置的变更。
 自增 `id` 在写入时分配、提交时才对其他会话可见。几个写日志的事务并发时，先拿到 `id` 的事务可能更晚提交：
 
 1. 事务 A 写日志，拿到 `id = 100`，还没提交；

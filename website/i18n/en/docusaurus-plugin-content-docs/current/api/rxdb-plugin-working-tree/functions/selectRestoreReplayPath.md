@@ -10,11 +10,11 @@ Selects the deterministic path to roll back for "restore to the target node".
 
 ## Parameters
 
-| Parameter        | Type                                                                  | Description                                           |
-| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
-| `executor`       | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The current transaction executor                      |
-| `headCommitId`   | `string` \| `null`                                                    | The current branch's HEAD; `null` for an empty branch |
-| `targetCommitId` | `string`                                                              | The target commit id                                  |
+| Parameter        | Type                                                                | Description                                           |
+| ---------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| `executor`       | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The current transaction executor                      |
+| `headCommitId`   | `string` \| `null`                                                  | The current branch's HEAD; `null` for an empty branch |
+| `targetCommitId` | `string`                                                            | The target commit id                                  |
 
 ## Returns
 

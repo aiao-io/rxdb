@@ -31,7 +31,7 @@ Defined in: [packages/rxdb-plugin-board/src/column-sort-service.ts:67](https://g
 
 | Parameter  | Type                                                          |
 | ---------- | ------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                          |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                            |
 | `ctx`      | () => [`BoardHostContext`](../interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](BoardWriteNotifier.md)                 |
 

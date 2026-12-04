@@ -10,11 +10,11 @@ Unfolds a branch's `HEAD ↔ working tree` diff (FR-005).
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                                                                               |
-| ---------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The executor of the caller's transaction; this function does not open its own transaction |
-| `branchId` | `string`                                                              | The branch to unfold                                                                      |
-| `options?` | [`WorkingTreeDiffOptions`](../interfaces/WorkingTreeDiffOptions.md)   | See [WorkingTreeDiffOptions](../interfaces/WorkingTreeDiffOptions.md)                     |
+| Parameter  | Type                                                                | Description                                                                               |
+| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The executor of the caller's transaction; this function does not open its own transaction |
+| `branchId` | `string`                                                            | The branch to unfold                                                                      |
+| `options?` | [`WorkingTreeDiffOptions`](../interfaces/WorkingTreeDiffOptions.md) | See [WorkingTreeDiffOptions](../interfaces/WorkingTreeDiffOptions.md)                     |
 
 ## Returns
 

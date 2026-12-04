@@ -31,73 +31,73 @@
       "functions": 92,
       "lines": 93
     },
-    "rxdb-adapter-electron": {
+    "rx-adapter-electron": {
       "statements": 93,
       "branches": 84,
       "functions": 92,
       "lines": 95
     },
-    "rxdb-adapter-encrypted": {
+    "rx-adapter-encrypted": {
       "statements": 95,
       "branches": 91,
       "functions": 98,
       "lines": 97
     },
-    "rxdb-adapter-http": {
+    "rx-adapter-http": {
       "statements": 99,
       "branches": 96,
       "functions": 100,
       "lines": 99
     },
-    "rxdb-adapter-miniprogram": {
+    "rx-adapter-miniprogram": {
       "statements": 99,
       "branches": 96,
       "functions": 100,
       "lines": 99
     },
-    "rxdb-adapter-pglite": {
+    "rx-adapter-pglite": {
       "statements": 99,
       "branches": 93,
       "functions": 98,
       "lines": 99
     },
-    "rxdb-adapter-sqlite": {
+    "rx-adapter-sqlite": {
       "statements": 95,
       "branches": 100,
       "functions": 100,
       "lines": 95
     },
-    "rxdb-adapter-sqlite-core": {
+    "rx-adapter-sqlite-core": {
       "statements": 96,
       "branches": 91,
       "functions": 96,
       "lines": 97
     },
-    "rxdb-adapter-sqlite-wasm": {
+    "rx-adapter-sqlite-wasm": {
       "statements": 95,
       "branches": 89,
       "functions": 97,
       "lines": 96
     },
-    "rxdb-adapter-sqliteai": {
+    "rx-adapter-sqliteai": {
       "statements": 95,
       "branches": 100,
       "functions": 100,
       "lines": 95
     },
-    "rxdb-adapter-supabase": {
+    "rx-adapter-supabase": {
       "statements": 96,
       "branches": 86,
       "functions": 97,
       "lines": 97
     },
-    "rxdb-adapter-tauri": {
+    "rx-adapter-tauri": {
       "statements": 93,
       "branches": 94,
       "functions": 87,
       "lines": 93
     },
-    "rxdb-adapter-wa-sqlite": {
+    "rx-adapter-wa-sqlite": {
       "statements": 89,
       "branches": 84,
       "functions": 83,

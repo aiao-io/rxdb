@@ -24,7 +24,7 @@
   "include": ["src/**/*.ts"],
   "nx": {
     "sync": {
-      "ignoredDependencies": ["rxdb-adapter-wa-sqlite"]
+      "ignoredDependencies": ["rx-adapter-wa-sqlite"]
     }
   },
   "references": [

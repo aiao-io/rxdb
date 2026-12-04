@@ -7,7 +7,7 @@ import {
   type EntityType,
   type TransactionExecutor
 } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { BehaviorSubject, firstValueFrom, Subject, type Subscription } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {

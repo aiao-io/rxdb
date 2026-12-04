@@ -4,7 +4,7 @@ import {
   SUBFRAME_WASM_SUBPATH,
   createDouyinMiniProgramHost,
   type MiniProgramDouyinApi
-} from '@aiao/rxdb-adapter-miniprogram';
+} from '@aiao/rx-adapter-miniprogram';
 import { describe, expect, it } from 'vitest';
 import { WASM_PATH, WASM_SOURCE_SUBPATH, WASM_TEXT_COPY_SUFFIX } from '../constants.js';
 

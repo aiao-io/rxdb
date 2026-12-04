@@ -6,7 +6,7 @@ license: MIT
 
 # Aiao RxDB 组合指南
 
-事实摘要：`470ca8e1ef0315fb1cd236ec601ff28a841be670d9f2a9380f9cd76f0efafddf`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
+事实摘要：`ad47ce5ade507d5b299b28812e28a448cecc390db25d6a1a66d0d434f36c0d84`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 
 ## 何时使用
 
@@ -29,6 +29,18 @@ license: MIT
 |code-editor-react|binding||browser|react|
 |code-editor-vue|binding||browser|vue|
 |rx|core||browser,node,electron,tauri,miniprogram||
+|rx-adapter-electron|backend|local|electron||
+|rx-adapter-encrypted|capability||browser,node,electron,tauri；依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。||
+|rx-adapter-http|backend|remote|browser,node||
+|rx-adapter-miniprogram|backend|local|miniprogram；实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。||
+|rx-adapter-pglite|backend|local|browser,node||
+|rx-adapter-sqlite|backend|local|browser||
+|rx-adapter-sqlite-core|shared-impl||browser,node,electron,tauri,miniprogram||
+|rx-adapter-sqlite-wasm|backend|local|browser||
+|rx-adapter-sqliteai|backend|local|browser||
+|rx-adapter-supabase|backend|remote|browser,node||
+|rx-adapter-tauri|backend|local|tauri||
+|rx-adapter-wa-sqlite|backend|local|browser||
 |rx-angular|binding||browser|angular|
 |rx-client-generator|tool||node||
 |rx-model|model||browser,node||
@@ -38,18 +50,6 @@ license: MIT
 |rx-react|binding||browser|react|
 |rx-test|tool||browser,node||
 |rx-vue|binding||browser|vue|
-|rxdb-adapter-electron|backend|local|electron||
-|rxdb-adapter-encrypted|capability||browser,node,electron,tauri；依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。||
-|rxdb-adapter-http|backend|remote|browser,node||
-|rxdb-adapter-miniprogram|backend|local|miniprogram；实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。||
-|rxdb-adapter-pglite|backend|local|browser,node||
-|rxdb-adapter-sqlite|backend|local|browser||
-|rxdb-adapter-sqlite-core|shared-impl||browser,node,electron,tauri,miniprogram||
-|rxdb-adapter-sqlite-wasm|backend|local|browser||
-|rxdb-adapter-sqliteai|backend|local|browser||
-|rxdb-adapter-supabase|backend|remote|browser,node||
-|rxdb-adapter-tauri|backend|local|tauri||
-|rxdb-adapter-wa-sqlite|backend|local|browser||
 |rxdb-devtools|tool||browser||
 |rxdb-plugin-graph|plugin||browser,node||
 |rxdb-plugin-history|plugin||browser,node||
@@ -79,21 +79,21 @@ license: MIT
 ## 组合情景
 
 ### angular
-必需包：rx、rx-angular、rxdb-adapter-wa-sqlite
+必需包：rx、rx-adapter-wa-sqlite、rx-angular
 插件（注册工厂，顺序不限）：无
-槽位：local=rxdb-adapter-wa-sqlite
+槽位：local=rx-adapter-wa-sqlite
 时序：首次 connect() 之前 use
 
 ### react
-必需包：rx、rx-react、rxdb-adapter-wa-sqlite
+必需包：rx、rx-adapter-wa-sqlite、rx-react
 插件（注册工厂，顺序不限）：无
-槽位：local=rxdb-adapter-wa-sqlite
+槽位：local=rx-adapter-wa-sqlite
 时序：首次 connect() 之前 use
 
 ### vue
-必需包：rx、rx-vue、rxdb-adapter-wa-sqlite
+必需包：rx、rx-adapter-wa-sqlite、rx-vue
 插件（注册工厂，顺序不限）：无
-槽位：local=rxdb-adapter-wa-sqlite
+槽位：local=rx-adapter-wa-sqlite
 时序：首次 connect() 之前 use
 
 ### 独立编辑器
@@ -103,33 +103,33 @@ license: MIT
 时序：无
 
 ### 图插件
-必需包：rx、rxdb-adapter-wa-sqlite、rxdb-plugin-graph
+必需包：rx、rx-adapter-wa-sqlite、rxdb-plugin-graph
 插件（注册工厂，顺序不限）：rxDBPluginGraph
-槽位：local=rxdb-adapter-wa-sqlite
+槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
 
 ### HTTP QueryCache
-必需包：rx、rxdb-adapter-http、rxdb-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-querycache、rxdb-plugin-sync
+必需包：rx、rx-adapter-http、rx-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-querycache、rxdb-plugin-sync
 插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
-槽位：local=rxdb-adapter-wa-sqlite、remote=rxdb-adapter-http
+槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-http
 时序：首次 connect() 之前 use
 
 ### 纯本地
-必需包：rx、rxdb-adapter-pglite
+必需包：rx、rx-adapter-pglite
 插件（注册工厂，顺序不限）：无
-槽位：local=rxdb-adapter-pglite
+槽位：local=rx-adapter-pglite
 时序：首次 connect() 之前 use
 
 ### 双向同步
-必需包：rx、rxdb-adapter-supabase、rxdb-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-sync
+必需包：rx、rx-adapter-supabase、rx-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-sync
 插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginSync
-槽位：local=rxdb-adapter-wa-sqlite、remote=rxdb-adapter-supabase
+槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-supabase
 时序：首次 connect() 之前 use
 
 ### 树插件
-必需包：rx、rxdb-adapter-wa-sqlite、rxdb-plugin-tree
+必需包：rx、rx-adapter-wa-sqlite、rxdb-plugin-tree
 插件（注册工厂，顺序不限）：rxDBPluginTree
-槽位：local=rxdb-adapter-wa-sqlite
+槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
 
 ## 时序与事务
@@ -140,7 +140,7 @@ license: MIT
 ## Node 离线样例
 
 ```sh
-pnpm add @aiao/rx@^0.0.28 @aiao/rxdb-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28
+pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28
 pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
@@ -161,7 +161,7 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 
 ```ts
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import assert from 'node:assert/strict';
 

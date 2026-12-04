@@ -4,7 +4,7 @@
  */
 
 import type { EntityBaseType, EntityMetadata, EntityType } from '@aiao/rx';
-import { SqliteRepository, type RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
+import { SqliteRepository, type RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { createGraphQueryResult } from '../graph-query-result.js';
 import {
   EdgeFilterOptions,

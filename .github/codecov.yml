@@ -96,50 +96,50 @@ component_management:
       paths:
         - packages/rx
 
-    - component_id: rxdb-adapter-encrypted
-      name: '@aiao/rxdb-adapter-encrypted'
+    - component_id: rx-adapter-encrypted
+      name: '@aiao/rx-adapter-encrypted'
       paths:
-        - packages/rxdb-adapter-encrypted
+        - packages/rx-adapter-encrypted
 
-    - component_id: rxdb-adapter-miniprogram
-      name: '@aiao/rxdb-adapter-miniprogram'
+    - component_id: rx-adapter-miniprogram
+      name: '@aiao/rx-adapter-miniprogram'
       paths:
-        - packages/rxdb-adapter-miniprogram
+        - packages/rx-adapter-miniprogram
 
-    - component_id: rxdb-adapter-pglite
-      name: '@aiao/rxdb-adapter-pglite'
+    - component_id: rx-adapter-pglite
+      name: '@aiao/rx-adapter-pglite'
       paths:
-        - packages/rxdb-adapter-pglite
+        - packages/rx-adapter-pglite
 
-    - component_id: rxdb-adapter-sqlite
-      name: '@aiao/rxdb-adapter-sqlite'
+    - component_id: rx-adapter-sqlite
+      name: '@aiao/rx-adapter-sqlite'
       paths:
-        - packages/rxdb-adapter-sqlite
+        - packages/rx-adapter-sqlite
 
-    - component_id: rxdb-adapter-sqlite-core
-      name: '@aiao/rxdb-adapter-sqlite-core'
+    - component_id: rx-adapter-sqlite-core
+      name: '@aiao/rx-adapter-sqlite-core'
       paths:
-        - packages/rxdb-adapter-sqlite-core
+        - packages/rx-adapter-sqlite-core
 
-    - component_id: rxdb-adapter-sqlite-wasm
-      name: '@aiao/rxdb-adapter-sqlite-wasm'
+    - component_id: rx-adapter-sqlite-wasm
+      name: '@aiao/rx-adapter-sqlite-wasm'
       paths:
-        - packages/rxdb-adapter-sqlite-wasm
+        - packages/rx-adapter-sqlite-wasm
 
-    - component_id: rxdb-adapter-sqliteai
-      name: '@aiao/rxdb-adapter-sqliteai'
+    - component_id: rx-adapter-sqliteai
+      name: '@aiao/rx-adapter-sqliteai'
       paths:
-        - packages/rxdb-adapter-sqliteai
+        - packages/rx-adapter-sqliteai
 
-    - component_id: rxdb-adapter-supabase
-      name: '@aiao/rxdb-adapter-supabase'
+    - component_id: rx-adapter-supabase
+      name: '@aiao/rx-adapter-supabase'
       paths:
-        - packages/rxdb-adapter-supabase
+        - packages/rx-adapter-supabase
 
-    - component_id: rxdb-adapter-wa-sqlite
-      name: '@aiao/rxdb-adapter-wa-sqlite'
+    - component_id: rx-adapter-wa-sqlite
+      name: '@aiao/rx-adapter-wa-sqlite'
       paths:
-        - packages/rxdb-adapter-wa-sqlite
+        - packages/rx-adapter-wa-sqlite
 
     - component_id: rx-angular
       name: '@aiao/rx-angular'

@@ -1,6 +1,6 @@
 # Supabase change log commit order fix
 
-When `@aiao/rxdb-adapter-supabase` pulls remote changes, it uses the auto-increment `id` of `rxdb_change` as the cursor and only fetches changes whose `id` is greater than the last position. Auto-increment `id` values are assigned at write time but only become visible to other sessions at commit. When several log-writing transactions run concurrently, the transaction that got its `id` first may commit later:
+When `@aiao/rx-adapter-supabase` pulls remote changes, it uses the auto-increment `id` of `rxdb_change` as the cursor and only fetches changes whose `id` is greater than the last position. Auto-increment `id` values are assigned at write time but only become visible to other sessions at commit. When several log-writing transactions run concurrently, the transaction that got its `id` first may commit later:
 
 1. Transaction A writes a log entry and gets `id = 100`, not yet committed;
 2. Transaction B writes a log entry, gets `id = 101`, commits immediately;

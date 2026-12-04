@@ -35,7 +35,7 @@ Creates the file storage service.
 
 | Parameter     | Type                                                                    | Default value     | Description                                                    |
 | ------------- | ----------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
-| `rxdb`        | [`RxDB`](../../rxdb/classes/RxDB.md)                                    | `undefined`       | The RxDB instance the metadata belongs to.                     |
+| `rxdb`        | [`RxDB`](../../rx/classes/RxDB.md)                                      | `undefined`       | The RxDB instance the metadata belongs to.                     |
 | `options?`    | [`RxDBStoragePluginOptions`](../interfaces/RxDBStoragePluginOptions.md) | `{}`              | The OPFS root directory and preview limits.                    |
 | `entityType?` | _typeof_ [`StorageFileMeta`](StorageFileMeta.md)                        | `StorageFileMeta` | The metadata entity type; mainly for tests or custom entities. |
 | `objectUrls?` | [`ObjectUrlRegistry`](ObjectUrlRegistry.md)                             | `...`             | The object URL ownership registry.                             |

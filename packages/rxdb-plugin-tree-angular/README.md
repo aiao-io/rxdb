@@ -48,7 +48,7 @@ export class CategoryTreeComponent {
 | `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
 | `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
 
-都是 [`useRepositoryQuery`](../rxdb-angular) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与销毁全部由 `@aiao/rx-angular` 负责。`RxDBResource` 的每个字段都是 signal，读值要带括号。
+都是 [`useRepositoryQuery`](../rx-angular) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与销毁全部由 `@aiao/rx-angular` 负责。`RxDBResource` 的每个字段都是 signal，读值要带括号。
 
 泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 

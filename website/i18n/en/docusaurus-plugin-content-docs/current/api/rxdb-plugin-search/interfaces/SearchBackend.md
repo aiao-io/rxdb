@@ -75,11 +75,11 @@ Binds a plan to a set of business tables (US-314 B2.5): the physical location is
 
 #### Parameters
 
-| Parameter  | Type                                                          | Description                                                                                    |
-| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `plan`     | [`FtsInstallPlan`](FtsInstallPlan.md)                         | The install plan derived from entity metadata                                                  |
-| `metadata` | [`EntityMetadata`](../../rxdb/type-aliases/EntityMetadata.md) | Metadata of the entity the plan belongs to                                                     |
-| `tableSet` | [`WorktreeTableSet`](../../rxdb/classes/WorktreeTableSet.md)  | The table set to bind to; entities that are not members of it still land in the main table set |
+| Parameter  | Type                                                        | Description                                                                                    |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plan`     | [`FtsInstallPlan`](FtsInstallPlan.md)                       | The install plan derived from entity metadata                                                  |
+| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md) | Metadata of the entity the plan belongs to                                                     |
+| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)  | The table set to bind to; entities that are not members of it still land in the main table set |
 
 #### Returns
 

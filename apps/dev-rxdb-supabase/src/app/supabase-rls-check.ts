@@ -1,6 +1,6 @@
 import { getEntityMetadata } from '@aiao/rx';
+import type { SupabaseRlsCheckOptions } from '@aiao/rx-adapter-supabase';
 import { CatalogItem, PublicCatalogItem } from '@aiao/rx-test/entities';
-import type { SupabaseRlsCheckOptions } from '@aiao/rxdb-adapter-supabase';
 import { ORDER_ENTITIES, ORDER_ITEM_CATEGORY_JUNCTION } from './orders/order-entities';
 
 /**

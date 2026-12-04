@@ -12,14 +12,14 @@ The increment keeps only entities managed by this table set; the rule is table\_
 
 ## Parameters
 
-| Parameter  | Type                                                                    | Description                                 |
-| ---------- | ----------------------------------------------------------------------- | ------------------------------------------- |
-| `rxdb`     | [`RxDB`](../../rxdb/classes/RxDB.md)                                    | The instance                                |
-| `actions`  | [`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md) | The increment of a branch switch or seeding |
-| `tableSet` | [`WorktreeTableSet`](../../rxdb/classes/WorktreeTableSet.md)            | The table set to land in                    |
+| Parameter  | Type                                                                  | Description                                 |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| `rxdb`     | [`RxDB`](../../rx/classes/RxDB.md)                                    | The instance                                |
+| `actions`  | [`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md) | The increment of a branch switch or seeding |
+| `tableSet` | [`WorktreeTableSet`](../../rx/classes/WorktreeTableSet.md)            | The table set to land in                    |
 
 ## Returns
 
-[`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md)
+[`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)
 
 The main table set is returned as-is; a shadow table set only contains member entities

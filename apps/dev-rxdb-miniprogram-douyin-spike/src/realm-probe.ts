@@ -6,7 +6,7 @@
  * 试几条路找真实全局对象，找到就存进模块变量，页面包经 `host.runtimeGlobal` 交给 adapter。
  * 每条路的结果写进本模块所在包的模块级变量，这里读出来。
  */
-import type { MiniProgramRuntimeGlobal } from '@aiao/rxdb-adapter-miniprogram/runtime';
+import type { MiniProgramRuntimeGlobal } from '@aiao/rx-adapter-miniprogram/runtime';
 
 /** banner 对一条候选路的检查结果；读取时抛错则只有 `error`。 */
 export interface RealmProbeCandidate {

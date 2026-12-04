@@ -63,7 +63,7 @@ The public API surface is guarded by **API baseline snapshots**, with **main ent
 The only exception is asset entries with no export surface — see the next paragraph.
 
 `api-surface.mjs` also has an asset-entry whitelist (`ASSET_SUBPATHS`): such entries (wasm / CSS / worker scripts) have no export surface to scan, so they can only be skipped explicitly, with their contents guarded by supply-chain audits instead. The whitelist currently registers 6 entries across 4 packages —
-`@aiao/rxdb-adapter-miniprogram`'s `./alipay-random-worker.js`, `@aiao/rx-model-angular`'s `./tailwind.css`,
+`@aiao/rx-adapter-miniprogram`'s `./alipay-random-worker.js`, `@aiao/rx-model-angular`'s `./tailwind.css`,
 `@aiao/rxdb-model-{react,vue}`'s `./index.css` and `./tailwind.css` — and it is checked in both directions:
 an entry registered for a path that no longer exists in the package, or a registered package that has left the scan scope, also fails the gate.
 
@@ -84,9 +84,9 @@ Versions that touch the system schema or the change codec must also pass the mig
 
 The following capabilities are outside the 1.0 compatibility commitment; breaking changes only need a changelog and migration-guide note:
 
-- `@aiao/rxdb-adapter-miniprogram` as a whole (WeChat / Douyin / Alipay logic layers; Douyin and Alipay Android not verified on real devices; no crash-recovery guarantee)
+- `@aiao/rx-adapter-miniprogram` as a whole (WeChat / Douyin / Alipay logic layers; Douyin and Alipay Android not verified on real devices; no crash-recovery guarantee)
 - `@aiao/rxdb-taro` as a whole (Taro 4.3 vite build plugin; only Taro 4.3.x is committed to; the `./vite` Alipay assembly covers only part of the build prerequisites)
-- `@aiao/rxdb-adapter-http`'s `changeFeed` SSE change notifications (off by default)
+- `@aiao/rx-adapter-http`'s `changeFeed` SSE change notifications (off by default)
 - `@aiao/rxdb-plugin-search` full-text search on `wa-sqlite` and miniprograms (`unverified`; currently throws `SearchUnsupportedAdapterError` directly)
 - `@aiao/rxdb-plugin-querycache`'s `QueryCacheEngine` direct instantiation (`@experimental`)
 

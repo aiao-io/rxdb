@@ -182,11 +182,11 @@ Settles the pullable count by the actual coverage of a successful pull.
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                             |
-| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `token`   | `number`                                                             | The token issued by [beginPullableSettlement](#beginpullablesettlement) |
-| `options` | [`PullOptions`](../../rxdb/interfaces/PullOptions.md) \| `undefined` | The options the pull was initiated with                                 |
-| `result`  | [`PullResult`](../../rxdb/interfaces/PullResult.md)                  | The pull's result                                                       |
+| Parameter | Type                                                               | Description                                                             |
+| --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `token`   | `number`                                                           | The token issued by [beginPullableSettlement](#beginpullablesettlement) |
+| `options` | [`PullOptions`](../../rx/interfaces/PullOptions.md) \| `undefined` | The options the pull was initiated with                                 |
+| `result`  | [`PullResult`](../../rx/interfaces/PullResult.md)                  | The pull's result                                                       |
 
 #### Returns
 

@@ -1,6 +1,6 @@
 import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { SqliteTransactionExecutor } from '@aiao/rxdb-adapter-sqlite-core';
-import type { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import type { SqliteTransactionExecutor } from '@aiao/rx-adapter-sqlite-core';
+import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';

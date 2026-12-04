@@ -11,13 +11,13 @@ Defines the parent-child relationship required by the tree structure
 
 ## Extends
 
-- [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;`Id`&gt;
+- [`EntityBase`](../../rx/classes/EntityBase.md)&lt;`Id`&gt;
 
 ## Type Parameters
 
-| Type Parameter                                                                                          | Default type                              |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md) | [`UUID`](../../rxdb/type-aliases/UUID.md) |
+| Type Parameter                                                                                        | Default type                            |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md) | [`UUID`](../../rx/type-aliases/UUID.md) |
 
 ## Implements
 
@@ -48,7 +48,7 @@ Subclasses enhance this constructor through the Entity decorator
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`constructor`](../../rxdb/classes/EntityBase.md#constructor)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`constructor`](../../rx/classes/EntityBase.md#constructor)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Automatically set to the current time when the entity is created
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`createdAt`](../../rxdb/classes/EntityBase.md#createdat)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdAt`](../../rx/classes/EntityBase.md#createdat)
 
 ---
 
@@ -90,7 +90,7 @@ Records the user ID that created this entity
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`createdBy`](../../rxdb/classes/EntityBase.md#createdby)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdBy`](../../rx/classes/EntityBase.md#createdby)
 
 ---
 
@@ -128,7 +128,7 @@ An auto-generated UUID serving as the primary key
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`id`](../../rxdb/classes/EntityBase.md#id)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`id`](../../rx/classes/EntityBase.md#id)
 
 ---
 
@@ -164,7 +164,7 @@ Deletes
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`remove`](../../rxdb/classes/EntityBase.md#remove)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`remove`](../../rx/classes/EntityBase.md#remove)
 
 ---
 
@@ -184,7 +184,7 @@ Resets data
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`reset`](../../rxdb/classes/EntityBase.md#reset)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`reset`](../../rx/classes/EntityBase.md#reset)
 
 ---
 
@@ -204,11 +204,11 @@ Saves the entity.
 
 #### Remarks
 
-This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rxdb/interfaces/TransactionExecutor.md#getrepository) instead. For full dos and don'ts, see [RxDBAdapterLocalBase.transaction](../../rxdb/classes/RxDBAdapterLocalBase.md#transaction).
+This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository) instead. For full dos and don'ts, see [RxDBAdapterLocalBase.transaction](../../rx/classes/RxDBAdapterLocalBase.md#transaction).
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`save`](../../rxdb/classes/EntityBase.md#save)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`save`](../../rx/classes/EntityBase.md#save)
 
 ---
 
@@ -229,7 +229,7 @@ Automatically set to the current time when the entity is created or updated
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`updatedAt`](../../rxdb/classes/EntityBase.md#updatedat)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedAt`](../../rx/classes/EntityBase.md#updatedat)
 
 ---
 
@@ -250,7 +250,7 @@ Records the user ID that last updated this entity
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`updatedBy`](../../rxdb/classes/EntityBase.md#updatedby)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedBy`](../../rx/classes/EntityBase.md#updatedby)
 
 ---
 
@@ -266,16 +266,16 @@ Counts entities
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description                                  |
-| --------- | ---------------------------------------------------------------------------- | -------------------------------------------- |
-| `this`    | new () => `T`                                                                | -                                            |
-| `options` | [`CountOptions`](../../rxdb/interfaces/CountOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                       | Description                                  |
+| --------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| `this`    | new () => `T`                                                              | -                                            |
+| `options` | [`CountOptions`](../../rx/interfaces/CountOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -285,7 +285,7 @@ The count wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`count`](../../rxdb/classes/EntityBase.md#count)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`count`](../../rx/classes/EntityBase.md#count)
 
 ---
 
@@ -301,9 +301,9 @@ Counts ancestor nodes
 
 #### Type Parameters
 
-| Type Parameter                                                                                               |
-| ------------------------------------------------------------------------------------------------------------ |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
@@ -332,9 +332,9 @@ Counts descendant nodes
 
 #### Type Parameters
 
-| Type Parameter                                                                                               |
-| ------------------------------------------------------------------------------------------------------------ |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
@@ -363,16 +363,16 @@ Finds multiple entities
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                       |
-| --------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `this`    | new () => `T`                                                              | -                                                                 |
-| `options` | [`FindOptions`](../../rxdb/interfaces/FindOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition, limit, offset, etc. |
+| Parameter | Type                                                                     | Description                                                       |
+| --------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `this`    | new () => `T`                                                            | -                                                                 |
+| `options` | [`FindOptions`](../../rx/interfaces/FindOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition, limit, offset, etc. |
 
 #### Returns
 
@@ -382,7 +382,7 @@ The entity instance array wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`find`](../../rxdb/classes/EntityBase.md#find)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`find`](../../rx/classes/EntityBase.md#find)
 
 ---
 
@@ -398,16 +398,16 @@ Finds all entities
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                                                          |
-| --------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                                    | -                                                                    |
-| `options` | [`FindAllOptions`](../../rxdb/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition and ordering (no limit) |
+| Parameter | Type                                                                           | Description                                                          |
+| --------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `this`    | new () => `T`                                                                  | -                                                                    |
+| `options` | [`FindAllOptions`](../../rx/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition and ordering (no limit) |
 
 #### Returns
 
@@ -417,7 +417,7 @@ The entity instance array wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`findAll`](../../rxdb/classes/EntityBase.md#findall)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`findAll`](../../rx/classes/EntityBase.md#findall)
 
 ---
 
@@ -433,9 +433,9 @@ Finds all ancestor nodes
 
 #### Type Parameters
 
-| Type Parameter                                                                                               |
-| ------------------------------------------------------------------------------------------------------------ |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
@@ -464,16 +464,16 @@ Paginated query via cursor
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                               |
-| --------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                                              | -                                                                         |
-| `options` | [`FindByCursorOptions`](../../rxdb/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | Cursor pagination options, including orderBy and the before/after cursors |
+| Parameter | Type                                                                                     | Description                                                               |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `this`    | new () => `T`                                                                            | -                                                                         |
+| `options` | [`FindByCursorOptions`](../../rx/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | Cursor pagination options, including orderBy and the before/after cursors |
 
 #### Returns
 
@@ -483,7 +483,7 @@ The entity instance array wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`findByCursor`](../../rxdb/classes/EntityBase.md#findbycursor)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`findByCursor`](../../rx/classes/EntityBase.md#findbycursor)
 
 ---
 
@@ -499,9 +499,9 @@ Finds all descendant nodes
 
 #### Type Parameters
 
-| Type Parameter                                                                                               |
-| ------------------------------------------------------------------------------------------------------------ |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
@@ -530,16 +530,16 @@ Finds one entity
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                                  |
-| --------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
-| `this`    | new () => `T`                                                                    | -                                            |
-| `options` | [`FindOneOptions`](../../rxdb/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                           | Description                                  |
+| --------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
+| `this`    | new () => `T`                                                                  | -                                            |
+| `options` | [`FindOneOptions`](../../rx/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -549,7 +549,7 @@ The entity instance or null wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`findOne`](../../rxdb/classes/EntityBase.md#findone)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`findOne`](../../rx/classes/EntityBase.md#findone)
 
 ---
 
@@ -565,16 +565,16 @@ Finds one entity, throws when none is found
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                                  |
-| --------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `this`    | new () => `T`                                                                                | -                                            |
-| `options` | [`FindOneOrFailOptions`](../../rxdb/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
+| Parameter | Type                                                                                       | Description                                  |
+| --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `this`    | new () => `T`                                                                              | -                                            |
+| `options` | [`FindOneOrFailOptions`](../../rx/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | Query options, including the where condition |
 
 #### Returns
 
@@ -584,7 +584,7 @@ The entity instance wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`findOneOrFail`](../../rxdb/classes/EntityBase.md#findoneorfail)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`findOneOrFail`](../../rx/classes/EntityBase.md#findoneorfail)
 
 ---
 
@@ -600,9 +600,9 @@ Gets an entity by id
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](../../rxdb/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rxdb/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](../../rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](../../rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
@@ -619,4 +619,4 @@ The entity instance wrapped in an Observable
 
 #### Inherited from
 
-[`EntityBase`](../../rxdb/classes/EntityBase.md).[`get`](../../rxdb/classes/EntityBase.md#get)
+[`EntityBase`](../../rx/classes/EntityBase.md).[`get`](../../rx/classes/EntityBase.md#get)

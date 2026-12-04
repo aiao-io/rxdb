@@ -133,9 +133,9 @@ AC13 由后端排他锁本身满足：迁移在 `BEGIN EXCLUSIVE`（SQLite）/ �
 - `packages/rxdb-plugin-history/src/` — history、undo/redo 与 branch（identity key 在核心 `system/change-codec.ts`）
 - `packages/rx/src/gateway/` — 跨 Tab codec 边界
 - `packages/rx/src/RxDB.ts` — 内建迁移顺序、锁与 watermark
-- `packages/rxdb-adapter-sqlite-core/src/` — trigger codec 与 SQLite 系统迁移
-- `packages/rxdb-adapter-pglite/src/` — trigger codec 与 PGlite 系统迁移
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/shared-system-schema-migration.suite.ts` 与 `packages/rxdb-adapter-pglite/src/__tests__/system-schema-migration.spec.ts` — 旧库升级 fixture 与迁移套件
+- `packages/rx-adapter-sqlite-core/src/` — trigger codec 与 SQLite 系统迁移
+- `packages/rx-adapter-pglite/src/` — trigger codec 与 PGlite 系统迁移
+- `packages/rx-adapter-sqlite-core/src/__tests__/shared-system-schema-migration.suite.ts` 与 `packages/rx-adapter-pglite/src/__tests__/system-schema-migration.spec.ts` — 旧库升级 fixture 与迁移套件
 
 ## References
 

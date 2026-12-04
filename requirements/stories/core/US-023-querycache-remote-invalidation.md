@@ -115,7 +115,7 @@ refetch(): void {
 - core：一个**远端变更失效上报口**，语义是「远端的某个实体变了，你手上的东西不新鲜了」
 - 该入口的动作与顺序都不可议：**同步**清掉同步记忆与在飞查询 → **合流后**重跑受影响的活查询（D2 / D13 / D14）
 - 依赖扩散按既有的 `depEntityTypeMap` / `relationEntityTypes`，关系查询一并覆盖（D1）
-- `@aiao/rxdb-adapter-http`：一条**可选**的变更通知连接（SSE），缺省关闭
+- `@aiao/rx-adapter-http`：一条**可选**的变更通知连接（SSE），缺省关闭
 - 自回声抑制、断线重连、重连后的全量失效（D6 / D7）
 - `http-protocol.md` 新增「变更通知（可选）」一节
 - demo 后端广播 + 前端开关 + 两页面收敛的 e2e
@@ -407,7 +407,7 @@ AC#8 由此从「照常重跑」改写为「零重跑、零请求、`pullableCou
 | 22  | C    | 两个页面都用默认设置（通道开着），查同一份筛选                                                | 在页面 A 改一条 recipe              | 页面 B **不做任何交互**，**2 秒内**自动显示新值（本机 demo 的预算：一次推送 + 一次 metadata 往返；不是产品 SLA）                                                                      | ✅   |
 | 23  | C    | 同上但两个页面都带 `?changefeed=0`                                                            | 同样操作                            | 页面 B 不更新——没有通道时的症状被冻成用例（D11）                                                                                                                                      | ✅   |
 | 24  | C    | demo 面板                                                                                     | 跑一遍 AC#22                        | 面板上能看见：收到几条通知、被抑制了几条回声、触发了几次重跑与几次 `fetchMetadata`                                                                                                    | ✅   |
-| 25  | —    | 实现完成                                                                                      | 跑门禁                              | `@aiao/rx` / `@aiao/rxdb-adapter-http` / `@aiao/rxdb-devtools` 覆盖率不回退；新导出补 TSDoc 并进 api-baseline                                                                         | ✅   |
+| 25  | —    | 实现完成                                                                                      | 跑门禁                              | `@aiao/rx` / `@aiao/rx-adapter-http` / `@aiao/rxdb-devtools` 覆盖率不回退；新导出补 TSDoc 并进 api-baseline                                                                           | ✅   |
 | 26  | A    | 一次同步正在飞行中（`fetchMetadata` 已发出、未回）                                            | 此刻上报失效，等同步跑完            | 该指纹**不进**记忆；下一次读仍回远端（D12 的代次判定）                                                                                                                                | ✅   |
 | 27  | A    | 同一指纹的 `find` 在飞行中（`#inflightQueries` 命中窗口内）                                   | 上报失效并触发重跑                  | 重跑发起一次**新的** `fetchMetadata`，不复用在飞结果；原订阅者照常收到它们那次的结果（D13）                                                                                           | ✅   |
 | 28  | A    | 某实体上有 N 个活查询                                                                         | 同一合流窗口内连续上报 K 次         | 每个任务只重跑一次，`fetchMetadata` 共 N 次而非 N×K 次（D14）                                                                                                                         | ✅   |
@@ -417,7 +417,7 @@ AC#8 由此从「照常重跑」改写为「零重跑、零请求、`pullableCou
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%、`@aiao/rxdb-adapter-http` ≥ 80%，
+AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%、`@aiao/rx-adapter-http` ≥ 80%，
 两者均不低于基线；公开包的 API 表面与基线一致。
 
 ## 技术笔记
@@ -464,10 +464,10 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 | [packages/rxdb-plugin-querycache/src/query-cache-primary.ts](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts)     | A     | `#sync` 取代次、传代次；失效路径连带作废在飞表（D12 / D13）                                             |
 | [packages/rxdb-devtools/src/connector-events.ts](../../../packages/rxdb-devtools/src/connector-events.ts)                             | A     | **编译期契约必改**：新事件补进订阅清单，取值 `true`（D3 / AC#31）                                       |
 | [requirements/api-baseline/rx.json](../../api-baseline/rx.json)                                                                       | A     | AC#25：新导出进基线                                                                                     |
-| [packages/rxdb-adapter-http/src/change-feed.ts](../../../packages/rxdb-adapter-http/src/change-feed.ts)                               | B / C | SSE 通道：连接、退避重连、回声抑制、连上即全量失效（D5 / D6 / D7）；C 补 `onNotification` 上报（AC#24） |
-| [packages/rxdb-adapter-http/src/http.interface.ts](../../../packages/rxdb-adapter-http/src/http.interface.ts)                         | B / C | `changeFeed` 选项 + 诊断回调类型（缺省关 = 缺席即禁用）；C 补与 `onUnavailable` 对称的通知出口          |
-| [packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts](../../../packages/rxdb-adapter-http/src/RxDBAdapterHttp.ts)                       | B     | 在 `connect()` / `disconnect()` 上挂通道；订阅实体清单现读（**不加**契约成员，D4）                      |
-| [requirements/api-baseline/rxdb-adapter-http.json](../../api-baseline/rxdb-adapter-http.json)                                         | B / C | AC#25                                                                                                   |
+| [packages/rx-adapter-http/src/change-feed.ts](../../../packages/rx-adapter-http/src/change-feed.ts)                                   | B / C | SSE 通道：连接、退避重连、回声抑制、连上即全量失效（D5 / D6 / D7）；C 补 `onNotification` 上报（AC#24） |
+| [packages/rx-adapter-http/src/http.interface.ts](../../../packages/rx-adapter-http/src/http.interface.ts)                             | B / C | `changeFeed` 选项 + 诊断回调类型（缺省关 = 缺席即禁用）；C 补与 `onUnavailable` 对称的通知出口          |
+| [packages/rx-adapter-http/src/RxDBAdapterHttp.ts](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)                           | B     | 在 `connect()` / `disconnect()` 上挂通道；订阅实体清单现读（**不加**契约成员，D4）                      |
+| [requirements/api-baseline/rx-adapter-http.json](../../api-baseline/rx-adapter-http.json)                                             | B / C | AC#25                                                                                                   |
 | [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                             | B     | AC#19：「变更通知（可选）」一节                                                                         |
 | [website/docs/adapters/http.md](../../../website/docs/adapters/http.md)                                                               | B / C | 客户端侧开关/诊断/重连参数；订正「`connect()` 不建长连接」；C 补 `onNotification`                       |
 | [apps/dev-rxdb-http-server/src/](../../../apps/dev-rxdb-http-server/src/)                                                             | C     | 广播端点（协议）+ 订阅者登记（demo 设施），两者分文件                                                   |

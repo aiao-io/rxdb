@@ -238,7 +238,7 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
   it.each(['src/app/setup_rxdb_desktop.ts', 'src/app/services/desktop-environment.ts'])(
     '%s 不碰 /host 子路径',
     file => {
-      expect(read(file)).not.toContain('@aiao/rxdb-adapter-electron/host');
+      expect(read(file)).not.toContain('@aiao/rx-adapter-electron/host');
     }
   );
 
@@ -246,7 +246,7 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
   // 整个 barrel 跟进来无妨 —— 而 `desktop-environment.ts` 在主 chunk 里，
   // US-207 E11 起它连包根都不 import（键名改抄字面量，由单测钉住；理由见那边的 TSDoc）。
   it('setup_rxdb_desktop.ts 走包根入口取适配器', () => {
-    expect(read('src/app/setup_rxdb_desktop.ts')).toContain("from '@aiao/rxdb-adapter-electron'");
+    expect(read('src/app/setup_rxdb_desktop.ts')).toContain("from '@aiao/rx-adapter-electron'");
   });
 
   // 与 ELEC-11 同一个坑的另一种形态：`providedIn: 'root'` 的服务同样是惰性的，
@@ -315,7 +315,7 @@ describe('US-504 本地文件存储在渲染进程一侧的接线', () => {
   it.each(['src/app/setup_rxdb_desktop.ts', 'src/app/pages/storage/storage.page.ts'])(
     '%s 不碰适配器的 /host 子路径',
     file => {
-      expect(read(file)).not.toContain('@aiao/rxdb-adapter-electron/host');
+      expect(read(file)).not.toContain('@aiao/rx-adapter-electron/host');
     }
   );
 

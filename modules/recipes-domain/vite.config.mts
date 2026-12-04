@@ -6,7 +6,7 @@ import dts from 'vite-plugin-dts';
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/modules/recipes-domain',
-  // 单测打在**源码**上：`@aiao/rx` 经 tsconfig paths 直吃 src（同 packages/rxdb-adapter-electron）。
+  // 单测打在**源码**上：`@aiao/rx` 经 tsconfig paths 直吃 src（同 packages/rx-adapter-electron）。
   resolve: {
     tsconfigPaths: true
   },

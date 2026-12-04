@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { buildCreateFtsTableSql } from '@aiao/rxdb-adapter-sqlite-core';
+import { buildCreateFtsTableSql } from '@aiao/rx-adapter-sqlite-core';
 
 import { compile } from '../core/query-compiler.js';
 

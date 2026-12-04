@@ -6,7 +6,7 @@ status: Fixed
 severity: 'P1'
 anchors:
   [
-    'packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts#build_merge_changes_payload',
+    'packages/rx-adapter-supabase/src/supabase.merge-changes.ts#build_merge_changes_payload',
     'packages/rx/src/sync-contract/LWWConflictResolver.ts#LWWConflictResolver',
     'website/docs/collaboration/sync.md'
   ]
@@ -37,14 +37,14 @@ A、B 两端改同一个实体：A 离线编辑，B 随后编辑且未推送，A
 
 快照 `6e03381dea405b988f09cf5ca2769e016b196707`：
 
-- `packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts:70`：`const now = new Date().toISOString();`，`:95` 把每条待推变更的 `createdAt` 写成 `now`；
+- `packages/rx-adapter-supabase/src/supabase.merge-changes.ts:70`：`const now = new Date().toISOString();`，`:95` 把每条待推变更的 `createdAt` 写成 `now`；
   调用方 `packages/rxdb-plugin-sync/src/push-repository.ts` 传进来的源变更带着原始的 `createdAt`，被这里丢掉。
 - `docker/sql/04-rxdb-utils-functions.sql:785`：`rxdb_insert_changes` 原样落库，拉取时原样读回。
 - `packages/rxdb-plugin-sync/src/pull-conflict-utils.ts:222`：冲突的本地一侧取该实体最后一条未推送变更，`createdAt` 是本机写入时刻。
 - `packages/rx/src/sync-contract/LWWConflictResolver.ts:39`：比较两侧 `createdAt`，两种时间混在一起比。
 - `website/docs/collaboration/sync.md:113`、`:114`：文档描述与代码不符。
 
-复现：真栈用例 `packages/rxdb-adapter-supabase/src/__tests__/conflict-time-semantics.spec.ts`，A、B 两个独立的 RxDB 实例（各自内存 wa-sqlite）连同一个 Supabase。
+复现：真栈用例 `packages/rx-adapter-supabase/src/__tests__/conflict-time-semantics.spec.ts`，A、B 两个独立的 RxDB 实例（各自内存 wa-sqlite）连同一个 Supabase。
 A 编辑 `14:21:53.544Z`、B 编辑 `53.597Z`、A 推送 `53.648Z`，远端日志记成 `53.651Z`；B 拉取后 `conflictsResolved = 1`，title 是 A 的编辑。
 
 ## 修复方向
@@ -79,7 +79,7 @@ A 编辑 `14:21:53.544Z`、B 编辑 `53.597Z`、A 推送 `53.648Z`，远端日�
 - 状态：Open → Fixed
 - 结论：owner 选「推送时保留原始 `createdAt`」。
 - 改动：
-  - `packages/rxdb-adapter-supabase/src/supabase.merge-changes.ts`：传了 `changes` 时日志的 `createdAt` 取变更自己的编辑时刻，`updatedAt` 记推送时刻；只传 `actions` 时两列仍是推送时刻；
+  - `packages/rx-adapter-supabase/src/supabase.merge-changes.ts`：传了 `changes` 时日志的 `createdAt` 取变更自己的编辑时刻，`updatedAt` 记推送时刻；只传 `actions` 时两列仍是推送时刻；
   - 回归：`conflict-time-semantics.spec.ts` 断言远端 `createdAt` 等于 A 的编辑时刻、`updatedAt` 不早于推送开始，B 胜出后推送、A 再拉取，两端与远端行都收敛到 B；
     `review-regressions.spec.ts` 在载荷层断言两列的取值（夹具补上了必填的 `createdAt`）；
   - TSDoc：`LWWConflictResolver`、`IRxDBChange.createdAt` / `updatedAt` 写明两种时间；

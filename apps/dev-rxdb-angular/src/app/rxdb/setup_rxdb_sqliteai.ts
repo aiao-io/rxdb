@@ -1,7 +1,7 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rx-adapter-sqliteai';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
-import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rxdb-adapter-sqliteai';
 import { getDevToolsConnector } from '@aiao/rxdb-devtools';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';

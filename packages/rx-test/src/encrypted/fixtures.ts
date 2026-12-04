@@ -1,5 +1,5 @@
 /**
- * `@aiao/rxdb-adapter-encrypted` 契约套件的共享 fixture。
+ * `@aiao/rx-adapter-encrypted` 契约套件的共享 fixture。
  *
  * `EncryptedUser` 是 wa-sqlite 与 PGlite adapter 测试 runner 中
  * `runCrudSuite` / `runQueryValidationSuite` 共同使用的规范实体。

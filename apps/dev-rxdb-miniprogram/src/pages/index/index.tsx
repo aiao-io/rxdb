@@ -1,4 +1,4 @@
-import type { MiniProgramHost } from '@aiao/rxdb-adapter-miniprogram';
+import type { MiniProgramHost } from '@aiao/rx-adapter-miniprogram';
 import { Button, Checkbox, CheckboxGroup, Input, Label, Text, View } from '@tarojs/components';
 import { useLoad, useUnload } from '@tarojs/taro';
 import { useCallback, useRef, useState } from 'react';

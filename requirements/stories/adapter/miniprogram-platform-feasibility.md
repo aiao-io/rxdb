@@ -35,7 +35,7 @@ WASM 入口、同步 FS、安全随机源三项，各自归入一种来源：
    Worker 里的 `crypto`、在 `Object.prototype` 上挂 getter 找回全局对象。来源为「实测」的能力也记在这里。
 3. **降级语义**：禁止。例如 `Math.random`、吞掉写入失败、把撞配额当成写入成功。
 
-绕行只写在正式 host（`packages/rxdb-adapter-miniprogram/src/hosts/<id>.ts`）里，对所有环境生效：
+绕行只写在正式 host（`packages/rx-adapter-miniprogram/src/hosts/<id>.ts`）里，对所有环境生效：
 不许按模拟器 / 真机分支，不许只在探针里垫。平台错误的文案与错误码不算未文档化依赖，由门 2 的同步 FS 探针核对。
 
 `undocumented` 非空的平台，正式 host 在连接时检测这些能力，缺了立即失败并指向本文件；

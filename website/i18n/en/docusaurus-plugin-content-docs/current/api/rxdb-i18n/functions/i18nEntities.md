@@ -10,4 +10,4 @@ Add the returned entities to config.entities before RxDB.init().
 
 ## Returns
 
-[`EntityType`](../../rxdb/type-aliases/EntityType.md)[]
+[`EntityType`](../../rx/type-aliases/EntityType.md)[]

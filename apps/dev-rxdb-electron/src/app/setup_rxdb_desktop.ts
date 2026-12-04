@@ -1,7 +1,7 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rxdb-adapter-electron';
-import type { DesktopHostTransport } from '@aiao/rxdb-adapter-sqlite-core/desktop-host';
 import type { DevToolsCapability, DevToolsMutationPolicy } from '@aiao/rxdb-devtools';
 import {
   createDevToolsDesktopSettingsProvider,

@@ -37,7 +37,7 @@ INVEST 检查清单:
 
    [`rxdb_pull_changes`](../../../docker/sql/02-rxdb-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
 
-2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
+2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
 
    ```ts
    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rxdb_change' }, payload =>
@@ -109,7 +109,7 @@ INVEST 检查清单:
 | #5～#8  | SQL 回归 `branch-ownership`（`test_branch_ownership`，`seed_legacy_branches` 造旧分支）；`production-change-grants` 的非 main 推送随首写认领                                                                                                                                                                                         |
 | #9、#10 | SQL 回归 `realtime-notifications`（发布成员、通知载荷的键集合、不含行内容、按 bucket 分频道、450 条聚合成 200 + 200 + 50）；真栈 `realtime-notifications.spec.ts`「已登录的订阅者收到只带元数据的通知」                                                                                                                              |
 | #11     | 同一真栈用例：anon 订阅状态不是 `SUBSCRIBED`、收不到通知；SQL 层 `visible_change_notifications()` 对 anon 为 0                                                                                                                                                                                                                       |
-| #12     | 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」。通知处理器用例见 [handle-supabase-change.spec.ts](../../../packages/rxdb-adapter-supabase/src/__tests__/handle-supabase-change.spec.ts)                                                                                                 |
+| #12     | 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」。通知处理器用例见 [handle-supabase-change.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/handle-supabase-change.spec.ts)                                                                                                   |
 | #13     | `pnpm nx test rxdb-adapter-supabase` 在隔离栈上以 authenticated 身份运行适配器测试                                                                                                                                                                                                                                                   |
 | #14     | 无会话时的匿名登录见 [supabase-session.spec.ts](../../../apps/dev-rxdb-supabase/src/app/supabase-session.spec.ts)。两个浏览器上下文之间的同步见 [remote-sync.spec.ts](../../../apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts)。epic-015 起 demo 首次打开是访客（公开数据给 anon），Todo 页点「匿名登录」后同步，同一组 e2e 覆盖 |
 | #15     | `website/docs/adapters/supabase.md` 的「日志同步只对已登录身份开放」「适用边界」「非 main 分支按所有者写入」「从旧版本升级」「实时同步」与两处已知限制                                                                                                                                                                               |
@@ -140,8 +140,8 @@ INVEST 检查清单:
 - `docker/sql/01-rxdb-system-tables.sql`、`docker/sql/02-rxdb-sync-functions.sql`、`docker/sql/04-rxdb-utils-functions.sql` — 分支所有者列与校验、实时广播触发器
 - `docker/sql/production/rxdb-change-grants.sql` — anon 退出日志协议、收回分支表直写、私有频道授权、移出实时发布
 - `docker/sql/production/rxdb-sync-access-upgrade.sql` — 生产库升级的增量脚本
-- `packages/rxdb-adapter-supabase/src/` — 订阅私有频道、处理不带内容的通知
-- `packages/rxdb-adapter-supabase/src/__tests__/` — SQL 回归用例（含升级与旧分支补登）、升级原子性检查、以 authenticated 身份运行的真栈测试
+- `packages/rx-adapter-supabase/src/` — 订阅私有频道、处理不带内容的通知
+- `packages/rx-adapter-supabase/src/__tests__/` — SQL 回归用例（含升级与旧分支补登）、升级原子性检查、以 authenticated 身份运行的真栈测试
 - `apps/dev-rxdb-supabase/` — 无会话时匿名登录
 - `website/docs/adapters/supabase.md` — 生产权限模型与适用边界
 - `website/docs/migration/supabase-sync-access.md` — 升级命令与旧分支补登

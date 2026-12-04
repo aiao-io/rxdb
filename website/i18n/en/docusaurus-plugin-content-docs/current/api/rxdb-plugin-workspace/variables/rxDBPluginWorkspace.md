@@ -12,7 +12,7 @@ Installs or retrieves the installed workspace plugin.
 
 | Parameter  | Type                                                                        | Description                                                 |
 | ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `db`       | [`RxDB`](../../rxdb/classes/RxDB.md)                                        | RxDB instance                                               |
+| `db`       | [`RxDB`](../../rx/classes/RxDB.md)                                          | RxDB instance                                               |
 | `options?` | [`RxDBPluginWorkspaceOptions`](../interfaces/RxDBPluginWorkspaceOptions.md) | Configuration used at first install; ignored once installed |
 
 ## Returns

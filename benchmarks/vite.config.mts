@@ -14,12 +14,12 @@ const gitDemoAssets = ['lg2_opfs_auto.js', 'lg2_opfs_jspi.js', 'lg2_opfs_jspi.wa
 
 const workspacePackages = [
   '@aiao/rx',
-  '@aiao/rxdb-adapter-pglite',
-  '@aiao/rxdb-adapter-sqlite',
-  '@aiao/rxdb-adapter-sqlite-core',
-  '@aiao/rxdb-adapter-sqlite-wasm',
-  '@aiao/rxdb-adapter-sqliteai',
-  '@aiao/rxdb-adapter-wa-sqlite',
+  '@aiao/rx-adapter-pglite',
+  '@aiao/rx-adapter-sqlite',
+  '@aiao/rx-adapter-sqlite-core',
+  '@aiao/rx-adapter-sqlite-wasm',
+  '@aiao/rx-adapter-sqliteai',
+  '@aiao/rx-adapter-wa-sqlite',
   '@aiao/rxdb-i18n',
   '@aiao/rxdb-i18n-react',
   '@aiao/rxdb-plugin-search',

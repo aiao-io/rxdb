@@ -44,10 +44,10 @@ pr: null
 - `docker/sql/01-rxdb-system-tables.sql:13`：`id serial PRIMARY KEY`，库重建后从 1 开始。
 - `packages/rxdb-plugin-sync/src/pull-repository.ts:543`：`let sinceId = lastPullRemoteChangeId ?? 0;`，
   `packages/rxdb-plugin-sync/src/pull-batch.ts:204` 与 `packages/rxdb-plugin-sync/src/check-repository-updates.ts:121` 同口径；
-  `packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：`.gt('id', sinceId)`。
+  `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：`.gt('id', sinceId)`。
 - `packages/rx/src/system/sync.ts:174`：同步记录只有游标，没有记下游标属于哪个远端，客户端无从判断游标是否还有效。
 
-复现：真栈用例 `packages/rxdb-adapter-supabase/src/__tests__/remote-reset.spec.ts`（首版）。共享测试栈不能真的重建，
+复现：真栈用例 `packages/rx-adapter-supabase/src/__tests__/remote-reset.spec.ts`（首版）。共享测试栈不能真的重建，
 把旧客户端的游标抬到远端全部 `id` 之上来拼出重建后的处境，另一个客户端再推一条新变更：
 旧客户端 `pullRepository` 返回 `{ pulled: 0, success: true }`，`pushRepository` 照常推出。
 

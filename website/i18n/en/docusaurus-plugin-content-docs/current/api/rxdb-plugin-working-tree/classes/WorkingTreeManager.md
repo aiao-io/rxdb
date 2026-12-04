@@ -33,7 +33,7 @@ Called by the plugin constructor, one per RxDB instance.
 
 | Parameter    | Type                                                  | Description                                                                           |
 | ------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](../../rxdb/classes/RxDB.md)                  | The host instance; it is the only reference the whole facade holds                    |
+| `rxdb`       | [`RxDB`](../../rx/classes/RxDB.md)                    | The host instance; it is the only reference the whole facade holds                    |
 | `worktrees?` | [`WorktreeOptions`](../interfaces/WorktreeOptions.md) | The plugin's `worktrees` option, handed to [WorkingTreeManager.checkouts](#checkouts) |
 
 #### Returns

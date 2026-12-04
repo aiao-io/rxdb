@@ -91,17 +91,17 @@ AC#5 保留原编号与未验收状态，供解锁时细化，不能计作已交
 
 **阶段 C 的双后端等价是最贵的一段。** PGlite 有范围类型 + GiST `EXCLUDE`；SQLite 没有，
 必须用触发器补。触发器生成在本仓有现成先例——FTS 按方言各有一份生成器：PGlite 的
-[`fts/build-fts-triggers.ts`](../../../packages/rxdb-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
-[`fts5/build-fts-triggers.ts`](../../../packages/rxdb-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是**机制**，不是那份 SQL。
+[`fts/build-fts-triggers.ts`](../../../packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
+[`fts5/build-fts-triggers.ts`](../../../packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是**机制**，不是那份 SQL。
 声明与语义见下文「区间排他的声明与语义」。
 
 **SQLite 版本门槛是阶段 C 与插件触发器的共同前置。** SQLite 的 `RAISE(ABORT, msg)` 在 3.47.0（2024-10-21）之前只接受字符串字面量，
 触发器拼不出「冲突区间」「环路径」「位号数与 `qty`」这类动态消息——AC#4、[US-509](../domain/US-509-bom-dag-cycle-detection.md) AC#1、
 [US-507](../domain/US-507-bom-graph-skeleton.md) AC#5 都依赖它。
-门槛由 [`SQLITE_MIN_HOST_VERSION` / `assertSqliteHostVersion()`](../../../packages/rxdb-adapter-sqlite-core/src/system/sqlite-version.ts)
+门槛由 [`SQLITE_MIN_HOST_VERSION` / `assertSqliteHostVersion()`](../../../packages/rx-adapter-sqlite-core/src/system/sqlite-version.ts)
 定义，`RxDBAdapterSqliteBase` 每次连接读取一次 `SELECT sqlite_version()`，按实际宿主版本判定，不从包版本猜测。
-Tauri 的 [`rust/Cargo.toml`](../../../packages/rxdb-adapter-tauri/rust/Cargo.toml) 使用 **rusqlite 0.33**，
-[`Cargo.lock`](../../../packages/rxdb-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
+Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml) 使用 **rusqlite 0.33**，
+[`Cargo.lock`](../../../packages/rx-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
 它不再是待升级的前置。其他宿主同样以运行时检查为准，低于门槛时按 AC#7 显式失败。
 
 **违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的约定「新错误按类名主判别」，
@@ -222,8 +222,8 @@ indexes: [
 - **违约错误** `RxDBExclusionViolationError` 携带实体、约束名与逐维的双方区间（`incoming` / `existing`，端点 `null` 即无界；时间维为 `Date`、整数维为 `number`、bigint 维为 `bigint`）。
   PG 的整数范围按 `[a,b)` 规范化输出，`[]` 维换回闭区间后再上报，两后端给出同一组值；PGlite worker 模式只回传消息文本、没有 `DETAIL`，此时 `ranges` 为空、约束名仍准确。
 - **按行即时检查，两后端一致**：PG 不用 `DEFERRABLE`，SQLite 触发器逐行触发；本故事不提供延迟检查。代价落在批量重放路径——
-  两类适配器的 `execute_switch_actions`（[PGlite](../../../packages/rxdb-adapter-pglite/src/version/execute_switch_actions.ts) /
-  [SQLite](../../../packages/rxdb-adapter-sqlite-core/src/version/execute_switch_actions.ts)）都按 deletes → inserts → updates 执行，
+  两类适配器的 `execute_switch_actions`（[PGlite](../../../packages/rx-adapter-pglite/src/version/execute_switch_actions.ts) /
+  [SQLite](../../../packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts)）都按 deletes → inserts → updates 执行，
   「截止旧行 + 新开一行」的 redo 会先插新行、后截旧行，中间态重叠被拒。对**声明了区间排他的实体**，重放（undo / redo / 切分支 / 同步拉取）改为
   删除 → 更新 → 插入，更新内部收窄类（相等列不变、每一维只缩不扩）排最前，其余保持原相对顺序（核心 `exclusion-write-order.ts`）：删除与更新执行完时表是合法终态去掉本批新插行，
   逐行插回去的每一步仍是终态的子集。外键不受影响——两后端都在提交时检查外键（SQLite 事务内 `defer_foreign_keys`、PG 外键 `DEFERRABLE INITIALLY DEFERRED`）。
@@ -304,9 +304,9 @@ owner 确认的约束仍有效：同步拉取遇本地约束拒绝不做隔离�
 - `packages/rx/src/system/` — `check-violation.ts` / `exclusion-violation.ts`（违约归一化）、`constraint-drift.ts`（漂移比对共享核心）、
   `exclusion-write-order.ts`（AC#14 的执行顺序）
 - `packages/rx/src/RxDB.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
-- `packages/rxdb-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
+- `packages/rx-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
   写入路径归一化；`version/execute_switch_actions.ts` 与 `rxdb_adapter_mutations.ts` 的执行顺序（AC#14）
-- `packages/rxdb-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
+- `packages/rx-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
 - `packages/rx-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
 - `requirements/api-baseline/rx.json` — 三个新错误类是 `packages/rx` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc
 

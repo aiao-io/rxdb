@@ -1,6 +1,6 @@
 import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rx';
-import { quote_sql_identifier } from '@aiao/rxdb-adapter-sqlite-core';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 

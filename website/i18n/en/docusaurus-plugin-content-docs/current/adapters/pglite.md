@@ -1,11 +1,11 @@
 # PGlite adapter
 
-`@aiao/rxdb-adapter-pglite` lets you run a PostgreSQL database in the browser, based on [PGlite](https://github.com/electric-sql/pglite), giving you full PostgreSQL capabilities in the browser.
+`@aiao/rx-adapter-pglite` lets you run a PostgreSQL database in the browser, based on [PGlite](https://github.com/electric-sql/pglite), giving you full PostgreSQL capabilities in the browser.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 ## Core concepts
@@ -34,7 +34,7 @@ PGlite supports several storage options:
 ```typescript
 import { firstValueFrom } from 'rxjs';
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({
@@ -407,7 +407,7 @@ await sqliteRxdb.disconnect('wa-sqlite');
 
 ```typescript
 import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // Define the entity

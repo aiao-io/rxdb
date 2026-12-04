@@ -80,7 +80,7 @@ INVEST 检查清单:
 
 验收证据：
 
-- AC#1～#6：`packages/rxdb-adapter-pglite/src/__tests__/pushable-histories.spec.ts`（真实 PGlite 加脚本化远端：每一步都断言清单长度与 `pushableCount$` 同时相等，含切分支、推送成功、部分被拒、重新打开库）；`pnpm nx test rxdb-adapter-pglite`。
+- AC#1～#6：`packages/rx-adapter-pglite/src/__tests__/pushable-histories.spec.ts`（真实 PGlite 加脚本化远端：每一步都断言清单长度与 `pushableCount$` 同时相等，含切分支、推送成功、部分被拒、重新打开库）；`pnpm nx test rxdb-adapter-pglite`。
 - AC#7：`packages/rxdb-plugin-history/src/__tests__/pushable-count-records.spec.ts` 的「buildPendingPushWhere」——挂在可写检出位上时条件为 `null`，计数与清单共用这一个条件，清单为空。
 - AC#8：`pnpm nx test rxdb-plugin-history`；`pnpm audit:api-surface`。
 

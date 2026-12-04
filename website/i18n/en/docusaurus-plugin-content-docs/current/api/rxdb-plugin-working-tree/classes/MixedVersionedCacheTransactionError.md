@@ -6,7 +6,7 @@ QueryCache entities and other entities were mixed into the same transaction unit
 
 ## Remarks
 
-Extends the existing [RxDBMixedVersionedCacheTransactionError](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md)
+Extends the existing [RxDBMixedVersionedCacheTransactionError](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md)
 instead of creating a new class: spec.md names it as the carrier, so existing `catch` branches and `instanceof`
 checks keep matching, and the `cacheEntities` / `versionedEntities` arrays remain readable as usual. What is
 added here is something **only the streaming guard knows** — which two entities collided. The parent class's
@@ -21,7 +21,7 @@ is guaranteed by the adapter (throw ⇒ rollback), not by this class.
 
 ## Extends
 
-- [`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md)
+- [`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ hand over at all.
 
 #### Overrides
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`constructor`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#constructor)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`constructor`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#constructor)
 
 ## Properties
 
@@ -71,7 +71,7 @@ The names of the entities in this batch that go through QueryCache
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
 
 ---
 
@@ -115,7 +115,7 @@ The stable error code specified by US-306 FR-046; see this class for why a liter
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#code)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#code)
 
 ---
 
@@ -129,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#message)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#message)
 
 ---
 
@@ -143,7 +143,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#name)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#name)
 
 ---
 
@@ -157,7 +157,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
 
 ---
 
@@ -173,7 +173,7 @@ The names of the entities in this batch that go through versioned sync
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
 
 ---
 
@@ -209,7 +209,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#stacktracelimit)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#stacktracelimit)
 
 ## Methods
 
@@ -278,7 +278,7 @@ a();
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
 
 ---
 
@@ -307,4 +307,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](../../rxdb/classes/RxDBMixedVersionedCacheTransactionError.md#preparestacktrace)
+[`RxDBMixedVersionedCacheTransactionError`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](../../rx/classes/RxDBMixedVersionedCacheTransactionError.md#preparestacktrace)

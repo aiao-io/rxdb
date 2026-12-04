@@ -1,6 +1,6 @@
 # HTTP adapter
 
-`@aiao/rxdb-adapter-http` lets **your own REST API** serve as the QueryCache's remote source of truth:
+`@aiao/rx-adapter-http` lets **your own REST API** serve as the QueryCache's remote source of truth:
 the local SQLite acts only as a row cache, and reads and writes defer to the remote. It suits apps that already have a backend API and do not want to expose the database structure to the client.
 
 :::tip Backend integrators, read the protocol spec
@@ -17,7 +17,7 @@ Entities that need offline writes, undo/redo, and conflict resolution should use
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rxdb-adapter-http
+npm install @aiao/rx @aiao/rx-adapter-http
 ```
 
 No runtime dependencies: requests are issued by the package's built-in transport using the global `fetch`.
@@ -28,7 +28,7 @@ QueryCache needs two adapters; this package occupies only the **remote** one:
 
 | slot     | who does it                           | responsibility                                                      |
 | :------- | :------------------------------------ | :------------------------------------------------------------------ |
-| `remote` | `@aiao/rxdb-adapter-http`             | `fetchMetadata` / `findByIds` + optional `create`/`update`/`delete` |
+| `remote` | `@aiao/rx-adapter-http`               | `fetchMetadata` / `findByIds` + optional `create`/`update`/`delete` |
 | `local`  | any SQLite adapter (**you register**) | row cache: `getMetadataByIds` / `upsertMany` / `deleteByIds`        |
 
 This package **neither owns nor creates** any local storage — it does not `new` SQLite and does not open OPFS / IndexedDB.
@@ -37,8 +37,8 @@ Plugins with `inject: ['adapter:local']` (search, graph queries, etc.) therefore
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'catalog',
@@ -61,7 +61,7 @@ rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl: 'https://api.examp
 A handler never touches the network, so it cannot bypass these guarantees.
 
 ```typescript
-import type { HttpHandlers } from '@aiao/rxdb-adapter-http';
+import type { HttpHandlers } from '@aiao/rx-adapter-http';
 
 const handlers: HttpHandlers = {
   // Required: fetch only { id, updatedAt } for freshness comparison
@@ -103,7 +103,7 @@ The vast majority of REST backends map identically: resource path + fixed body s
 the adapter is unchanged; pagination, chunking, single emission, and error classification all work as before.
 
 ```typescript
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rxdb-adapter-http';
+import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 
 rxdb.adapter(
   'http',

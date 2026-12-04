@@ -38,7 +38,7 @@ the database name is assigned by the shell. The adapter must support backup / re
 
 #### Returns
 
-[`RxDB`](../../rxdb/classes/RxDB.md)
+[`RxDB`](../../rx/classes/RxDB.md)
 
 ---
 
@@ -54,9 +54,9 @@ Host callback after the active board switch completes; temporary instances used 
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -88,9 +88,9 @@ Demo data loading function (e.g. `seedReleaseBoardDataset`); when absent, no dem
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `rxdb`    | [`RxDB`](../../rxdb/classes/RxDB.md) |
+| Parameter | Type                               |
+| --------- | ---------------------------------- |
+| `rxdb`    | [`RxDB`](../../rx/classes/RxDB.md) |
 
 #### Returns
 

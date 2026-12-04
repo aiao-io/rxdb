@@ -12,7 +12,7 @@
  *
  * 单元测试跑不出真加密后端，所以这里刻意不假装能证明「磁盘上没有明文」——
  * 那是 `workingTreeCommitConformanceSuite` 在六个后端上用
- * `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()` 做的（T042/T043）。
+ * `@aiao/rx-adapter-encrypted` 的 `scanForPlaintext()` 做的（T042/T043）。
  * 本文件能证明的是**库自己不是泄漏源**，具体是这四处：
  *
  * 1. **摘要会长成序列化**。`contentFingerprint` 只要写成 `JSON.stringify(input)`
@@ -82,7 +82,7 @@ const secretMetadata = {
  *
  * @remarks
  * 判定器由**适配器**给（`RxDBAdapter.isEncryptedAtRest`），核心不规定落库形态长什么样。
- * `@aiao/rxdb-adapter-encrypted` 那两族后端的形态是一段信封串，`commit-codec.spec.ts` 与
+ * `@aiao/rx-adapter-encrypted` 那两族后端的形态是一段信封串，`commit-codec.spec.ts` 与
  * `commit.suite.ts` 的 FR-038 组各自钉着那一端；本文件要钉的是**写入路径拿到已落库形态之后
  * 还会不会再动它**，而「再动一下」这件事只有字节能表达——一段 `Uint8Array` 被 JSON 化成
  * `{"0":222,…}` 是本文件第 2 条理由里那个不报错的缺陷，换成字符串就再也演不出来了。
@@ -104,7 +104,7 @@ const contextOf = (entityManager: EntityManager): CommitWriteContext => ({
  * 把一批行摊成一个字符串，供子串搜索。
  *
  * @remarks
- * 跨后端的权威扫描器是 `@aiao/rxdb-adapter-encrypted` 的 `scanForPlaintext()`，
+ * 跨后端的权威扫描器是 `@aiao/rx-adapter-encrypted` 的 `scanForPlaintext()`，
  * 但 `packages/rx` 不能依赖适配器（依赖方向反了），所以这里只做最朴素的一件事：
  * 把每个值变成人能读的文本再搜。`Uint8Array` 按 UTF-8 宽松解码——密文解出来是乱码，
  * 而**明文**解出来就是明文，这正是要抓的那一种。

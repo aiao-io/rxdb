@@ -10,10 +10,10 @@ Validates that the redundant column matches the actual entry row count (data-mod
 
 ## Parameters
 
-| Parameter  | Type                                                                  | Description                       |
-| ---------- | --------------------------------------------------------------------- | --------------------------------- |
-| `executor` | [`TransactionExecutor`](../../rxdb/interfaces/TransactionExecutor.md) | The caller's transaction executor |
-| `branchId` | `string`                                                              | The branch to validate            |
+| Parameter  | Type                                                                | Description                       |
+| ---------- | ------------------------------------------------------------------- | --------------------------------- |
+| `executor` | [`TransactionExecutor`](../../rx/interfaces/TransactionExecutor.md) | The caller's transaction executor |
+| `branchId` | `string`                                                            | The branch to validate            |
 
 ## Returns
 

@@ -12,15 +12,15 @@ Folds a sequence of changes into the writes for switching versions.
 
 ## Parameters
 
-| Parameter  | Type                                                                    | Description                                                                                          |
-| ---------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `changes`  | [`RxDBChange`](../../rxdb/classes/RxDBChange.md)[]                      | The changes to compute; sorted by `id`, ascending for forward application and descending for reverse |
-| `isPatch`  | `boolean`                                                               | `true` applies `patch` forward, `false` applies `inversePatch` in reverse                            |
-| `actions?` | [`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md) | The existing result to fold into; defaults to a new one                                              |
+| Parameter  | Type                                                                  | Description                                                                                          |
+| ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `changes`  | [`RxDBChange`](../../rx/classes/RxDBChange.md)[]                      | The changes to compute; sorted by `id`, ascending for forward application and descending for reverse |
+| `isPatch`  | `boolean`                                                             | `true` applies `patch` forward, `false` applies `inversePatch` in reverse                            |
+| `actions?` | [`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md) | The existing result to fold into; defaults to a new one                                              |
 
 ## Returns
 
-[`SwitchVersionActions`](../../rxdb/interfaces/SwitchVersionActions.md)
+[`SwitchVersionActions`](../../rx/interfaces/SwitchVersionActions.md)
 
 The folded writes
 

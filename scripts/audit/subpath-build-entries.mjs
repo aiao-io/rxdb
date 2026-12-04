@@ -18,7 +18,7 @@
  * **构建期**条件指向的源文件在不在，`package-runtime-conditions.mjs` 只看运行时
  * 目标的**扩展名**像不像可执行产物。两条都放行「`./dist/testing.js` 写得好好的、
  * 但构建压根不产出 testing」这种情况——包在 workspace 里靠 `@aiao/source` 一路正常，
- * 装到用户项目里 `import '@aiao/rxdb-adapter-sqlite/testing'` 才炸。这个盲区一次性
+ * 装到用户项目里 `import '@aiao/rx-adapter-sqlite/testing'` 才炸。这个盲区一次性
  * 放过了 6 个包，说明它必须由机器盯着。
  *
  * 为什么读 `dist/` 而不是解析 vite config：产物来源不止 `build.lib.entry` 一处。
