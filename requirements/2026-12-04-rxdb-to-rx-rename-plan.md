@@ -147,14 +147,14 @@ apps/（nx 项目名与目录）：
 ## 6. 拍板记录（2026-12-04，北京时间；review 时间戳为 UTC，相差 8 小时）
 
 1. **GitHub 仓库名**：一并改名为 `aiao-io/rx`（已实测空闲；GitHub 自动 301 旧链接；`bugs` / `repository` 字段同步更新）
-2. **首发版本号**：`@aiao/rx@0.0.29`，只含改名；schema 7→8 迁移随后单独发 1.0.0 ⚠️ **待重拍**：review 指出源码 schema 已是 9（非 8），且非迁移发布会被 release 门禁拒绝（见 §5-5）——「只含改名」与门禁冲突，需重定为「改名 + 迁移合并发布」或调整门禁
+2. **首发版本号（已拍，2026-12-04）**：`@aiao/rx@0.0.29` 为「改名 + 迁移合并发布」——声明 kind=migration 并带 bridge.tag，改名与 7→9 迁移一并走 release 门禁，不调整 gate
 3. **旧包 deprecation**：新包发布验证后立即打，文案指向 `@aiao/rx`
 4. **旧域名**：rxdb.aiao.io → rx.aiao.io，301 **长期保留**
 5. **历史文档**：requirements/ 历史 rxdb 措辞**全部替换**（纯术语替换不改语义；git 历史保留原始措辞）
 6. **品牌写法**：对外统一全小写 `rx`；API 类名 Rx* 不动
 7. **上游同步**：冻结 merge、正式分线；最后一次大同步在阶段 0 完成
-8. **改名分支基线与双线收敛（新增，待拍板）**：改名分支从哪条线切出——main（发布线）还是 012-web-desktop-product（产品线，领先 main 325 个提交，2026-12-04 实测）？规模统计采集自产品分支，而发布与仓库改名拍板落在 main 线。建议：改名在 main 线推进（发布线干净、无在途产品工作），完成后产品分支一次性合并解决改名冲突；或反之。执行前必须定。
-9. **未合并分支处置（新增，待拍板）**：实测 7 支未合并 remote 分支（清单与逐支处置见 §4 阶段 0 分支处置表）。原则：改名窗口期冻结各分支开发；`rx-rename-plan` 与 `admin-template` 优先在改名开工前合入 main；其余分支待改名合 main 后逐一 `git merge main` 解决冲突（后合冲突面与分支触及改名路径成正比）。`peng/*` 分支需与作者协调窗口。
+8. **改名分支基线（已拍，2026-12-04）**：在 **main 线推进**——`rx-rename` 分支基于 origin/main 21fb4dff4；改名合 main 后，产品分支（012-web-desktop-product）一次性 `git merge main` 解决改名冲突。
+9. **未合并分支处置（已拍，2026-12-04）**：**按处置表执行**——`rx-rename-plan` 与 `admin-template` 优先在改名开工前合入 main；`peng/*` 两支与作者协调执行窗口；其余（012-web-desktop-product、claude/bom-related-work-77235b、codex/aiao-media-incubation）冻结到改名完成后逐一 `git merge main` 收敛。
 
 ## 7. 验收标准
 
