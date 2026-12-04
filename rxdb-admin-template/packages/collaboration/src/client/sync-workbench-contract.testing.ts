@@ -107,6 +107,8 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     pendingRequests: () => [],
     holdNotices: () => undefined,
     mergedBranches: () => [],
+    // 本机副本修复的登记（ADMIN-US-236）：夹具没有，内核每次变化取走的是空的
+    takeLocalCopyReports: () => [],
     localMainHead: () => null,
     pendingPull: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),

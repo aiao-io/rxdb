@@ -94,6 +94,27 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     await vi.waitFor(() => expect(ends).toEqual([true]));
   });
 
+  it('本机副本修复（ADMIN-US-236）：独占段的 begin 写明 repair；期间另一页的独占段与推送按「另一个标签页正在修复本机副本」拒绝，结束后照常', async () => {
+    const { a, b } = tabs();
+    const begun: string[] = [];
+    b.subscribe(message => message.type === 'begin' && begun.push(message.operation));
+    let release: () => void = () => undefined;
+    const repairing = a.exclusive('repair', () => new Promise<void>(resolve => (release = resolve)));
+    await vi.waitFor(() => expect(begun).toEqual(['repair']));
+    await expect(b.exclusive('switch', async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在修复本机副本',
+      details: { operation: 'repair' }
+    });
+    await expect(b.push(async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在修复本机副本'
+    });
+    release();
+    await repairing;
+    await expect(b.exclusive('pull', async () => 'ok')).resolves.toBe('ok');
+  });
+
   it('推送段的 end 写明撤销边界推进了没有：按 work 的结果判定；不给判定与 work 失败时按推进了（失败之前可能已存成版本）', async () => {
     const { a, b } = tabs();
     const advanced: boolean[] = [];

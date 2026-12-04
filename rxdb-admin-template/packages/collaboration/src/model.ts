@@ -304,7 +304,8 @@ export interface Invitation {
  * 都带变更请求标识，见 {@link RequestNoticeKind}。`role-changed` 是我的角色被调整（ADMIN-US-233，只写给被调整的有效成员，
  * 详情见 {@link RoleNoticeDetails}，没有变更请求）。`member-left` 是成员离开后的遗留（ADMIN-US-272，成员退出时名下还有进行中的分支或
  * 变更请求才写，给退出之后全部持有成员管理权的有效成员，详情见 {@link MemberLeftNoticeDetails}，没有变更请求；ADMIN-US-254 为移出成员
- * 写的同一类别沿用它）。
+ * 写的同一类别沿用它）。`stage-ready` 是后续阶段可以审核了（ADMIN-US-263，一次批准使前置阶段完成时给后续阶段里还能批准的成员，带变更
+ * 请求标识，详情见 {@link StageReadyNoticeDetails}）。
  */
 export const noticeKinds = [
   'change-request',
@@ -314,7 +315,8 @@ export const noticeKinds = [
   'merge-requested',
   'new-version',
   'role-changed',
-  'member-left'
+  'member-left',
+  'stage-ready'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -323,6 +325,19 @@ export type NoticeKind = (typeof noticeKinds)[number];
  * 不再收订阅者的通用通知（`change-request`）。
  */
 export type RequestNoticeKind = Extract<NoticeKind, 'review-requested' | 'merge-requested' | 'new-version'>;
+/**
+ * 按类别写给指定成员的变更请求通知（`server/discussion.ts` 的 `notifyMembers()`）：一步送审的三类（{@link RequestNoticeKind}），以及后续
+ * 阶段可以审核了（`stage-ready`，ADMIN-US-263）。同一事件对同一人只写一条，收到其中一类的人不再收订阅者的通用通知。
+ */
+export type PrNoticeKind = RequestNoticeKind | Extract<NoticeKind, 'stage-ready'>;
+/**
+ * 「后续阶段可以审核了」的详情（ADMIN-US-263 AC#4，契约 C07「需要处理与通知」）：使前置阶段完成的那次批准的批准人，与收件人此刻可以
+ * 批准的那个后续阶段，不含业务内容。写成类型别名而不是接口：写入时它要能直接当作通知行的 `details` 记录。
+ */
+export type StageReadyNoticeDetails = {
+  readonly actorId: string;
+  readonly stageId: string;
+};
 /** 各类通知共有的字段。 */
 interface NoticeBase {
   id: string;
@@ -378,10 +393,11 @@ export interface MemberLeftNoticeDetails extends OwnedWork {
  * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
  * （{@link RequestNoticeKind}）带变更请求标识（`prId`）；邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识
  * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}；角色变更同样没有，详情见 {@link RoleNoticeDetails}；
- * 成员离开后的遗留也没有，详情见 {@link MemberLeftNoticeDetails}。
+ * 成员离开后的遗留也没有，详情见 {@link MemberLeftNoticeDetails}。后续阶段可以审核了带变更请求标识，详情见 {@link StageReadyNoticeDetails}。
  */
 export type Notice =
   | (NoticeBase & { kind: 'change-request' | RequestNoticeKind; prId: string })
+  | (NoticeBase & { kind: 'stage-ready'; prId: string; details: StageReadyNoticeDetails })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
@@ -500,12 +516,17 @@ export const auditSummarySize = 50;
 export const auditPageSize = { default: 50, maximum: 100 } as const;
 /** 提交历史分页的每页条数：不传 `limit` 时取 `default`，超过 `maximum` 的请求被拒绝。 */
 export const historyPageSize = { default: 50, maximum: 100 } as const;
-/** 一个审批阶段的当前进度：已有效批准的人数与是否达到所需人数。 */
+/**
+ * 一个审批阶段的当前进度：计入这一阶段的有效批准人数与是否达到所需人数。批准由服务端归入阶段（ADMIN-US-263，C05 修订第 ② 项，
+ * `approval.ts` 的 `stageAssignment()`）：每名审核者的最新有效批准至多计入一个阶段。
+ */
 export interface StageProgress {
   id: string;
   name: string;
   minimum: number;
   approved: number;
+  /** 计入这一阶段的审核者，按服务端接受批准的先后（ADMIN-US-263：清单写明谁计入了哪个阶段） */
+  approverIds: string[];
   complete: boolean;
 }
 /** 拦着合并的一条必须处理讨论（ADMIN-US-262 AC#13）：线程标识与它所在的变更请求。 */
@@ -743,11 +764,14 @@ export type Command = Operation &
     | { type: 'pr_state'; prId: string; status: 'draft' | 'review' | 'closed'; expectedRevision: number }
     | { type: 'candidate'; prId: string; expectedRevision: number; resolutions: Resolution[] }
     | {
+        /**
+         * 批准或退回修改。审核者不选阶段（ADMIN-US-263，C05 修订第 ② 项）：批准由服务端按接受顺序归入阶段，请求里带阶段标识即是多余字段，
+         * 以 `invalid` 拒绝
+         */
         type: 'review';
         prId: string;
         candidateId: string | null;
         expectedSource: string;
-        stageId: string;
         decision: 'approve' | 'request_changes';
         reason: string;
         expectedRevision: number;

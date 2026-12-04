@@ -57,6 +57,8 @@ const h = vi.hoisted(() => {
     workspace: WorkspaceEntry | null = null;
     snapshot: unknown = null;
     task: unknown = null;
+    /** 本页发出的合并之后的本机落地（ADMIN-US-235）：落地成功时换成新的一份。 */
+    landing: unknown = null;
     database: unknown = undefined;
     message = '';
     messageTone = 'info';
@@ -105,6 +107,8 @@ const h = vi.hoisted(() => {
     resolveMisplaced = vi.fn(async () => undefined);
     /** 「搬到新分支」此刻被拦下的原因（ADMIN-US-236）；可用时为 null。 */
     mirrorMoveBlocked: string | null = null;
+    /** 内核随变化取走的「本机副本需要修复」登记（ADMIN-US-236）：替身没有 */
+    takeLocalCopyReports = vi.fn((): unknown[] => []);
     moveMirror = vi.fn<(name: string) => Promise<void>>(async () => undefined);
     acknowledgeMergedGate = vi.fn(() => {
       this.gate = null;
@@ -533,6 +537,25 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     page.route.navigate.mockClear();
     await h.perform!(async () => {
       page.controller.task = { context: { taskId: 't2' }, branchId: 'b2' };
+    });
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/entities');
+  });
+  it('本页发出的合并落地了（ADMIN-US-235）：「主干」位置换到建在新主干头上的那一条、或来源分支回到「主干」都不算打开了另一条分支，留在原地不导航', async () => {
+    const page = setup(member, '/history');
+    await settle();
+    page.controller.task = { context: { taskId: 't1' }, branchId: 'b1' };
+    page.route.navigate.mockClear();
+    await h.perform!(async () => {
+      page.controller.task = { context: { taskId: 't2' }, branchId: 'b2' };
+      page.controller.landing = { head: 'm1' };
+    });
+    await settle();
+    expect(page.route.navigate).not.toHaveBeenCalled();
+    expect(page.route.current().section).toBe('history');
+    // 之后在分区里真正打开另一条分支（落地的那一份没有再换）：照常回到实体页
+    await h.perform!(async () => {
+      page.controller.task = { context: { taskId: 't3' }, branchId: 'b3' };
     });
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/entities');
@@ -1082,6 +1105,22 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     page.controller.changed();
     await settle();
     expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
+  });
+  it('busy：另一个标签页在修复本机副本时，遮罩的动作名取占用表的「本机副本修复」（ADMIN-US-236）', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.gate = { reason: 'busy', operation: 'repair', remote: true, startedAt: Date.now() };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.dataset['reason']).toBe('busy');
+    expect(gate.textContent).toContain('另一个标签页正在本机副本修复，结束后自动恢复');
+    page.controller.gate = null;
+    page.controller.changed();
+    await settle();
   });
   it('遮罩打开期间登记为 UI SDK 的常驻层、撤掉时注销：实体表单这类模态层不把遮罩里的按下当外部按下吞掉点击（ADMIN-US-250 AC#2）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

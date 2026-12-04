@@ -734,12 +734,12 @@ describe('PR 列表、创建与审核区', () => {
         blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '请先确认采购范围' }],
         threads: [],
         requests: [],
-        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false }]
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false, approverIds: [] }]
       } as unknown as PullRequestDetail['governance']
     };
     const root = draw();
     expect(root.textContent).toContain('退回修改：r1@example.test — 请先确认采购范围');
-    expect(root.textContent).toContain('审核：0/1 待批准');
+    expect(root.textContent).toContain('审核：已有 0 人，还差 1 人');
   });
   it('评论显示作者邮箱与正文；自己的评论可以展开编辑', () => {
     const { draw, view } = setup({ candidate: true });
@@ -1510,5 +1510,244 @@ describe('审核中本机还有未推送的修改（ADMIN-US-262 AC#5）', () =>
     } finally {
       useTranslation(undefined);
     }
+  });
+});
+
+describe('批准由服务端归入阶段：没有阶段选择、在等前置阶段、各阶段计入的人与排除名单（ADMIN-US-263 步骤二）', () => {
+  const reviewer: Permission[] = ['read', 'comment', 'review'];
+  const admin: Permission[] = ['read', 'edit', 'comment', 'review', 'merge', 'manage'];
+  const count = (root: Element, testid: string) => root.querySelectorAll(`[data-testid="${testid}"]`).length;
+  /** 两个阶段：初审不指定审核人；复核在它之后，只指定 `designated`。 */
+  const stages = (designated: string[]) => [
+    { id: 'first', name: '初审', minimum: 1, reviewers: [], after: [] },
+    { id: 'second', name: '复核', minimum: 1, reviewers: designated, after: ['first'] }
+  ];
+  /** 阶段进度（服务端归入的结果）。 */
+  const progress = (id: string, name: string, approverIds: string[], minimum = 1) => ({
+    id,
+    name,
+    minimum,
+    approved: approverIds.length,
+    approverIds,
+    complete: approverIds.length >= minimum
+  });
+  /** 审核者 `reviewerId` 对当前预览的批准。 */
+  const approval = (reviewerId: string, revision = 1) => ({
+    id: `${reviewerId}-${revision}`,
+    prId: 'pr',
+    reviewerId,
+    source: 'source',
+    candidateId: 'cand',
+    stageId: '',
+    decision: 'approve' as const,
+    generation: 1,
+    revision,
+    reason: '',
+    at: revision
+  });
+  /** 成员列表里加上审核者（名字写邮箱）。 */
+  const withMembers = (value: ReturnType<typeof setup>, ...ids: string[]) => {
+    const members = (value.controller.snapshot as unknown as { members: unknown[] }).members;
+    for (const id of ids)
+      members.push({
+        id,
+        email: `${id}@example.test`,
+        permissions: reviewer,
+        generation: 1,
+        active: true
+      });
+  };
+
+  it('没有阶段选择：批准与退回修改的命令不带阶段标识', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages([]) });
+    value.loadAll();
+    const root = value.draw();
+    expect(root.querySelector('select[aria-label="审批阶段"]')).toBeNull();
+    expect(root.querySelector('[data-form-key="审批阶段"]')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-testid="pr-approve"]')!.click();
+    await flush();
+    root.querySelector<HTMLButtonElement>('[data-testid="pr-request-changes"]')!.click();
+    await flush();
+    const sent = value.run.mock.calls.map(([command]) => command as Record<string, unknown>);
+    expect(sent.map(command => command['decision'])).toEqual(['approve', 'request_changes']);
+    for (const command of sent) expect(command).not.toHaveProperty('stageId');
+    expect(sent[0]).toMatchObject({ type: 'review', prId: 'pr', candidateId: 'cand', expectedSource: 'source' });
+  });
+
+  it('只在后续阶段合格、前置阶段还没完成：批准保留、停用，写明在等哪个阶段（stage-waiting），点了不发；退回修改照常', async () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages(['u1']) });
+    value.loadAll();
+    // 复核只指定我（u1），而初审还没完成；初审不指定审核人，所以我也在初审合格——先把初审改成只指定别人
+    (
+      value.controller.snapshot as unknown as { policy: { stages: { reviewers: string[] }[] } }
+    ).policy.stages[0].reviewers = ['u9'];
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      stages: [progress('first', '初审', []), progress('second', '复核', [])]
+    };
+    const root = value.draw();
+    const approve = root.querySelector<HTMLButtonElement>('[data-testid="pr-approve"]')!;
+    const reason = root.querySelector<HTMLElement>(`#${approve.getAttribute('aria-describedby')}`)!;
+    expect(approve.getAttribute('aria-disabled')).toBe('true');
+    expect(reason.dataset['code']).toBe('stage-waiting');
+    expect(reason.textContent).toBe('在等「初审」完成，之后才能批准');
+    approve.click();
+    await flush();
+    expect(value.run).not.toHaveBeenCalled();
+    const back = root.querySelector<HTMLButtonElement>('[data-testid="pr-request-changes"]')!;
+    expect(back.getAttribute('aria-disabled')).toBeNull();
+    // 初审完成之后可以批准
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      stages: [progress('first', '初审', ['u9']), progress('second', '复核', [])]
+    };
+    expect(value.draw().querySelector('[data-testid="pr-approve"]')!.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('各阶段写明已有几人、还差几人与计入的人；暂不计入与已计入前一阶段的批准写明出路（AC#4 配置四）', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages(['r1']) });
+    value.loadAll();
+    withMembers(value, 'r1', 'r2');
+    value.store.detail = {
+      ...value.store.detail!,
+      reviews: [approval('r1'), approval('r2')],
+      governance: {
+        ...value.store.detail!.governance,
+        stages: [progress('first', '初审', ['r1']), progress('second', '复核', [])]
+      }
+    };
+    const root = value.draw();
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-testid="pr-stage"]')];
+    expect(rows.map(row => [row.dataset['stageId'], row.dataset['complete']])).toEqual([
+      ['first', 'true'],
+      ['second', 'false']
+    ]);
+    expect(rows[0].textContent).toContain('初审：已满足（已有 1 人）');
+    expect(rows[0].textContent).toContain('计入此阶段：r1@example.test');
+    expect(rows[1].textContent).toContain('复核：已有 0 人，还差 1 人');
+    const hints = [...root.querySelectorAll<HTMLElement>('[data-testid="pr-stage-hint"]')];
+    expect(
+      hints.map(hint => [
+        hint.closest<HTMLElement>('[data-testid="pr-stage"]')!.dataset['stageId'],
+        hint.dataset['kind'],
+        hint.textContent
+      ])
+    ).toEqual([
+      ['first', 'full', '此阶段已满：r2@example.test 的批准已接受，暂不计入'],
+      // r2 的批准已在等初审的空位：r1 现在再批准一次即改计入复核
+      [
+        'second',
+        'counted-elsewhere',
+        'r1@example.test 的批准已计入「初审」：r1@example.test 再批准一次即改计入这一阶段'
+      ]
+    ]);
+  });
+
+  it('已计入前一阶段的出路只在照做能改计入时写：有别的合格成员能补上初审时写另一名合格成员批准之后再批准一次；初审要 2 人、或照做之后仍改不过来时只写已计入哪个阶段（AC#4）', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages(['r1']) });
+    value.loadAll();
+    const snapshot = value.controller.snapshot as unknown as { policy: { stages: { minimum: number }[] } };
+    withMembers(value, 'r1', 'x');
+    const secondHints = (reviews: ReturnType<typeof approval>[], first: string[], minimum: number) => {
+      snapshot.policy.stages[0].minimum = minimum;
+      value.store.detail = {
+        ...value.store.detail!,
+        reviews,
+        governance: {
+          ...value.store.detail!.governance,
+          stages: [progress('first', '初审', first, minimum), progress('second', '复核', [])]
+        }
+      };
+      return [...value.draw().querySelectorAll<HTMLElement>('[data-testid="pr-stage-hint"]')]
+        .filter(hint => hint.closest<HTMLElement>('[data-testid="pr-stage"]')!.dataset['stageId'] === 'second')
+        .map(hint => [hint.dataset['kind'], hint.textContent]);
+    };
+    const counted = ['counted-elsewhere', 'r1@example.test 的批准已计入「初审」'];
+    // 初审要 1 人、只有 r1 批准：x 还能批准初审
+    expect(secondHints([approval('r1')], ['r1'], 1)).toEqual([
+      [
+        'counted-elsewhere',
+        'r1@example.test 的批准已计入「初审」：「初审」另有一名合格成员批准之后，r1@example.test 再批准一次即改计入这一阶段'
+      ]
+    ]);
+    // 初审要 2 人：x 批准之后 r1 再批准一次，按接受顺序 r1 仍落在初审
+    expect(secondHints([approval('r1')], ['r1'], 2)).toEqual([counted]);
+    // 照做之后（x 批准、r1 再批准一次）初审 x 与 r1 已满，复核仍没有人：没有别的合格成员能补上，不再重复那条出路
+    expect(secondHints([approval('r1'), approval('x'), approval('r1', 2)], ['x', 'r1'], 2)).toEqual([counted]);
+  });
+
+  it('前置阶段的批准失效之后，后续阶段已接受的批准暂不计入：挂在那个阶段上写明等前置阶段完成后计入（waiting）', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages(['r2']) });
+    value.loadAll();
+    (
+      value.controller.snapshot as unknown as { policy: { stages: { reviewers: string[] }[] } }
+    ).policy.stages[0].reviewers = ['r9'];
+    withMembers(value, 'r2', 'r9');
+    const members = (value.controller.snapshot as unknown as { members: { id: string; active: boolean }[] }).members;
+    members.find(member => member.id === 'r9')!.active = false;
+    value.store.detail = {
+      ...value.store.detail!,
+      reviews: [approval('r9'), approval('r2')],
+      governance: {
+        ...value.store.detail!.governance,
+        stages: [progress('first', '初审', []), progress('second', '复核', [])]
+      }
+    };
+    const hints = [...value.draw().querySelectorAll<HTMLElement>('[data-testid="pr-stage-hint"]')];
+    expect(
+      hints.map(hint => [
+        hint.closest<HTMLElement>('[data-testid="pr-stage"]')!.dataset['stageId'],
+        hint.dataset['kind'],
+        hint.textContent
+      ])
+    ).toEqual([['second', 'waiting', 'r2@example.test 的批准已接受，等前置阶段完成后计入此阶段']]);
+  });
+
+  it('在当前合并预览上手动填写过取值的成员：没有批准，写明原因；退回修改照常；只做了二选一的照常批准（AC#7 丙）', () => {
+    const draw = (choice: 'custom' | 'target') => {
+      const value = setup({ candidate: true, permissions: reviewer, author: 'u2', stages: stages([]) });
+      value.loadAll();
+      value.store.detail!.candidates['cand'] = {
+        ...value.store.detail!.candidates['cand'],
+        resolutions: [{ key: 'c/name', choice, ...(choice === 'custom' ? { value: '手填' } : {}) }],
+        actorId: 'u1'
+      };
+      return value.draw();
+    };
+    const manual = draw('custom');
+    expect(count(manual, 'pr-approve')).toBe(0);
+    expect(count(manual, 'pr-request-changes')).toBe(1);
+    const note = manual.querySelector<HTMLElement>('[data-testid="pr-review-ineligible"]')!;
+    expect(note.dataset['reason']).toBe('manual-value');
+    expect(note.textContent).toBe('你在当前合并预览上手动填写过取值，不能批准它');
+    const chosen = draw('target');
+    expect(count(chosen, 'pr-approve')).toBe(1);
+    expect(count(chosen, 'pr-review-ineligible')).toBe(0);
+  });
+
+  it('撤销阻塞意见只对不在排除名单上的人出现：作者与在当前合并预览上手动填写过取值的人没有入口（C05 修订第 ⑥ 项）', () => {
+    const blocked = (author: string, actorId: string, choice: 'custom' | 'target') => {
+      const value = setup({ candidate: true, permissions: admin, author });
+      value.loadAll();
+      value.store.detail = {
+        ...value.store.detail!,
+        candidates: {
+          cand: {
+            ...value.store.detail!.candidates['cand'],
+            resolutions: [{ key: 'c/name', choice, ...(choice === 'custom' ? { value: '手填' } : {}) }],
+            actorId
+          }
+        },
+        governance: {
+          ...value.store.detail!.governance,
+          blockers: [{ ...approval('r1'), decision: 'request_changes', reason: '再看看' }]
+        }
+      };
+      return value.draw();
+    };
+    expect(count(blocked('u1', 'u3', 'target'), 'pr-dismiss')).toBe(0);
+    expect(count(blocked('u2', 'u1', 'custom'), 'pr-dismiss')).toBe(0);
+    expect(count(blocked('u2', 'u1', 'target'), 'pr-dismiss')).toBe(1);
+    expect(count(blocked('u2', 'u3', 'custom'), 'pr-dismiss')).toBe(1);
   });
 });

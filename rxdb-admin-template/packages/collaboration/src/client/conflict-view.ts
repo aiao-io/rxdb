@@ -61,7 +61,26 @@ export interface ConflictPanelInput {
   readonly drafts: { readonly storage: DraftStorage; readonly key: string } | null;
   /** 关联的对方不在三方内容里时再找一次。 */
   readonly lookup?: RecordLookup;
+  /**
+   * 场景（ADMIN-US-256）：变更请求（缺省，确认即按所选重新生成合并预览）或更新分支（确认即按所选更新分支）；决定对话框的说明与确认按钮。
+   */
+  readonly scene?: ConflictScene;
 }
+
+/** 冲突处理面板的场景：变更请求的合并预览，或更新分支（ADMIN-US-256）。 */
+export type ConflictScene = 'change-request' | 'update';
+
+/** 各场景的对话框说明与确认按钮。 */
+const sceneWords: Readonly<Record<ConflictScene, { readonly description: string; readonly confirm: string }>> = {
+  'change-request': {
+    description: '每处冲突并排列出共同起点、分支与主干三方的取值；全部处理后按所选重新生成合并预览',
+    confirm: '按所选重新生成合并预览'
+  },
+  update: {
+    description: '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选更新分支',
+    confirm: '按所选更新分支'
+  }
+};
 
 /** 面板的两个出口：确认交出全部选择；取消（或只读时的关闭）只关闭，不清除草稿。 */
 export interface ConflictPanelActions {
@@ -752,7 +771,7 @@ export class ConflictPanel {
     }
     const blocker = this.blocker();
     const confirm = button(
-      '按所选重新生成合并预览',
+      sceneWords[this.input.scene ?? 'change-request'].confirm,
       () => (blocker ? undefined : this.actions.confirm(resolutionsOf(this.items, this.selections))),
       false,
       { tone: 'primary', icon: 'list-checks', testid: 'conflict-confirm' }
@@ -885,19 +904,28 @@ export interface ConflictDialog {
  *
  * @param confirm - 确认：交出全部选择；调用方发命令，成功后关闭并清除草稿，被以 stale 拒绝时调 `panel.markStale()`
  * @param focusKey - 打开后定位到的那一处
+ * @param onCancel - 取消（含 Esc）之后通知调用方（更新分支据它零变化地结束）；确认不通知
  */
 export function openConflictDialog(
   input: ConflictPanelInput,
   confirm: (resolutions: Resolution[]) => Promise<unknown>,
-  focusKey?: string
+  focusKey?: string,
+  onCancel?: () => void
 ): ConflictDialog {
+  const scene = input.scene ?? 'change-request';
   const { dialog, box, close } = modal(input.readOnly ? '查看冲突' : '处理冲突', {
     icon: 'git-compare',
     wide: true,
-    description: '每处冲突并排列出共同起点、分支与主干三方的取值；全部处理后按所选重新生成合并预览'
+    description: sceneWords[scene].description
   });
   dialog.dataset['testid'] = 'conflict-dialog';
-  const panel = new ConflictPanel(input, { confirm, cancel: close });
+  dialog.dataset['scene'] = scene;
+  if (onCancel) dialog.addEventListener('cancel', onCancel);
+  const cancel = () => {
+    close();
+    onCancel?.();
+  };
+  const panel = new ConflictPanel(input, { confirm, cancel });
   box.append(panel.node);
   dialog.showModal();
   if (focusKey) panel.focusConflict(focusKey);

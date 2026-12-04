@@ -667,3 +667,67 @@ describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
     await vi.waitFor(() => expect(controller.switchBranch).toHaveBeenCalledWith('a', 0));
   });
 });
+
+describe('分支菜单里的更新分支（ADMIN-US-256）', () => {
+  function menuWith(branch: SyncBranch, updateBranch = vi.fn(async () => undefined)) {
+    const controller = {
+      snapshot: { earlier: { tasks: false } },
+      branchMenu: vi.fn(() => [
+        { id: 'b', name: '调价', state: branch.state, unpushed: branch.unpushed, fetched: true }
+      ]),
+      switchBranch: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined),
+      task: { name: '调价' },
+      online: true
+    };
+    const workbench = {
+      state: { branch, running: null, online: true },
+      subscribe: () => () => undefined,
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const },
+      updateBranch
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    return { host, menu: host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!, updateBranch };
+  }
+  const behind: SyncBranch = { id: 'b', name: '调价', state: 'pushed', unpushed: 1, behind: 3 };
+
+  it('分支菜单里的更新分支：落后时紧跟落后说明出现，停用时保留焦点并读出原因；没有编辑权时不出现（AC#6、AC#8）', async () => {
+    const { host, menu, updateBranch } = menuWith({ ...behind, update: { disabledReason: null } });
+    const entry = menu.querySelector<HTMLElement>('[data-testid="branch-update"]')!;
+    expect(entry.getAttribute('role')).toBe('menuitem');
+    expect(entry.dataset['position']).toBe('branch');
+    expect(entry.textContent).toBe('更新分支');
+    expect(entry.hasAttribute('aria-disabled')).toBe(false);
+    // 紧跟落后说明，排在「主干」一项之前
+    const note = menu.querySelector<HTMLElement>('[data-testid="branch-behind"]')!.closest('li')!;
+    expect(note.nextElementSibling?.contains(entry)).toBe(true);
+    entry.click();
+    await vi.waitFor(() => expect(updateBranch).toHaveBeenCalledTimes(1));
+    expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
+
+    const reason = {
+      code: 'change-request-open' as const,
+      reason: '这条分支有进行中的变更请求',
+      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
+    };
+    const disabled = menuWith({ ...behind, state: 'in-review', update: { disabledReason: reason } });
+    const gated = disabled.menu.querySelector<HTMLElement>('[data-testid="branch-update"]')!;
+    expect(gated.getAttribute('aria-disabled')).toBe('true');
+    expect(gated.dataset['disabledReason']).toBe('change-request-open');
+    expect(gated.getAttribute('aria-description')).toBe(
+      '这条分支有进行中的变更请求。在变更请求里处理冲突，或先撤回变更请求后再更新'
+    );
+    gated.focus();
+    expect(document.activeElement).toBe(gated);
+    gated.click();
+    await Promise.resolve();
+    expect(disabled.updateBranch).not.toHaveBeenCalled();
+
+    // 内核没给入口（没有编辑权、不落后或已合并）时不出现
+    expect(menuWith(behind).menu.querySelector('[data-testid="branch-update"]')).toBeNull();
+  });
+});

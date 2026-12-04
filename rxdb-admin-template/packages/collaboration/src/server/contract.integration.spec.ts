@@ -292,7 +292,6 @@ describe.each(entries)('命令契约：%s 入口', entry => {
           prId: 'pr',
           candidateId,
           expectedSource: source,
-          stageId: 'review',
           decision: 'approve',
           reason: '',
           expectedRevision
@@ -644,7 +643,8 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     await step({
       type: 'member',
       userId: reviewer.id,
-      permissions: ['read', 'review', 'comment'],
+      // 撤销阻塞意见要 manage 与 review，且调用者不能是变更请求作者（ADMIN-US-263）：变更请求由管理员发起，由审核者撤销
+      permissions: ['read', 'review', 'comment', 'manage'],
       active: true,
       expectedGeneration: 1
     });
@@ -721,13 +721,15 @@ describe.each(entries)('命令契约：%s 入口', entry => {
       prId: 'pr',
       candidateId,
       expectedSource: source.commitId,
-      stageId: 'review',
       decision,
       reason: decision === 'approve' ? '' : '再核对一次',
       expectedRevision
     });
     await step(review('request_changes', 0), reviewer);
-    await step({ type: 'dismiss', prId: 'pr', reviewerId: reviewer.id, reason: '已与作者核对', expectedRevision: 1 });
+    await step(
+      { type: 'dismiss', prId: 'pr', reviewerId: reviewer.id, reason: '已与作者核对', expectedRevision: 1 },
+      reviewer
+    );
     await step(review('approve', 2), reviewer);
     await step({
       type: 'merge',

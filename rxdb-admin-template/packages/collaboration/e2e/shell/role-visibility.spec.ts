@@ -81,7 +81,6 @@ async function submittedPr(author: Page, authorId: string, fixture: RoleFixture,
       prId: id,
       candidateId: preview['candidateId'],
       expectedSource: `commit-${id}`,
-      stageId: 'review',
       decision: 'request_changes',
       reason: '再核对一下数量',
       expectedRevision: 0

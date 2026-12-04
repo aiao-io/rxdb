@@ -218,7 +218,6 @@ describe('退出工作台在 PostgreSQL 上（ADMIN-US-272）', () => {
       prId: landed,
       candidateId: candidate.candidate_id,
       expectedSource: candidate.source,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0

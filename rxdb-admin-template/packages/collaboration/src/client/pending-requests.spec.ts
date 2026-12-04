@@ -168,4 +168,42 @@ describe('待确认请求（ADMIN-US-232）', () => {
     });
     expect(commandName('merge_branch')).toBe('合并到主干');
   });
+
+  it('更新分支（ADMIN-US-256）：接替登记会拦同分支命令——结果待确认的接替登记拦下这条分支的推送、再次更新、另存、放弃并跟上与合并；推送或另存待确认时本机的更新分支也被拦下', () => {
+    const succeeding = request({ type: 'succeed', range: { expectedHead: 'b1', head: 'h1' } });
+    for (const type of ['upload', 'succeed', 'update', 'fork', 'discard-follow', 'merge', 'submit', 'merge_branch'])
+      expect(blocksCommand(succeeding, type, 'branch-a')).toBe(true);
+    expect(blocksCommand(succeeding, 'upload', 'branch-b')).toBe(false);
+    expect(blocksCommand(request(), 'update', 'branch-a')).toBe(true);
+    expect(blocksCommand(request({ type: 'fork' }), 'update', 'branch-a')).toBe(true);
+    expect(blocksCommand(request({ type: 'thread', branchId: null }), 'update', 'branch-a')).toBe(false);
+    expect(uncertainItem(succeeding, now)).toMatchObject({ blocks: true, terms: { v0: '更新分支' } });
+    expect(commandName('succeed')).toBe('更新分支');
+  });
+
+  it('接替登记的待确认记录只存幂等键、新分支标识与版本范围：不存版本内容，版本范围从新起点到重放存成的版本；重放为空时没有版本范围', () => {
+    const commits = [{ commitId: 'h1' }];
+    const sent = {
+      type: 'succeed',
+      operationId: 'op-9',
+      id: 'new',
+      taskId: 'branch-a',
+      expectedHead: 'h0',
+      base: 'b1'
+    };
+    expect(pendingRecord({ ...sent, commits } as never, { id: 'branch-a', name: '调价' }, 7, 'network')).toEqual({
+      operationId: 'op-9',
+      type: 'succeed',
+      branchId: 'branch-a',
+      branchName: '调价',
+      createdAt: 7,
+      command: { type: 'succeed', id: 'new', taskId: 'branch-a', expectedHead: 'h0', base: 'b1' },
+      range: { expectedHead: 'b1', head: 'h1' },
+      code: 'network',
+      missing: false
+    });
+    expect(
+      pendingRecord({ ...sent, commits: [] } as never, { id: 'branch-a', name: '调价' }, 7, 'network').range
+    ).toBeNull();
+  });
 });

@@ -223,3 +223,23 @@ describe('接替登记与首次登记声明原起点的字段（ADMIN-US-256）'
     expect(codeOf(upload({ name: '调价', base: 'main', originBase: null, extra: 1 }))).toBe('invalid');
   });
 });
+
+describe('审核命令不带阶段标识（ADMIN-US-263 AC#4，C05 修订第 ② 项）', () => {
+  const review = {
+    type: 'review',
+    operationId: 'op',
+    prId: 'pr',
+    candidateId: 'cand',
+    expectedSource: 'head',
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  };
+
+  it('批准与退回修改只收变更请求、合并预览、来源版本、结论、理由与修订号；带阶段标识的请求按多余字段以 invalid 拒绝', () => {
+    expect(parseCommand(review)).toEqual(review);
+    expect(codeOf({ ...review, decision: 'request_changes', candidateId: null, reason: '再核对' })).toBe('none');
+    for (const stageId of ['review', 'second', '']) expect(codeOf({ ...review, stageId }), stageId).toBe('invalid');
+    expect(codeOf({ ...review, decision: 'request_changes', stageId: 'review' })).toBe('invalid');
+  });
+});

@@ -18,6 +18,7 @@ import {
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
+import type { UpdatePlan } from './branch-update.js';
 import { carryRefusal } from './carry.js';
 import { draftKey } from './conflict-plan.js';
 import { CollaborationController } from './controller.js';
@@ -2064,7 +2065,7 @@ describe('requests older than the receipt retention period', () => {
     const { controller, ledger } = await setup();
     const send = await unconfirmed(controller);
     age(ledger, 31 * day);
-    controller.abandonRequest('operation');
+    await controller.abandonRequest('operation');
     expect(controller.pendingRequests()).toEqual([]);
     expect(ledger.pendingRequest(scope, 'operation')).toBeUndefined();
     expect(send).toHaveBeenCalledTimes(1);
@@ -2436,7 +2437,7 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
     await expect(push(controller)).rejects.toThrow('network');
     const upload = pendingUpload(ledger);
-    controller.abandonRequest(upload.operationId);
+    await controller.abandonRequest(upload.operationId);
     expect(controller.pendingRequests()).toEqual([]);
     expect(controller.task).toMatchObject({ unpushed: 1 });
     send.mockRejectedValueOnce(
@@ -2489,7 +2490,7 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     };
     controller.snapshot = { ...controller.snapshot!, prs: [...controller.snapshot!.prs, merged] };
     expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'pushed' });
-    controller.abandonRequest('op-merge');
+    await controller.abandonRequest('op-merge');
     expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'merged' });
   });
   it('联网恢复后按原幂等键自动查一次每条待确认请求的回执，不自动重发：查不到的保留并写明服务端没有收到（AC#7）', async () => {
@@ -4218,5 +4219,238 @@ describe('本机副本自检与修复（ADMIN-US-236）', () => {
     expect(moved).toMatchObject({ count: 2, name: '找回 离线', view: { context: { taskId: 'task' } } });
     expect(exchange).not.toHaveBeenCalled();
     expect(database.branches.get(sharedBranchId)!.entries).toEqual([]);
+  });
+});
+
+describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+  /** 更新计划的替身：控制器只核对入口与转交，三方内容不参与判定。 */
+  const plan = (kind: UpdatePlan['kind']): UpdatePlan => ({
+    kind,
+    taskId: 'task',
+    name: 'Task',
+    base: root,
+    newBase: 'main-2',
+    expectedHead: root,
+    mainVersions: 2,
+    fetched: null,
+    offline: false,
+    records: { base: {}, source: {}, target: {} },
+    current: {},
+    touched: [],
+    mine: [],
+    conflicts: [],
+    empty: false,
+    signature: { branchHead: root, workingTree: 0, mainHead: 'main-2' },
+    unpushed: 1,
+    pushedVersions: 2
+  });
+
+  it('第一段的拦截：有未保存的输入、这条分支有会拦同分支命令的待确认请求、已推送的分支离线都不进独占段；仅在此设备的分支离线照常，不取回主干（AC#6）', async () => {
+    const { controller, ledger } = await setup();
+    const prepare = vi.spyOn(controller.tasks, 'prepareUpdate').mockResolvedValue(plan('pushed'));
+    expect(controller.task).toMatchObject({ registered: true });
+    controller.unsavedInput = true;
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'unsaved' });
+    controller.unsavedInput = false;
+    ledger.writePending(scope, {
+      operationId: 'op-upload',
+      type: 'upload',
+      branchId: 'task',
+      branchName: 'Task',
+      createdAt: Date.now(),
+      command: null,
+      range: { expectedHead: root, head: 'local-1' },
+      code: 'unavailable',
+      missing: false
+    });
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'pending' });
+    ledger.removePending(scope, 'op-upload');
+    controller.online = false;
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'offline' });
+    expect(prepare).not.toHaveBeenCalled();
+    controller.task = { ...controller.task!, registered: false };
+    await controller.prepareUpdate();
+    expect(prepare).toHaveBeenCalledWith(aliceTask, { download: null, schema: assetSchema });
+    controller.online = true;
+    await controller.prepareUpdate();
+    expect(prepare.mock.calls[1][1].download).toEqual(expect.any(Function));
+  });
+
+  it('接替登记经命令队列发出：先按原幂等键查回执；被接受交回接替分支的头；结果不确定时待确认记录只存幂等键、新分支标识与版本范围；明确拒绝不留记录（AC#5）', async () => {
+    const { controller, ledger } = await setup();
+    const sent: unknown[] = [];
+    const command = {
+      type: 'succeed' as const,
+      id: 'successor',
+      taskId: 'task',
+      expectedHead: root,
+      base: 'main-2',
+      commits: [{ commitId: 'c1' }] as never
+    };
+    vi.spyOn(controller.tasks, 'applyUpdate').mockImplementation(async (_context, _plan, options) => {
+      sent.push(await options.send!(command, `op-${sent.length}`));
+      return { view: controller.task!, merge: { conflicts: [], merged: {}, changes: [] } };
+    });
+    const api = vi.spyOn(controller.api, 'command');
+    // 被接受
+    api.mockResolvedValueOnce({ taskId: 'successor', head: 'c1' });
+    await controller.applyUpdate(plan('pushed'), []);
+    expect(controller.reader.receipt).toHaveBeenCalledWith(controller.workspace, 'op-0');
+    expect(api).toHaveBeenLastCalledWith(controller.workspace, { ...command, operationId: 'op-0' });
+    expect(sent[0]).toEqual({ kind: 'accepted', head: 'c1' });
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    // 结果不确定：只存幂等键、新分支标识与版本范围，版本内容不落盘
+    const lost = new CollaborationError('network', '网络中断');
+    api.mockRejectedValueOnce(lost);
+    await controller.applyUpdate(plan('pushed'), []);
+    expect(sent[1]).toEqual({ kind: 'uncertain', error: lost });
+    const [pending] = ledger.pendingRequests(scope);
+    expect(pending).toMatchObject({
+      operationId: 'op-1',
+      type: 'succeed',
+      branchId: 'task',
+      command: { type: 'succeed', id: 'successor', taskId: 'task', expectedHead: root, base: 'main-2' },
+      range: { expectedHead: 'main-2', head: 'c1' }
+    });
+    expect(pending.command).not.toHaveProperty('commits');
+    ledger.removePending(scope, 'op-1');
+    // 明确拒绝
+    const refused = new CollaborationError('state', '分支已被接替');
+    api.mockRejectedValueOnce(refused);
+    await controller.applyUpdate(plan('pushed'), []);
+    expect(sent[2]).toEqual({ kind: 'refused', error: refused });
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+  });
+
+  it('待确认的接替登记暂不能重试（重试随 ADMIN-US-256 步骤六交付）：不发出缺了版本链的命令，记录与接替标记原样保留', async () => {
+    const { controller, ledger } = await setup();
+    const api = vi.spyOn(controller.api, 'command');
+    const record = {
+      operationId: 'op-succeed',
+      type: 'succeed',
+      branchId: 'task',
+      branchName: 'Task',
+      createdAt: Date.now(),
+      command: { type: 'succeed', id: 'successor', taskId: 'task', expectedHead: root, base: 'main-2' },
+      range: { expectedHead: 'main-2', head: 'c1' },
+      code: 'network',
+      missing: false
+    };
+    ledger.writePending(scope, record);
+    await expect(controller.retryRequest('op-succeed')).rejects.toMatchObject({
+      code: 'invalid',
+      message: '更新分支的结果还没确认：先点「确认结果」，暂时不能在这里重试'
+    });
+    await expect(controller.resendRequest('op-succeed')).rejects.toMatchObject({ code: 'invalid' });
+    expect(api).not.toHaveBeenCalled();
+    expect(ledger.pendingRequests(scope)).toEqual([record]);
+  });
+
+  it('第二段：定向检查不通过交回被拒的结果、逐项写明，其余失败原样抛出；已推送的完成后重读工作台、结果带更新前的历史范围，仅在此设备的不重读（AC#1、AC#6）', async () => {
+    const { controller } = await setup();
+    const apply = vi.spyOn(controller.tasks, 'applyUpdate');
+    const problem = {
+      recordId: 'mine',
+      namespace: 'assets',
+      entity: 'AssetCategory',
+      name: '电脑',
+      field: 'name',
+      label: '分类名',
+      message: '名称必须唯一'
+    };
+    apply.mockRejectedValueOnce(new CollaborationError('update-check', '没有通过', { problems: [problem] }));
+    expect(await controller.applyUpdate(plan('local'), [])).toMatchObject({
+      outcome: 'refused',
+      problems: [problem],
+      priorTaskId: null
+    });
+    apply.mockRejectedValueOnce(new CollaborationError('changed', '分支在确认之前有了新的修改，已重新计算'));
+    await expect(controller.applyUpdate(plan('local'), [])).rejects.toMatchObject({ code: 'changed' });
+    const refresh = vi.spyOn(controller, 'refresh');
+    const view = controller.task!;
+    apply.mockResolvedValue({ view, merge: { conflicts: [], merged: {}, changes: [] } });
+    expect(await controller.applyUpdate(plan('local'), [])).toEqual({
+      outcome: 'done',
+      kind: 'local',
+      branch: 'Task',
+      versions: 2,
+      empty: true,
+      offline: false,
+      priorTaskId: null,
+      fetched: 0,
+      problems: []
+    });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(await controller.applyUpdate(plan('pushed'), [])).toMatchObject({ outcome: 'done', priorTaskId: 'task' });
+    expect(refresh).toHaveBeenCalledWith(true);
+    controller.online = false;
+    await expect(controller.applyUpdate(plan('pushed'), [])).rejects.toMatchObject({ code: 'offline' });
+  });
+
+  /** 结果不确定的接替登记留下的待确认记录。 */
+  const succeedRecord = {
+    operationId: 'op-succeed',
+    type: 'succeed',
+    branchId: 'task',
+    branchName: 'Task',
+    createdAt: Date.now(),
+    command: { type: 'succeed', id: 'successor', taskId: 'task', expectedHead: root, base: 'main-2' },
+    range: { expectedHead: 'main-2', head: 'c1' },
+    code: 'network',
+    missing: false
+  };
+
+  it('确认结果查到接替登记已被接受：按接替标记改指，停到接替分支上时它成为打开着的分支，重读工作台之后才清记录；查不到时记录留着、写明没有收到（AC#5）', async () => {
+    const { controller, ledger } = await setup();
+    ledger.writePending(scope, succeedRecord);
+    const adopt = vi.spyOn(controller.tasks, 'adoptSuccession');
+    const receipt = vi.mocked(controller.reader.receipt);
+    receipt.mockResolvedValueOnce({ status: 'unknown' });
+    expect(await controller.confirmRequest('op-succeed')).toBe('missing');
+    expect(adopt).not.toHaveBeenCalled();
+    expect(ledger.pendingRequests(scope)).toEqual([{ ...succeedRecord, missing: true }]);
+    // 改指失败：记录留着
+    receipt.mockResolvedValue({ status: 'accepted', value: { taskId: 'successor', head: 'c1' } });
+    adopt.mockRejectedValueOnce(new CollaborationError('invalid', '服务端回执与版本不一致'));
+    await expect(controller.confirmRequest('op-succeed')).rejects.toMatchObject({ code: 'invalid' });
+    expect(ledger.pendingRequests(scope)).toHaveLength(1);
+    const successor = {
+      ...controller.task!,
+      context: { ...aliceTask, taskId: 'successor' },
+      branchId: 'task/successor/1'
+    };
+    adopt.mockResolvedValueOnce(successor);
+    // 重读工作台的结果不在这里核对（接替分支在团队页里由服务端给出）
+    const refresh = vi.spyOn(controller, 'refresh').mockResolvedValue(undefined);
+    expect(await controller.confirmRequest('op-succeed')).toBe('accepted');
+    expect(adopt).toHaveBeenLastCalledWith(aliceTask, { operationId: 'op-succeed', head: 'c1' });
+    expect(controller.task).toBe(successor);
+    expect(refresh).toHaveBeenCalledWith(true);
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+  });
+
+  it('联网恢复后的自动确认同样按接替标记改指，不留下指向不存在条目的停用原因（AC#5）', async () => {
+    const { controller, ledger } = await setup();
+    ledger.writePending(scope, succeedRecord);
+    const adopt = vi.spyOn(controller.tasks, 'adoptSuccession').mockResolvedValue(null);
+    vi.mocked(controller.reader.receipt).mockResolvedValue({
+      status: 'accepted',
+      value: { taskId: 'successor', head: 'c1' }
+    });
+    await controller.confirmPendingRequests();
+    expect(adopt).toHaveBeenCalledWith(aliceTask, { operationId: 'op-succeed', head: 'c1' });
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+  });
+
+  it('放弃待确认的接替登记：同时删掉接替标记的新分支、清掉标记，再清记录，不向服务端发送任何内容（AC#5）', async () => {
+    const { controller, ledger } = await setup();
+    ledger.writePending(scope, succeedRecord);
+    const drop = vi.spyOn(controller.tasks, 'dropSuccession').mockResolvedValue(undefined);
+    const api = vi.spyOn(controller.api, 'command');
+    await controller.abandonRequest('op-succeed');
+    expect(drop).toHaveBeenCalledWith(aliceTask, 'op-succeed');
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(api).not.toHaveBeenCalled();
   });
 });

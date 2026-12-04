@@ -2,6 +2,7 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attentionCard, type AttentionCardOptions } from './attention-card.js';
 import { attentionActions, type AttentionItem } from './attention.js';
+import { icon, type IconName } from './icons.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
@@ -126,5 +127,46 @@ describe('需要处理的条目卡片（ADMIN-US-232）', () => {
     });
     expect(card.querySelector('p')?.textContent).toContain('"v0":"<推送|{}>"');
     expect(card.querySelector('[data-testid="attention-action"]')?.textContent).toContain('<另存为新分支|{}>');
+  });
+
+  it('本机副本需要修复（ADMIN-US-236）：搬到新分支、重新载入本机副本与继续修复各有自己的图标，不落到缺省的箭头', () => {
+    const { action } = mount({
+      ...diverged,
+      id: 'local-copy:mirror',
+      kind: 'local-copy',
+      subkind: 'mirror',
+      actions: [attentionActions['move-mirror'], attentionActions.reload, attentionActions.resume]
+    });
+    const glyph = (name: IconName) => icon(name).innerHTML;
+    const shown = (id: string) => action(id).querySelector('svg')!.innerHTML;
+    expect(shown('move-mirror')).toBe(glyph('git-branch'));
+    expect(shown('reload')).toBe(glyph('cloud-download'));
+    expect(shown('resume')).toBe(glyph('history'));
+    for (const id of ['move-mirror', 'reload', 'resume']) expect(shown(id), id).not.toBe(glyph('arrow-right'));
+  });
+
+  it('本机副本需要修复（ADMIN-US-236）：调用方给的原因（尚未提供）联网之后照旧成立，离线时先读出它、不写「联网后可用」；调用方放行时需要联网的动作离线照常写离线', () => {
+    const repair: AttentionItem = {
+      ...diverged,
+      id: 'local-copy:reload',
+      kind: 'local-copy',
+      subkind: 'reload',
+      actions: [attentionActions.reload, attentionActions.resume]
+    };
+    const reasonOf = (card: HTMLElement, node: HTMLElement) =>
+      card.querySelector(`#${node.getAttribute('aria-describedby')}`)?.textContent;
+    const pending = mount(repair, {
+      online: () => false,
+      blocked: (_item, value) => (value.id === 'reload' ? '重新载入本机副本尚未提供' : null)
+    });
+    expect(pending.action('reload').title).toBe('重新载入本机副本尚未提供');
+    expect(reasonOf(pending.card, pending.action('reload'))).toBe('重新载入本机副本尚未提供');
+    expect(pending.action('resume').title).toBe('当前离线。联网后可用；离线时不会发出请求');
+    pending.action('reload').click();
+    pending.action('resume').click();
+    expect(pending.act).not.toHaveBeenCalled();
+    // 其他类型的条目不变：需要联网的动作离线时仍先写离线
+    const other = mount(diverged, { online: () => false, blocked: () => '这条分支上一次发往云端的操作还没收到结果' });
+    expect(other.action('fork').title).toBe('当前离线。联网后可用；离线时不会发出请求');
   });
 });

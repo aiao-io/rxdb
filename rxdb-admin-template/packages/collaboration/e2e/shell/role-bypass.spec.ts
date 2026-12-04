@@ -175,7 +175,6 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
       prId: pr.id,
       candidateId: pr.candidateId,
       expectedSource: current.tasks.find(task => task.id === pr.taskId)!.head,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
@@ -294,7 +293,6 @@ async function scene(admin: Page, editor: Side, reviewer: Side, fixture: RoleFix
     prId,
     candidateId: preview['candidateId'],
     expectedSource: `commit-${branchId}`,
-    stageId: 'review',
     decision: 'request_changes',
     reason: '再核对一下',
     expectedRevision: 0
@@ -422,7 +420,6 @@ test(
       prId,
       candidateId: preview['candidateId'],
       expectedSource: `commit-${branchId}`,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0

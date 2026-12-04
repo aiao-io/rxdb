@@ -1,12 +1,15 @@
-import { approversNow, concludedReviewers } from '../approval.js';
+import { approvableBy, approversNow, concludedReviewers, reviewExclusion, stageAssignment } from '../approval.js';
 import {
   demand,
   type CandidateSummary,
   type Command,
   type Environment,
   type Identity,
+  type PrNoticeKind,
   type PullRequest,
   type RequestNoticeKind,
+  type StageProgress,
+  type StageReadyNoticeDetails,
   type Thread,
   type Workspace
 } from '../model.js';
@@ -50,13 +53,20 @@ export function notify(
   }
 }
 /**
- * 按类别给指定的成员写变更请求通知（ADMIN-US-262：被请求审核、被请求合并、有新版本）：每人至多一条，带变更请求标识与它此刻的合并预览，
- * 详情为空（通知不含记录内容）；操作者本人、已不是有效成员或没有查看权的不写。
+ * 按类别写给指定成员的通知的类别与详情（{@link notifyMembers}）：一步送审的三类（ADMIN-US-262）详情为空；后续阶段可以审核了
+ * （ADMIN-US-263）带批准人与阶段。详情只有标识，不含标题、记录值与评论正文。
+ */
+export type PrNoticeContent =
+  | { readonly kind: RequestNoticeKind; readonly details: Record<string, never> }
+  | { readonly kind: Extract<PrNoticeKind, 'stage-ready'>; readonly details: StageReadyNoticeDetails };
+/**
+ * 按类别给指定的成员写变更请求通知（ADMIN-US-262：被请求审核、被请求合并、有新版本；ADMIN-US-263：后续阶段可以审核了）：每人至多一条，
+ * 带变更请求标识与它此刻的合并预览，详情见 {@link PrNoticeContent}（通知不含记录内容）；操作者本人、已不是有效成员或没有查看权的不写。
  *
  * @param state - 局部状态（引擎的副本）
  * @param actorId - 操作者
  * @param pr - 变更请求
- * @param kind - 通知类别
+ * @param content - 通知类别与详情
  * @param recipients - 收件人
  * @param env - 当前时间与标识生成器
  */
@@ -64,7 +74,7 @@ export function notifyMembers(
   state: Workspace,
   actorId: string,
   pr: PullRequest,
-  kind: RequestNoticeKind,
+  content: PrNoticeContent,
   recipients: Iterable<string>,
   env: Environment
 ): void {
@@ -78,14 +88,54 @@ export function notifyMembers(
       candidateId: pr.candidateId,
       read: false,
       at: env.now,
-      kind,
-      details: {}
+      ...content
     });
   }
 }
 /**
+ * 前置阶段完成时的通知（ADMIN-US-263 AC#4，契约 C07）：一次批准写入之后，凡是因此由「前置未完成」变为「前置已完成」、而自身还没完成的
+ * 后续阶段，给其中还能批准的成员（`approval.ts` 的 `approvableBy()`：有效、持有审核权、不在排除名单上、在该阶段合格、还没有有效批准——
+ * 作者、已计入的人与已接受而暂不计入的人都不在其中）各写一条「后续阶段可以审核了」，详情带批准人与那个阶段；同时打开几个阶段时每人只写
+ * 一条，取策略里靠前的那个阶段。操作者本人不写（{@link notifyMembers}）。成员与审核记录随批准的加载已在局部状态里，不多读。
+ *
+ * @param state - 局部状态（引擎的副本，批准已写入）
+ * @param actorId - 批准人
+ * @param pr - 变更请求
+ * @param candidate - 批准的那份当前预览
+ * @param before - 批准写入之前的阶段进度
+ * @param env - 当前时间与标识生成器
+ */
+export function notifyStageReady(
+  state: Workspace,
+  actorId: string,
+  pr: PullRequest,
+  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>,
+  before: readonly StageProgress[],
+  env: Environment
+): void {
+  const excluded = reviewExclusion(pr, candidate);
+  const after = stageAssignment(state.policy, state.members, state.reviews, pr, candidate, excluded);
+  const opened = (progress: readonly StageProgress[]) => {
+    const complete = new Set(progress.filter(stage => stage.complete).map(stage => stage.id));
+    return new Set(
+      state.policy.stages.filter(stage => stage.after.every(id => complete.has(id))).map(stage => stage.id)
+    );
+  };
+  const wasOpen = opened(before);
+  const isOpen = opened(after.stages);
+  const ready = approvableBy(state.policy, state.members, after, excluded);
+  const notified = new Set<string>();
+  for (const { id: stageId } of state.policy.stages) {
+    if (!Object.hasOwn(ready, stageId) || wasOpen.has(stageId) || !isOpen.has(stageId)) continue;
+    const fresh = ready[stageId].filter(id => !notified.has(id));
+    for (const id of fresh) notified.add(id);
+    notifyMembers(state, actorId, pr, { kind: 'stage-ready', details: { actorId, stageId } }, fresh, env);
+  }
+}
+/**
  * 变更请求进入审核中之后（送审、请求合并、重新打开）的通知（ADMIN-US-262，契约 C07）：主干保护有审批阶段时给此刻能批准的成员写
- * 「被请求审核」（`approval.ts` 的 {@link approversNow}，作者不在其中）；无需审核时给有效且持有合并权的成员写「被请求合并」，
+ * 「被请求审核」（`approval.ts` 的 {@link approversNow}，排除名单上的人——作者、在这份预览上手动填写过取值的人——不在其中）；无需审核时给
+ * 有效且持有合并权的成员写「被请求合并」，
  * 作者（请求合并的人）不收。
  *
  * @param state - 局部状态（引擎的副本）
@@ -98,18 +148,18 @@ export function notifyRequested(
   state: Workspace,
   actorId: string,
   pr: PullRequest,
-  candidate: Pick<CandidateSummary, 'id'>,
+  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>,
   env: Environment
 ): void {
   if (protectionOf(state.policy.stages) !== 'none') {
     const approvers = approversNow(state.policy, state.members, state.reviews, pr, candidate);
-    notifyMembers(state, actorId, pr, 'review-requested', approvers, env);
+    notifyMembers(state, actorId, pr, { kind: 'review-requested', details: {} }, approvers, env);
     return;
   }
   const mergers = Object.values(state.members)
     .filter(member => member.active && member.permissions.includes('merge') && member.id !== pr.authorId)
     .map(member => member.id);
-  notifyMembers(state, actorId, pr, 'merge-requested', mergers, env);
+  notifyMembers(state, actorId, pr, { kind: 'merge-requested', details: {} }, mergers, env);
 }
 /**
  * 审核中的变更请求有了新版本（再次推送，ADMIN-US-262）：给在它上面批准或退回修改过、此刻仍能审核的成员各写一条「有新版本」，
@@ -121,7 +171,14 @@ export function notifyRequested(
  * @param env - 当前时间与标识生成器
  */
 export function notifyNewVersion(state: Workspace, actorId: string, pr: PullRequest, env: Environment): void {
-  notifyMembers(state, actorId, pr, 'new-version', concludedReviewers(state.members, state.reviews, pr.id), env);
+  notifyMembers(
+    state,
+    actorId,
+    pr,
+    { kind: 'new-version', details: {} },
+    concludedReviewers(state.members, state.reviews, pr.id),
+    env
+  );
 }
 /** 评论锚点需要预加载的数据：锚定的那条记录在候选结果、来源与目标三处的取值；其余讨论命令不需要。 */
 export function discussionPlan(state: Workspace, user: Identity, command: Command): Plan | undefined {

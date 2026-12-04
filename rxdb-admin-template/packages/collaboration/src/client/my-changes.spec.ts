@@ -8,6 +8,7 @@ import { spaceFeatureState } from '../space-features.js';
 import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import { useLabels } from './labels.js';
+import { localCopyItem } from './local-copy-repair.js';
 import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
@@ -134,8 +135,9 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       lastResult: null,
       landing: null,
       hint: null,
+      branchUpdate: null,
       attention: scene.attention,
-      action: syncActionOf(scene.pullable, scene.pushable, scene.diverged),
+      action: syncActionOf(scene.pullable, scene.pushable, scene.diverged, scene.localCopy?.pull),
       pushDisabledReason: syncDisabledReason('push', scene),
       pullDisabledReason: syncDisabledReason('pull', scene),
       mainAction: null,
@@ -175,7 +177,9 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
     activity: () => activity,
     attend: vi.fn<(item: AttentionItem, action: string, input?: { name?: string }) => Promise<SyncAttentionOutcome>>(
       async () => ({ kind: 'success', message: '已完成' })
-    )
+    ),
+    /** 本机副本条目上动作的停用原因（ADMIN-US-236，已翻译）；缺省都可用 */
+    localCopyBlocked: vi.fn<(item: AttentionItem, action: string) => string | null>(() => null)
   };
   return {
     workbench,
@@ -1261,5 +1265,90 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     action(host, 'resend').click();
     document.querySelector<HTMLButtonElement>('[data-testid="attention-resend-confirm"]')!.click();
     await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(comment.item, 'resend', {}));
+  });
+});
+
+describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
+  const action = (host: HTMLElement, id: string) =>
+    host.querySelector<HTMLButtonElement>(`[data-testid="attention-action"][data-action="${id}"]`)!;
+  const dialogOf = () => document.querySelector<HTMLElement>('[data-testid="attention-move-mirror-dialog"]');
+  const mirrorItem = localCopyItem({ subkind: 'mirror', cause: 'mirror-write', at: 1, count: 2 });
+  const reloadItem = localCopyItem({
+    subkind: 'reload',
+    cause: 'precondition_mismatch',
+    at: 2,
+    unpushed: 3,
+    branches: ['调整报价'],
+    current: null,
+    branchId: null,
+    commitId: null
+  });
+
+  it('「搬到新分支」先开确认框：写明搬几条、新分支名是「找回」加日期时间、搬完回到原来的位置；返回不执行；确认后带着确认框里的名称交给内核并写出结果', async () => {
+    const { host, q, workbench, settle } = setup({ scene: { attention: [mirrorItem] } });
+    await settle();
+    const card = q('attention-item')!;
+    expect(card.dataset['kind']).toBe('local-copy');
+    expect(card.dataset['subkind']).toBe('mirror');
+    expect(card.textContent).toContain('有 2 条修改存到了不该存的位置，修改没有丢');
+    action(host, 'move-mirror').click();
+    const dialog = dialogOf()!;
+    const name = dialog.querySelector('[data-testid="mirror-move-confirm"] [data-user-content]')!.textContent!;
+    expect(name).toMatch(/^找回 \S/);
+    expect(dialog.querySelector('[data-testid="mirror-move-confirm"]')?.textContent).toBe(
+      `把这 2 条修改搬到新分支「${name}」？搬完回到原来的位置；全程在此设备上完成，不需要联网`
+    );
+    expect(dialog.querySelector('[data-testid="mirror-move-unsaved"]')).toBeNull();
+    dialog.querySelector<HTMLButtonElement>('[data-testid="mirror-move-cancel"]')!.click();
+    await vi.waitFor(() => expect(dialogOf()).toBeNull());
+    expect(workbench.attend).not.toHaveBeenCalled();
+    action(host, 'move-mirror').click();
+    const again = dialogOf()!;
+    const shown = again.querySelector('[data-testid="mirror-move-confirm"] [data-user-content]')!.textContent;
+    again.querySelector<HTMLButtonElement>('[data-testid="mirror-move-accept"]')!.click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(mirrorItem, 'move-mirror', { name: shown }));
+    await vi.waitFor(() => expect(q('attention-result')?.textContent).toBe('已完成'));
+    expect(dialogOf()).toBeNull();
+  });
+
+  it('有未保存的输入时「搬到新分支」被拦下、不开确认框，交给控制器提示', async () => {
+    const { host, controller, workbench, settle } = setup({ scene: { attention: [mirrorItem] } });
+    await settle();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-mirror').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalledOnce());
+    expect(dialogOf()).toBeNull();
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('动作的停用原因读内核给的：搬到新分支没有编辑权时停用并读出原因，重新载入写明尚未提供，点了都不执行；离线时内核的原因仍先读出、不写联网后可用，内核放行时重新载入写离线，搬到新分支不需要联网', async () => {
+    const { host, workbench, settle, set } = setup({ scene: { attention: [mirrorItem, reloadItem] } });
+    workbench.localCopyBlocked.mockImplementation((_item, id) =>
+      id === 'move-mirror' ?
+        '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'
+      : '重新载入本机副本尚未提供'
+    );
+    set({});
+    await settle();
+    expect(workbench.localCopyBlocked).toHaveBeenCalledWith(mirrorItem, 'move-mirror');
+    expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-mirror').title).toBe('没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃');
+    expect(action(host, 'reload').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    action(host, 'move-mirror').click();
+    action(host, 'reload').click();
+    expect(dialogOf()).toBeNull();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    // 离线：内核的原因联网之后照旧成立，仍先读出它，不写「联网后可用」
+    set({ online: false });
+    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    expect(action(host, 'reload').title).not.toContain('联网后可用');
+    // 内核放行时（重修复交付之后）需要联网的重新载入离线写离线；搬到新分支不需要联网
+    workbench.localCopyBlocked.mockReturnValue(null);
+    set({ online: false });
+    expect(action(host, 'reload').title).toBe('当前离线。联网后可用；离线时不会发出请求');
+    expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBeNull();
   });
 });

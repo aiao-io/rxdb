@@ -718,7 +718,6 @@ describe('PostgreSQL transaction and RLS boundary', () => {
           prId: 'main',
           candidateId: merge.candidateId,
           expectedSource: 'commit-main',
-          stageId: 'review',
           decision: 'request_changes',
           reason: 'Hold',
           expectedRevision: 0
@@ -1424,7 +1423,6 @@ describe('PostgreSQL transaction and RLS boundary', () => {
             prId: 'pr',
             candidateId,
             expectedSource: source,
-            stageId: 'review',
             decision: 'approve',
             reason: '',
             expectedRevision
@@ -2129,7 +2127,6 @@ describe('PostgreSQL transaction and RLS boundary', () => {
           prId: 'pr-plan',
           candidateId: second.id,
           expectedSource: second.source,
-          stageId: 'review',
           decision: 'approve',
           reason: '',
           expectedRevision: 0

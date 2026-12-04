@@ -100,13 +100,7 @@ async function regenerate(workspace: MemoryWorkspace, prId: string): Promise<str
   );
   return String(result['candidateId']);
 }
-const review = (
-  workspace: MemoryWorkspace,
-  prId: string,
-  candidateId: string,
-  decision = 'approve',
-  stageId = 'review'
-) =>
+const review = (workspace: MemoryWorkspace, prId: string, candidateId: string, decision = 'approve') =>
   act(
     workspace,
     {
@@ -114,7 +108,6 @@ const review = (
       prId,
       candidateId,
       expectedSource: workspace.state.tasks[workspace.state.prs[prId].taskId].head,
-      stageId,
       decision,
       reason: decision === 'approve' ? '' : '先改一下',
       expectedRevision: 0
@@ -343,9 +336,8 @@ describe('改档与合并、批准按提交先后裁决（ADMIN-US-243 AC#12）'
     const workspace = await team();
     const first = await request(workspace, 'first');
     await policy(workspace, twoStages);
-    // 按旧配置填的阶段已不存在；按新配置的阶段批准旧合并预览，同样被拒
-    expect(await codeOf(() => review(workspace, 'first', first))).toBe('forbidden');
-    expect(await codeOf(() => review(workspace, 'first', first, 'approve', 'first'))).toBe('stale');
+    // 批准由服务端归入阶段（ADMIN-US-263）：按新配置批准改档前的合并预览，预览已过期被拒
+    expect(await codeOf(() => review(workspace, 'first', first))).toBe('stale');
     expect(workspace.state.reviews).toEqual([]);
 
     const other = await team();

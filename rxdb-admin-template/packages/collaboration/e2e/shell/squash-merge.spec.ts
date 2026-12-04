@@ -82,8 +82,11 @@ function branchVersions(all: readonly VersionRow[], head: string): string[] {
 }
 /** 变更请求列表（页面里的 `space-page`）里「标题 · 状态」那一项。 */
 const listed = (page: Page, name: string) => page.getByTestId('space-page').getByRole('button', { name, exact: true });
-/** 审核区里一个审批阶段的进度：阶段名是工作台的配置（初始化的「审核」），只有满足与否经词条表翻译。 */
-const progress = (approved: number, done: boolean) => `审核：${approved}/1 ${t(done ? '已满足' : '待批准')}`;
+/** 审核区里一个审批阶段的进度（ADMIN-US-263）：整句经词条表翻译，阶段名是工作台的配置（初始化的「审核」），原样显示。 */
+const progress = (approved: number, done: boolean) =>
+  done ?
+    t('{v0}：已满足（已有 {v1} 人）', { v0: '审核', v1: approved })
+  : t('{v0}：已有 {v1} 人，还差 {v2} 人', { v0: '审核', v1: approved, v2: 1 - approved });
 /** 合并预览的冲突数与检查错误数那一行。 */
 const issueCounts = (page: Page, conflicts: number, checks: number) =>
   page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: conflicts, v1: checks }), { exact: true });

@@ -12,12 +12,15 @@
  * 当前分支分叉或有结果不确定的请求时（原因码 `diverged`、`pending-request`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的
  * 入口 `sync-attention-link`。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
+ * 更新分支的结果提示 `branch-update-result`（ADMIN-US-256）同样不是一轮：比上一轮的结果新，显示时遮住它。
  */
+import { branchUpdateResult, type BranchUpdateResult, type UpdateProblem } from './branch-update.js';
 import { button, element, withUserContent } from './elements.js';
 import { relativeTime, timeElement, versionTitle } from './format.js';
 import { hintNode } from './hints.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
+import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type { SyncAction, SyncLanding, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
@@ -97,6 +100,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const id = `sync-group-${++groupSequence}`;
   let dismissedRound = 0;
   let dismissedLanding: SyncLanding | null = null;
+  let dismissedUpdate: BranchUpdateResult | null = null;
   let menuOpen = false;
   let disposed = false;
   // 展开下拉的那次点击冒泡到文档时开关已经重绘过，按事件本身认出来，不当成点在外面
@@ -113,7 +117,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.dataset['syncRound'] = String(state.round);
     group.append(actionButton(state), menuToggle(), ...reasons(state), ...attentionLink(state));
     if (menuOpen) group.append(menu(state));
-    const notices = [landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
+    const notices = [updateNotice(state) ?? landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
       (node): node is HTMLElement => !!node
     );
     // 结果提示贴在同步组下方：放进一个参与布局的相对定位容器（宿主多是 `display: contents`，定位会落到整页，
@@ -292,6 +296,28 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   };
 
   /**
+   * 更新分支的结果提示（ADMIN-US-256）：不是一轮，不带轮次；比上一轮的结果与落地提示新，显示时遮住它们，关闭时一并收起。完成时以 status、
+   * 被定向检查拦下时以 alert 读出；被拒的每一项可经导航跳到那条记录所在实体页的记录清单（不给导航时没有这个按钮）。保留到下一轮开始
+   * （内核清掉）或被关闭。「更新前的历史」的打开动作随那个对话框交付（ADMIN-US-256 步骤三），在此之前不给入口。
+   */
+  const updateNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
+    const result = state.branchUpdate;
+    if (!result || result === dismissedUpdate) return undefined;
+    const navigate = options.navigate;
+    const gotoRecord = navigate && ((problem: UpdateProblem) => goToRecord(problem, navigate));
+    return floatingNotice(
+      result.outcome === 'done' ? 'success' : 'failure',
+      [branchUpdateResult(result, { gotoRecord })],
+      () => {
+        dismissedUpdate = result;
+        dismissedLanding = state.landing;
+        dismissedRound = state.round;
+        render();
+      }
+    );
+  };
+
+  /**
    * 联网提示（ADMIN-US-252）：写明当前分支待推送的项数，有待拉取的版本时再写一句；动作「拉取」（有待拉取的版本时）排在「推送」之前，
    * 推送打开确认条、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
    */
@@ -399,6 +425,13 @@ function floatingNotice(
   content.append(...body);
   node.append(content, button('关闭', close, false, { tone: 'ghost', size: 'xs', icon: 'x', iconOnly: true }));
   return node;
+}
+
+/** 跳到更新分支被拒的那条记录（ADMIN-US-256 AC#6）：落到那条记录所在的实体页、只列出它的记录清单。 */
+function goToRecord(problem: UpdateProblem, navigate: (path: string) => void): void {
+  navigate(
+    `${workbenchPath(`entities/${problem.namespace}/${problem.entity}`)}${recordListSearch([problem.recordId])}`
+  );
 }
 
 /** 计数徽标：方向箭头只作视觉提示（可访问名称里已有带单位的说法），数字带标识。 */

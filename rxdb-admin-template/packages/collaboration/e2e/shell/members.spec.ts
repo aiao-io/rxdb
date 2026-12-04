@@ -147,14 +147,13 @@ async function previewOf(page: Page, fixture: RoleFixture, prId: string) {
   });
   return String(candidate['candidateId']);
 }
-/** 在阶段「复核」上批准：`revision` 是批准人在这条变更请求上已有的审核版本数。 */
+/** 批准（服务端归入阶段，ADMIN-US-263）：`revision` 是批准人在这条变更请求上已有的审核版本数。 */
 const approve = (page: Page, fixture: RoleFixture, prId: string, candidateId: string, source: string, revision = 0) =>
   act(page, fixture.workbench, {
     type: 'review',
     prId,
     candidateId,
     expectedSource: source,
-    stageId: 'review',
     decision: 'approve',
     reason: '',
     expectedRevision: revision

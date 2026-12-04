@@ -13,6 +13,8 @@ import {
 } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
+import { blockers, progress, reviewRevision } from './governance.js';
+import { parseCommand } from './input.js';
 import { MemoryWorkspace } from './memory.testing.js';
 import { auditPage } from './reference.testing.js';
 
@@ -98,7 +100,6 @@ function approve(state: Workspace, prId: string, candidateId: string, actor = re
       prId,
       candidateId,
       expectedSource: state.candidates[candidateId].source,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision
@@ -216,7 +217,6 @@ describe('authoritative collaboration transactions', () => {
         expectedSource: 'commit1',
         prId: 'pr1',
         candidateId: candidate.id,
-        stageId: 'review',
         decision: 'request_changes',
         reason: 'Wrong price',
         expectedRevision: 0
@@ -234,13 +234,20 @@ describe('authoritative collaboration transactions', () => {
       expectedTarget: state.root
     };
     await expect(act(state, merge)).rejects.toThrow(/退回修改/);
-    await act(state, {
-      type: 'dismiss',
-      prId: 'pr1',
-      reviewerId: reviewer.id,
-      reason: 'Reviewed with owner',
-      expectedRevision: 1
-    });
+    // 撤销阻塞意见要 manage 与 review，且调用者不在排除名单上（ADMIN-US-263）：由不是作者的第二名管理员撤销
+    const boss: Identity = { id: 'boss', email: 'boss@example.test', verified: true };
+    state.members[boss.id] = { ...boss, permissions: [...rolePresets.admin], generation: 1, active: true };
+    await act(
+      state,
+      {
+        type: 'dismiss',
+        prId: 'pr1',
+        reviewerId: reviewer.id,
+        reason: 'Reviewed with owner',
+        expectedRevision: 1
+      },
+      boss
+    );
     await act(state, merge);
     expect(state.audit.some(event => event.action === 'dismiss')).toBe(true);
   });
@@ -354,7 +361,6 @@ describe('governance, discussion and identity regressions', () => {
       prId: 'pr1',
       candidateId: null,
       expectedSource: 'commit1',
-      stageId: 'review',
       decision: 'request_changes',
       reason: 'Review scope first',
       expectedRevision: 0
@@ -613,12 +619,17 @@ describe('governance, discussion and identity regressions', () => {
   it('multi-stage approval enforces ordering and stage membership and retains blockers', async () => {
     const state = create();
     await invite(state);
+    // ADMIN-US-263 起每名审核者的批准只计入一个阶段：两个阶段各要一名审核者
+    const second = { id: 'second', email: 'second@example.test', verified: true };
+    state.members[second.id] = { ...state.members[reviewer.id], id: second.id, email: second.email };
+    const outsider = { id: 'outsider', email: 'outsider@example.test', verified: true };
+    state.members[outsider.id] = { ...state.members[reviewer.id], id: outsider.id, email: outsider.email };
     await act(state, {
       type: 'policy',
       expectedVersion: 1,
       stages: [
         { id: 'first', name: 'First', minimum: 1, reviewers: ['reviewer'], after: [] },
-        { id: 'second', name: 'Second', minimum: 1, reviewers: ['reviewer'], after: ['first'] }
+        { id: 'second', name: 'Second', minimum: 1, reviewers: ['second'], after: ['first'] }
       ]
     });
     const candidate = await ready(state);
@@ -627,13 +638,23 @@ describe('governance, discussion and identity regressions', () => {
       expectedSource: 'commit1',
       prId: 'pr1',
       candidateId: candidate.id,
-      stageId: 'second',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
     };
-    await expect(act(state, review, reviewer)).rejects.toThrow(/前置/);
-    await act(state, { ...review, stageId: 'first' }, reviewer);
+    // 只在第二阶段合格的人在第一阶段完成之前批准：被拒，写明在等第一阶段
+    await expect(act(state, review, second)).rejects.toMatchObject({
+      code: 'stage',
+      message: '前置审批阶段尚未完成',
+      details: { waiting: [{ id: 'first', name: 'First' }] }
+    });
+    // 不在任何阶段名单里：批准与退回修改都以无权限拒绝
+    await expect(act(state, review, outsider)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(act(state, { ...review, decision: 'request_changes', reason: 'No' }, outsider)).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '你不在任何审批阶段的审核人名单里'
+    });
+    await act(state, review, reviewer);
     const merge = {
       type: 'merge',
       prId: 'pr1',
@@ -642,9 +663,22 @@ describe('governance, discussion and identity regressions', () => {
       expectedTarget: state.root
     };
     await expect(act(state, merge)).rejects.toThrow(/批准/);
+    // 同一人再批准一次不会让第二阶段完成
     await act(state, { ...review, expectedRevision: 1 }, reviewer);
+    await expect(act(state, merge)).rejects.toMatchObject({
+      code: 'approval',
+      details: {
+        stages: [
+          expect.objectContaining({ id: 'first', approverIds: ['reviewer'], complete: true }),
+          expect.objectContaining({ id: 'second', approverIds: [], complete: false })
+        ]
+      }
+    });
+    await act(state, review, second);
     await act(state, merge);
     expect(state.prs.pr1.status).toBe('merged');
+    // 审核行不记阶段：归入是推导
+    expect(state.reviews.map(item => item.stageId)).toEqual(['', '', '']);
   });
   it('closing and reopening cannot reuse a green candidate; stale review revisions never overwrite newer decisions', async () => {
     const state = create();
@@ -765,7 +799,6 @@ describe('cross-feature acceptance boundaries', () => {
         prId: 'pr1',
         candidateId: candidate.id,
         expectedSource: candidate.source,
-        stageId: 'review',
         decision: 'request_changes',
         reason: 'Verify cost',
         expectedRevision: 0
@@ -813,13 +846,19 @@ describe('cross-feature acceptance boundaries', () => {
   it('enforces independent parallel stages, distinct approval counts and assigned reviewer permissions', async () => {
     const state = create();
     await invite(state);
-    const second = { id: 'second', email: 'second@example.test', verified: true };
-    state.members[second.id] = { ...state.members[reviewer.id], id: second.id, email: second.email };
+    const add = (id: string) => {
+      state.members[id] = { ...state.members[reviewer.id], id, email: `${id}@example.test` };
+      return { id, email: `${id}@example.test`, verified: true };
+    };
+    const second = add('second');
+    const third = add('third');
+    const outsider = add('outsider');
+    // ADMIN-US-263：一人只计一个阶段，「会签」两人与「风险」一人要三名不同的审核者；风险只认 second
     await act(state, {
       type: 'policy',
       expectedVersion: 1,
       stages: [
-        { id: 'cost', name: 'Cost', minimum: 2, reviewers: [reviewer.id, second.id], after: [] },
+        { id: 'cost', name: 'Cost', minimum: 2, reviewers: [reviewer.id, second.id, third.id], after: [] },
         { id: 'risk', name: 'Risk', minimum: 1, reviewers: [second.id], after: [] }
       ]
     });
@@ -829,14 +868,10 @@ describe('cross-feature acceptance boundaries', () => {
       prId: 'pr1',
       candidateId: candidate.id,
       expectedSource: candidate.source,
-      stageId: 'risk',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
     };
-    await expect(act(state, review, reviewer)).rejects.toThrow(/阶段/);
-    await act(state, review, second);
-    await act(state, { ...review, stageId: 'cost' }, reviewer);
     const merge = {
       type: 'merge',
       prId: 'pr1',
@@ -844,10 +879,24 @@ describe('cross-feature acceptance boundaries', () => {
       expectedSource: candidate.source,
       expectedTarget: state.root
     };
+    const counted = () =>
+      Object.fromEntries(
+        progress(state, state.prs.pr1, state.candidates[candidate.id]).map(stage => [stage.id, stage.approverIds])
+      );
+    // 不在任何阶段名单里的审核者：被拒，审核记录不变
+    await expect(act(state, review, outsider)).rejects.toMatchObject({ code: 'forbidden' });
+    expect(state.reviews).toEqual([]);
+    await act(state, review, reviewer);
+    // 同一人批准两次只算一人
+    await act(state, { ...review, expectedRevision: 1 }, reviewer);
+    expect(counted()).toEqual({ cost: [reviewer.id], risk: [] });
     await expect(act(state, merge)).rejects.toThrow(/批准/);
-    await act(state, { ...review, stageId: 'cost', expectedRevision: 1 }, reviewer);
+    await act(state, review, third);
+    expect(counted()).toEqual({ cost: [reviewer.id, third.id], risk: [] });
     await expect(act(state, merge)).rejects.toThrow(/批准/);
-    await act(state, { ...review, stageId: 'cost', expectedRevision: 1 }, second);
+    // 会签已满：second 的批准计入只认他的风险阶段（两个名单都有他时，没满的阶段里先取靠前的）
+    await act(state, review, second);
+    expect(counted()).toEqual({ cost: [reviewer.id, third.id], risk: [second.id] });
     await act(state, merge);
     expect(state.prs.pr1.status).toBe('merged');
   });
@@ -970,7 +1019,7 @@ describe('workspace summary', () => {
         blockers: [],
         threads: [],
         requests: [],
-        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true }]
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, approverIds: ['reviewer'], complete: true }]
       }
     ]);
   });
@@ -1280,7 +1329,6 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
         expectedSource: 'commit1',
         prId: 'pr1',
         candidateId: candidate.id,
-        stageId: 'review',
         decision: 'request_changes',
         reason: 'Wrong price',
         expectedRevision: 0
@@ -1418,7 +1466,6 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
         prId: 'pr1',
         candidateId: candidate.id,
         expectedSource: candidate.source,
-        stageId: 'cost',
         decision: 'approve',
         reason: '',
         expectedRevision: 0
@@ -1940,5 +1987,363 @@ describe('成员命令的两条服务端约束与审计（ADMIN-US-241、契约 
     const generation = state.members[reviewer.id].generation;
     await adjust(state, reviewer.id, rolePresets.merger);
     expect(state.members[reviewer.id].generation).toBe(generation + 1);
+  });
+});
+
+describe('批准由服务端归入阶段、后续阶段可以审核了与排除名单（ADMIN-US-263 步骤二）', () => {
+  /** 审批阶段：缺省各需 1 人、不指定审核人、没有前置。 */
+  const stage = (id: string, reviewers: string[] = [], after: string[] = [], minimum = 1) => ({
+    id,
+    name: id,
+    minimum,
+    reviewers,
+    after
+  });
+  const who = (id: string): Identity => ({ id, email: `${id}@example.test`, verified: true });
+  /** 直接写进成员表的成员（缺省是审核者预设）。 */
+  const join = (state: Workspace, id: string, permissions: readonly Permission[] = rolePresets.reviewer) => {
+    state.members[id] = { id, email: `${id}@example.test`, permissions: [...permissions], generation: 1, active: true };
+    return who(id);
+  };
+  /** 管理员（作者）发起的 pr1，甲、乙、丙与 `extra` 是审核者；主干保护是给定的多级审批。 */
+  async function staged(stages: ReturnType<typeof stage>[], extra: string[] = []) {
+    const state = create();
+    for (const id of ['jia', 'yi', 'bing', ...extra]) join(state, id);
+    await act(state, { type: 'policy', expectedVersion: 1, stages });
+    const candidate = await ready(state);
+    return { state, candidate };
+  }
+  type Staged = Awaited<ReturnType<typeof staged>>;
+  /** `id` 批准 pr1 的当前预览，审核修订号取他此刻的。 */
+  const approveAs = ({ state, candidate }: Staged, id: string) =>
+    approve(state, 'pr1', candidate.id, who(id), reviewRevision(state, 'pr1', id));
+  /** 各阶段计入的审核者。 */
+  const counted = ({ state, candidate }: Staged) =>
+    Object.fromEntries(
+      progress(state, state.prs.pr1, state.candidates[candidate.id]).map(item => [item.id, item.approverIds])
+    );
+  const merge = ({ state, candidate }: Staged) => ({
+    type: 'merge',
+    prId: 'pr1',
+    candidateId: candidate.id,
+    expectedSource: candidate.source,
+    expectedTarget: state.root
+  });
+  /** 第 `from` 条之后写下的通知，按收件人列出类别。 */
+  const written = (state: Workspace, from: number) => {
+    const kinds: Record<string, string[]> = {};
+    for (const notice of state.notifications.slice(from)) (kinds[notice.userId] ??= []).push(notice.kind);
+    return kinds;
+  };
+
+  it('approvals are assigned to stages by the server: configurations one to four (ADMIN-US-263 AC#4)', async () => {
+    // 配置一：两个阶段有先后、都不指定审核人
+    const one = await staged([stage('first'), stage('second', [], ['first'])]);
+    await approveAs(one, 'jia');
+    expect(counted(one)).toEqual({ first: ['jia'], second: [] });
+    await approveAs(one, 'jia');
+    expect(counted(one)).toEqual({ first: ['jia'], second: [] });
+    await expect(act(one.state, merge(one))).rejects.toMatchObject({ code: 'approval' });
+    await approveAs(one, 'yi');
+    expect(counted(one)).toEqual({ first: ['jia'], second: ['yi'] });
+    await act(one.state, merge(one));
+    expect(one.state.prs.pr1.status).toBe('merged');
+
+    // 配置二：第一阶段只指定甲，第二阶段在它之后、只指定丙
+    const two = await staged([stage('first', ['jia']), stage('second', ['bing'], ['first'])]);
+    await expect(approveAs(two, 'bing')).rejects.toMatchObject({
+      code: 'stage',
+      details: { waiting: [{ id: 'first', name: 'first' }] }
+    });
+    expect(two.state.reviews).toEqual([]);
+    const before = two.state.notifications.length;
+    await approveAs(two, 'jia');
+    expect(two.state.notifications.slice(before)).toContainEqual(
+      expect.objectContaining({
+        userId: 'bing',
+        kind: 'stage-ready',
+        prId: 'pr1',
+        details: { actorId: 'jia', stageId: 'second' }
+      })
+    );
+    await approveAs(two, 'bing');
+    expect(counted(two)).toEqual({ first: ['jia'], second: ['bing'] });
+
+    // 配置三：两个阶段并行，第二阶段只指定甲
+    const three = await staged([stage('first'), stage('second', ['jia'])]);
+    await approveAs(three, 'jia');
+    expect(counted(three)).toEqual({ first: [], second: ['jia'] });
+    await approveAs(three, 'yi');
+    expect(counted(three)).toEqual({ first: ['yi'], second: ['jia'] });
+
+    // 配置四：两个阶段有先后，第二阶段只指定甲
+    const four = await staged([stage('first'), stage('second', ['jia'], ['first'])]);
+    const policy = structuredClone(four.state.policy);
+    await approveAs(four, 'jia');
+    expect(counted(four)).toEqual({ first: ['jia'], second: [] });
+    // 乙的批准被接受、暂不计入：第一阶段已满
+    await approveAs(four, 'yi');
+    expect(four.state.reviews.at(-1)).toMatchObject({ reviewerId: 'yi', decision: 'approve', stageId: '' });
+    expect(counted(four)).toEqual({ first: ['jia'], second: [] });
+    await expect(act(four.state, merge(four))).rejects.toMatchObject({ code: 'approval' });
+    await approveAs(four, 'jia');
+    expect(counted(four)).toEqual({ first: ['yi'], second: ['jia'] });
+    expect(four.state.policy).toEqual(policy);
+    await act(four.state, merge(four));
+    expect(four.state.prs.pr1.status).toBe('merged');
+  });
+
+  it('a review that carries a stage id is rejected as invalid and nothing is written', async () => {
+    const value = await staged([stage('first'), stage('second', [], ['first'])]);
+    const { state, candidate } = value;
+    /** 同命令入口：先按请求格式解析，再交给引擎。 */
+    const send = async (command: Record<string, unknown>) =>
+      space(state).run(who('jia'), parseCommand({ ...command, operationId: `operation-${++serial}` }), env());
+    const approval = {
+      type: 'review',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      decision: 'approve',
+      reason: '',
+      expectedRevision: 0
+    };
+    const snapshot = () =>
+      structuredClone({
+        reviews: state.reviews,
+        revision: state.revision,
+        audit: state.audit.length,
+        notices: state.notifications.length
+      });
+    const before = snapshot();
+    for (const stageId of ['second', 'first'])
+      await expect(send({ ...approval, stageId })).rejects.toMatchObject({ code: 'invalid' });
+    expect(snapshot()).toEqual(before);
+    // 去掉阶段标识的同一条批准照常受理，由服务端归入第一阶段
+    await send(approval);
+    expect(counted(value)).toEqual({ first: ['jia'], second: [] });
+  });
+
+  it('前置阶段完成时给后续阶段的合格审核者各写一条后续阶段可以审核了，作者、已计入的人与操作者不收', async () => {
+    const value = await staged(
+      [stage('first', ['jia', 'ding'], [], 2), stage('second', [], ['first']), stage('third', ['bing'], ['first'])],
+      ['ding']
+    );
+    const { state } = value;
+    join(state, 'viewer', rolePresets.viewer);
+    join(state, 'gone');
+    state.members['gone'].active = false;
+    // 第一阶段还差一人：没有阶段因此可以审核
+    let from = state.notifications.length;
+    await approveAs(value, 'jia');
+    expect(written(state, from)).toEqual({ admin: ['change-request'] });
+    // 丁的批准使第一阶段完成，第二、三阶段同时可以审核：乙、丙各一条（丙两个阶段都合格，只写一条，取靠前的第二阶段）；作者（管理员）、
+    // 已计入的甲、操作者丁、只读成员与已停用的成员都不收；作者照旧收订阅者的通用通知
+    from = state.notifications.length;
+    await approveAs(value, 'ding');
+    expect(written(state, from)).toEqual({ admin: ['change-request'], yi: ['stage-ready'], bing: ['stage-ready'] });
+    expect(state.notifications.slice(from).filter(notice => notice.kind === 'stage-ready')).toEqual([
+      expect.objectContaining({
+        userId: 'yi',
+        prId: 'pr1',
+        threadId: null,
+        candidateId: value.candidate.id,
+        details: { actorId: 'ding', stageId: 'second' }
+      }),
+      expect.objectContaining({ userId: 'bing', details: { actorId: 'ding', stageId: 'second' } })
+    ]);
+    // 之后的批准没有让新的阶段可以审核：不再写
+    from = state.notifications.length;
+    await approveAs(value, 'yi');
+    expect(written(state, from)).toEqual({ admin: ['change-request'] });
+  });
+
+  /**
+   * 管理员的 pr2（采购价 120）与 pr3（110）从同一个主干版本出发，pr3 先合并：pr2 的合并预览在采购价上有冲突，由合并者 reviewer（不是
+   * 作者）手动填写 999 生成当前预览。返回这份预览。
+   */
+  async function manualPreview(state: Workspace) {
+    await invite(state);
+    const first = await ready(state);
+    await approve(state, 'pr1', first.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: first.id,
+      expectedSource: 'commit1',
+      expectedTarget: state.root
+    });
+    const base = state.head;
+    await ready(state, '2', 120);
+    const third = await ready(state, '3', 110);
+    await approve(state, 'pr3', third.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr3',
+      candidateId: third.id,
+      expectedSource: 'commit3',
+      expectedTarget: base
+    });
+    await act(
+      state,
+      {
+        type: 'candidate',
+        prId: 'pr2',
+        expectedRevision: state.prs.pr2.revision,
+        resolutions: [{ key: 'asset/purchasePrice', choice: 'custom', value: 999 }]
+      },
+      reviewer
+    );
+    const preview = state.candidates[state.prs.pr2.candidateId!];
+    expect(preview).toMatchObject({ actorId: reviewer.id, conflicts: [] });
+    return preview;
+  }
+  /** 对 pr2 当前预览的审核：结论与原因，审核修订号取 `actor` 此刻的。 */
+  const decide = (state: Workspace, actor: Identity, decision: 'approve' | 'request_changes', reason = '') => {
+    const preview = state.candidates[state.prs.pr2.candidateId!];
+    return act(
+      state,
+      {
+        type: 'review',
+        prId: 'pr2',
+        candidateId: preview.id,
+        expectedSource: preview.source,
+        decision,
+        reason,
+        expectedRevision: reviewRevision(state, 'pr2', actor.id)
+      },
+      actor
+    );
+  };
+  /** 按所选重新生成 pr2 的合并预览。 */
+  const regenerate = (state: Workspace, actor: Identity, choice: 'custom' | 'target') =>
+    act(
+      state,
+      {
+        type: 'candidate',
+        prId: 'pr2',
+        expectedRevision: state.prs.pr2.revision,
+        resolutions: [{ key: 'asset/purchasePrice', choice, ...(choice === 'custom' ? { value: 998 } : {}) }]
+      },
+      actor
+    );
+
+  it('在当前合并预览上手动填写过取值的人不能批准它、照常可以退回修改；预览换成只做二选一的那一份之后照常批准（C05 修订第 ① 项第四类）', async () => {
+    const state = create();
+    await manualPreview(state);
+    const reviews = structuredClone(state.reviews);
+    await expect(decide(state, reviewer, 'approve')).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '你在当前合并预览上手动填写过取值，不能批准它'
+    });
+    expect(state.reviews).toEqual(reviews);
+    // 退回修改只拒第一至三类：第四类照常可给
+    await decide(state, reviewer, 'request_changes', '价格再核对');
+    expect(state.reviews.at(-1)).toMatchObject({ reviewerId: reviewer.id, decision: 'request_changes' });
+    // 别人只做了二选一，生成新的预览：第四类只对那一份预览，reviewer 照常批准
+    await regenerate(state, admin, 'target');
+    await decide(state, reviewer, 'approve');
+    expect(state.reviews.at(-1)).toMatchObject({ reviewerId: reviewer.id, decision: 'approve' });
+  });
+
+  it('回避名单上的人不能撤销阻塞意见：持有 manage 与 review 的作者、在当前合并预览上手动填写过取值的人（C05 修订第 ⑥ 项）', async () => {
+    const state = create();
+    await manualPreview(state);
+    const critic = join(state, 'critic');
+    await decide(state, critic, 'request_changes', '价格再核对');
+    const dismiss = (actor: Identity) =>
+      act(
+        state,
+        {
+          type: 'dismiss',
+          prId: 'pr2',
+          reviewerId: critic.id,
+          reason: '已当面确认',
+          expectedRevision: reviewRevision(state, 'pr2', critic.id)
+        },
+        actor
+      );
+    const untouched = () => structuredClone({ reviews: state.reviews, revision: state.revision });
+    // 作者（初始管理员，六项俱全）
+    let before = untouched();
+    await expect(dismiss(admin)).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '不能撤销自己变更请求上的阻塞意见'
+    });
+    expect(untouched()).toEqual(before);
+    // 第二名管理员在当前预览上手动填写了取值
+    const boss = join(state, 'boss', rolePresets.admin);
+    await regenerate(state, boss, 'custom');
+    before = untouched();
+    await expect(dismiss(boss)).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '你在当前合并预览上手动填写过取值，不能撤销阻塞意见'
+    });
+    expect(untouched()).toEqual(before);
+    // 作者把预览换成只做二选一的一份：第二名管理员不再在排除名单上，可以撤销
+    await regenerate(state, admin, 'target');
+    await dismiss(boss);
+    expect(state.reviews.at(-1)).toMatchObject({
+      reviewerId: boss.id,
+      dismissedReviewerId: critic.id,
+      decision: 'dismiss',
+      stageId: ''
+    });
+  });
+
+  it('撤销阻塞意见的回避按这条分支上的各条变更请求判定：退回修改记在已撤回的那一条上，在同一分支接着发起的那一条的当前预览上手动填写过取值的人照样不能撤销（C05 修订第 ⑥ 项）', async () => {
+    const state = create();
+    await manualPreview(state);
+    const critic = join(state, 'critic');
+    await decide(state, critic, 'request_changes', '价格再核对');
+    // 作者撤回 pr2，在同一条分支上另发起 pr2b 送审；退回修改按分支延续，照样拦着 pr2b（ADMIN-US-262 AC#13）
+    await act(state, { type: 'pr_state', prId: 'pr2', status: 'closed', expectedRevision: state.prs.pr2.revision });
+    await act(state, {
+      type: 'pr',
+      id: 'pr2b',
+      taskId: 'task2',
+      title: 'Asset update',
+      description: '',
+      target: 'shared'
+    });
+    await act(state, { type: 'pr_state', prId: 'pr2b', status: 'review', expectedRevision: state.prs.pr2b.revision });
+    const boss = join(state, 'boss', rolePresets.admin);
+    const preview = (choice: 'custom' | 'target', actor: Identity) =>
+      act(
+        state,
+        {
+          type: 'candidate',
+          prId: 'pr2b',
+          expectedRevision: state.prs.pr2b.revision,
+          resolutions: [{ key: 'asset/purchasePrice', choice, ...(choice === 'custom' ? { value: 998 } : {}) }]
+        },
+        actor
+      );
+    await preview('custom', boss);
+    expect(state.candidates[state.prs.pr2b.candidateId!]).toMatchObject({ actorId: boss.id, conflicts: [] });
+    expect(blockers(state, 'pr2b').map(review => review.reviewerId)).toEqual([critic.id]);
+    const dismiss = () =>
+      act(
+        state,
+        {
+          type: 'dismiss',
+          prId: 'pr2',
+          reviewerId: critic.id,
+          reason: '已当面确认',
+          expectedRevision: reviewRevision(state, 'pr2', critic.id)
+        },
+        boss
+      );
+    const before = structuredClone({ reviews: state.reviews, revision: state.revision });
+    await expect(dismiss()).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '你在当前合并预览上手动填写过取值，不能撤销阻塞意见'
+    });
+    expect(structuredClone({ reviews: state.reviews, revision: state.revision })).toEqual(before);
+    expect(blockers(state, 'pr2b').map(review => review.reviewerId)).toEqual([critic.id]);
+    // 作者把 pr2b 的预览换成只做二选一的一份：boss 不再在这条分支的任何排除名单上，可以在 pr2 上撤销，pr2b 随之解除
+    await preview('target', admin);
+    await dismiss();
+    expect(blockers(state, 'pr2b')).toEqual([]);
   });
 });

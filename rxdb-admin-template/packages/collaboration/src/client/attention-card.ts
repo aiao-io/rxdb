@@ -18,7 +18,10 @@ export interface AttentionCardOptions {
   readonly id: string;
   /** 此刻是否在线：离线时需要联网的动作停用并写明离线原因 */
   readonly online: () => boolean;
-  /** 某个动作此刻被拦下的原因（已翻译）；可用时为 null。离线原因由卡片自己判定，不经它 */
+  /**
+   * 某个动作此刻被拦下的原因（已翻译）；可用时为 null。离线原因由卡片自己判定，不经它；「本机副本需要修复」条目先读它、再判离线，
+   * 其余条目离线优先
+   */
   readonly blocked: (item: AttentionItem, action: AttentionAction) => string | null;
   /** 执行动作；`opener` 是被点的按钮（对话框关闭后焦点回到它） */
   readonly act: (item: AttentionItem, action: AttentionAction, opener: HTMLElement) => void;
@@ -33,7 +36,11 @@ const actionIcons: Readonly<Record<string, IconName>> = {
   resend: 'send',
   abandon: 'x',
   export: 'download',
-  discard: 'undo-2'
+  discard: 'undo-2',
+  // 本机副本修复（ADMIN-US-236）：搬到新分支、重新载入（从云端重新下载主干）与继续修复（接着上次中断的地方做）
+  'move-mirror': 'git-branch',
+  reload: 'cloud-download',
+  resume: 'history'
 };
 
 /**
@@ -91,10 +98,18 @@ function actionsRow(item: AttentionItem, options: AttentionCardOptions): HTMLEle
   return row;
 }
 
-/** 此刻挡住这个动作的原因：需要联网而离线时写离线，其余交给调用方判定。 */
+/**
+ * 此刻挡住这个动作的原因：需要联网而离线时写离线，其余交给调用方判定。「本机副本需要修复」条目（ADMIN-US-236）先问调用方：它给的
+ * 原因（尚未提供、此浏览器不能保存修复进度、没有编辑权）联网之后照旧成立，离线时写「联网后可用」等于许了做不到的事。
+ */
 function reasonOf(item: AttentionItem, action: AttentionAction, options: AttentionCardOptions): string | null {
-  if (action.online && !options.online()) return tx('当前离线。联网后可用；离线时不会发出请求');
-  return options.blocked(item, action);
+  if (item.kind === 'local-copy') return options.blocked(item, action) ?? offlineReason(action, options);
+  return offlineReason(action, options) ?? options.blocked(item, action);
+}
+
+/** 需要联网而离线时的原因；不需要联网或在线时为 null。 */
+function offlineReason(action: AttentionAction, options: AttentionCardOptions): string | null {
+  return action.online && !options.online() ? tx('当前离线。联网后可用；离线时不会发出请求') : null;
 }
 
 function actionButton(

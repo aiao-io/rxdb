@@ -6,7 +6,7 @@
  * 三端绑定（`useSyncWorkbench()` / `useSpaceAccess()`）与顶栏同步组只经这里取状态与命令；协作页改用这里持有的控制器，
  * 页面卸载只卸界面。快照不可变，变化时整体替换；键清单 {@link syncWorkbenchKeys} 是三端绑定与对称性测试的唯一来源。
  */
-import { CollaborationError, demand, type Notice, type Permission } from '../model.js';
+import { CollaborationError, demand, type Notice, type Permission, type Resolution } from '../model.js';
 import { protectionOf } from '../protection.js';
 import { roleOf, type Role } from '../roles.js';
 import {
@@ -28,7 +28,16 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
-import { CollaborationController, type MergeLanding } from './controller.js';
+import {
+  confirmBranchUpdate,
+  mergeUpdate,
+  type BranchUpdateResult,
+  type UpdateCopyInput,
+  type UpdatePlan
+} from './branch-update.js';
+import { draftKey } from './conflict-plan.js';
+import { openConflictDialog } from './conflict-view.js';
+import { CollaborationController, updateFeature, type MergeLanding } from './controller.js';
 import { readableError } from './error-text.js';
 import { personName, trunkVersionLabel, type VersionLabel } from './format.js';
 import {
@@ -43,6 +52,12 @@ import {
 } from './hints.js';
 import { notifyWorkbenchLeaver, registerWorkbenchLeaver } from './leave-workbench-entry.js';
 import { startLeave } from './leave-workbench.js';
+import {
+  localCopyActionBlocked,
+  localCopyState,
+  mergeLocalCopyItem,
+  reloadPendingReason
+} from './local-copy-repair.js';
 import { mergedItems, mergedNotices } from './merged-branch.js';
 import { readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
@@ -93,6 +108,7 @@ export const syncWorkbenchKeys = [
   'lastResult',
   'landing',
   'hint',
+  'branchUpdate',
   'attention',
   'action',
   'pushDisabledReason',
@@ -127,6 +143,17 @@ export interface SyncBranch {
   readonly state: SyncBranchState;
   readonly unpushed: number;
   readonly behind: number;
+  /**
+   * 「更新分支」入口（ADMIN-US-256，分支菜单里的 `branch-update`）：有编辑权（功能权限表，分支本来就是我的）、分支仅在此设备、已推送或
+   * 审核中、而且落后主干时才有；停用时带原因（停用原因表，审核中与带未送审变更请求的已推送为 `change-request-open`）。不出现时没有这个键
+   */
+  readonly update?: SyncBranchUpdate;
+}
+
+/** 当前分支上「更新分支」入口的状态（ADMIN-US-256）。 */
+export interface SyncBranchUpdate {
+  /** 停用原因；可用时为 null */
+  readonly disabledReason: SyncDisabledReason | null;
 }
 
 /** 一轮推送或拉取的结果。 */
@@ -228,6 +255,11 @@ export interface SyncWorkbenchState {
    * 此账号在此设备没有关闭过时出现，关闭之前一直在；没有时为 null
    */
   readonly hint: SyncHint | null;
+  /**
+   * 更新分支的结果（ADMIN-US-256，`branch-update-result`）：本页的一次更新完成或被定向检查拦下之后出现。不是一轮推送或拉取：不改轮次、
+   * 不进最近活动，下一轮开始时清除；没有时为 null
+   */
+  readonly branchUpdate: BranchUpdateResult | null;
   readonly attention: readonly AttentionItem[];
   /**
    * 同步按钮此刻的动作（ADMIN-US-227，D-26：照 GitHub Desktop 先拉取）：有待拉取的版本时为 `pull`，否则有未推送的修改时为
@@ -255,13 +287,39 @@ export type SyncAction = 'pull' | 'push' | 'check';
  * @param pullable - ↓N（`null` 为尚未检查）
  * @param pushable - ↑N
  * @param diverged - 当前分支有分叉条目（ADMIN-US-232）
+ * @param localCopy - 拉取因本机副本需要修复而停用（ADMIN-US-236 的停用原因 `local-copy`）
+ * @param pushHeld - 推送另被只拦写命令的原因停用（{@link pushHeldBy}：没有编辑权、分支已合并等）；只在 `localCopy` 时参与判定
  * @returns 动作
  */
-export function syncActionOf(pullable: number | null, pushable: number, diverged = false): SyncAction {
+export function syncActionOf(
+  pullable: number | null,
+  pushable: number,
+  diverged = false,
+  localCopy = false,
+  pushHeld = false
+): SyncAction {
   // 当前分支分叉（ADMIN-US-232）：停在推送态，由停用原因 `diverged` 停用并指向需要处理，拉取不越过它（D-26 第 3 项的次序）
   if (diverged) return 'push';
+  // 本机副本需要修复（ADMIN-US-236 AC#3）：拉取停用，有未推送的修改时停在推送态，不停在用不了的拉取上。推送本身可不可用仍按停用原因
+  // 表：损坏的就是当前分支时推送也按 `local-copy` 停用。推送另被只拦写命令的原因停用时不让位，也不落到推送上：停在拉取或检查更新上，
+  // 读出「本机副本需要修复」，不读出一条指向拉取（「拉取后这些修改搬到一条新分支」）或藏起修复的推送原因
+  const held = localCopy && pushHeld;
+  if (localCopy && pushable && !held) return 'push';
   if (pullable) return 'pull';
-  return pushable ? 'push' : 'check';
+  return pushable && !held ? 'push' : 'check';
+}
+
+/**
+ * 推送是否被只拦写命令的原因停用（{@link syncActionOf} 的 `pushHeld`，ADMIN-US-236 AC#3）：推送的停用原因不是本机副本，拉取（不计
+ * 本机副本）也不因它停用——没有编辑权、分支已合并、权限还没确认、结果待确认等。离线、会话过期与进行中对拉取同样成立，不算。
+ *
+ * @param push - 推送此刻的停用原因
+ * @param state - 停用原因的现场
+ * @returns 被只拦写命令的原因停用时为 true
+ */
+function pushHeldBy(push: SyncDisabledReason | null, state: SyncReasonState): boolean {
+  if (!push || push.code === 'local-copy') return false;
+  return syncDisabledReason('pull', { ...state, localCopy: { pull: false, push: false } })?.code !== push.code;
 }
 
 /** 「我的修改」页底的推送（ADMIN-US-231）：说明框里的说明与页面渲染清单时记下的捕获位。 */
@@ -318,6 +376,12 @@ export interface SyncWorkbenchDependencies {
   readonly confirmPush?: (input: PushConfirmInput) => Promise<{ readonly message: string } | null>;
   /** 打开送审对话框（ADMIN-US-262）；缺省是协作包的原生 DOM 对话框，单测换成替身 */
   readonly confirmSubmit?: (input: SubmitDialogInput) => Promise<SubmitAnswer | null>;
+  /** 打开更新分支的确认框（ADMIN-US-256）；缺省是协作包的原生 DOM 确认框，单测换成替身 */
+  readonly confirmUpdate?: (input: UpdateCopyInput) => Promise<boolean>;
+  /**
+   * 打开更新分支的冲突处理（ADMIN-US-256，ADMIN-US-255 的面板）：交出全部选择，取消时为 null；缺省是协作包的冲突处理对话框，单测换成替身
+   */
+  readonly resolveConflicts?: (request: UpdateConflictRequest) => Promise<Resolution[] | null>;
   /** 单个版本的上限；缺省 10000 项、4 MiB，用例调小 */
   readonly limits?: PushLimits;
   /** 退出确认里「先去推送」记下的分支所在的存储（ADMIN-US-234，浏览器里是 `sessionStorage`）；缺省时不跟随 */
@@ -339,6 +403,16 @@ export interface SyncWorkbenchDependencies {
 }
 
 /**
+ * 更新分支要逐项选择时交给冲突处理的内容（ADMIN-US-256）：更新计划（三方内容与冲突）、上一轮的选择，以及这些选择是否针对同一组三方
+ * 版本——确认之前分支或主干变了、重算之后回到面板时为 false，取值没变的标「待重新确认」。
+ */
+export interface UpdateConflictRequest {
+  readonly plan: UpdatePlan;
+  readonly resolutions: readonly Resolution[];
+  readonly current: boolean;
+}
+
+/**
  * 一轮的执行体返回值：成功的文案、分支头、拉取摘要与数量（最近活动：推送按记录条数、拉取与检查按版本个数）；`restart` 表示这一轮
  * 不算（捕获位过期，要重新确认）。
  */
@@ -348,6 +422,12 @@ type RoundOutcome =
 
 /** 没有未推送修改时的按实体计数。 */
 const noCounts: Readonly<Record<string, number>> = Object.freeze({});
+
+/**
+ * 「搬到新分支」时主干镜像已干净的拒绝（词条原文，错误码 `stale`，ADMIN-US-236）：`TeamTasks.moveMirror` 在独占段里现读主干镜像、
+ * 没有条目时这样拒绝；误写条目据它认出自己已过时。`team-tasks.spec.ts` 钉住这条拒绝的错误码与原文。
+ */
+const mirrorCleanRefusal = '主干镜像上已没有要搬的修改';
 
 /**
  * 联网提示（ADMIN-US-252，`sync-reconnect`）：恢复联网之后写明当前分支有几项修改待推送、有几个版本待拉取，给出拉取（有待拉取的版本时，
@@ -398,6 +478,8 @@ export class SyncWorkbench {
   /** 控制器上已读过的那次落地，与据它得出的结果提示（下一轮开始时清掉提示，落地本身不再读第二次） */
   #landingSource: MergeLanding | null = null;
   #landing: SyncLanding | null = null;
+  /** 本页最近一次更新分支的结果（ADMIN-US-256）；下一轮开始时清掉 */
+  #branchUpdate: BranchUpdateResult | null = null;
   #pushable = 0;
   /** 权限变化条目第一次算出的时间（ADMIN-US-233）：条目在的期间不变，消失后清空 */
   #permissionSince: number | null = null;
@@ -601,10 +683,12 @@ export class SyncWorkbench {
   /**
    * 执行需要处理条目上的一个动作（ADMIN-US-232）：分叉的「另存为新分支」（`input.name`）与「放弃本机修改并跟上」，结果不确定的
    * 「确认结果」「重试」「重新发送」「放弃」。离线、未保存的输入与同分支的待确认请求由控制器再拦一次；分叉处置完成后撤下分叉条目。
+   * 「本机副本需要修复」条目（ADMIN-US-236）的「搬到新分支」带着确认框里的名称（`input.name`）交给控制器，搬完控制器登记已解决、
+   * 条目随之移除；被 {@link SyncWorkbench.localCopyBlocked} 拦下的动作不执行。
    *
    * @param item - 条目
    * @param action - 动作标识（`attention-action` 的 `data-action`）
-   * @param input - 另存为新分支的名称
+   * @param input - 另存为新分支或搬到的新分支的名称
    * @returns 成败与已翻译的说法
    */
   async attend(
@@ -623,6 +707,24 @@ export class SyncWorkbench {
       if (error instanceof CollaborationError && error.code === 'unauthenticated') await controller.failure(error);
       return { kind: 'failure', message: attendFailure(error) };
     }
+  }
+
+  /**
+   * 「本机副本需要修复」条目上某个动作此刻被拦下的原因（ADMIN-US-236，已翻译）：「搬到新分支」按控制器的 `mirrorMoveBlocked`（此浏览器
+   * 不能保存修复进度、没有编辑权）；「重新载入本机副本」与「继续修复」在重修复交付之前写明尚未提供。离线原因由条目卡片按动作是否需要
+   * 联网判定，不经这里（卡片先读这里的原因：它们联网之后照旧成立）；其他类型的条目不经这里，为 null。「我的修改」页的条目卡片据它停用
+   * 动作并读出原因，{@link SyncWorkbench.attend} 执行前再判一次。
+   *
+   * @param item - 条目
+   * @param action - 动作标识（`attention-action` 的 `data-action`）
+   * @returns 原因；可用时为 null
+   */
+  localCopyBlocked(item: AttentionItem, action: string): string | null {
+    if (item.kind !== 'local-copy') return null;
+    const controller = this.#controller;
+    if (!controller) return tx('还没进入工作台');
+    const reason = this.#localCopyReason(controller, action);
+    return reason === null ? null : tx(reason);
   }
 
   /**
@@ -688,6 +790,33 @@ export class SyncWorkbench {
   }
 
   /**
+   * 更新分支（ADMIN-US-256，分支菜单里的 `branch-update`）：入口不在或停用时什么都不做；先拦未保存的输入（焦点回到表单）。第一段算出三方
+   * 与冲突（在线时先取回云端主干，不计一轮），有同字段冲突时打开冲突处理（取消即零变化，选择草稿保留），再开确认框（取消即零变化），确认后
+   * 第二段核对并重放。确认之前分支或主干变了（`changed`）就重算、带着上一轮的选择回到冲突处理，取值没变的标待重新确认。完成或被定向检查
+   * 拦下时出结果提示（`branchUpdate`）：不改轮次、不进最近活动。另一台设备此间推送过（`diverged`）时登记分叉条目；其余失败交给控制器提示。
+   */
+  async updateBranch(): Promise<void> {
+    const controller = this.#controller;
+    const entry = this.#state.branch?.update;
+    if (!controller || !entry || entry.disabledReason || this.#confirming) return;
+    if (!(await this.#saved(controller))) return;
+    this.#confirming = true;
+    try {
+      const result = await this.#updateOnce(controller);
+      if (!result) return;
+      this.#branchUpdate = result;
+      this.#publish();
+      this.#queueRecount();
+    } catch (error) {
+      if (error instanceof CollaborationError && error.code === 'diverged')
+        await this.#registerDiverged(controller, remoteHeadOf(error));
+      await controller.failure(error);
+    } finally {
+      this.#confirming = false;
+    }
+  }
+
+  /**
    * 最近活动（ADMIN-US-231）：本机最近 20 轮推送、拉取与检查更新，新的在前；没进入工作台时为空。其他标签页追加的随 `subscribe()`
    * 通知。
    *
@@ -717,6 +846,7 @@ export class SyncWorkbench {
     action: string,
     input: { readonly name?: string }
   ): Promise<string> {
+    if (item.kind === 'local-copy') return this.#attendLocalCopy(controller, item, action, input);
     if (action === 'fork') {
       const name = input.name?.trim() ?? '';
       if (!name) throw new CollaborationError('invalid', '名称不能为空');
@@ -740,7 +870,7 @@ export class SyncWorkbench {
     if (!request) throw new CollaborationError('missing', '没有结果不确定的请求');
     const name = tx(commandName(request.type));
     if (action === 'abandon') {
-      controller.abandonRequest(operationId);
+      await controller.abandonRequest(operationId);
       return tx('已放弃确认这次{v0}；没有向服务端发送任何内容', { v0: name });
     }
     if (action === 'confirm') {
@@ -753,6 +883,41 @@ export class SyncWorkbench {
     // 另存被确认或重试成功：原分支已跟上云端，它的分叉条目随之撤下；结果写明新分支名与下一步（AC#2）
     this.#attention?.store.remove(`diverged:${request.branchId}`);
     return forkedMessage(String(request.command?.['name'] ?? ''));
+  }
+
+  /**
+   * 「本机副本需要修复」条目上的动作（ADMIN-US-236）：先按停用原因再判一次，被拦下时不执行；「搬到新分支」带着确认框里的名称交给控制器
+   * （全程本机、离线可做），搬完控制器登记误写条目已解决，条目随这次变化移除（{@link SyncWorkbench.#followLocalCopy}）。被拒时条目留着，
+   * 只有拒绝写明主干镜像上已没有要搬的修改（独占段里现读的镜像已干净：上次中断的搬动在进入时已续做完，或镜像已在别处放弃）时条目已过时，
+   * 撤下它、拉取随之恢复，结果照旧写明没有完成。
+   */
+  async #attendLocalCopy(
+    controller: CollaborationController,
+    item: AttentionItem,
+    action: string,
+    input: { readonly name?: string }
+  ): Promise<string> {
+    const blocked = this.#localCopyReason(controller, action);
+    if (blocked !== null) throw new CollaborationError('unsupported', blocked);
+    if (action !== attentionActions['move-mirror'].id) throw new CollaborationError('invalid', '不支持的操作');
+    const name = input.name?.trim() ?? '';
+    if (!name) throw new CollaborationError('invalid', '名称不能为空');
+    const moved = await controller.moveMirror(name).catch((error: unknown) => {
+      if (error instanceof CollaborationError && error.code === 'stale' && error.message === mirrorCleanRefusal)
+        this.#attention?.store.remove(item.id);
+      throw error;
+    });
+    return tx('已把 {v0} 项修改搬到分支「{v1}」', { v0: moved.count, v1: moved.name });
+  }
+
+  /**
+   * 「本机副本需要修复」条目上某个动作此刻被拦下的原因（词条原文，ADMIN-US-236）：「搬到新分支」按控制器的判定；继续修复属于重修复
+   * （步骤五），与重新载入一同交付，此前同样写明尚未提供；其余按 `localCopyActionBlocked()`。
+   */
+  #localCopyReason(controller: CollaborationController, action: string): string | null {
+    if (action === attentionActions['move-mirror'].id) return controller.mirrorMoveBlocked;
+    if (action === attentionActions.resume.id) return reloadPendingReason;
+    return localCopyActionBlocked(action, this.#access.feature('write').state === 'available');
   }
 
   /**
@@ -784,6 +949,40 @@ export class SyncWorkbench {
       writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
     }
     return action === 'dismiss' ? tx('已关闭') : tx('已放弃这条分支上未推送的修改');
+  }
+
+  /**
+   * 更新分支的一次完整来回（{@link SyncWorkbench.updateBranch}）：冲突处理 → 确认框 → 第二段；`changed` 时重算后再来一遍。接替登记以
+   * `diverged` 被拒、云端头却是这条分支自己的版本（另一个标签页此间把它推送上去了，{@link ownDiverged}）时同样重算，不当作分叉。
+   * @returns 结果；在冲突处理或确认框里取消时为 null（零变化）
+   */
+  async #updateOnce(controller: CollaborationController): Promise<BranchUpdateResult | null> {
+    const schema = await controller.loadSchema();
+    let plan = await controller.prepareUpdate();
+    let resolutions: readonly Resolution[] = [];
+    let current = true;
+    for (;;) {
+      if (plan.conflicts.length) {
+        const resolve = this.#deps.resolveConflicts ?? updateConflicts(controller);
+        const chosen = await resolve({ plan, resolutions, current });
+        if (!chosen) return null;
+        resolutions = chosen;
+      } else resolutions = [];
+      const empty = !mergeUpdate(schema, plan.records, plan.current, resolutions).changes.length;
+      const accepted = await (this.#deps.confirmUpdate ?? confirmBranchUpdate)(updateCopy(plan, empty));
+      if (!accepted) return null;
+      try {
+        const result = await controller.applyUpdate(plan, resolutions);
+        if (result.outcome === 'done') forgetUpdateDraft(controller, plan.taskId);
+        return result;
+      } catch (error) {
+        const stale =
+          error instanceof CollaborationError && (error.code === 'changed' || ownDiverged(controller, error));
+        if (!stale) throw error;
+        plan = await controller.prepareUpdate();
+        current = false;
+      }
+    }
   }
 
   /** 送审的一次确认与发送（ADMIN-US-262）；交回 `again` 时要重读之后再确认（清单在确认之后有变化，或分支有了新的版本）。 */
@@ -1150,6 +1349,7 @@ export class SyncWorkbench {
     const branch = this.#state.branch;
     this.#running = command;
     this.#landing = null;
+    this.#branchUpdate = null;
     this.#publish();
     let result: Omit<SyncRoundResult, 'round'> | null;
     let count = attempted;
@@ -1189,6 +1389,7 @@ export class SyncWorkbench {
     const { events, visibility, session } = this.#deps;
     const changed = () => {
       this.#followAttention(controller);
+      this.#followLocalCopy(controller);
       this.#followActivity(controller);
       this.#followGotoPush(controller);
       this.#followPersistence(controller);
@@ -1342,6 +1543,8 @@ export class SyncWorkbench {
     this.#running = null;
     this.#lastResult = null;
     this.#hint = null;
+    // 更新分支的结果（ADMIN-US-256）写着分支名与记录显示名：同上一轮的结果一起清掉，不留给下一个账号
+    this.#branchUpdate = null;
     this.#ownWrite = false;
     this.#pushable = 0;
     this.#pushableByEntity = noCounts;
@@ -1386,6 +1589,25 @@ export class SyncWorkbench {
         events.removeEventListener('storage', follow);
       }
     };
+  }
+
+  /**
+   * 控制器登记的「本机副本需要修复」（ADMIN-US-236）写进需要处理存储：`found` 与已有的同一条经 `mergeLocalCopyItem()` 合并后登记
+   * （产生时间不变；挂在当前分支上、拦命令的那条不被之后不拦的登记冲掉），`resolved` 移除那一条。每次变化取走一次，取走即清空，同一份
+   * 登记只写一次；还没有当前工作台的存储时不取，留给下一次（换了工作台时控制器那边已作废）。条目按 用户 × 工作台 落盘，刷新后仍在，
+   * 其他标签页经 `storage` 事件跟随。
+   */
+  #followLocalCopy(controller: CollaborationController): void {
+    const store = this.#attention?.store;
+    if (!store) return;
+    for (const report of controller.takeLocalCopyReports()) {
+      if (report.type === 'resolved') {
+        store.remove(report.id);
+        continue;
+      }
+      const existing = store.list().find(item => item.id === report.item.id);
+      store.register(mergeLocalCopyItem(existing, report.item));
+    }
   }
 
   /** 当前工作台的最近活动（ADMIN-US-231）：作用域同需要处理条目，换工作台时换一份并订阅其他标签页的追加。 */
@@ -1547,6 +1769,8 @@ export class SyncWorkbench {
     const attention = this.#attentionItems(controller, access, now);
     const diverged = attention.some(item => item.kind === 'diverged' && item.branchId === here);
     const pendingRequest = attention.some(item => item.kind === 'uncertain' && item.blocks && item.branchId === here);
+    // 本机副本需要修复（ADMIN-US-236）：有条目即停拉取；挂在当前分支上、拦命令的那条（当前分支版本图损坏）连推送一起停
+    const localCopy = localCopyState(attention, here);
     const reasonState: SyncReasonState = {
       online,
       sessionExpired,
@@ -1564,12 +1788,14 @@ export class SyncWorkbench {
       branchClosed: branch?.state === 'merged' ? ('merged' as const) : null,
       pushable: this.#pushable,
       // 云端分支头不是起点：有已推送的版本（ADMIN-US-262 的「没有可送审的修改」）
-      pushed: !!controller?.task && controller.task.remoteHead !== controller.task.base
+      pushed: !!controller?.task && controller.task.remoteHead !== controller.task.base,
+      localCopy
     };
+    const pushDisabledReason = syncDisabledReason('push', reasonState);
     const workspace = controller?.workspace;
     return Object.freeze({
       space: workspace ? { teamId: workspace.teamId, appId: workspace.appId, name: workspace.name } : null,
-      branch,
+      branch: withUpdate(controller, branch, access, reasonState),
       online,
       session: sessionExpired ? 'expired' : 'active',
       running: this.#running,
@@ -1581,9 +1807,16 @@ export class SyncWorkbench {
       lastResult: this.#lastResult,
       landing: this.#landingOf(controller),
       hint: this.#hint,
+      branchUpdate: this.#branchUpdate,
       attention: Object.freeze(attention),
-      action: syncActionOf(this.#pullable, this.#pushable, diverged),
-      pushDisabledReason: syncDisabledReason('push', reasonState),
+      action: syncActionOf(
+        this.#pullable,
+        this.#pushable,
+        diverged,
+        localCopy.pull,
+        pushHeldBy(pushDisabledReason, reasonState)
+      ),
+      pushDisabledReason,
       pullDisabledReason: syncDisabledReason('pull', reasonState),
       mainAction: mainActionState(controller, branch, access, reasonState, merging),
       push: this.#push,
@@ -1884,6 +2117,113 @@ function forkedMessage(name: string): string {
 /** 条目动作失败的说法：可读原因（不出现原始错误消息）。 */
 function attendFailure(error: unknown): string {
   return tx('没有完成：{v0}', { v0: tx(readableError(error).message) });
+}
+
+/**
+ * 当前位置加上「更新分支」入口（ADMIN-US-256，C08）：功能权限表判定有编辑权（分支本来就是我的，没有编辑权时入口不出现）、分支仅在此设备、
+ * 已推送或审核中、而且落后主干时才有。停用原因按停用原因表判定：仅在此设备的分支离线照常可用；审核中与带未送审变更请求的已推送为
+ * `change-request-open`（冲突仍在变更请求里处理，ADMIN-US-257 交付时放开）。
+ */
+function withUpdate(
+  controller: CollaborationController | undefined,
+  branch: SyncBranch | null,
+  access: SpaceAccessState,
+  reasons: SyncReasonState
+): SyncBranch | null {
+  const task = controller?.task;
+  if (!controller || !task || !branch?.behind || !updatable.includes(branch.state)) return branch;
+  if (access.feature(updateFeature).state !== 'available') return branch;
+  const changeRequestOpen =
+    branch.state === 'in-review' ||
+    !!controller.snapshot?.prs.some(pr => pr.taskId === branch.id && (pr.status === 'draft' || pr.status === 'review'));
+  // 一批版本记下了待上传（有结果待确认的记录时由 pending-request 先拦下，没有时写明先推送）
+  const update = { registered: task.registered, changeRequestOpen, unfinishedUpload: task.uploads.length > 0 };
+  return { ...branch, update: { disabledReason: syncDisabledReason('update', { ...reasons, update }) } };
+}
+/** 「更新分支」入口出现的分支状态（ADMIN-US-256）：仅在此设备、已推送、审核中。 */
+const updatable: readonly SyncBranchState[] = ['local', 'pushed', 'in-review'];
+
+/** 确认框要写明的几项（{@link updateConfirmLines}）：重放为空按这一轮的选择算。 */
+function updateCopy(plan: UpdatePlan, empty: boolean): UpdateCopyInput {
+  return {
+    kind: plan.kind,
+    name: plan.name,
+    mainVersions: plan.mainVersions,
+    empty,
+    offline: plan.offline,
+    unpushed: plan.unpushed,
+    pushedVersions: plan.pushedVersions
+  };
+}
+
+/** 更新分支的冲突选择草稿键（ADMIN-US-255 的草稿，场景 `update:<分支>`）；没进入工作台时为 null。 */
+function updateDraftKey(controller: CollaborationController, taskId: string): string | null {
+  const user = controller.user;
+  const workspace = controller.workspace;
+  if (!user || !workspace) return null;
+  return draftKey({ userId: user.id, teamId: workspace.teamId, appId: workspace.appId, scenario: `update:${taskId}` });
+}
+
+/** 更新完成后清掉这条分支的冲突选择草稿（与变更请求同在 `sessionStorage`，会话锁定时随账号删除）；取消时保留（再次进入时带出）。 */
+function forgetUpdateDraft(controller: CollaborationController, taskId: string): void {
+  const key = updateDraftKey(controller, taskId);
+  if (key && typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key);
+}
+
+/**
+ * 缺省的冲突处理（ADMIN-US-255 的面板，场景 `update`）：分支一侧是「我的」，选择草稿按分支保留；三方版本的签名是分支头、工作树修订号与
+ * 新起点，确认之前它们变了时草稿逐项待重新确认。确认交出全部选择并关闭面板，取消（含 Esc）交回 null。
+ */
+function updateConflicts(
+  controller: CollaborationController
+): (request: UpdateConflictRequest) => Promise<Resolution[] | null> {
+  return request =>
+    new Promise((resolve, reject) => {
+      const schema = controller.schema();
+      if (!schema) {
+        reject(new CollaborationError('missing', '先进入工作台'));
+        return;
+      }
+      const key = updateDraftKey(controller, request.plan.taskId);
+      const { branchHead, workingTree, mainHead } = request.plan.signature;
+      const dialog = openConflictDialog(
+        {
+          schema,
+          conflicts: request.plan.conflicts,
+          records: request.plan.records,
+          side: 'mine',
+          resolutions: request.resolutions,
+          resolutionsCurrent: request.current,
+          versions: JSON.stringify([branchHead, workingTree, mainHead]),
+          readOnly: false,
+          busy: false,
+          drafts: key && typeof sessionStorage !== 'undefined' ? { storage: sessionStorage, key } : null,
+          scene: 'update'
+        },
+        async chosen => {
+          dialog.close();
+          resolve(chosen);
+        },
+        undefined,
+        () => resolve(null)
+      );
+    });
+}
+
+/** 分叉拒绝带回的云端头（`details.remoteHead`）；没有时为 null。 */
+function remoteHeadOf(error: CollaborationError): string | null {
+  const head = error.details?.['remoteHead'];
+  return typeof head === 'string' ? head : null;
+}
+
+/**
+ * 更新分支的接替登记以 `diverged` 被拒，带回的云端头却是这条分支自己的版本（本机记下的云端头或本机的版本，同 {@link knownDiverged} 的
+ * 口径）：另一个标签页此间把它推送上去了，不是另一台设备推进了它。
+ */
+function ownDiverged(controller: CollaborationController, error: CollaborationError): boolean {
+  const task = controller.task;
+  const head = error.code === 'diverged' ? remoteHeadOf(error) : null;
+  return !!task && !!head && (head === task.remoteHead || task.commits.some(commit => commit.id === head));
 }
 
 /**

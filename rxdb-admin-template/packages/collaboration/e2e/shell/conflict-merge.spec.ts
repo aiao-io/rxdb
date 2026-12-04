@@ -18,8 +18,11 @@ import {
  * 界面文案经 `t()` 取，用户数据照旧写中文）。
  */
 
-/** 审核区里一个审批阶段的进度：阶段名是工作台的配置（初始化的「审核」），只有满足与否经词条表翻译。 */
-const progress = (approved: number, done: boolean) => `审核：${approved}/1 ${t(done ? '已满足' : '待批准')}`;
+/** 审核区里一个审批阶段的进度（ADMIN-US-263）：整句经词条表翻译，阶段名是工作台的配置（初始化的「审核」），原样显示。 */
+const progress = (approved: number, done: boolean) =>
+  done ?
+    t('{v0}：已满足（已有 {v1} 人）', { v0: '审核', v1: approved })
+  : t('{v0}：已有 {v1} 人，还差 {v2} 人', { v0: '审核', v1: approved, v2: 1 - approved });
 
 test(
   '非零冲突合并：作者逐项选择冲突取值生成合并预览，审核者批准、合并者合并，共享数据取所选的值且双方各自的修改都保留（ADMIN-US-225 AC#4，承载 ADMIN-US-211 AC#3）',

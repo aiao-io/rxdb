@@ -197,7 +197,8 @@ async function resolveThread(loader: WorkspaceLoader, command: Extract<Command, 
  * 锁定 PR 所在任务名下的全部 PR → 任务引用加共享锁 → 确认这期间没有新建 PR → 读这些 PR 的审核记录。锁住全部 PR，撤销才与这条分支上任一条的
  * 审核（只锁它所审的那一条）有共同的行锁、彼此串行：只锁撤销所在的那一条时，撤销按读到的旧审核记录裁决，写入却可能排在同一审核者在另一条上
  * 新的退回修改之后，按分支判定时把它一并解除（RV-01a2395349f87ff396e9b055e80350a7）。任务引用的共享锁挡住期间新建 PR（建 PR 与送审都排他锁
- * 任务引用）。
+ * 任务引用）。最后读这些 PR（已合并的除外）当前指向的合并预览（ADMIN-US-263：在这条分支任一条的当前预览上手动填写过取值的人不能撤销
+ * 阻塞意见，退回修改按分支拦着它们）：生成预览的命令都先锁所在的 PR，所以读到的就是本次裁决时各条的当前预览。
  */
 async function dismiss(loader: WorkspaceLoader, command: Extract<Command, { type: 'dismiss' }>) {
   const taskId = await loader.prTask(command.prId);
@@ -206,6 +207,10 @@ async function dismiss(loader: WorkspaceLoader, command: Extract<Command, { type
   await loader.task(taskId, 'share');
   if (!sameIds(locked, await loader.taskPrIds(taskId))) throw new RetryCommand('PRs of the task changed');
   await loader.taskReviews([taskId]);
+  const previews = Object.values(loader.state.prs)
+    .filter(pr => pr.taskId === taskId && pr.status !== 'merged')
+    .flatMap(pr => (pr.candidateId === null ? [] : [pr.candidateId]));
+  await loader.candidates(previews);
 }
 /**
  * 合并：取锁之前先读 PR 所属的任务（不可变）与分支的来源链（AC#14，`taskLineage()` 一次读完、最多读到深度上限，

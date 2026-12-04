@@ -58,6 +58,7 @@ import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
 import { pushSummary } from './push-confirm.js';
 import { recordListSearch } from './record-filter.js';
+import { mirrorMoveConfirm, mirrorMoveName } from './repair-dialog.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import { staleReminder } from './stale-reminder.js';
@@ -80,7 +81,16 @@ export type MyChangesTab = 'changes' | 'history';
 /** 页面读写的内核成员：`defaultSyncWorkbench()` 满足它，单测换替身。 */
 export type MyChangesWorkbench = Pick<
   SyncWorkbench,
-  'state' | 'access' | 'persisted' | 'stale' | 'subscribe' | 'pushWith' | 'retryUpload' | 'activity' | 'attend'
+  | 'state'
+  | 'access'
+  | 'persisted'
+  | 'stale'
+  | 'subscribe'
+  | 'pushWith'
+  | 'retryUpload'
+  | 'activity'
+  | 'attend'
+  | 'localCopyBlocked'
 >;
 
 /** 页面用到的控制器成员：读清单与数据模式、放弃修改、未保存输入的拦截与变化通知，以及历史页签的版本历史（ADMIN-US-258）。 */
@@ -297,6 +307,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   const attentionBlocked = (item: AttentionItem, action: AttentionAction): string | null => {
     const state = workbench.state;
     if (view.attending) return tx('正在处理另一项，结束后可用');
+    // 本机副本需要修复（ADMIN-US-236）：搬到新分支、重新载入与继续修复的停用原因由内核判定（与执行时再判的是同一个）
+    if (item.kind === 'local-copy') return workbench.localCopyBlocked(item, action.id);
     if (action.id !== 'fork' && action.id !== 'discard-follow') return null;
     // 另存与放弃并跟上都要在这条分支上做：要从它的历史另起分支、导入云端版本
     if (item.branchId !== state.branch?.id)
@@ -306,10 +318,16 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     return pending ? tx('这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条') : null;
   };
-  /** 点了条目上的一个动作：另存、放弃并跟上与不带版本的重新发送先开确认框，其余直接执行。 */
+  /** 点了条目上的一个动作：另存、放弃并跟上、搬到新分支与不带版本的重新发送先开确认框，其余直接执行。 */
   const attend = async (item: AttentionItem, action: AttentionAction, opener: HTMLElement) => {
-    if (action.id === 'fork' || action.id === 'discard-follow' || action.id === 'discard') {
-      // 会换分支或丢掉修改：开始前先拦本页的未保存输入，不弹确认框，焦点回到表单（AC#11）
+    if (
+      action.id === 'fork' ||
+      action.id === 'discard-follow' ||
+      action.id === 'discard' ||
+      action.id === 'move-mirror'
+    ) {
+      // 会换分支或丢掉修改：开始前先拦本页的未保存输入，不弹确认框，焦点回到表单（AC#11）。搬到新分支（ADMIN-US-236）同样要先卸载
+      // 编辑界面：这里回得到表单，先保存或取消，不在确认框里放弃输入
       try {
         controller.ensureSaved();
       } catch (error) {
@@ -318,6 +336,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
         return;
       }
       if (action.id === 'fork') forkDialog(item, opener);
+      else if (action.id === 'move-mirror') moveMirrorDialog(item, action, opener);
       // 已合并分支上的放弃（ADMIN-US-235 AC#4）：不是平台的放弃，原分支是终态，说法另写
       else if (item.kind === 'merged') discardDialog(item, opener, mergedDiscard);
       else discardDialog(item, opener, discardVariants[action.id]);
@@ -394,6 +413,29 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     confirm.dataset['testid'] = 'attention-fork-confirm';
     box.append(modalActions(cancel, confirm));
+    dialog.addEventListener('cancel', () => opener.focus());
+    dialog.showModal();
+  };
+  /**
+   * 「搬到新分支」的确认框（ADMIN-US-236 AC#2）：与 `mirror-dirty` 遮罩上的第二步同一份说明（`repair-dialog.ts`）——写明搬几条（条目
+   * 登记时的条数）、搬到哪条新分支（「找回」加按界面语言写的日期与时间）、搬完回到原来的位置、全程在此设备上完成。返回不执行、焦点回到
+   * 按钮；确认后带着确认框里的同一个名称交给内核。
+   */
+  const moveMirrorDialog = (item: AttentionItem, action: AttentionAction, opener: HTMLElement) => {
+    const count = item.values?.['v0'];
+    if (typeof count !== 'number') throw new Error(`attention item ${item.id} has no change count`);
+    const name = mirrorMoveName(Date.now());
+    const { dialog, box, close } = modal('搬到新分支', { icon: 'git-branch' });
+    dialog.dataset['testid'] = 'attention-move-mirror-dialog';
+    const cancel = async () => {
+      close();
+      opener.focus();
+    };
+    const accept = async () => {
+      close();
+      await runAttend(item, action, { name });
+    };
+    box.append(...mirrorMoveConfirm({ count, name, unsaved: false, cancel, accept }));
     dialog.addEventListener('cancel', () => opener.focus());
     dialog.showModal();
   };

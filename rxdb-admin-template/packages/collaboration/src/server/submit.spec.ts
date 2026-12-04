@@ -137,7 +137,6 @@ function review(
       prId,
       candidateId,
       expectedSource: space.state.tasks[space.state.prs[prId].taskId].head,
-      stageId: 'review',
       decision,
       reason: decision === 'approve' ? '' : '请补充说明',
       expectedRevision: reviewRevision(space.state, prId, reviewer.id)

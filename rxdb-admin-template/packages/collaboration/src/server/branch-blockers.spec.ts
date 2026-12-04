@@ -101,7 +101,6 @@ const review = (space: MemoryWorkspace, prId: string, reviewer: Identity, decisi
       prId,
       candidateId: space.state.prs[prId].candidateId,
       expectedSource: space.state.tasks[space.state.prs[prId].taskId].head,
-      stageId: 'review',
       decision,
       reason: decision === 'approve' ? '' : '价格要再核对',
       expectedRevision: reviewRevision(space.state, prId, reviewer.id)

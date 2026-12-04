@@ -191,7 +191,6 @@ async function bulkRound(context, round) {
       prId: taskId,
       candidateId,
       expectedSource: commit.commitId,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
@@ -331,7 +330,6 @@ async function sample(context, type) {
         prId,
         candidateId: null,
         expectedSource: state.head,
-        stageId: 'review',
         decision: 'request_changes',
         reason: '基准审核意见',
         expectedRevision: state.reviewRevision

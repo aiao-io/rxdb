@@ -125,11 +125,11 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   merge_branch: { taskId: id, title, description: text, expectedSource: id },
   pr_state: { prId: id, status: oneOf('draft', 'review', 'closed'), expectedRevision: integer },
   candidate: { prId: id, expectedRevision: integer, resolutions: list(resolution, 10000) },
+  // 审核者不选阶段（ADMIN-US-263 AC#4）：批准由服务端归入阶段，请求里带阶段标识即是多余字段
   review: {
     prId: id,
     candidateId: nullableId,
     expectedSource: id,
-    stageId: id,
     decision: oneOf('approve', 'request_changes'),
     reason: text,
     expectedRevision: integer

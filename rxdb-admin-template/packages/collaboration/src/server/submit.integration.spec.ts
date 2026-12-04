@@ -362,7 +362,6 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
         prId: 'cr',
         candidateId: submitted['candidateId'],
         expectedSource: 'n1',
-        stageId: 'review',
         decision: 'approve',
         reason: '',
         expectedRevision: 0
@@ -559,6 +558,23 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
       seed.appId,
       command({ type: 'accept_invite', id: 'reviewer', tokenHash: 'token-reviewer' })
     );
+    // 撤销阻塞意见的人不能是变更请求作者（ADMIN-US-263，C05 修订第 ⑥ 项）：变更请求由管理员发起，由第二名管理员撤销
+    const manager: Identity = { id: randomUUID(), email: `${appId}-manager@example.test`, verified: true };
+    await op({
+      type: 'invite',
+      id: 'manager',
+      email: manager.email,
+      permissions: rolePresets.admin,
+      tokenHash: 'token-manager',
+      expiresAt: Date.now() + 3_600_000,
+      expectedVersion: 0
+    });
+    await repository.operation(
+      manager,
+      seed.teamId,
+      seed.appId,
+      command({ type: 'accept_invite', id: 'manager', tokenHash: 'token-manager' })
+    );
     await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
     const commit = taskCommit({
       id: 'task-1',
@@ -585,7 +601,6 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
           prId,
           candidateId,
           expectedSource: source,
-          stageId: 'review',
           decision: 'request_changes',
           reason: '价格要再核对',
           expectedRevision: 0
@@ -597,7 +612,12 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
     return {
       reviewer,
       dismissA: () =>
-        op({ type: 'dismiss', prId: 'cr-a', reviewerId: reviewer.id, reason: '乙已转岗', expectedRevision: 1 }),
+        repository.operation(
+          manager,
+          seed.teamId,
+          seed.appId,
+          command({ type: 'dismiss', prId: 'cr-a', reviewerId: reviewer.id, reason: '乙已转岗', expectedRevision: 1 })
+        ),
       sendBackB: () => sendBack('cr-b', candidateB),
       mergeB: () =>
         op({ type: 'merge', prId: 'cr-b', candidateId: candidateB, expectedSource: source, expectedTarget: root }),
@@ -707,7 +727,6 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
         prId: 'cr-a',
         candidateId,
         expectedSource: source,
-        stageId: 'review',
         decision,
         reason: decision === 'approve' ? '' : '价格要再核对',
         expectedRevision
@@ -825,7 +844,6 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
       prId: 'cr-a',
       candidateId,
       expectedSource: source,
-      stageId: 'review',
       decision: 'request_changes',
       reason: '价格要再核对',
       expectedRevision: 0

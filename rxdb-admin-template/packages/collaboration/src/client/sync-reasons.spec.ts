@@ -45,6 +45,8 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'running',
       'pending-request',
       'diverged',
+      // ADMIN-US-256：分支有进行中的变更请求时停「更新分支」，排在分叉之后（ADMIN-US-257 交付时删）
+      'change-request-open',
       'branch-closed',
       'nothing-to-push',
       // ADMIN-US-262 登记的三条排在表末：前两条给步骤四的「合并到主干」，第三条给送审与请求合并
@@ -229,5 +231,74 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 0 })).toBeNull();
     expect(syncDisabledReason('merge-to-main', { ...ready, pendingRequest: true })?.code).toBe('pending-request');
     expect(syncDisabledReason('submit', { ...ready, pushable: 2 })).toBeNull();
+  });
+});
+
+describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
+  const pushed = { registered: true, changeRequestOpen: false, unfinishedUpload: false };
+  const local = { registered: false, changeRequestOpen: false, unfinishedUpload: false };
+  const update = (facts: typeof pushed, change: Partial<SyncReasonState> = {}) =>
+    syncDisabledReason('update', { ...ready, update: facts, ...change });
+
+  it('更新分支的停用原因按表中次序：已推送分支离线与会话过期才停，仅在此设备离线不停；进行中变更请求为 change-request-open 且排在 diverged 之后', () => {
+    expect(update(pushed)).toBeNull();
+    expect(update(local)).toBeNull();
+    expect(update(pushed, { online: false })?.code).toBe('offline');
+    expect(update(pushed, { online: false, sessionExpired: true })?.code).toBe('session-expired');
+    // 仅在此设备的分支离线也能更新：只并入此设备已有的主干版本
+    expect(update(local, { online: false })).toBeNull();
+    expect(update(local, { online: false, sessionExpired: true })).toBeNull();
+    expect(update(pushed, { grants: 'unknown', canEdit: false })?.code).toBe('grants-unknown');
+    expect(update(pushed, { schema: 'app-newer' })?.code).toBe('schema-mismatch');
+    expect(update(pushed, { schema: 'app-older' })?.code).toBe('schema-mismatch');
+    expect(update(pushed, { running: 'pull' })?.code).toBe('running');
+    expect(update(pushed, { pendingRequest: true })?.code).toBe('pending-request');
+    expect(update(pushed, { diverged: true })?.code).toBe('diverged');
+    const open = { ...pushed, changeRequestOpen: true };
+    expect(update(open)).toEqual({
+      code: 'change-request-open',
+      reason: '这条分支有进行中的变更请求',
+      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
+    });
+    expect(update(open, { diverged: true })?.code).toBe('diverged');
+    expect(update(open, { pendingRequest: true })?.code).toBe('pending-request');
+    // 没有编辑权不是停用原因（入口不出现），推送才用的几条也不停它
+    expect(update(pushed, { canEdit: false, role: 'viewer' })).toBeNull();
+    expect(update(pushed, { pushable: 0, pushed: false })).toBeNull();
+    // 离线时写明联网后再试
+    expect(update(pushed, { online: false })?.next).toBe('联网后再试：更新已推送的分支要一并推送');
+  });
+
+  it('本机副本需要修复时更新分支同拉取一样停用：有任一条目即停（更新要读主干镜像，在线时还要先导入主干），不只在损坏的是当前分支时停（ADMIN-US-236）', () => {
+    const reason = { code: 'local-copy', reason: '本机副本需要修复', next: '在「我的修改」页的需要处理里修复本机副本' };
+    expect(update(pushed, { localCopy: { pull: true, push: false } })).toEqual(reason);
+    expect(update(local, { localCopy: { pull: true, push: false }, online: false })).toEqual(reason);
+    expect(update(pushed, { localCopy: { pull: true, push: true } })).toEqual(reason);
+    expect(update(pushed, { localCopy: { pull: false, push: false } })).toBeNull();
+  });
+
+  it('这条分支有一批版本记下了待上传、却没有结果待确认的记录（读回执失败、被明确拒绝之后）：更新以 push-first 停用，写明先推送；有待确认记录时仍是 pending-request', () => {
+    const unfinished = { ...pushed, unfinishedUpload: true };
+    expect(update(unfinished)).toEqual({
+      code: 'push-first',
+      reason: '这条分支有一批版本还没推送完',
+      next: '先推送，再更新分支'
+    });
+    expect(update(unfinished, { pendingRequest: true })?.code).toBe('pending-request');
+    expect(update({ ...local, unfinishedUpload: true })?.code).toBe('push-first');
+    // 一键合并到主干的那一行照旧：只看 ↑N
+    expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 1 })?.next).toBe('先推送，再合并到主干');
+  });
+
+  it('判定更新分支时没有交进分支是否登记与有无进行中的变更请求：按内部错误拒绝，不猜', () => {
+    expect(() => syncDisabledReason('update', ready)).toThrow();
+  });
+
+  it('推送对已被接替的分支停用：沿用 branch-closed，写明已在另一台设备更新与两条出路（AC#4）', () => {
+    expect(syncDisabledReason('push', { ...ready, branchClosed: 'succeeded' })).toEqual({
+      code: 'branch-closed',
+      reason: '此分支已在另一台设备更新',
+      next: '在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支'
+    });
   });
 });

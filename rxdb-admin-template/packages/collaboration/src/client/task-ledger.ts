@@ -24,8 +24,11 @@ export interface PendingUpload {
   expectedHead: string;
   head: string;
   createdAt: number;
-  /** 未登记分支第一次推送的登记信息（名称与起点，ADMIN-US-229）；重试原样带上，已登记时为 null。 */
-  register: { name: string; base: string } | null;
+  /**
+   * 未登记分支第一次推送的登记信息（名称与起点，ADMIN-US-229）；重试原样带上，已登记时为 null。`originBase` 是仅在此设备时更新过的
+   * 分支声明的原起点（第一次更新之前的起点，ADMIN-US-256），没更新过时为 null；升级前写下的记录没有这个字段，服务端按 null 收下。
+   */
+  register: { name: string; base: string; originBase: string | null } | null;
 }
 
 /** 分支名称的来源（ADMIN-US-249）：未命名（界面显示「主干」）、系统起名（保存即得名）、用户起名；决定修改清零后的去留。 */
@@ -71,8 +74,116 @@ export interface TaskEntry {
   mergedSeen?: boolean;
   /** 已合并分支上未推送修改的去向（ADMIN-US-235 步骤三）；还没处理时没有 */
   mergedMove?: MergedMove;
+  /**
+   * 原起点（ADMIN-US-256）：第一次更新分支之前的起点，之后的更新不改它；从没更新过时没有。仅在此设备的分支第一次推送时随登记声明
+   * （{@link PendingUpload.register}），已登记分支的原起点由服务端在接替时带过去。
+   */
+  originBase?: string;
+  /** 接替自（ADMIN-US-256）：这条分支是更新已推送的分支得到的接替分支时，记下被接替的那条（离线也能打开「更新前的历史」） */
+  succeededFrom?: string;
+  /** 接替登记进行中的标记（{@link SuccessionMarker}）：发出接替登记之前记在被接替分支的条目上，结算或明确被拒后清除 */
+  succession?: SuccessionMarker;
+  /** 更新分支写入进行中的标记（{@link UpdateMarker}）：往新平台分支写入之前记下，改指或撤回之后清除 */
+  updating?: UpdateMarker;
   locked: boolean;
   verifiedAt: number;
+}
+
+/**
+ * 更新分支写入进行中的标记（ADMIN-US-256）：开始往新平台分支重放之前记在分支的条目上，条目改指新分支（或撤回）时在同一次写入里清除。
+ * 中途被打断（标签页被关、崩溃）时条目仍指原平台分支，下次进入删掉这条新分支、清掉标记：原分支在成功之前没有被写入，修改都还在它上面。
+ */
+export interface UpdateMarker {
+  /** 重放写入的新平台分支 */
+  readonly branchId: string;
+}
+
+/**
+ * 接替登记进行中的标记（ADMIN-US-256 步骤二）：已推送分支的更新在新平台分支上存成版本之后、发出接替登记之前，记在被接替分支的条目上。
+ * 结果不确定时它和新平台分支、那个版本一起保留（待确认记录只存幂等键与版本范围，重试时从这条平台分支重新导出），被接受时据它写接替分支的
+ * 条目（{@link successorEntry}），明确被拒时删掉新平台分支并清除。
+ */
+export interface SuccessionMarker {
+  /** 接替登记的幂等键 */
+  readonly operationId: string;
+  /** 接替分支的云端标识（本机生成，重试沿用） */
+  readonly taskId: string;
+  /** 承载接替分支的新平台分支 */
+  readonly branchId: string;
+  /** 新起点：更新时的本机主干头 */
+  readonly base: string;
+  /** 接替分支的头：重放存成的版本；重放为空时等于新起点 */
+  readonly head: string;
+  /** 形成时间（毫秒）：自动重试期限从它算起 */
+  readonly createdAt: number;
+  /**
+   * 记下标记时被接替分支的头与工作树修订号：「确认结果」查到接替已被接受时据它判断原分支此后有没有新的修改——没有才删掉原分支的条目，
+   * 有就留着它，不丢修改
+   */
+  readonly origin: { readonly head: string; readonly workingTree: number };
+}
+
+/**
+ * 仅在此设备的分支更新之后的条目（ADMIN-US-256 步骤二）：同一个键（云端标识不变，名称、名称来源与未登记状态不变），改指新平台分支，
+ * 起点与云端头都是新起点；原起点只在第一次更新时记下（之前的起点），之后的更新不改；不再落后，没有待上传的记录（原来的版本已重放进
+ * 新分支上的修改），进行中标记一并清除。
+ *
+ * @param current - 更新前的条目
+ * @param change - 新平台分支、新起点与新分支上的未推送记录数
+ * @returns 新条目
+ */
+export function updatedEntry(
+  current: TaskEntry,
+  change: { readonly branchId: string; readonly base: string; readonly unpushed: number }
+): TaskEntry {
+  return {
+    ...current,
+    branchId: change.branchId,
+    base: change.base,
+    remoteHead: change.base,
+    originBase: current.originBase ?? current.base,
+    behind: 0,
+    unpushed: change.unpushed,
+    unpushedSince: change.unpushed ? current.unpushedSince : undefined,
+    unpushedSaved: undefined,
+    uploads: [],
+    forkArchive: undefined,
+    updating: undefined
+  };
+}
+
+/**
+ * 接替登记被接受之后接替分支的条目（ADMIN-US-256 步骤二）：按被接替分支条目上的接替标记，键换成接替分支的云端标识，名称继承、用户起名、
+ * 已登记，起点是新起点、云端头是回执里的头（已推送，↑0），记下接替自与原起点（被接替分支的原起点，没有则取它的起点，与服务端同一口径）。
+ * 被接替分支的条目由调用方随后删掉。
+ *
+ * @param original - 被接替分支的条目（带接替标记）
+ * @param receipt - 回执里接替分支的头与此刻的时间
+ * @returns 接替分支的条目
+ */
+export function successorEntry(
+  original: TaskEntry,
+  receipt: { readonly head: string; readonly now: number }
+): TaskEntry {
+  const marker = original.succession;
+  demand(marker, 'stale', '没有进行中的更新分支');
+  return {
+    context: { ...original.context, taskId: marker.taskId },
+    name: original.name,
+    nameSource: 'user',
+    base: marker.base,
+    branchId: marker.branchId,
+    remoteHead: receipt.head,
+    registered: true,
+    createdAt: original.createdAt,
+    unpushed: 0,
+    behind: 0,
+    uploads: [],
+    originBase: original.originBase ?? original.base,
+    succeededFrom: original.context.taskId,
+    locked: false,
+    verifiedAt: receipt.now
+  };
 }
 
 /**

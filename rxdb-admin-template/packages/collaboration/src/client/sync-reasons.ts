@@ -7,7 +7,10 @@
  * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`，并把 `pending-request` 收窄为当前分支。
  * ADMIN-US-262 加了主动作的两个命令（送审与请求合并 `submit`、步骤四的一键合并 `merge-to-main`），在表末登记 `push-first`、
  * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知、进行中与结果待确认同样适用于它们。
+ * ADMIN-US-256 加了「更新分支」（`update`）：沿用表中已有原因码的位置（会话过期与离线只对已登记的分支，本机副本需要修复同拉取，
+ * 没推送完的一批版本借 `push-first` 写明先推送），在分叉之后登记 `change-request-open`，并让 `branch-closed` 写明已被接替的分支。
  */
+import { demand } from '../model.js';
 import { roleLabel, type Role } from '../roles.js';
 import { tx } from './translate.js';
 
@@ -16,9 +19,10 @@ export type SyncCommand = 'push' | 'pull' | 'check';
 
 /**
  * 停用原因表判定的命令：同步命令，加上主动作的两个（ADMIN-US-262）——送审与请求合并（`submit`，同一条命令）与无需审核档的一键
- * 「合并到主干」（`merge-to-main`，步骤四接入）。推送并送审、推送并请求合并按推送判定。
+ * 「合并到主干」（`merge-to-main`，步骤四接入）。推送并送审、推送并请求合并按推送判定。「更新分支」（`update`，ADMIN-US-256）同样在这里
+ * 判定。
  */
-export type SyncReasonCommand = SyncCommand | 'submit' | 'merge-to-main';
+export type SyncReasonCommand = SyncCommand | 'submit' | 'merge-to-main' | 'update';
 
 /** 判定停用原因要用到的现场。 */
 export interface SyncReasonState {
@@ -42,8 +46,8 @@ export interface SyncReasonState {
   readonly pendingRequest: boolean;
   /** 当前分支有分叉条目（ADMIN-US-232）：本机与云端各有对方没有的版本 */
   readonly diverged: boolean;
-  /** 分支已合并或已归档；状态由 ADMIN-US-249、ADMIN-US-253 接入 */
-  readonly branchClosed: 'merged' | 'archived' | null;
+  /** 分支已合并、已被接替（ADMIN-US-256：在另一台设备更新过）或已归档；状态由 ADMIN-US-249、ADMIN-US-256、ADMIN-US-253 接入 */
+  readonly branchClosed: 'merged' | 'succeeded' | 'archived' | null;
   /** ↑N：当前分支尚未推送的修改涉及的记录数 */
   readonly pushable: number;
   /** 当前分支有已推送的版本（云端分支头不是起点，ADMIN-US-262）：没有时送审与合并到主干都无事可做 */
@@ -54,6 +58,16 @@ export interface SyncReasonState {
    * 不给即没有这类条目
    */
   readonly localCopy?: { readonly pull: boolean; readonly push: boolean };
+  /**
+   * 判定「更新分支」要用的现场（ADMIN-US-256）：当前分支是否已在云端登记（仅在此设备的分支离线也能更新）、有没有进行中的变更请求
+   * （审核中，或升级前留下的未送审），以及有没有一批版本记下了待上传还没推送完（本机记录里有待上传、却没有结果待确认的条目时由
+   * `pending-request` 之后的 `push-first` 写明先推送）。只在判定 `update` 时需要；判定 `update` 却没给时按内部错误拒绝
+   */
+  readonly update?: {
+    readonly registered: boolean;
+    readonly changeRequestOpen: boolean;
+    readonly unfinishedUpload: boolean;
+  };
 }
 
 /** 一条停用原因：原因码，以及写明原因与下一步的两段文案（已经过 `tx()`）。 */
@@ -73,9 +87,25 @@ interface SyncReasonRow {
 }
 
 const pushOnly = (command: SyncReasonCommand): boolean => command === 'push';
-/** 写操作：推送与主动作的两个命令（会话、授权与结果待确认的几行对它们一样适用）。 */
+/** 写操作：推送、主动作的两个命令与更新分支（会话、授权与结果待确认的几行对它们一样适用）。 */
 const writes = (command: SyncReasonCommand): boolean =>
-  command === 'push' || command === 'submit' || command === 'merge-to-main';
+  command === 'push' || command === 'submit' || command === 'merge-to-main' || command === 'update';
+
+/** 读主干镜像的命令：拉取、检查更新与更新分支（本机副本需要修复时有任一条目即停）。 */
+const readsMirror = (command: SyncReasonCommand): boolean =>
+  command === 'pull' || command === 'check' || command === 'update';
+
+/** 判定「更新分支」时的现场（{@link SyncReasonState.update}）；内核没给时按内部错误拒绝。 */
+function updateFacts(state: SyncReasonState): NonNullable<SyncReasonState['update']> {
+  demand(state.update, 'internal', '更新分支的停用原因缺少分支现场');
+  return state.update;
+}
+/**
+ * 需要联网的命令：更新分支只在分支已登记时需要（更新已推送的分支要一并推送）；仅在此设备的分支离线时只并入此设备已有的主干版本，
+ * 会话过期与离线都不停它。其余命令都需要。
+ */
+const needsCloud = (command: SyncReasonCommand, state: SyncReasonState): boolean =>
+  command !== 'update' || updateFacts(state).registered;
 
 /** 结果待确认：这条分支上一次发往云端的写操作还没收到回执。查看变更请求同样只认这一行（{@link viewDisabledReason}）。 */
 const pendingRequestRow = {
@@ -91,7 +121,7 @@ const pendingRequestRow = {
 const table = [
   {
     code: 'session-expired',
-    applies: (_command, state) => state.sessionExpired,
+    applies: (command, state) => state.sessionExpired && needsCloud(command, state),
     text: () => ({
       reason: tx('会话已过期'),
       next: tx('未推送的修改只存在于此设备，不会丢失；联网并重新登录后继续')
@@ -99,7 +129,7 @@ const table = [
   },
   {
     code: 'offline',
-    applies: (_command, state) => !state.online,
+    applies: (command, state) => !state.online && needsCloud(command, state),
     text: command => ({ reason: tx('当前离线'), next: offlineNext(command) })
   },
   {
@@ -120,18 +150,22 @@ const table = [
   },
   {
     code: 'schema-mismatch',
+    // 更新分支既读主干又写分支：任一方向不一致都停
     applies: (command, state) =>
-      (command === 'push' && state.schema === 'app-newer') || (command !== 'push' && state.schema === 'app-older'),
+      (command === 'update' && state.schema !== 'ok') ||
+      (command === 'push' && state.schema === 'app-newer') ||
+      (command !== 'push' && state.schema === 'app-older'),
     text: (_command, state) =>
       state.schema === 'app-older' ?
         { reason: tx('应用版本比工作台的数据旧'), next: tx('应用有更新，刷新页面后可用') }
       : { reason: tx('工作台的数据还没升级到应用的版本'), next: tx('等部署方升级工作台，完成后自动恢复') }
   },
   {
-    // 本机副本需要修复（ADMIN-US-236）：每次拉取都会重复同一个失败，先修复；损坏涉及当前分支时这条分支的写命令也停用
+    // 本机副本需要修复（ADMIN-US-236）：每次拉取都会重复同一个失败，先修复；损坏涉及当前分支时这条分支的写命令也停用。更新分支
+    // （ADMIN-US-256）同拉取：它读主干镜像、在线时还先导入主干，有任一条目都会撞上同一个失败
     code: 'local-copy',
     applies: (command, state) =>
-      command === 'pull' || command === 'check' ? state.localCopy?.pull === true : state.localCopy?.push === true,
+      readsMirror(command) ? state.localCopy?.pull === true : state.localCopy?.push === true,
     text: () => ({
       reason: tx('本机副本需要修复'),
       next: tx('在「我的修改」页的需要处理里修复本机副本')
@@ -150,18 +184,32 @@ const table = [
   pendingRequestRow,
   {
     code: 'diverged',
-    applies: (command, state) => pushOnly(command) && state.diverged,
+    applies: (command, state) => (pushOnly(command) || command === 'update') && state.diverged,
     text: () => ({
       reason: tx('此分支已分叉'),
       next: tx('在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上')
     })
   },
   {
+    // 分支有进行中的变更请求（ADMIN-US-256）：审核中，或升级前留下的未送审；冲突仍在变更请求里处理。ADMIN-US-257 交付时删
+    code: 'change-request-open',
+    applies: (command, state) => command === 'update' && updateFacts(state).changeRequestOpen,
+    text: () => ({
+      reason: tx('这条分支有进行中的变更请求'),
+      next: tx('在变更请求里处理冲突，或先撤回变更请求后再更新')
+    })
+  },
+  {
     code: 'branch-closed',
     applies: (command, state) => pushOnly(command) && state.branchClosed !== null,
     text: (_command, state) =>
-      state.branchClosed === 'archived' ?
-        { reason: tx('此分支已归档'), next: tx('恢复分支后继续') }
+      state.branchClosed === 'archived' ? { reason: tx('此分支已归档'), next: tx('恢复分支后继续') }
+      : state.branchClosed === 'succeeded' ?
+        {
+          // 已被接替（ADMIN-US-256 AC#4）：另一台设备更新了这条分支，未推送的修改搬到更新后的分支或另存
+          reason: tx('此分支已在另一台设备更新'),
+          next: tx('在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
+        }
       : {
           reason: tx('此分支已合并，不能再推送'),
           // 没有未推送的修改：拉取即回到主干（ADMIN-US-235 AC#8）；有时它们留在这条分支上
@@ -177,10 +225,16 @@ const table = [
     text: () => ({ reason: tx('没有可推送的修改'), next: tx('保存修改后可推送') })
   },
   {
-    // 一键合并到主干（ADMIN-US-262 步骤四）：C12 要求先推送，不组合成「推送并合并到主干」
+    // 一键合并到主干（ADMIN-US-262 步骤四）：C12 要求先推送，不组合成「推送并合并到主干」。更新分支（ADMIN-US-256）：一批版本记下了
+    // 待上传、没有结果待确认的记录（读回执失败、被明确拒绝之后），云端头可能已不是本机记下的，再推送一次就接着传这一批
     code: 'push-first',
-    applies: (command, state) => command === 'merge-to-main' && state.pushable > 0,
-    text: () => ({ reason: tx('还有未推送的修改'), next: tx('先推送，再合并到主干') })
+    applies: (command, state) =>
+      (command === 'merge-to-main' && state.pushable > 0) ||
+      (command === 'update' && updateFacts(state).unfinishedUpload),
+    text: command =>
+      command === 'update' ?
+        { reason: tx('这条分支有一批版本还没推送完'), next: tx('先推送，再更新分支') }
+      : { reason: tx('还有未推送的修改'), next: tx('先推送，再合并到主干') }
   },
   {
     code: 'nothing-to-merge',
@@ -226,9 +280,10 @@ export function viewDisabledReason(state: SyncReasonState): SyncDisabledReason |
   return { code: pendingRequestRow.code, ...pendingRequestRow.text() };
 }
 
-/** 离线时的下一步：推送写明联网后要再点一次，主动作写明不排队，其余联网后可用。 */
+/** 离线时的下一步：推送写明联网后要再点一次，主动作写明不排队，更新已推送的分支写明要一并推送，其余联网后可用。 */
 function offlineNext(command: SyncReasonCommand): string {
   if (command === 'push') return tx('联网后可用；修改保留在此设备，联网后不会自动推送，需要再点一次「推送」');
+  if (command === 'update') return tx('联网后再试：更新已推送的分支要一并推送');
   if (command === 'submit' || command === 'merge-to-main') return tx('联网后可用；不会排队，联网后需要再点一次');
   return tx('联网后可用');
 }

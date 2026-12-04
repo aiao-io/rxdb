@@ -154,7 +154,6 @@ describe('退出工作台的命令（ADMIN-US-272）', () => {
       prId: 'landed-pr',
       candidateId: candidate.id,
       expectedSource: candidate.source,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
@@ -203,7 +202,6 @@ describe('退出工作台的命令（ADMIN-US-272）', () => {
       prId: pr.id,
       candidateId: candidate.id,
       expectedSource: candidate.source,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0

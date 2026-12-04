@@ -328,7 +328,6 @@ test(
       prId: review,
       candidateId,
       expectedSource: ji.head,
-      stageId: 'review',
       decision,
       reason: decision === 'approve' ? '' : '价格要再核对',
       expectedRevision: 0

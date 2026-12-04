@@ -158,12 +158,11 @@ async function regenerate(author: Side, fixture: RoleFixture, request: Request):
   });
   return { ...request, candidateId: String(result['candidateId']), target: current.head };
 }
-const approval = (request: Request, stageId = 'review', expectedRevision = 0) => ({
+const approval = (request: Request, expectedRevision = 0) => ({
   type: 'review',
   prId: request.id,
   candidateId: request.candidateId,
   expectedSource: request.source,
-  stageId,
   decision: 'approve',
   reason: '',
   expectedRevision
@@ -321,7 +320,7 @@ test('改为无需审核之后的两条变更请求：列表上两条都标出�
   await expect(staleMarker(mergerSide.page, approved.id, 'list')).toHaveText('预览待刷新');
   await expect(staleMarker(mergerSide.page, blocked.id, 'list')).toHaveText('预览待刷新');
   // 绕过界面针对旧合并预览直接调用：批准与合并都被拒，没有任何变更请求被自动合并
-  const lateApproval = await api(reviewerSide.page, space, approval(blocked, 'review', 1));
+  const lateApproval = await api(reviewerSide.page, space, approval(blocked, 1));
   expect(lateApproval.status).toBe(409);
   expect(lateApproval.body['error']).toBe('stale');
   const lateMerge = await api(mergerSide.page, space, merging(approved));
@@ -377,23 +376,23 @@ test('升级前的四种配置原样显示：零个阶段、默认的一个阶�
     { id: 'second', name: '复核', minimum: 1, reviewers: [], after: ['first'] }
   ];
   const legal: Stage[] = [{ ...reviewStage, name: '法务' }];
-  /** 每种配置：显示的档位，以及合并前要哪些批准（审核者页面、阶段、该审核者在这条变更请求上的预期修订号）。 */
-  const cases: { stages: Stage[]; level: Level; approvals: [Side, string, number][] }[] = [
+  /** 每种配置：显示的档位，以及合并前要哪些批准（审核者页面、该审核者在这条变更请求上的预期修订号；阶段由服务端归入）。 */
+  const cases: { stages: Stage[]; level: Level; approvals: [Side, number][] }[] = [
     { stages: [], level: 'none', approvals: [] },
     {
       stages: [reviewStage],
       level: 'review',
-      approvals: [[{ page: reviewerSide.page, id: reviewer.id }, 'review', 0]]
+      approvals: [[{ page: reviewerSide.page, id: reviewer.id }, 0]]
     },
     {
       stages: twoStages,
       level: 'staged',
       approvals: [
-        [{ page: reviewerSide.page, id: reviewer.id }, 'first', 0],
-        [{ page: mergerSide.page, id: merger.id }, 'second', 0]
+        [{ page: reviewerSide.page, id: reviewer.id }, 0],
+        [{ page: mergerSide.page, id: merger.id }, 0]
       ]
     },
-    { stages: legal, level: 'staged', approvals: [[{ page: reviewerSide.page, id: reviewer.id }, 'review', 0]] }
+    { stages: legal, level: 'staged', approvals: [[{ page: reviewerSide.page, id: reviewer.id }, 0]] }
   ];
   for (const [index, item] of cases.entries()) {
     // 升级前写下的配置（存储形状与升级后相同，没有数据迁移）
@@ -423,8 +422,8 @@ test('升级前的四种配置原样显示：零个阶段、默认的一个阶�
       fixture,
       `升级后的第 ${index + 1} 次修改`
     );
-    for (const [side, stageId, expectedRevision] of item.approvals)
-      await act(side.page, space, approval(change, stageId, expectedRevision));
+    for (const [side, expectedRevision] of item.approvals)
+      await act(side.page, space, approval(change, expectedRevision));
     await act(mergerSide.page, space, merging(change));
     expect((await statuses(page, fixture))[change.id]).toBe('merged');
     await openView(page, '成员与权限');
@@ -789,7 +788,7 @@ test('无需审核时一条可以直接合并的变更请求：管理员改为�
   // 分支所有者重新生成合并预览：没有批准时写明还需要 1 人批准，合并被拒
   const fresh = await regenerate({ page: editorSide.page, id: editor.id }, fixture, change);
   await openPr(mergerSide.page, `${change.title} · 待审核`);
-  await expect(mergerSide.page.getByText('审核：0/1 待批准', { exact: true })).toBeVisible();
+  await expect(mergerSide.page.getByText('审核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
   await mergerSide.page.getByTestId('pr-merge').click();
   await expect(mergerSide.page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   const unapproved = await api(mergerSide.page, space, merging(fresh));

@@ -7,7 +7,9 @@ import {
   contextKey,
   pendingPrefix,
   retryWindowPassed,
+  successorEntry,
   TaskLedger,
+  updatedEntry,
   type TaskEntry
 } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
@@ -332,5 +334,95 @@ describe('待确认请求按 用户 × 工作台、按幂等键各自成键（AD
     expect(storage.getItem(`${prefix}broken`)).toBeNull();
     expect(storage.getItem(`${prefix}partial`)).toBeNull();
     expect(ledger.pendingRequest(scope, 'nan')).toBeUndefined();
+  });
+});
+
+describe('更新分支的本机记录（ADMIN-US-256 步骤二）', () => {
+  it('原起点只在第一次更新时记下：仅在此设备的分支更新后起点改为新起点、改指新平台分支，第二次更新不改原起点', () => {
+    const local: TaskEntry = {
+      ...entry('local'),
+      registered: false,
+      base: 'b0',
+      remoteHead: 'b0',
+      behind: 3,
+      unpushed: 4,
+      updating: { branchId: 'task/local/new' }
+    };
+    const once = updatedEntry(local, { branchId: 'task/local/new', base: 'b1', unpushed: 2 });
+    expect(once).toMatchObject({
+      context: local.context,
+      name: local.name,
+      nameSource: 'user',
+      registered: false,
+      branchId: 'task/local/new',
+      base: 'b1',
+      remoteHead: 'b1',
+      originBase: 'b0',
+      behind: 0,
+      unpushed: 2,
+      uploads: []
+    });
+    expect(once.updating).toBeUndefined();
+    const twice = updatedEntry(once, { branchId: 'task/local/newer', base: 'b2', unpushed: 0 });
+    expect(twice).toMatchObject({ base: 'b2', remoteHead: 'b2', originBase: 'b0', unpushed: 0 });
+    expect(twice.unpushedSince).toBeUndefined();
+  });
+
+  it('接替被接受后的改指：接替分支的条目继承名称、已登记、以新起点为起点、云端头是回执的头、记下接替自与原起点；原起点取原分支的原起点或起点', () => {
+    const original: TaskEntry = {
+      ...entry('old'),
+      base: 'b0',
+      remoteHead: 'h0',
+      behind: 3,
+      unpushed: 1,
+      succession: {
+        operationId: 'op',
+        taskId: 'new',
+        branchId: 'task/new/1',
+        base: 'b1',
+        head: 'h1',
+        createdAt: 5,
+        origin: { head: 'h0', workingTree: 2 }
+      }
+    };
+    const next = successorEntry(original, { head: 'h1', now: 9 });
+    expect(next).toEqual({
+      context: { ...original.context, taskId: 'new' },
+      name: original.name,
+      nameSource: 'user',
+      base: 'b1',
+      branchId: 'task/new/1',
+      remoteHead: 'h1',
+      registered: true,
+      createdAt: original.createdAt,
+      unpushed: 0,
+      behind: 0,
+      uploads: [],
+      originBase: 'b0',
+      succeededFrom: 'old',
+      locked: false,
+      verifiedAt: 9
+    });
+    expect(successorEntry({ ...original, originBase: 'a0' }, { head: 'h1', now: 9 }).originBase).toBe('a0');
+    expect(() => successorEntry({ ...original, succession: undefined }, { head: 'h1', now: 9 })).toThrow();
+  });
+
+  it('接替标记与进行中标记随条目落盘，跨实例读得到', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    const marker = {
+      operationId: 'op',
+      taskId: 'new',
+      branchId: 'task/new/1',
+      base: 'b1',
+      head: 'h1',
+      createdAt: 5,
+      origin: { head: 'h0', workingTree: 2 }
+    };
+    ledger.write(context('old'), () => ({ ...entry('old'), succession: marker, updating: { branchId: 'task/old/2' } }));
+    expect(new TaskLedger(storage).read(context('old'))).toMatchObject({
+      succession: marker,
+      updating: { branchId: 'task/old/2' }
+    });
   });
 });

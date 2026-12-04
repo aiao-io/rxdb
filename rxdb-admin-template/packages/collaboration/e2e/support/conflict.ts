@@ -76,7 +76,6 @@ async function approveAndMerge(actors: ConflictActors, stack: StackKeys, workspa
     prId,
     candidateId: candidate['candidateId'],
     expectedSource: source,
-    stageId: 'review',
     decision: 'approve',
     reason: '',
     expectedRevision: 0

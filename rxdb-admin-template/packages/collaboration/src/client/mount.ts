@@ -104,6 +104,8 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
   pull: '拉取',
   switch: '切换分支',
   enter: '进入工作台',
+  // 本机副本修复（ADMIN-US-236）：其他标签页在轻修复的独占段里时遮罩写明它
+  repair: '本机副本修复',
   push: '推送'
 };
 
@@ -235,11 +237,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     host.setAttribute('aria-busy', 'true');
     const task = taskKey();
     const space = spaceKey();
+    const priorLanding = controller.landing;
     try {
       await work();
       // 在同一个空间里打开了另一条分支（新建、打开、从历史恢复、另存）：在线时回到实体页，分支面板与状态条在它上方；
-      // 进入空间时回到原来的分支（换了空间）不跳，留在地址指向的页面
-      if (taskKey() && taskKey() !== task && spaceKey() === space && controller.snapshot) view = 'workspace';
+      // 进入空间时回到原来的分支（换了空间）不跳，留在地址指向的页面。本页发出的合并落地了（ADMIN-US-235：「主干」位置换到建在
+      // 新主干头上的一条，或来源分支回到「主干」）不算打开了另一条分支：合并成功之后留在原地，同一键合并到主干（ADMIN-US-262 AC#10）
+      const mergeLanded = controller.landing !== null && controller.landing !== priorLanding;
+      if (taskKey() && taskKey() !== task && spaceKey() === space && controller.snapshot && !mergeLanded)
+        view = 'workspace';
     } catch (error) {
       await controller.failure(error);
     } finally {

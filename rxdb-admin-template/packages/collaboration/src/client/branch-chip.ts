@@ -30,6 +30,8 @@ export interface BranchChipOptions {
     readonly access?: Pick<SpaceAccessState, 'feature'>;
     /** 主动作里送审类动作的执行（ADMIN-US-262）；单测可不给，下拉里不出现主动作 */
     readonly submit?: SyncWorkbench['submit'];
+    /** 更新分支（ADMIN-US-256）；单测可不给，下拉里不出现「更新分支」 */
+    readonly updateBranch?: SyncWorkbench['updateBranch'];
   };
   /** 站内导航（ADMIN-US-262）：主动作打开变更请求页；不给时下拉里不出现主动作 */
   readonly navigate?: (path: string) => void;
@@ -208,6 +210,9 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     // 说明不是可选的一项、方向键不经过它们：作为菜单的描述（`aria-describedby`），焦点进入菜单时读出（ADMIN-US-249）
     if (notes.length) list.setAttribute('aria-describedby', notes.map(note => note.id).join(' '));
     list.append(...notes.map(menuNote));
+    // 更新分支（ADMIN-US-256）：紧跟落后说明；内核给了入口才出现（没有编辑权时不出现），停用时保留、可聚焦并读出原因与原因码
+    const update = updateItem(branch);
+    if (update) list.append(update);
     list.append(
       item('主干', 'trunk', 'trunk', branch.state === 'trunk', busy, () =>
         act(c => c.switchBranch(null, branch.unpushed))
@@ -298,6 +303,31 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     node.dataset['action'] = main.action;
     if (reason) node.dataset['disabledReason'] = reason.code;
     return [entry];
+  }
+  /**
+   * 「更新分支」一项（ADMIN-US-256，`branch-update`，`data-position="branch"`）：内核快照里的当前位置带着入口时才有。点了收起下拉、焦点回到
+   * 芯片，再交给内核（冲突处理、确认框与结果提示都在内核里）。
+   */
+  function updateItem(branch: SyncBranch): HTMLElement | null {
+    const run = workbench.updateBranch?.bind(workbench);
+    if (!branch.update || !run) return null;
+    const reason = branch.update.disabledReason;
+    const entry = item(
+      '更新分支',
+      'update',
+      '',
+      false,
+      reason ? mainActionReasonText(reason) : '',
+      () => {
+        toggle(false, true);
+        void run();
+      },
+      'branch-update'
+    );
+    const node = entry.querySelector<HTMLElement>('[role="menuitem"]')!;
+    node.dataset['position'] = 'branch';
+    if (reason) node.dataset['disabledReason'] = reason.code;
+    return entry;
   }
   /** 下拉里的一项；`disabled` 非空时停用但仍可聚焦，并关联原因（AC#18）。 */
   function item(

@@ -43,7 +43,9 @@ const uncertainPrefix = 'uncertain:';
 /**
  * 会拦同分支命令的命令类型（本故事声明：推送、另存为新分支、放弃本机修改并跟上与合并该分支的变更请求；ADMIN-US-262 加上送审——
  * 结果未知时再推送会让按原请求重试因分支头变化被 `stale` 拒绝——与步骤四的一键合并到主干 `merge_branch`：确认之前这条分支的推送与
- * 合并到主干都停用，AC#12）。「放弃本机修改并跟上」是纯本机动作、不发命令，只作为被拦的一方出现。
+ * 合并到主干都停用，AC#12）。「放弃本机修改并跟上」是纯本机动作、不发命令，只作为被拦的一方出现。ADMIN-US-256 加上接替登记
+ * `succeed`（结果未知时它可能已在云端登记，推送、再次更新、另存、放弃并跟上与合并都停用）与本机动作「更新分支」`update`（只作为被拦的
+ * 一方：这条分支有结果不确定的推送、另存或接替登记时不更新，它可能已在云端登记）。
  */
 export const blockingCommands: readonly string[] = [
   'upload',
@@ -51,11 +53,13 @@ export const blockingCommands: readonly string[] = [
   'discard-follow',
   'merge',
   'submit',
-  'merge_branch'
+  'merge_branch',
+  'succeed',
+  'update'
 ];
 
-/** 带版本的命令：记录里不存版本内容。 */
-export const versionedCommands: readonly string[] = ['upload', 'fork'];
+/** 带版本的命令：记录里不存版本内容。接替登记（ADMIN-US-256）的版本链同样从本机库重新导出。 */
+export const versionedCommands: readonly string[] = ['upload', 'fork', 'succeed'];
 
 /** 声明为不落盘的命令类型。 */
 const unrecorded = new Set<string>();
@@ -117,7 +121,8 @@ const commandNames: Readonly<Record<string, string>> = {
   merge_branch: '合并到主干',
   pr_state: '变更请求的状态修改',
   candidate: '合并预览的生成',
-  task: '登记分支'
+  task: '登记分支',
+  succeed: '更新分支'
 };
 
 /**
@@ -175,7 +180,8 @@ function reasonOf(expired: boolean, missing: boolean, versioned: boolean): strin
 
 /**
  * 一条命令结果不确定时记下的待确认记录：带版本的命令不存版本内容（`commits`），只存其余字段与版本范围；其余命令存请求体
- * （不含幂等键），重试与重新发送原样发出。
+ * （不含幂等键），重试与重新发送原样发出。接替登记（ADMIN-US-256）的版本链接在新起点上：版本范围从新起点（`base`）到重放存成的版本，
+ * 重放为空（版本链为空）时没有版本范围；请求体只剩幂等键之外的新分支标识、被接替分支、预期头与新起点。
  *
  * @param request - 发出的命令（含幂等键）
  * @param branch - 所在分支与它的名称；不带分支时两项都为 null
@@ -191,7 +197,7 @@ export function pendingRecord(
 ): PendingRequest {
   const { operationId, commits, ...rest } = request as Record<string, unknown> & { operationId: string };
   const last = Array.isArray(commits) ? (commits.at(-1) as { commitId?: unknown } | undefined)?.commitId : undefined;
-  const expectedHead = rest['expectedHead'];
+  const expectedHead = request.type === 'succeed' ? rest['base'] : rest['expectedHead'];
   const versioned = versionedCommands.includes(request.type);
   return {
     operationId,

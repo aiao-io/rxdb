@@ -156,7 +156,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(page.getByTestId('pr-merge-reason')).toHaveText('存在未解除的退回修改');
   await checkUpdates(reviewPage);
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
+  await expect(reviewPage.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await expect(reviewPage.getByTestId('pr-merge')).toHaveCount(0);
   await enterWorkbench(page);
   await openPr(page, '采购电脑 · 待审核');
@@ -232,7 +232,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await checkUpdates(reviewPage);
   await openPr(reviewPage, '复核 · 待审核');
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
+  await expect(reviewPage.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '复核 · 已合并', exact: true })).toBeVisible();
@@ -580,24 +580,55 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await createPr(page);
   await expect(page.getByRole('button', { name: '分级采购 · 待审核', exact: true })).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
-  await expect(page.getByText('财务复核：0/1 待批准', { exact: true })).toBeVisible();
+  await expect(page.getByText('财务复核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
   await accept(other, fixture, baseURL);
   await openPr(other, '分级采购 · 待审核');
-  await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
+  // 审核者不选阶段（ADMIN-US-263 AC#4）：批准由服务端归入阶段，一人只计一个阶段
+  await expect(other.getByLabel('审批阶段', { exact: true })).toHaveCount(0);
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(other.getByText('前置审批阶段尚未完成', { exact: true })).toBeVisible();
-  await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '审核' });
-  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(other.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await expect(page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(other.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
+  await expect(page.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible({ timeout: 10000 });
   await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
-  await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
+  // 同一名审核者再批准一次：服务端接受了这一条（他名下的批准多了一条），仍只计入审核一个阶段，财务复核还差 1 人
+  const staged = (await state(page, fixture)).prs.find(pr => pr.title === '分级采购')!.id;
+  /** 审核者在分级采购上的批准条数（经只读投影）。 */
+  const reviewerApprovals = async () =>
+    (
+      await rows<{ revision: number }>(
+        page,
+        fixture,
+        `admin_reviews?${scope(fixture)}&pr_id=eq.${staged}&reviewer_id=eq.${fixture.reviewer.id}&decision=eq.approve&select=revision`
+      )
+    ).length;
+  expect(await reviewerApprovals()).toBe(1);
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(other.getByText('财务复核：1/1 已满足', { exact: true })).toBeVisible();
+  await expect.poll(reviewerApprovals, { timeout: 10000 }).toBe(2);
+  await expect(other.getByTestId('pr-stage').filter({ hasText: '审核：已满足（已有 1 人）' })).toContainText(
+    `计入此阶段：${fixture.reviewer.email}`
+  );
+  await expect(other.getByText('财务复核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
+  // 第二名审核者加入后批准，计入财务复核
+  await act(page, fixture, {
+    type: 'invite',
+    id: 'second',
+    email: fixture.secondReviewer.email,
+    // 邀请只接受预设角色（ADMIN-US-245）：审核者
+    permissions: ['read', 'comment', 'review'],
+    tokenHash: 'second-token',
+    expiresAt: Date.now() + 60000,
+    expectedVersion: 0
+  });
+  const secondContext = await browser.newContext({ baseURL });
+  const second = await secondContext.newPage();
+  await login(second, fixture.secondReviewer);
+  await accept(second, fixture, baseURL, 'second', 'second-token');
+  await openPr(second, '分级采购 · 待审核');
+  await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
+  await expect(second.getByText('财务复核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await expect(other.getByTestId('pr-merge')).toHaveCount(0);
   await expect
     .poll(
@@ -610,6 +641,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
     .toContain(fixture.reviewer.email);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '分级采购 · 已合并', exact: true })).toBeVisible();
+  await secondContext.close();
   await context.close();
 });
 
@@ -765,7 +797,6 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
       prId: 'permission',
       candidateId: candidate['candidateId'],
       expectedSource: 'commit-permission',
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: 0
@@ -868,6 +899,8 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     type: 'policy',
     expectedVersion: 2,
     stages: [
+      // 配置不变：两人会签要两名不同的审核者（并行人数门槛），指定复核只指定第二名审核者。一人只计一个阶段（ADMIN-US-263 AC#4）之后
+      // 两名审核者凑不齐这三个人次，这个配置下合并一直被拒——正是「不能绕过」要断言的
       {
         id: 'cost',
         name: '两人会签',
@@ -884,28 +917,37 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   });
   await checkUpdates(other);
   await openPr(other, 'parallel · 待审核');
-  await expect(other.getByLabel('审批阶段', { exact: true }).locator('option')).toHaveText(['两人会签']);
-  expect(
+  // 审核者不选阶段（ADMIN-US-263 AC#4）：页面没有阶段选择，带阶段标识的请求被服务端以多余字段拒绝
+  await expect(other.getByLabel('审批阶段', { exact: true })).toHaveCount(0);
+  const stamped = await api(other, fixture, {
+    type: 'review',
+    prId: 'parallel',
+    candidateId: parallel['candidateId'],
+    expectedSource: 'commit-parallel',
+    stageId: 'risk',
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  });
+  expect(stamped.status).toBe(409);
+  expect(stamped.body['error']).toBe('invalid');
+  /** 某人在 parallel 上的批准条数（经只读投影）。 */
+  const approvalsBy = async (reviewerId: string) =>
     (
-      await api(other, fixture, {
-        type: 'review',
-        prId: 'parallel',
-        candidateId: parallel['candidateId'],
-        expectedSource: 'commit-parallel',
-        stageId: 'risk',
-        decision: 'approve',
-        reason: '',
-        expectedRevision: 0
-      })
-    ).status
-  ).toBe(403);
-  await checkUpdates(second);
-  await openPr(second, 'parallel · 待审核');
-  await second.getByLabel('审批阶段', { exact: true }).selectOption('risk');
-  await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(second.getByText('指定复核：1/1 已满足', { exact: true })).toBeVisible();
+      await rows<{ revision: number }>(
+        page,
+        fixture,
+        `admin_reviews?${scope(fixture)}&pr_id=eq.parallel&reviewer_id=eq.${reviewerId}&decision=eq.approve&select=revision`
+      )
+    ).length;
+  // 并行人数门槛：审核者一人批准，两人会签只计 1 人；指定复核没有指定他，他的批准进不去
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(other.getByText('两人会签：1/2 待批准', { exact: true })).toBeVisible();
+  await expect(other.getByText('两人会签：已有 1 人，还差 1 人', { exact: true })).toBeVisible();
+  await expect(other.getByText('指定复核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
+  // 同一人再批准一次：服务端接受了这一条（他名下的批准多了一条），两人会签仍只计他 1 人
+  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
+  await expect.poll(() => approvalsBy(fixture.reviewer.id), { timeout: 10000 }).toBe(2);
+  await expect(other.getByText('两人会签：已有 1 人，还差 1 人', { exact: true })).toBeVisible();
   const merge = {
     type: 'merge',
     prId: 'parallel',
@@ -913,11 +955,20 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     expectedSource: 'commit-parallel',
     expectedTarget: before.head
   };
-  expect((await api(page, fixture, merge)).status).toBe(409);
-  await second.getByLabel('审批阶段', { exact: true }).selectOption('cost');
+  const early = await api(page, fixture, merge);
+  expect(early.status).toBe(409);
+  expect(early.body['error']).toBe('approval');
+  // 第二名审核者在两个阶段都被指定：他的批准只计入一个阶段（被指定的阶段里最靠前的两人会签），两人会签由两名不同的审核者凑齐；
+  // 指定复核仍差 1 人——一人不能独自满足两个阶段，合并照样被拒
+  await checkUpdates(second);
+  await openPr(second, 'parallel · 待审核');
   await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(second.getByText('两人会签：2/2 已满足', { exact: true })).toBeVisible();
-  await act(page, fixture, merge);
+  await expect(second.getByText('两人会签：已满足（已有 2 人）', { exact: true })).toBeVisible();
+  await expect(second.getByText('指定复核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
+  await expect.poll(() => approvalsBy(fixture.secondReviewer.id)).toBe(1);
+  const refused = await api(page, fixture, merge);
+  expect(refused.status).toBe(409);
+  expect(refused.body['error']).toBe('approval');
   await act(page, fixture, {
     type: 'member',
     userId: fixture.reviewer.id,
@@ -1329,7 +1380,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await accept(reviewer, fixture, baseURL);
   await openPr(reviewer, /^恢复到 合并：第一版.* · 待审核$/);
   await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
+  await expect(reviewer.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 已合并$/ })).toBeVisible();

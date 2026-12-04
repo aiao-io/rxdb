@@ -593,7 +593,6 @@ describe('升级后的芯片下拉：存量分支的名称与状态取自云端�
         prId: review,
         candidateId: space.state.prs[review].candidateId,
         expectedSource: ji.head,
-        stageId: 'review',
         decision,
         reason: decision === 'approve' ? '' : '价格要再核对',
         expectedRevision: 0

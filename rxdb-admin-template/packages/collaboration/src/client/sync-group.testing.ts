@@ -123,6 +123,8 @@ function compose(
     lastResult: state.lastResult,
     landing: state.landing,
     hint: state.hint,
+    // 更新分支的结果提示（ADMIN-US-256）：契约用例不涉及
+    branchUpdate: null,
     attention: [],
     action: syncActionOf(state.pullable, state.pushable, state.diverged),
     pushDisabledReason: syncDisabledReason('push', state),

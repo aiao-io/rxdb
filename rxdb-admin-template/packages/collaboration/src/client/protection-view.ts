@@ -10,6 +10,7 @@
  * 草稿跟着控制器存放并记下它所基于的策略修订号：别人先保存之后，没保存的输入不被冲掉，页面提示配置已变化并给出「载入最新」，
  * 按旧修订号保存由服务端以 `stale` 拒绝。有未保存的改动时挂离开提示（`unsaved-input.ts`）。
  */
+import { stageCoverage, type StageCoverage } from '../approval.js';
 import { protectionLevelWords } from '../glossary.js';
 import { CollaborationError, demand, type Member, type Policy, type Stage, type WorkspaceSummary } from '../model.js';
 import { protectionOf, stagesFor, type ProtectionLevel } from '../protection.js';
@@ -344,19 +345,36 @@ const eligibleReviewers = (members: readonly Member[], stage: Stage) =>
       (!stage.reviewers.length || stage.reviewers.includes(member.id))
   );
 const validMinimum = (minimum: number) => Number.isInteger(minimum) && minimum >= 1 && minimum <= maxMinimum;
+/**
+ * 全部阶段放在一起、一人只计一个阶段时的严重程度（ADMIN-US-263，`approval.ts` 的 `stageCoverage()`，与批准归入共用资格判定）：凑不齐是
+ * `shortfall`；凑得齐但有关键成员——他自己发起的变更请求凑不齐全部阶段——是 `self-review`。
+ */
+function coverageSeverity(coverage: StageCoverage): Severity | null {
+  if (coverage.matched < coverage.seats) return 'shortfall';
+  return coverage.critical.length ? 'self-review' : null;
+}
+/** 按成员列表的口径算全部阶段的匹配（{@link coverageSeverity}）。 */
+const coverageOf = (members: readonly Member[], stages: readonly Stage[]) =>
+  stageCoverage(stages, Object.fromEntries(members.map(member => [member.id, member])));
+/** 成员的邮箱（关键成员都取自成员列表）。 */
+const emailsOf = (members: readonly Member[], ids: readonly string[]) =>
+  ids.map(id => members.find(member => member.id === id)!.email).join(tx('、'));
 
-/** 「需要审核」一档下方的提示（AC#11）：能批准的人不够或恰好 1 人时写明，并给出出路；提示不拦保存。 */
+/**
+ * 「需要审核」一档下方的提示（AC#11）：能批准的人不够或恰好 1 人时写明，并给出出路；提示不拦保存。按同一份一人只计一个阶段的匹配判断
+ * （ADMIN-US-263）：这一档只有一个需 1 人的阶段，关键成员就是唯一的合格审核者。
+ */
 function reviewerHint(ctx: Context): HTMLElement[] {
-  const [stage] = stagesFor('review');
-  const eligible = eligibleReviewers(ctx.data.members, stage);
-  const severity = severityOf(eligible.length, stage.minimum);
+  const members = ctx.data.members;
+  const coverage = coverageOf(members, stagesFor('review'));
+  const severity = coverageSeverity(coverage);
   if (!severity) return [];
   const text =
     severity === 'shortfall' ?
       element('p', '没有成员能批准变更请求：这一档下变更请求都得不到批准')
     : withUserContent(
         '能批准变更请求的只有 {v0} 1 人，{v0} 自己发起的变更请求在这一档下没有人能批准',
-        { v0: eligible[0].email },
+        { v0: emailsOf(members, coverage.critical) },
         'v0'
       );
   return [shortfallNotice(ctx, 'protection-reviewer-hint', severity, text)];
@@ -393,7 +411,53 @@ function stageEditor(ctx: Context): HTMLElement[] {
   const add = button('添加审批阶段', () => (full ? undefined : addStage(ctx)), false, { icon: 'plus' });
   add.dataset['testid'] = 'stage-add';
   add.dataset['focusKey'] = 'stage-add';
-  return full ? [list, add, inert(add, '至多 20 个审批阶段')] : [list, add];
+  const coverage = coverageSlot(ctx);
+  return full ? [list, coverage, add, inert(add, '至多 20 个审批阶段')] : [list, coverage, add];
+}
+/** 阶段列表下方的全部阶段警告（{@link coverageWarning}）：人数与名单改动时跟着更新。 */
+function coverageSlot(ctx: Context): HTMLElement {
+  const slot = element('div');
+  ctx.updaters.push(() => slot.replaceChildren(...coverageWarning(ctx)));
+  return slot;
+}
+/**
+ * 全部阶段放在一起的合格审核者警告（ADMIN-US-263，`protection-coverage`）：各阶段单看都够，一人只计一个阶段时凑不齐（`shortfall`，写明共需
+ * 与至多凑得出的人次），或刚好够（`self-review`，写明关键成员）。有阶段单看就凑不齐、所需人数不合规时只看阶段卡片上的警告与行内错误。
+ * 刚好够时只写还没有阶段卡片写到的关键成员：写明恰好够的卡片说的是它自己的合格审核者，关键成员都在这些卡片的合格审核者里时不再重复；
+ * 有关键成员不在其中（例如会签 1 人含甲乙、复核只指定乙时的甲）就写出他们。警告不拦保存。
+ */
+function coverageWarning(ctx: Context): HTMLElement[] {
+  const { stages } = ctx.draft;
+  const members = ctx.data.members;
+  if (!stages.every(stage => validMinimum(stage.minimum))) return [];
+  const alone = stages.map(stage => severityOf(eligibleReviewers(members, stage).length, stage.minimum));
+  if (alone.includes('shortfall')) return [];
+  const coverage = coverageOf(members, stages);
+  const severity = coverageSeverity(coverage);
+  const covered = new Set(
+    stages
+      .filter((_, index) => alone[index] === 'self-review')
+      .flatMap(stage => eligibleReviewers(members, stage).map(member => member.id))
+  );
+  const named = coverage.critical.filter(id => !covered.has(id));
+  if (!severity || (severity === 'self-review' && !named.length)) return [];
+  const text =
+    severity === 'shortfall' ?
+      element(
+        'p',
+        tx(
+          '一人只计一个阶段时合格审核者凑不齐全部审批阶段：共需 {v0} 人次，至多凑得出 {v1} 人次，变更请求得不到全部阶段的批准，仍可以保存',
+          { v0: coverage.seats, v1: coverage.matched }
+        ),
+        '',
+        true
+      )
+    : withUserContent(
+        '一人只计一个阶段时合格审核者刚好够：{v0} 自己发起的变更请求凑不齐全部审批阶段（不能审核自己的变更请求）',
+        { v0: emailsOf(members, named) },
+        'v0'
+      );
+  return [shortfallNotice(ctx, 'protection-coverage', severity, text)];
 }
 
 /** 停用但保留焦点：原因写在控件旁边，读屏经 `aria-describedby` 读出；点击由调用方拦下。 */

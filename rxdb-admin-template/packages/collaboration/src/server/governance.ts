@@ -4,8 +4,11 @@ import {
   lineageLimit,
   lineageOf,
   lineageTooLong,
+  listedInStages,
+  reviewExclusion,
   reviewRevision as sharedReviewRevision,
   stageProgress,
+  stageWaiting,
   type BranchBlockers
 } from '../approval.js';
 import { applyChanges, diffRecords } from '../changes.js';
@@ -42,6 +45,7 @@ import { previewCurrent } from '../preview.js';
 import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
 import { assertRecordsFit, namespaceOf, recordKeys, schemaModel, systemFieldOf } from '../schema.js';
 import { authorize, expected, mayManagePr, openPr, prFor, taskFor, unmergedPr } from './access.js';
+import { notifyStageReady } from './discussion.js';
 import {
   preloaded,
   type Facts,
@@ -75,6 +79,17 @@ function isCurrent(state: Workspace, pr: PullRequest, id: string | null): boolea
 export function currentCandidate(state: Workspace, pr: PullRequest, id: string): StoredCandidate {
   demand(isCurrent(state, pr, id), 'stale', '合并预览已过期，请重新预览、检查和审核');
   return state.candidates[id];
+}
+/**
+ * 变更请求此刻指向的合并预览（排除名单的第四类按它判定，ADMIN-US-263）：还没有时为 null。不核对它是否仍是当前的——在这份预览上手动
+ * 填写过取值的人，对这份预览一直在排除名单上。预览行要已读进局部状态（撤销阻塞意见的加载读它，`scope.ts`）；没读进来说明加载与引擎
+ * 不同步，按内部错误处理。
+ */
+function currentPreview(state: Workspace, pr: PullRequest): StoredCandidate | null {
+  if (pr.candidateId === null) return null;
+  if (!Object.hasOwn(state.candidates, pr.candidateId))
+    throw new Error(`The preview ${pr.candidateId} of ${pr.id} was not preloaded`);
+  return state.candidates[pr.candidateId];
 }
 export function checkedCandidate(state: Workspace, pr: PullRequest, id: string): StoredCandidate {
   const candidate = currentCandidate(state, pr, id);
@@ -238,7 +253,12 @@ export function governanceCommand(
 /**
  * 撤销阻塞意见（契约 C05）：要 manage 与 review、写理由并留审计，不产生批准。变更请求进行中，或已关闭而分支还没合并（ADMIN-US-262 AC#13：
  * 撤回不清除退回修改，已关闭的那条上同样要能撤销，`access.ts` 的 `unmergedPr()`）；被撤销的必须是这名审核者按分支仍生效、且就记在这条
- * 变更请求上的退回修改。撤销记在这条变更请求上、被撤销者名下，按分支解除他的退回修改。
+ * 变更请求上的退回修改。撤销记在这条变更请求上、被撤销者名下，按分支解除他的退回修改。调用者不能在这条分支上任一条未合并的变更请求的
+ * 审核资格排除名单上（ADMIN-US-263，C05 修订第 ⑥ 项）：持有 manage 与 review 的作者不能撤销自己变更请求上的阻塞意见，在当前合并预览上
+ * 手动填写过取值的人也不能（第四类按请求当下各条的当前预览判定，见 {@link currentPreview}）；都以 `forbidden` 拒绝，阻塞意见与审核记录
+ * 不变。按整条分支判定，因为退回修改按分支拦着合并：只看撤销所在的那一条时，把退回修改记在已撤回的那一条上、再在同一分支接着发起的那一条
+ * 上手动填写取值的人，就能清掉拦着自己那份预览的意见。来源链上更晚的分支（另存、接替出的新分支）也被这条退回修改拦着，那边的第四类不在
+ * 这里判定，见故事的安全评审要点（已知遗留）。这一项排在原有的核对之后，其余拒绝的先后不变。
  */
 function dismiss(state: Workspace, user: Identity, command: Extract<Command, { type: 'dismiss' }>, env: Environment) {
   authorize(state, user, 'manage');
@@ -251,6 +271,11 @@ function dismiss(state: Workspace, user: Identity, command: Extract<Command, { t
     'state',
     '没有可撤销的阻塞意见'
   );
+  const excluded = branchPrs(state, pr.taskId)
+    .filter(other => other.status !== 'merged')
+    .map(other => reviewExclusion(other, currentPreview(state, other))(user.id));
+  demand(!excluded.includes('author'), 'forbidden', '不能撤销自己变更请求上的阻塞意见');
+  demand(!excluded.includes('manual-value'), 'forbidden', '你在当前合并预览上手动填写过取值，不能撤销阻塞意见');
   const entry: Review = {
     id: env.id(),
     prId: pr.id,
@@ -422,6 +447,13 @@ function mergeInputs(facts: Facts): MergeInputs {
   demand(inputs !== null, 'ancestry', '找不到可信共同起点');
   return inputs;
 }
+/**
+ * 批准或退回修改（契约 C05；ADMIN-US-263 起审核者不选阶段，批准由服务端归入阶段，C05 修订第 ② 项）。依次核对：审核权 → 变更请求打开且
+ * 待审核 → 来源版本与本人的审核修订号 → 不是作者 → 列在某个审批阶段里（没有阶段时不限，`listedInStages()`）。批准另经
+ * {@link approvalGate}；退回修改不绑定阶段，带预览时核对它是当前的，要写原因。审核行的 `stage_id` 写空串（归入是推导，不写在行上）。
+ * 批准写入后若使前置阶段完成，给后续阶段里还能批准的成员写「后续阶段可以审核了」（`discussion.ts` 的 `notifyStageReady()`）。
+ * 同一条变更请求上的审核按变更请求行锁串行（`scope.ts`），归入只取决于审核记录的先后，两人同时批准时按提交顺序归入。
+ */
 function review(state: Workspace, user: Identity, command: Extract<Command, { type: 'review' }>, env: Environment) {
   const member = authorize(state, user, 'review');
   const pr = openPr(state, command.prId);
@@ -430,15 +462,9 @@ function review(state: Workspace, user: Identity, command: Extract<Command, { ty
   expected(source, command.expectedSource);
   expected(reviewRevision(state, pr.id, user.id), command.expectedRevision);
   demand(pr.authorId !== user.id, 'forbidden', '不能审核自己的变更请求');
-  const assigned = state.policy.stages.find(stage => stage.id === command.stageId);
-  demand(
-    state.policy.stages.length === 0 ||
-      (assigned && (!assigned.reviewers.length || assigned.reviewers.includes(user.id))),
-    'forbidden',
-    '没有此审批阶段的权限'
-  );
-  if (command.decision === 'approve') assertStage(state, pr, command, user);
-  else {
+  demand(listedInStages(state.policy, user.id), 'forbidden', '你不在任何审批阶段的审核人名单里');
+  const approval = command.decision === 'approve' ? approvalGate(state, pr, command, user) : null;
+  if (approval === null) {
     if (command.candidateId) currentCandidate(state, pr, command.candidateId);
     demand(command.reason.trim(), 'invalid', '退回修改必须填写原因');
   }
@@ -448,7 +474,7 @@ function review(state: Workspace, user: Identity, command: Extract<Command, { ty
     reviewerId: user.id,
     source,
     candidateId: command.candidateId,
-    stageId: command.stageId,
+    stageId: '',
     decision: command.decision,
     generation: member.generation,
     revision: command.expectedRevision + 1,
@@ -456,28 +482,32 @@ function review(state: Workspace, user: Identity, command: Extract<Command, { ty
     at: env.now
   };
   state.reviews.push(entry);
+  if (approval !== null) notifyStageReady(state, user.id, pr, approval.candidate, approval.before, env);
   return { reviewId: entry.id, revision: entry.revision };
 }
-function assertStage(
+/**
+ * 批准的门（ADMIN-US-263，取代 ADMIN-US-216 按手选阶段的校验）：批准的是当前合并预览且没有冲突、检查通过（{@link checkedCandidate}）；
+ * 调用者不在排除名单上——作者已在前面拒绝，这里拦的是在这份预览上手动填写过取值的人（第四类，C05 修订第 ① 项；默认做法，待产品确认：
+ * 第二、三类随 ADMIN-US-254）；他至少在一个前置已完成的阶段合格，否则以 `stage` 拒绝、详情写明在等哪几个阶段。阶段已满时照常接受、
+ * 暂不计入（AC#4 配置四）。
+ *
+ * @returns 这份预览与批准写入前的阶段进度（用来判断这次批准使哪些后续阶段可以审核了）
+ */
+function approvalGate(
   state: Workspace,
   pr: PullRequest,
   command: Extract<Command, { type: 'review' }>,
   user: Identity
-): void {
+): { candidate: StoredCandidate; before: StageProgress[] } {
   demand(command.candidateId, 'candidate', '尚未生成最终合并预览，检查未通过');
   const candidate = checkedCandidate(state, pr, command.candidateId);
-  if (state.policy.stages.length === 0) {
-    demand(command.stageId === 'review', 'forbidden', '没有此审批阶段的权限');
-    return;
-  }
-  const stage = state.policy.stages.find(item => item.id === command.stageId);
-  demand(stage && (!stage.reviewers.length || stage.reviewers.includes(user.id)), 'forbidden', '没有此审批阶段的权限');
-  const stages = progress(state, pr, candidate);
-  demand(
-    stage.after.every(id => stages.find(item => item.id === id)?.complete),
-    'stage',
-    '前置审批阶段尚未完成'
-  );
+  demand(reviewExclusion(pr, candidate)(user.id) === null, 'forbidden', '你在当前合并预览上手动填写过取值，不能批准它');
+  const before = progress(state, pr, candidate);
+  const waiting = stageWaiting(state.policy, before, user.id);
+  demand(!waiting.length, 'stage', '前置审批阶段尚未完成', {
+    waiting: state.policy.stages.filter(stage => waiting.includes(stage.id)).map(({ id, name }) => ({ id, name }))
+  });
+  return { candidate, before };
 }
 /**
  * 变更请求此刻的合并条件（规则见 `merge-conditions.ts`，与浏览器的合并条件清单同一份）：当前合并预览取局部状态里 `pr.candidateId`

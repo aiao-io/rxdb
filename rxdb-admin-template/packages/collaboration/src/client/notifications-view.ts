@@ -1,4 +1,4 @@
-import type { Notice, RequestNoticeKind } from '../model.js';
+import type { Notice, PrNoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
 import type { CollaborationController } from './controller.js';
 import {
@@ -22,13 +22,14 @@ import { tx } from './translate.js';
 type RequestNotice = Extract<Notice, { prId: string }>;
 
 /**
- * 一步送审的三类通知在一行上的说法与图标（ADMIN-US-262 步骤三，契约 C07）：被请求审核、被请求合并、我批准或退回修改过的变更请求有了
- * 新版本。中文原文，经词条表翻译。
+ * 按类别写的变更请求通知在一行上的说法与图标（契约 C07）：一步送审的三类（ADMIN-US-262 步骤三）——被请求审核、被请求合并、我批准或
+ * 退回修改过的变更请求有了新版本；后续阶段可以审核了（ADMIN-US-263 AC#4：前置审批阶段已完成，现在可以批准）。中文原文，经词条表翻译。
  */
-const requestNoticeTexts: Readonly<Record<RequestNoticeKind, { text: string; icon: IconName }>> = {
+const requestNoticeTexts: Readonly<Record<PrNoticeKind, { text: string; icon: IconName }>> = {
   'review-requested': { text: '请你审核这条变更请求', icon: 'eye' },
   'merge-requested': { text: '请你合并这条变更请求', icon: 'git-merge' },
-  'new-version': { text: '你批准或退回修改过的变更请求有了新版本', icon: 'git-commit-horizontal' }
+  'new-version': { text: '你批准或退回修改过的变更请求有了新版本', icon: 'git-commit-horizontal' },
+  'stage-ready': { text: '前置审批阶段已完成，现在可以审核这条变更请求', icon: 'list-checks' }
 };
 
 /**
@@ -230,8 +231,8 @@ function row(
 }
 
 /**
- * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见或提及、订阅的变更请求有新动态，或一步送审的三类：
- * 被请求审核、被请求合并、有新版本，后三类的行上带 `data-notice-kind`）；点开打开对应的变更请求。
+ * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见或提及、订阅的变更请求有新动态，或按类别写的四类：
+ * 被请求审核、被请求合并、有新版本、后续阶段可以审核了，这四类的行上带 `data-notice-kind`）；点开打开对应的变更请求。
  */
 function requestRow(
   controller: CollaborationController,
@@ -266,7 +267,7 @@ function requestRow(
   return node;
 }
 
-/** 变更请求类通知为什么收到：一步送审的三类各有一句，通用的那类按有没有讨论线程区分。 */
+/** 变更请求类通知为什么收到：按类别写的四类各有一句，通用的那类按有没有讨论线程区分。 */
 function requestReason(notice: RequestNotice): { text: string; icon: IconName } {
   if (notice.kind !== 'change-request') return requestNoticeTexts[notice.kind];
   return notice.threadId ?

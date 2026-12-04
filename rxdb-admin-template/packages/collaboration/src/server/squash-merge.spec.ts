@@ -100,7 +100,6 @@ function approve(space: MemoryWorkspace, prId: string, reviewer: Identity) {
       prId,
       candidateId: pr.candidateId,
       expectedSource: space.state.tasks[pr.taskId].head,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: reviewRevision(space.state, prId, reviewer.id)

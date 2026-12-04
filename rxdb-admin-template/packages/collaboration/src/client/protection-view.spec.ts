@@ -394,6 +394,80 @@ describe('配置的校验与提示（ADMIN-US-243 AC#5、AC#11）', () => {
   });
 });
 
+describe('一人只计一个阶段的合格审核者警告（ADMIN-US-263，ADMIN-US-243 AC#5 第三种情形改口径）', () => {
+  const coverage = (root: ParentNode) => byTestId(root, 'protection-coverage');
+
+  it('AC#3 场景二：两个阶段各需 1 人，合格的只有管理员与一名审核者——各阶段单看都够，一人只计一个阶段时恰好够：写明他们自己发起的变更请求凑不齐全部阶段并给出出路；第三名审核者加入后警告消失', () => {
+    const stages = [stage('first', '初审'), stage('second', '复核')];
+    const { view, navigate } = setup({ stages, version: 3 });
+    expect(byTestId(view, 'stage-shortfall')).toEqual([]);
+    const [warning] = coverage(view);
+    expect(warning.dataset['severity']).toBe('self-review');
+    expect(warning.textContent).toContain(
+      '一人只计一个阶段时合格审核者刚好够：alice@example.test、bob@example.test 自己发起的变更请求凑不齐全部审批阶段（不能审核自己的变更请求）'
+    );
+    const outlets = byTestId(warning, 'protection-outlet');
+    expect(outlets.map(item => item.dataset['outlet']).sort()).toEqual(['invite', 'members', 'none']);
+    outlets.find(item => item.dataset['outlet'] === 'invite')!.click();
+    expect(navigate).toHaveBeenCalledWith('/invite');
+    expect(save(view).getAttribute('aria-disabled')).toBe('true');
+    const more = setup({ stages, version: 3, members: [...team(), person('dave', rolePresets.reviewer)] });
+    expect(coverage(more.view)).toEqual([]);
+  });
+
+  it('「两人会签」含甲乙、「指定复核」只指定乙：各阶段单看都凑得齐，一人只计一个阶段时凑不齐——写明共需几人次、至多凑得出几人次，仍可以保存；改成会签 1 人后改为刚好够', () => {
+    const stages = [
+      stage('pair', '两人会签', { minimum: 2, reviewers: ['alice', 'bob'] }),
+      stage('check', '指定复核', { reviewers: ['bob'] })
+    ];
+    const { view } = setup({ stages, version: 4 });
+    expect(byTestId(view, 'stage-shortfall').map(item => item.dataset['severity'])).toEqual([
+      'self-review',
+      'self-review'
+    ]);
+    const [warning] = coverage(view);
+    expect(warning.dataset['severity']).toBe('shortfall');
+    expect(warning.textContent).toContain(
+      '一人只计一个阶段时合格审核者凑不齐全部审批阶段：共需 3 人次，至多凑得出 2 人次，变更请求得不到全部阶段的批准，仍可以保存'
+    );
+    type(field(cards(view)[0], '阶段名称'), '会签');
+    expect(save(view).getAttribute('aria-disabled')).toBe('false');
+    type(field(cards(view)[0], '所需人数'), '1');
+    // 会签 1 人（甲乙都合格）、复核只有乙：复核的卡片写明恰好够、只覆盖乙；甲也是关键成员（少了他，乙只能计入一个阶段），没有卡片写到
+    // 他，全部阶段的警告只写甲
+    expect(byTestId(view, 'stage-shortfall').map(item => item.dataset['severity'])).toEqual(['self-review']);
+    const [critical] = coverage(view);
+    expect(critical.dataset['severity']).toBe('self-review');
+    expect(critical.textContent).toContain(
+      '一人只计一个阶段时合格审核者刚好够：alice@example.test 自己发起的变更请求凑不齐全部审批阶段（不能审核自己的变更请求）'
+    );
+    toggle(reviewer(cards(view)[1], 'alice'), true);
+    expect(coverage(view).map(item => item.dataset['severity'])).toEqual(['self-review']);
+    expect(coverage(view)[0].textContent).toContain('alice@example.test、bob@example.test 自己发起的变更请求');
+  });
+
+  it('关键成员都已由写明恰好够的阶段卡片覆盖时不再重复写刚好够', () => {
+    // 初审只指定乙、复核只指定甲：两张卡片都写明恰好够，关键成员甲乙各在一张卡片的合格审核者里
+    const { view } = setup({
+      stages: [stage('first', '初审', { reviewers: ['bob'] }), stage('second', '复核', { reviewers: ['alice'] })],
+      version: 6
+    });
+    expect(byTestId(view, 'stage-shortfall').map(item => item.dataset['severity'])).toEqual([
+      'self-review',
+      'self-review'
+    ]);
+    expect(coverage(view)).toEqual([]);
+  });
+
+  it('有阶段单看就凑不齐、或所需人数不合规时只显示阶段卡片上的警告与行内错误，不另写全部阶段的警告', () => {
+    const { view } = setup({ stages: [stage('first', '初审', { minimum: 3 }), stage('second', '复核')], version: 5 });
+    expect(byTestId(view, 'stage-shortfall').map(item => item.dataset['severity'])).toEqual(['shortfall']);
+    expect(coverage(view)).toEqual([]);
+    type(field(cards(view)[0], '所需人数'), '0');
+    expect(coverage(view)).toEqual([]);
+  });
+});
+
 describe('草稿与并发（ADMIN-US-243 AC#6）', () => {
   it('别人先保存之后：没保存的输入仍在并提示已被修改；按旧修订号保存被拒后输入仍在，载入最新后显示最新配置', async () => {
     const { view, controller, snapshot, render } = setup({ perform: ignoreFailure });

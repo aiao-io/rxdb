@@ -561,7 +561,6 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
         prId: 'pr',
         candidateId: state.prs.pr.candidateId,
         expectedSource: head,
-        stageId: 'review',
         decision: 'request_changes',
         reason: '价格要再核对',
         expectedRevision: 0

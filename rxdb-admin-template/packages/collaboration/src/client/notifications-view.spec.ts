@@ -11,18 +11,19 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const notice = (id: string, overrides: Partial<Extract<Notice, { prId: string }>> = {}): Notice => ({
-  id,
-  userId: 'alice',
-  prId: 'p1',
-  threadId: null,
-  candidateId: null,
-  read: false,
-  at: Date.now(),
-  kind: 'change-request',
-  details: {},
-  ...overrides
-});
+const notice = (id: string, overrides: Partial<Extract<Notice, { prId: string }>> = {}): Notice =>
+  ({
+    id,
+    userId: 'alice',
+    prId: 'p1',
+    threadId: null,
+    candidateId: null,
+    read: false,
+    at: Date.now(),
+    kind: 'change-request',
+    details: {},
+    ...overrides
+  }) as Notice;
 /** 受邀人拒绝了一份邀请（ADMIN-US-245）：没有变更请求，详情只有邀请标识。 */
 const declined = (id: string, invitationId: string, read = false): Notice => ({
   id,
@@ -235,6 +236,19 @@ describe('通知', () => {
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
   });
+  it('后续阶段可以审核了（ADMIN-US-263 AC#4）：写明前置审批阶段已完成、现在可以审核，行上带 data-notice-kind="stage-ready"；点开标为已读、读进变更请求并交给挂载方打开', async () => {
+    const { view, calls, open } = setup([
+      notice('n1', { kind: 'stage-ready', details: { actorId: 'admin-1', stageId: 'second' } })
+    ]);
+    const row = view.querySelector<HTMLButtonElement>('[data-notice-id="n1"]')!;
+    expect(row.dataset['noticeKind']).toBe('stage-ready');
+    expect(row.textContent).toContain('采购电脑');
+    expect(row.textContent).toContain('前置审批阶段已完成，现在可以审核这条变更请求');
+    row.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
+  });
+
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
     expect(setup([]).view.textContent).toContain('暂无通知');
     const { view, controller } = setup([notice('n1')], true);

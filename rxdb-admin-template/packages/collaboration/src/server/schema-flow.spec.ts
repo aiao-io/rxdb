@@ -145,7 +145,6 @@ describe('非资产清单走完整流程（AC#7）', () => {
             prId: 'pr-plan',
             candidateId: first.id,
             expectedSource: first.source,
-            stageId: 'review',
             decision: 'approve',
             reason: '',
             expectedRevision: 0
@@ -176,7 +175,6 @@ describe('非资产清单走完整流程（AC#7）', () => {
         prId: 'pr-plan',
         candidateId: second.id,
         expectedSource: second.source,
-        stageId: 'review',
         decision: 'approve',
         reason: '',
         expectedRevision: 0

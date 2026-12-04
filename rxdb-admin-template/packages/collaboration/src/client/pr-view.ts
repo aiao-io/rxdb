@@ -1,4 +1,12 @@
-import { reviewRevision } from '../approval.js';
+import {
+  listedInStages,
+  reassignment,
+  reviewExclusion,
+  reviewRevision,
+  stageAssignment,
+  stageWaiting,
+  type Reassignment
+} from '../approval.js';
 import {
   CollaborationError,
   type BlockingRequest,
@@ -80,6 +88,10 @@ const tabIcons: Record<DetailTab, IconName> = {
 
 /** 检查清单一项的状态：通过、需要处理、等待中。 */
 type CheckState = 'ok' | 'bad' | 'pending';
+/**
+ * 有审核权但不合格的原因（ADMIN-US-242、ADMIN-US-263）：作者本人、不在任何审批阶段的名单内、在当前合并预览上手动填写过取值（只不能批准）。
+ */
+type ReviewIneligible = 'author' | 'not-assigned' | 'manual-value';
 const checkIcons: Record<CheckState, { name: IconName; color: string }> = {
   ok: { name: 'circle-check', color: 'text-success' },
   bad: { name: 'circle-x', color: 'text-error' },
@@ -96,13 +108,14 @@ type RefreshRight = 'send' | 'conflict' | 'wait' | 'none';
 /**
  * 批准与合并停用的原因码（ADMIN-US-262 步骤三，AC#3、AC#4、AC#6）。退回修改与必须处理的讨论按分支拦截（步骤五，AC#13、AC#14）：在这一条上的
  * 是 `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`，只在另存前的原分支（来源链）上的是
- * `origin-blockers`、`origin-threads`。来源链超过深度上限时是 `lineage-limit`（RV-01a239c809df74599b501219fa5b274d）。
+ * `origin-blockers`、`origin-threads`。来源链超过深度上限时是 `lineage-limit`（RV-01a239c809df74599b501219fa5b274d）。批准由服务端归入阶段
+ * （ADMIN-US-263 步骤二）：本人合格的阶段的前置都还没完成时是 `stage-waiting`，写明在等哪几个阶段。
  */
 type GateCode =
   | 'preview-stale'
   | 'conflicts'
   | 'checks'
-  | 'no-stage'
+  | 'stage-waiting'
   | 'lineage-limit'
   | 'blockers'
   | 'branch-blockers'
@@ -115,7 +128,7 @@ const gateTexts: Readonly<Record<GateCode, string>> = {
   'preview-stale': '合并预览待刷新，刷新之后才能批准与合并',
   conflicts: '还有未解决的冲突',
   checks: '最终结果检查未通过',
-  'no-stage': '你不在任何审批阶段的审核人名单里',
+  'stage-waiting': '在等「{v0}」完成，之后才能批准',
   'lineage-limit': '来源链过长（超过 100 层），无法合并',
   blockers: '存在未解除的退回修改',
   'branch-blockers': '这条分支上另一条变更请求的退回修改尚未解除',
@@ -724,16 +737,17 @@ export class PullRequestView {
     return pr.status === 'draft' || pr.status === 'review' || (pr.status === 'closed' && !this.branchMerged(pr));
   }
   /**
-   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人不能审核自己的变更请求；有审批阶段时不在任何阶段的审核人名单里也不行。
+   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人不能审核自己的变更请求；有审批阶段时不在任何阶段的审核人名单里也不行；在当前
+   * 合并预览上手动填写过取值的人不能批准它（ADMIN-US-263，C05 修订第 ① 项第四类，`approval.ts` 的 `reviewExclusion()`），退回修改照常。
    * 合格时为 null。
+   *
+   * @param candidate - 当前合并预览；还没有或还没读到时为 null
    */
-  private reviewIneligible(pr: PullRequest): 'author' | 'not-assigned' | null {
+  private reviewIneligible(pr: PullRequest, candidate: CandidateSummary | null): ReviewIneligible | null {
     const userId = this.controller.user!.id;
     if (pr.authorId === userId) return 'author';
-    const stages = this.controller.snapshot!.policy.stages;
-    if (stages.length && !stages.some(stage => !stage.reviewers.length || stage.reviewers.includes(userId)))
-      return 'not-assigned';
-    return null;
+    if (!listedInStages(this.controller.snapshot!.policy, userId)) return 'not-assigned';
+    return reviewExclusion(pr, candidate)(userId) === 'manual-value' ? 'manual-value' : null;
   }
   /** 候选是否仍是当前版本：来源、目标、策略与数据模式都没有变（与服务端同一份口径，`preview.ts`）。 */
   private isCurrent(candidate: CandidateSummary, task: Task): boolean {
@@ -1078,7 +1092,11 @@ export class PullRequestView {
    */
   private reviewControls(pr: PullRequest, detail: PullRequestDetail) {
     const userId = this.controller.user!.id;
-    const candidate = pr.candidateId ? detail.candidates[pr.candidateId] : null;
+    // 团队页里的变更请求可能已指向详情还没读到的新预览：读到之前按没有预览处理
+    const candidate =
+      pr.candidateId !== null && Object.hasOwn(detail.candidates, pr.candidateId) ?
+        detail.candidates[pr.candidateId]
+      : null;
     const current = !!candidate && this.isCurrent(candidate, this.taskOf(pr));
     const view = section('审核与合并', { icon: 'shield-check', level: 3 });
     const checklist = element('ul', '', 'space-y-2 text-sm');
@@ -1108,23 +1126,20 @@ export class PullRequestView {
     } else checklist.append(item('pending', tx('尚未生成最终合并预览')));
     const governance = detail.governance;
     if (!governance.stages.length) checklist.append(item('ok', tx('没有审批阶段：仍要通过检查，且没有冲突与阻塞意见')));
-    governance.stages.forEach(stage =>
-      checklist.append(
-        item(
-          stage.complete ? 'ok' : 'pending',
-          `${stage.name}：${stage.approved}/${stage.minimum} ${stage.complete ? tx('已满足') : tx('待批准')}`
-        )
-      )
-    );
+    checklist.append(...this.stageRows(pr, detail, candidate));
     view.append(checklist);
     if (this.needsRefresh(pr, detail)) view.append(this.previewStatus(pr));
     if (candidate && current && (candidate.conflicts.length || candidate.checks.length))
       view.append(outlets(candidate));
-    // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）
-    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr) : null;
-    const canReview = this.allows('review') && pr.authorId !== userId && pr.status === 'review' && !ineligible;
-    // 撤销阻塞意见：功能可用，且这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13）
-    const canDismiss = this.allows('dismiss-blocker') && this.unblockable(pr);
+    // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）。在当前合并预览上手动
+    // 填写过取值的人只有退回修改（ADMIN-US-263 AC#7）
+    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, candidate) : null;
+    const canReview =
+      this.allows('review') && pr.status === 'review' && (ineligible === null || ineligible === 'manual-value');
+    // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
+    // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
+    const canDismiss =
+      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate)(userId) === null;
     if (ineligible) view.append(ineligibleNote(ineligible));
     const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
     // 已合并的变更请求不列拦截项：分支已是终态
@@ -1133,7 +1148,7 @@ export class PullRequestView {
     if (canReview || (canDismiss && own)) {
       const form = element('div', '', 'space-y-3 rounded-box bg-base-200/60 p-3');
       form.append(reason.wrapper);
-      if (canReview) form.append(this.reviewActions(pr, detail, reason.control, current));
+      if (canReview) form.append(this.reviewActions(pr, detail, reason.control, current, ineligible === null));
       view.append(form);
     }
     if (candidate && this.allows('merge') && pr.status === 'review')
@@ -1302,52 +1317,147 @@ export class PullRequestView {
       testid: 'preview-refresh'
     });
   }
-  /** 审核者的操作：选择审批阶段后批准当前候选或要求修改；批准做不了时保留、原因写在下方（ADMIN-US-262 步骤三）。 */
-  private reviewActions(pr: PullRequest, detail: PullRequestDetail, reason: HTMLInputElement, current: boolean) {
-    const data = this.controller.snapshot!;
+  /**
+   * 审核者的操作：批准当前合并预览或退回修改，不选阶段——批准由服务端归入阶段（ADMIN-US-263 步骤二，C05 修订第 ② 项），命令不带阶段标识。
+   * 批准做不了时保留、原因写在下方（ADMIN-US-262 步骤三）：预览待刷新、有冲突、检查不通过，或我合格的阶段的前置都还没完成
+   * （`stage-waiting`，写明在等哪几个阶段，`approval.ts` 的 `stageWaiting()`）。`approvable` 为 false 时（在当前合并预览上手动填写过取值）
+   * 只有退回修改。
+   */
+  private reviewActions(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    reason: HTMLInputElement,
+    current: boolean,
+    approvable: boolean
+  ) {
+    const policy = this.controller.snapshot!.policy;
     const userId = this.controller.user!.id;
     const candidate = pr.candidateId ? detail.candidates[pr.candidateId] : null;
     const task = this.taskOf(pr);
     const actions = element('div', '', 'flex flex-wrap items-end gap-2');
-    const stage = select(
-      '审批阶段',
-      data.policy.stages
-        .filter(s => !s.reviewers.length || s.reviewers.includes(userId))
-        .map(s => ({ value: s.id, label: s.name })),
-      data.policy.stages[0]?.id ?? 'review'
-    );
-    stage.wrapper.classList.add('min-w-40');
     const review = (decision: 'approve' | 'request_changes') =>
       this.run({
         type: 'review',
         prId: pr.id,
         candidateId: current ? candidate!.id : null,
         expectedSource: task.head,
-        stageId: stage.control.value || 'review',
         decision,
         reason: reason.value,
         expectedRevision: reviewRevision(detail.reviews, pr.id, userId)
       });
-    const noStage = data.policy.stages.length > 0 && !stage.control.value;
+    const back = button('退回修改', () => review('request_changes'), false, {
+      tone: 'warning',
+      icon: 'circle-alert',
+      testid: 'pr-request-changes'
+    });
+    if (!approvable) {
+      actions.append(back);
+      return actions;
+    }
+    const waiting = stageWaiting(policy, detail.governance.stages, userId);
     const [approve, why] = gatedButton(
       '批准当前合并预览',
       () => review('approve'),
-      approveGate(current ? candidate : null, noStage),
-      { tone: 'success', icon: 'check', testid: 'pr-approve' }
+      approveGate(current ? candidate : null, waiting.length > 0),
+      { tone: 'success', icon: 'check', testid: 'pr-approve' },
+      {
+        v0: policy.stages
+          .filter(stage => waiting.includes(stage.id))
+          .map(stage => stage.name)
+          .join(tx('、'))
+      }
     );
-    actions.append(
-      stage.wrapper,
-      approve,
-      button('退回修改', () => review('request_changes'), noStage, {
-        tone: 'warning',
-        icon: 'circle-alert',
-        testid: 'pr-request-changes'
-      })
-    );
+    actions.append(approve, back);
     if (!why) return actions;
     const box = element('div', '', 'space-y-1');
     box.append(actions, why);
     return box;
+  }
+  /**
+   * 各审批阶段一行（ADMIN-US-263 步骤二，AC#4）：`pr-stage`，写明已有几人、还差几人与计入这一阶段的人（服务端归入的结果，
+   * `governance.stages`），以及 {@link PullRequestView.stageHints} 的说明。
+   */
+  private stageRows(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary | null): HTMLElement[] {
+    const hints = this.stageHints(pr, detail, candidate);
+    return detail.governance.stages.map(stage => {
+      const row = element('li', '', 'flex items-start gap-2');
+      row.dataset['testid'] = 'pr-stage';
+      row.dataset['stageId'] = stage.id;
+      row.dataset['complete'] = String(stage.complete);
+      const body = element('div', '', 'min-w-0 space-y-0.5');
+      const status =
+        stage.complete ?
+          tx('{v0}：已满足（已有 {v1} 人）', { v0: stage.name, v1: stage.approved })
+        : tx('{v0}：已有 {v1} 人，还差 {v2} 人', {
+            v0: stage.name,
+            v1: stage.approved,
+            v2: stage.minimum - stage.approved
+          });
+      body.append(element('p', status, 'break-words', true));
+      if (stage.approverIds.length)
+        body.append(
+          element(
+            'p',
+            tx('计入此阶段：{v0}', { v0: stage.approverIds.map(id => this.who(id)).join(tx('、')) }),
+            'text-xs text-base-content/70 break-words',
+            true
+          )
+        );
+      body.append(...hints.filter(hint => hint.stageId === stage.id).map(hint => hint.node));
+      const state: CheckState = stage.complete ? 'ok' : 'pending';
+      row.append(icon(checkIcons[state].name, `mt-0.5 size-4 ${checkIcons[state].color}`), body);
+      return row;
+    });
+  }
+  /**
+   * 阶段行上的说明（ADMIN-US-263 AC#4 配置四），`pr-stage-hint`（`data-kind`），各带所在阶段的标识：有效但暂不计入的批准挂在他合格的第一个
+   * 阶段上——那个阶段已满（`full`），或在等前置阶段完成（`waiting`）；名单指定了某人、而他的批准已计入别的阶段时，在这个未完成的阶段上写明
+   * 已计入哪个阶段与出路（`counted-elsewhere`，见 {@link reassignmentTexts}）：出路按同一份归入规则推演（`approval.ts` 的 `reassignment()`），
+   * 照做确实能改计入时才写，否则只写已计入哪个阶段。暂不计入的批准与出路都用同一份归入规则推导（`stageAssignment()`，成员取团队页的成员
+   * 列表）。还没有合并预览时没有说明。
+   */
+  private stageHints(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary | null
+  ): { stageId: string; node: HTMLElement }[] {
+    if (!candidate) return [];
+    const data = this.controller.snapshot!;
+    const members = Object.fromEntries(data.members.map(member => [member.id, member]));
+    const excluded = reviewExclusion(pr, candidate);
+    const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
+    const stages = detail.governance.stages;
+    const hints: { stageId: string; node: HTMLElement }[] = [];
+    const add = (stageId: string, kind: 'full' | 'waiting' | 'counted-elsewhere', text: string) => {
+      const node = element('p', text, 'text-xs text-base-content/70 break-words', true);
+      node.dataset['testid'] = 'pr-stage-hint';
+      node.dataset['kind'] = kind;
+      hints.push({ stageId, node });
+    };
+    // 暂不计入的人按他合格的第一个阶段分组（策略顺序）
+    const placed = uncounted.flatMap(id => {
+      const first = data.policy.stages.find(stage => !stage.reviewers.length || stage.reviewers.includes(id));
+      return first ? [{ id, stageId: first.id }] : [];
+    });
+    for (const [stageId, items] of Map.groupBy(placed, item => item.stageId)) {
+      const full = stages.some(stage => stage.id === stageId && stage.complete);
+      const text = full ? '此阶段已满：{v0} 的批准已接受，暂不计入' : '{v0} 的批准已接受，等前置阶段完成后计入此阶段';
+      add(stageId, full ? 'full' : 'waiting', tx(text, { v0: items.map(item => this.who(item.id)).join(tx('、')) }));
+    }
+    // 未完成的阶段名单指定的人，批准已计入别的阶段
+    const moved = data.policy.stages
+      .filter(item => stages.some(row => row.id === item.id && !row.complete))
+      .flatMap(stage =>
+        stage.reviewers.flatMap(id => {
+          const elsewhere = stages.find(row => row.id !== stage.id && row.approverIds.includes(id));
+          return elsewhere ? [{ stageId: stage.id, id, elsewhere: elsewhere.name }] : [];
+        })
+      );
+    for (const { stageId, id, elsewhere } of moved) {
+      const path = reassignment(data.policy, members, detail.reviews, pr, candidate, excluded, id, stageId);
+      add(stageId, 'counted-elsewhere', tx(reassignmentTexts[path ?? 'none'], { v0: this.who(id), v1: elsewhere }));
+    }
+    return hints;
   }
   /** 评论锚定的候选版本：展开时才读取候选内容并渲染该记录。 */
   private anchoredVersion(thread: Thread, candidateId: string, recordId: string) {
@@ -1694,17 +1804,18 @@ function outlets(candidate: CandidateSummary): HTMLElement {
 }
 
 /**
- * 批准当前合并预览的停用原因（ADMIN-US-262 步骤三）：预览待刷新（没有当前的预览）、还有冲突、检查不通过、不在任何审批阶段。
+ * 批准当前合并预览的停用原因（ADMIN-US-262 步骤三）：预览待刷新（没有当前的预览）、还有冲突、检查不通过；本人合格的阶段的前置都还没完成
+ * 时是 `stage-waiting`（ADMIN-US-263 步骤二，同服务端以 `stage` 拒绝）。
  *
  * @param candidate - 当前的合并预览；预览待刷新时为 null
- * @param noStage - 选不出审批阶段
+ * @param waiting - 本人合格的阶段都在等前置阶段完成
  * @returns 原因码；可以批准时为 null
  */
-function approveGate(candidate: CandidateSummary | null, noStage: boolean): GateCode | null {
+function approveGate(candidate: CandidateSummary | null, waiting: boolean): GateCode | null {
   if (!candidate) return 'preview-stale';
   if (candidate.conflicts.length) return 'conflicts';
   if (candidate.checks.length) return 'checks';
-  return noStage ? 'no-stage' : null;
+  return waiting ? 'stage-waiting' : null;
 }
 
 /** 拦截项所在之处与对应的原因码：退回修改、讨论各一个，按先后取第一个有拦截项的地方。 */
@@ -1746,29 +1857,45 @@ function gatedButton(
   text: string,
   action: () => Promise<unknown>,
   gate: GateCode | null,
-  options: ButtonOptions & { testid: string }
+  options: ButtonOptions & { testid: string },
+  params: Readonly<Record<string, string>> = {}
 ): [HTMLButtonElement] | [HTMLButtonElement, HTMLElement] {
   const node = button(text, () => (gate ? undefined : action()), false, options);
   if (!gate) return [node];
-  const reason = element('p', gateTexts[gate], 'text-xs text-base-content/70');
+  const said = tx(gateTexts[gate], params);
+  const reason = element('p', said, 'text-xs text-base-content/70', true);
   reason.id = `${options.testid}-reason`;
   reason.dataset['testid'] = `${options.testid}-reason`;
   reason.dataset['code'] = gate;
   node.setAttribute('aria-disabled', 'true');
   node.setAttribute('aria-describedby', reason.id);
   node.dataset['disabledReason'] = gate;
-  node.title = tx(gateTexts[gate]);
+  node.title = said;
   node.classList.add('btn-disabled', 'pointer-events-auto');
   return [node, reason];
 }
 
-/** 有审核权但不合格时的说明（ADMIN-US-242，C08「对不合格者写明原因」）：批准与退回修改不出现，写明为什么。 */
-function ineligibleNote(reason: 'author' | 'not-assigned'): HTMLElement {
-  const node = element(
-    'p',
-    reason === 'author' ? '不能审核自己的变更请求' : '你不在任何审批阶段的审核人名单里',
-    'rounded-box bg-base-200 px-3 py-2 text-sm text-base-content/70'
-  );
+/**
+ * 批准已计入别的阶段时阶段行上的说明（ADMIN-US-263 AC#4 配置四），按改计入的出路（`approval.ts` 的 `reassignment()`）：他现在再批准一次即可、
+ * 要那个阶段另有一名合格成员先批准，或照做也改不过来（那个阶段还差不止一人、没有别的合格成员、这一阶段另有前置没完成）时只写已计入哪个阶段。
+ */
+const reassignmentTexts: Readonly<Record<Reassignment | 'none', string>> = {
+  reapprove: '{v0} 的批准已计入「{v1}」：{v0} 再批准一次即改计入这一阶段',
+  another: '{v0} 的批准已计入「{v1}」：「{v1}」另有一名合格成员批准之后，{v0} 再批准一次即改计入这一阶段',
+  none: '{v0} 的批准已计入「{v1}」'
+};
+/** 不合格原因的说明文案（中文原文）。 */
+const ineligibleTexts: Readonly<Record<ReviewIneligible, string>> = {
+  author: '不能审核自己的变更请求',
+  'not-assigned': '你不在任何审批阶段的审核人名单里',
+  'manual-value': '你在当前合并预览上手动填写过取值，不能批准它'
+};
+/**
+ * 有审核权但不合格时的说明（ADMIN-US-242，C08「对不合格者写明原因」）：作者与不在名单内的人批准与退回修改都不出现，在当前合并预览上
+ * 手动填写过取值的人只有退回修改（ADMIN-US-263 AC#7），写明为什么。
+ */
+function ineligibleNote(reason: ReviewIneligible): HTMLElement {
+  const node = element('p', ineligibleTexts[reason], 'rounded-box bg-base-200 px-3 py-2 text-sm text-base-content/70');
   node.setAttribute('role', 'note');
   node.dataset['testid'] = 'pr-review-ineligible';
   node.dataset['reason'] = reason;

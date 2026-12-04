@@ -450,7 +450,8 @@ describe('PR 详情与内容推导', () => {
       // 未解决的必须处理讨论按分支列出（ADMIN-US-262 AC#13）；都在这一条上，没有别的变更请求要写明
       threads: [{ id: 't', prId: 'pr' }],
       requests: [],
-      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true }]
+      // 计入各阶段的人由服务端按归入规则推导（ADMIN-US-263 AC#4）
+      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true, approverIds: ['bob'] }]
     });
   });
   it('拦截项按分支推导（ADMIN-US-262 步骤五，AC#13）：另读同一条分支上其余未合并的变更请求的审核记录与未解决的必须处理讨论，与这一条的按写入顺序合在一起判定，写明拦在哪一条上；已合并的与别的分支上的不读', async () => {

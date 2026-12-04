@@ -1,4 +1,8 @@
 import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
+import {
+  computeCommitExchangeRecordFingerprint,
+  type CommitExchangeRecord
+} from '@aiao/rxdb-plugin-working-tree/exchange';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -272,5 +276,62 @@ describe('团队库与服务端交换提交（ADMIN-US-221，真实 PostgreSQL �
     expect(await sharedRows()).toEqual(shared);
     const history = await pgReads(pool).readHistory(admin, teamId, appId, { branch: 'shared' });
     expect(history.commits.map(commit => commit.id)).toContain(head);
+  });
+});
+
+describe('本机副本自检：真实库上的前像不符（ADMIN-US-236 AC#3）', () => {
+  /** 下发的一个版本：修改分类的单元把改前的名称换成本机没有的值，内容指纹按改过的内容重算（记录自洽，只是不是相对本机这份数据算的）。 */
+  const otherBefore = (record: CommitExchangeRecord): CommitExchangeRecord => {
+    const units = record.units.map(unit =>
+      unit.entity === 'AssetCategory' && unit.operation === 'update' && unit.inversePatch ?
+        { ...unit, inversePatch: { ...unit.inversePatch, name: '另一份数据里的名称' } }
+      : unit
+    );
+    return { ...record, units, contentFingerprint: computeCommitExchangeRecordFingerprint({ ...record, units }) };
+  };
+
+  it('主干的新版本改前值与本机数据对不上：向主干镜像导入被平台以 precondition_mismatch 拒绝，归需要重新载入；零写入，回到原分支、修改都在；照常下发时拉取落地', async () => {
+    // 主干上先有一条分类（另一台设备建的、已合并）
+    const seeded = (await pgReads(pool).branch(admin, teamId, appId)).head;
+    await op({ type: 'task', id: 'shelf', name: 'Shelf', expectedHead: seeded });
+    const other = await device();
+    await other.prepare(contextOf('shelf'), await remoteTask('shelf'), download());
+    const categoryId = await create(other, 'AssetCategory', { name: '货架' });
+    await other.commit(contextOf('shelf'), '加分类');
+    await upload(other, contextOf('shelf'));
+    await merge('shelf');
+    const { head } = await pgReads(pool).branch(admin, teamId, appId);
+    await op({ type: 'task', id: 'rename', name: 'Rename', expectedHead: head });
+    await op({ type: 'task', id: 'stay', name: 'Stay', expectedHead: head });
+    // 同一台设备再把这条分类改名，合并进主干
+    await other.prepare(contextOf('rename'), await remoteTask('rename'), download());
+    await update(other, 'AssetCategory', categoryId, { name: '主干上的新名称' });
+    await other.commit(contextOf('rename'), '改名');
+    await upload(other, contextOf('rename'));
+    // 此设备停在主干还没合并时建的分支上，带一条自己的修改
+    const tasks = await device();
+    await tasks.prepare(contextOf('stay'), await remoteTask('stay'), download());
+    await create(tasks, 'AssetCategory', { name: '我的修改' });
+    const before = await businessRows(tasks);
+    const branchId = await tasks.database!.currentBranch();
+    const merged = await merge('rename');
+    const tampered: ExchangeDownload = async (branch, known) => {
+      const page = await download()(branch, known);
+      return { ...page, commits: page.commits.map(otherBefore) };
+    };
+    const scope = { userId: admin.id, teamId, appId };
+    await expect(tasks.pullMain(contextOf('stay'), tampered)).rejects.toMatchObject({
+      code: 'local-copy',
+      message: '本机副本与云端对不上，需要重新载入',
+      details: { subkind: 'reload', cause: 'precondition_mismatch' }
+    });
+    expect(await tasks.database!.currentBranch()).toBe(branchId);
+    expect(await businessRows(tasks)).toEqual(before);
+    expect(tasks.ledger.mainHead(scope)).toBe(head);
+    expect(tasks.ledger.pullOrigin(scope)).toBeNull();
+    // 同一份下发不改动时照常落地：被拒的那次没有留下任何东西挡住之后的导入
+    await tasks.pullMain(contextOf('stay'), download());
+    expect(tasks.ledger.mainHead(scope)).toBe(merged);
+    expect(await businessRows(tasks)).toEqual(before);
   });
 });

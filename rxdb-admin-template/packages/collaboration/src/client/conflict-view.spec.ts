@@ -488,6 +488,31 @@ describe('对话框与英文界面', () => {
     expect(document.querySelector('[data-testid="conflict-dialog"] h2')?.textContent).toBe('查看冲突');
   });
 
+  it('更新分支场景的标题与确认按钮（ADMIN-US-256）：说明写我的与主干，确认按钮是「按所选更新分支」；取消与 Esc 都通知调用方，确认不通知', async () => {
+    const cancelled = vi.fn();
+    const confirm = vi.fn(async () => undefined);
+    const dialog = openConflictDialog(inputOf({ scene: 'update' }), confirm, undefined, cancelled);
+    const node = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    expect(node.dataset['scene']).toBe('update');
+    expect(node.querySelector('h2')?.textContent).toBe('处理冲突');
+    expect(node.querySelector('header p')?.textContent).toBe(
+      '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选更新分支'
+    );
+    expect(node.querySelector('[data-testid="conflict-confirm"]')?.textContent).toBe('按所选更新分支');
+    node.querySelector<HTMLButtonElement>('[data-testid="conflict-cancel"]')!.click();
+    expect(cancelled).toHaveBeenCalledTimes(1);
+    expect(dialog.closed).toBe(true);
+    openConflictDialog(inputOf({ scene: 'update' }), confirm, undefined, cancelled);
+    const second = document.querySelector<HTMLDialogElement>('[data-testid="conflict-dialog"]')!;
+    second.dispatchEvent(new window.Event('cancel') as unknown as Event);
+    expect(cancelled).toHaveBeenCalledTimes(2);
+    // 缺省是变更请求的写法
+    openConflictDialog(inputOf(), confirm);
+    expect(
+      document.querySelector('[data-testid="conflict-dialog"] [data-testid="conflict-confirm"]')?.textContent
+    ).toBe('按所选重新生成合并预览');
+  });
+
   it('英文界面经词条表翻译：面板里除用户数据外没有中文', () => {
     useTranslation((key, values) =>
       collaborationEnglish[key.replace('collaboration.', '')].replace(/\{(v\d+)\}/g, (_m, name: string) => values[name])

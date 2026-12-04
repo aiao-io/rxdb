@@ -88,7 +88,6 @@ async function blockedRequest(page: Page, yi: Page, fixture: RoleFixture) {
     prId: a.id,
     candidateId: a.candidateId,
     expectedSource: source,
-    stageId: 'review',
     decision: 'request_changes',
     reason: '采购价要再核对',
     expectedRevision: 0

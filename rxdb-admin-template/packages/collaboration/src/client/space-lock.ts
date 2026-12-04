@@ -5,8 +5,8 @@ import { CollaborationError } from '../model.js';
  * 在独占段里执行，推送在推送段里执行。锁用 Web Locks，通道用 BroadcastChannel，名字都由空间库名派生。
  */
 
-/** 独占段里的动作（遮罩写明是哪个动作在进行）。 */
-export type SpaceOperation = 'pull' | 'switch' | 'enter';
+/** 独占段里的动作（遮罩写明是哪个动作在进行）；`repair` 是本机副本修复（ADMIN-US-236 的轻修复「搬到新分支」）。 */
+export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'repair';
 
 /** 通道消息：只传位置与信号，不传业务内容。 */
 export type SpaceMessage =
@@ -62,6 +62,7 @@ const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
   pull: '另一个标签页正在拉取',
   switch: '另一个标签页正在切换分支',
   enter: '另一个标签页正在进入工作台',
+  repair: '另一个标签页正在修复本机副本',
   push: '另一个标签页正在推送'
 };
 

@@ -531,6 +531,9 @@ export const collaborationEnglish: Record<string, string> = {
   另一个标签页正在切换分支: 'Another tab is switching branches',
   另一个标签页正在进入工作台: 'Another tab is entering the workbench',
   另一个标签页正在推送: 'Another tab is pushing',
+  // 本机副本修复占独占段（ADMIN-US-236）：拿不到锁时的说法与遮罩上的动作名
+  另一个标签页正在修复本机副本: 'Another tab is repairing the local copy',
+  本机副本修复: 'Repair the local copy',
   '另一个标签页已切换到分支：{v0}': 'Another tab switched to branch: {v0}',
   知道了: 'Got it',
   另一个标签页: 'Another tab',
@@ -1600,7 +1603,100 @@ export const collaborationEnglish: Record<string, string> = {
     'The original base of the branch is not in the history of main, or is later than its base',
   // 接替分支比被接替分支多一层来源，到来源链深度上限时接替登记被拒（不登记一条永远无法合并的分支）
   '来源链已达 100 层上限，不能再更新：更新后的分支将无法合并':
-    'The chain of branches this one was updated or saved from has reached the limit of 100 levels, so it cannot be updated again: the updated branch could not be merged'
+    'The chain of branches this one was updated or saved from has reached the limit of 100 levels, so it cannot be updated again: the updated branch could not be merged',
+  // 更新分支的本机重放与接替登记（ADMIN-US-256 步骤二～四）：确认框、冲突处理、结果提示、停用原因与本机拒绝
+  '本机主干与分支的起点对不上，无法更新分支':
+    'Main on this device does not line up with the base of this branch, so the branch cannot be updated',
+  '更新分支：并入主干的 {v0} 个版本': 'Update branch: bring in {v0} versions from main',
+  '主干的 {v0} 个新版本将并进分支「{v1}」': '{v0} new versions from main will be brought into branch “{v1}”',
+  '不会推送，修改仍只存在于此设备': 'Nothing is pushed. Your changes stay only on this device',
+  '当前离线：只并入此设备已有的主干版本':
+    'You are offline: only the versions of main already on this device are brought in',
+  更新后这条分支没有修改: 'After the update this branch has no changes',
+  '会把主干的 {v0} 个版本并进分支并一并推送':
+    '{v0} versions from main will be brought into the branch and pushed with it',
+  '推送到「{v0}」': 'Pushes to “{v0}”',
+  本工作台有查看权的成员都能看到: 'Workbench members with view access can see it',
+  '其中 {v0} 项是未推送、只存在于此设备的修改': '{v0} of the changes are unpushed and only on this device',
+  '原来的 {v0} 个版本收进「更新前的历史」': 'The {v0} earlier versions move to “History before the update”',
+  '原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始':
+    'The {v0} earlier versions move to “History before the update”, and the updated branch starts with 1 version',
+  更新并推送: 'Update and push',
+  '更新分支没有完成：合并之后有检查不通过，分支与修改都没有变':
+    'The branch was not updated: some checks failed after merging. The branch and your changes are unchanged',
+  改掉其中一方后再更新分支: 'Change one of them, then update the branch again',
+  '已并入主干的 {v0} 个版本': 'Brought in {v0} versions from main',
+  '已推送到「{v0}」': 'Pushed to “{v0}”',
+  '修改仍只存在于此设备，没有推送': 'Your changes are still only on this device and were not pushed',
+  '当前离线：只并入了此设备已有的主干版本':
+    'You are offline: only the versions of main already on this device were brought in',
+  '先取回了云端主干的 {v0} 个新版本': 'First fetched {v0} new versions of main from the cloud',
+  更新前的历史: 'History before the update',
+  '「{v0}」的「{v1}」与主干上的「{v2}」撞了：{v3}': '“{v1}” of “{v0}” collides with “{v2}” on main: {v3}',
+  '「{v0}」的「{v1}」：{v2}': '“{v1}” of “{v0}”: {v2}',
+  转到这条记录: 'Go to this record',
+  '每处冲突并排列出共同起点、我的与主干三方的取值；全部处理后按所选更新分支':
+    'Each conflict lists the common starting point, mine, and main side by side. Once all are resolved, update the branch with your choices',
+  按所选更新分支: 'Update the branch with these choices',
+  '没有编辑权，不能更新分支': 'You do not have edit permission, so you cannot update the branch',
+  '当前分支已变化，请重新更新': 'The current branch has changed. Update it again',
+  更新分支的停用原因缺少分支现场: 'The branch state needed to decide whether Update branch is available is missing',
+  这条分支有进行中的变更请求: 'This branch has an open change request',
+  '在变更请求里处理冲突，或先撤回变更请求后再更新':
+    'Resolve conflicts in the change request, or withdraw the change request first and then update',
+  此分支已在另一台设备更新: 'This branch was updated on another device',
+  '在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支':
+    'Under Needs attention on the My changes page, move your changes to the updated branch or save them as a new branch',
+  '联网后再试：更新已推送的分支要一并推送': 'Try again when you are online: updating a pushed branch also pushes it',
+  没有进行中的更新分支: 'No branch update is in progress',
+  '上次推送的结果尚未确认，先在需要处理里确认结果或重试':
+    'The result of the last push is not confirmed yet. Confirm the result or retry under Needs attention first',
+  更新已推送的分支要发出接替登记: 'Updating a pushed branch must register the updated branch with the cloud',
+  '分支在确认之前有了新的修改，已重新计算': 'The branch changed before you confirmed, so the update was recalculated',
+  还有冲突未处理: 'Some conflicts are not resolved yet',
+  '主干在确认之前有了新的版本，已重新计算':
+    'Main got new versions before you confirmed, so the update was recalculated',
+  '这条分支已在最新的主干上，不需要更新': 'This branch is already on the latest main, so it does not need an update',
+  '更新后的版本超过单个请求的上限，暂时不能更新这条分支':
+    'The updated version exceeds the limit for a single request, so this branch cannot be updated for now',
+  '更新分支的结果还没确认：先点「确认结果」，暂时不能在这里重试':
+    'The result of the branch update is not confirmed yet. Click Confirm result first; retrying here is not available yet',
+  // 更新分支被未完成的推送或待确认的接替登记拦下、确认结果之后的改指（ADMIN-US-256 修复）
+  '这条分支有一批版本还没推送完：先推送，再更新分支':
+    'Some versions of this branch have not finished pushing. Push first, then update the branch',
+  这条分支有一批版本还没推送完: 'Some versions of this branch have not finished pushing',
+  '先推送，再更新分支': 'Push first, then update the branch',
+  '更新分支的结果还没确认：先在「我的修改」页的需要处理里确认结果或放弃':
+    'The result of the branch update is not confirmed yet. Confirm the result or discard it under Needs attention on the My changes page first',
+  '另一次更新分支还没结束，稍后再试': 'Another branch update has not finished yet. Try again later',
+  更新后的分支不在此设备上: 'The updated branch is not on this device',
+  // 批准由服务端归入阶段与排除名单（ADMIN-US-263 步骤二）：变更请求页的阶段行、批准的停用原因、不合格说明，服务端对撤销阻塞意见的拒绝
+  '你在当前合并预览上手动填写过取值，不能批准它':
+    'You entered values by hand in the current merge preview, so you cannot approve it',
+  不能撤销自己变更请求上的阻塞意见: 'You cannot dismiss blocking feedback on your own change request',
+  '你在当前合并预览上手动填写过取值，不能撤销阻塞意见':
+    'You entered values by hand in the current merge preview, so you cannot dismiss blocking feedback',
+  '在等「{v0}」完成，之后才能批准': 'Waiting for "{v0}" to finish before you can approve',
+  '{v0}：已满足（已有 {v1} 人）': '{v0}: met ({v1} approved)',
+  '{v0}：已有 {v1} 人，还差 {v2} 人': '{v0}: {v1} approved, {v2} more needed',
+  '计入此阶段：{v0}': 'Counted in this stage: {v0}',
+  '此阶段已满：{v0} 的批准已接受，暂不计入':
+    'This stage is full: the approval from {v0} was accepted but is not counted for now',
+  '{v0} 的批准已接受，等前置阶段完成后计入此阶段':
+    'The approval from {v0} was accepted and will count in this stage once the earlier stages finish',
+  '{v0} 的批准已计入「{v1}」：「{v1}」另有一名合格成员批准之后，{v0} 再批准一次即改计入这一阶段':
+    'The approval from {v0} counts in "{v1}". After another eligible member approves for "{v1}", {v0} can approve again to count in this stage instead',
+  '{v0} 的批准已计入「{v1}」：{v0} 再批准一次即改计入这一阶段':
+    'The approval from {v0} counts in "{v1}". {v0} can approve again to count in this stage instead',
+  '{v0} 的批准已计入「{v1}」': 'The approval from {v0} counts in "{v1}"',
+  // 「后续阶段可以审核了」通知（ADMIN-US-263 步骤二）
+  '前置审批阶段已完成，现在可以审核这条变更请求':
+    'The earlier approval stages are done, so you can now review this change request',
+  // 「主干保护」页按一人只计一个阶段判断合格审核者（ADMIN-US-263 步骤二）
+  '一人只计一个阶段时合格审核者凑不齐全部审批阶段：共需 {v0} 人次，至多凑得出 {v1} 人次，变更请求得不到全部阶段的批准，仍可以保存':
+    'With each person counting in only one stage, the eligible reviewers cannot fill every approval stage: {v0} approvals are needed but at most {v1} can be given, so change requests cannot get approval for every stage. You can still save',
+  '一人只计一个阶段时合格审核者刚好够：{v0} 自己发起的变更请求凑不齐全部审批阶段（不能审核自己的变更请求）':
+    'With each person counting in only one stage, there are just enough eligible reviewers: change requests started by {v0} cannot get approval for every stage (you cannot review your own change request)'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

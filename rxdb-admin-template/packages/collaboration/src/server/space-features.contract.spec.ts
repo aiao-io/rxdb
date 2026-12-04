@@ -86,7 +86,6 @@ async function landed(world: World, who: Identity, id: string, records: Records)
     prId: id,
     candidateId: candidate.id,
     expectedSource: candidate.source,
-    stageId: 'review',
     decision: 'approve',
     reason: '',
     expectedRevision: 0
@@ -161,7 +160,6 @@ async function world(granted: readonly Permission[]): Promise<World> {
     prId,
     candidateId: state(value).prs[prId].candidateId,
     expectedSource: state(value).tasks[state(value).prs[prId].taskId].head,
-    stageId: 'review',
     decision,
     reason: decision === 'approve' ? '' : 'probe',
     expectedRevision: 0
@@ -307,7 +305,6 @@ const probes: Readonly<Record<string, Probe>> = {
       prId: pr.id,
       candidateId: pr.candidateId,
       expectedSource: state(world).tasks[pr.taskId].head,
-      stageId: 'review',
       decision: 'approve',
       reason: '',
       expectedRevision: reviewRevision(state(world), pr.id, actor.id)

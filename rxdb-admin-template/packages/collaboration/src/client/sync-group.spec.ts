@@ -1,5 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BranchUpdateResult } from './branch-update.js';
 import { versionLabel } from './format.js';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
 import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
@@ -60,6 +61,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
         lastResult: null,
         landing: null,
         hint: null,
+        branchUpdate: null,
         attention: [],
         action: syncActionOf(pullable, reasons.pushable, reasons.diverged),
         pushDisabledReason: syncDisabledReason('push', reasons),
@@ -435,6 +437,82 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(host.childElementCount).toBe(0);
     workbench.fake.set({ pushable: 6 });
     expect(host.childElementCount).toBe(0);
+  });
+});
+
+describe('更新分支的结果提示（ADMIN-US-256）', () => {
+  const done: BranchUpdateResult = {
+    outcome: 'done',
+    kind: 'pushed',
+    branch: '调价',
+    versions: 3,
+    empty: false,
+    offline: false,
+    priorTaskId: 'task-1',
+    fetched: 0,
+    problems: []
+  };
+
+  it('完成：branch-update-result 写明并入了主干的几个版本与推送去向，不带轮次、不改 data-sync-round；遮住上一轮的结果提示，关闭后两个都不再显示（AC#1）', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已是最新', branchHead: null },
+        branchUpdate: done
+      }
+    );
+    const result = q('branch-update-result')!;
+    expect(result.dataset).toMatchObject({ outcome: 'done', kind: 'pushed' });
+    expect(result.textContent).toContain('已并入主干的 3 个版本');
+    expect(result.textContent).toContain('已推送到「调价」');
+    expect(result.querySelector('[data-user-content]')!.textContent).toBe('调价');
+    const notice = result.closest<HTMLElement>('[role="status"]')!;
+    expect(notice).not.toBe(result);
+    expect(notice.querySelectorAll('[role]')).toHaveLength(0);
+    expect(q('sync-result')).toBeNull();
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('1');
+    notice.querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!.click();
+    expect(q('branch-update-result')).toBeNull();
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('被定向检查拦下：以 alert 读出，逐项写明哪一项与主干的哪条记录撞了；「转到这条记录」经导航跳到那条记录所在实体页的记录清单，不给导航时没有这个按钮（AC#6）', () => {
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
+    window.happyDOM.setURL('https://app.test/entities/assets/Asset');
+    const refused: BranchUpdateResult = {
+      ...done,
+      outcome: 'refused',
+      priorTaskId: null,
+      problems: [
+        {
+          recordId: 'mine',
+          namespace: 'assets',
+          entity: 'AssetCategory',
+          name: '电脑',
+          field: 'name',
+          label: '分类名',
+          message: '名称必须唯一',
+          other: { recordId: 'theirs', name: '电脑' }
+        }
+      ]
+    };
+    workbench.fake.set({}, { branchUpdate: refused });
+    const result = q('branch-update-result')!;
+    expect(result.dataset['outcome']).toBe('refused');
+    expect(result.closest('[role="alert"]')).not.toBeNull();
+    const item = q('branch-update-problem')!;
+    expect(item.dataset['recordId']).toBe('mine');
+    expect(item.textContent).toContain('「电脑」的「分类名」与主干上的「电脑」撞了：名称必须唯一');
+    expect(result.textContent).toContain('改掉其中一方后再更新分支');
+    [...item.querySelectorAll('button')].find(node => node.textContent === '转到这条记录')!.click();
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/entities\/assets\/AssetCategory\?filter=/));
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { branchUpdate: refused });
+    expect(bare.q('branch-update-problem')!.querySelector('button')).toBeNull();
   });
 });
 

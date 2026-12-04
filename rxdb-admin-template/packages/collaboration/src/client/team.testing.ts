@@ -73,6 +73,27 @@ export function memoryStorage() {
 export const exchangeRecordOf = (commit: Commit): CommitExchangeRecord =>
   parseCommitExchangeRecord(JSON.parse(JSON.stringify(commit)));
 
+/** 平台拒绝导入的结果（`importCommits()` 的 `ok: false` 分支）。 */
+type ImportRejection = Exclude<CommitImportResult, { ok: true }>;
+
+/**
+ * 平台的版本图损坏异常（ADMIN-US-236）：同 `@aiao/rxdb-plugin-working-tree` 的 `CommitGraphCorruptedError`（类不在平台公开导出里），
+ * 消息是平台的英文原文，`code` 为 `commit_graph_corrupted`，带命中损坏的分支与版本标识。
+ * @param branchId 命中损坏的分支
+ * @param commitId 命中处的版本；空分支为 null
+ * @returns 异常
+ */
+export function commitGraphCorrupted(
+  branchId: string,
+  commitId: string | null
+): Error & { readonly code: 'commit_graph_corrupted'; readonly branchId: string; readonly commitId: string | null } {
+  const error = new Error(
+    `Commit graph of branch '${branchId}' is corrupted at commit '${commitId ?? '<none>'}' (missing_commit).`
+  );
+  error.name = 'CommitGraphCorruptedError';
+  return Object.assign(error, { code: 'commit_graph_corrupted' as const, branchId, commitId });
+}
+
 /** 桩里一条分支：头、未提交条目、恢复会话的目标与三个捕获位。 */
 interface StubBranch {
   head: string;
@@ -98,6 +119,10 @@ const conflictOf = (branchId: string, expected: number, actual: number) => ({
  */
 export class MemoryTeamDatabase implements TeamDatabase {
   private readonly listeners = new Set<(write?: LocalWrite) => void>();
+  /** 依次交回的导入拒绝（{@link MemoryTeamDatabase.rejectNextImport}）。 */
+  private readonly importRejections: ImportRejection[] = [];
+  /** 版本图损坏的分支（{@link MemoryTeamDatabase.corrupt}）。 */
+  private readonly corrupted = new Set<string>();
   /** 只交给编辑界面，控制器不读它。 */
   readonly rxdb = { name: 'team-database-stub' } as unknown as RxDB;
   readonly commits = new Map<string, CommitExchangeRecord>();
@@ -117,12 +142,13 @@ export class MemoryTeamDatabase implements TeamDatabase {
   readonly tree: TeamWorkingTree = {
     status: async () => this.status(),
     diff: async () => ({ entries: this.branch().entries }),
-    commit: async (message, options) => this.commit(message, options),
-    discard: async options => this.discard(options),
-    restore: async (target, options) => this.restore(target, options),
-    importCommits: async (commits, options) => this.importCommits(commits, options),
-    exportCommits: async options => this.exportCommits(options.afterCommitId),
-    createBranchFromCommit: async (branchId, commitId) => this.createBranchFromCommit(branchId, commitId),
+    commit: async (message, options) => this.guarded(() => this.commit(message, options)),
+    discard: async options => this.guarded(() => this.discard(options)),
+    restore: async (target, options) => this.guarded(() => this.restore(target, options)),
+    importCommits: async (commits, options) => this.guarded(() => this.importCommits(commits, options)),
+    exportCommits: async options => this.guarded(() => this.exportCommits(options.afterCommitId)),
+    createBranchFromCommit: async (branchId, commitId) =>
+      this.guarded(() => this.createBranchFromCommit(branchId, commitId)),
     listCommits: async () => ({
       headCommitId: this.branch().head,
       entries: this.firstParents(this.branch().head).map(id => this.commits.get(id)!)
@@ -172,11 +198,31 @@ export class MemoryTeamDatabase implements TeamDatabase {
     branch.workingTreeRevision++;
     this.listeners.forEach(listener => listener({ own: origin === 'own', entity: 'Item', id: entityId }));
   }
+  /**
+   * 测试：下一次 `importCommits()` 交回给定的拒绝（零写入），之后照常（ADMIN-US-236）。多次调用按先后排队。桩自己只模拟捕获位冲突、
+   * 工作树有修改、不能快进与同标识不同内容；前像不符（`precondition_mismatch`）、缺父、指纹不符等平台成因经这里注入。
+   * @param rejection 平台的拒绝结果
+   */
+  rejectNextImport(rejection: ImportRejection): void {
+    this.importRejections.push(rejection);
+  }
+  /**
+   * 测试：把一条分支的版本图标为损坏（ADMIN-US-236，平台 US-305 的损坏分支只读）。之后在它上面存版本、放弃、恢复、导入、导出、从它的
+   * 历史建分支，以及从别的分支切入它，都抛平台的版本图损坏异常（{@link commitGraphCorrupted}，带分支与它此刻的头）；读状态、差异与
+   * 提交列表、写入工作树与切离照常。
+   * @param branchId 平台分支标识
+   */
+  corrupt(branchId: string): void {
+    if (!this.branches.has(branchId)) throw new Error(`Branch '${branchId}' not found`);
+    this.corrupted.add(branchId);
+  }
   async currentBranch() {
     return this.active;
   }
   async switchBranch(branchId: string) {
     if (!this.branches.has(branchId)) throw new Error(`Branch '${branchId}' not found`);
+    if (branchId !== this.active && this.corrupted.has(branchId))
+      throw commitGraphCorrupted(branchId, this.branches.get(branchId)!.head);
     this.log.push(`switch:${branchId}`);
     if (branchId !== this.active) this.branches.get(branchId)!.activation++;
     this.active = branchId;
@@ -252,6 +298,11 @@ export class MemoryTeamDatabase implements TeamDatabase {
       workingTreeRevision: branch.workingTreeRevision
     };
   }
+  /** 平台的损坏守卫：当前分支的版本图损坏时抛版本图损坏异常，否则执行。 */
+  private guarded<T>(work: () => T): T {
+    if (this.corrupted.has(this.active)) throw commitGraphCorrupted(this.active, this.branch().head);
+    return work();
+  }
   /** 三个捕获位对得上时返回 undefined，否则返回冲突。 */
   private stale(options: Credentials) {
     const branch = this.branch();
@@ -322,6 +373,8 @@ export class MemoryTeamDatabase implements TeamDatabase {
     return { ok: true, restoredCount: 1, sessionId: uuidv7(), workingTreeRevision: branch.workingTreeRevision };
   }
   private importCommits(commits: readonly CommitExchangeRecord[], options: CommitImportOptions): CommitImportResult {
+    const rejected = this.importRejections.shift();
+    if (rejected) return rejected;
     const conflict = this.stale(options);
     if (conflict) return { ok: false, reason: 'conflict', conflict };
     const branch = this.branch();

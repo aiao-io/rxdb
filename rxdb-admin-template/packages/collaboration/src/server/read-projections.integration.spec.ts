@@ -303,7 +303,6 @@ beforeAll(async () => {
     prId: 'pr-2',
     candidateId: second['candidateId'],
     expectedSource: 'commit-2',
-    stageId: 'review',
     decision: 'approve',
     reason: '',
     expectedRevision: 0
@@ -889,7 +888,6 @@ describe('ADMIN-US-218 AC#6 / ADMIN-US-219 AC#1: the team page does not grow wit
           prId: 'pr-2',
           candidateId: null,
           expectedSource: 'commit-2',
-          stageId: 'review',
           decision: 'request_changes',
           reason: `Round ${index}`,
           expectedRevision: (
