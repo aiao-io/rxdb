@@ -52,7 +52,7 @@ apps/（nx 项目名与目录）：
 ## 3. 替换方法（关键防坑）
 
 1. **白名单脚本化替换，禁止裸全局 `s/rxdb/rx/`**。`rx` 是高频子串（`rxjs`、残留 `rxdb`、regex），裸替换误伤面大。做法：从目录列举生成 old→new 映射 → `git mv` 目录 → 对每个包按**最长名优先**（`rxdb-plugin-working-tree-angular` 先于 `rxdb`）逐条替换。
-2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。
+2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。**持久化标识符一律不改**：`rxdb_migration` 系统表名、数据库名、storage 命名空间等写入磁盘的常量保持原值，否则存量库数据不可达、迁移记录被隐藏；它们列入验收 grep 的豁免清单（§7）。
 3. **package.json 注意双 name 字段**：实测 `packages/rxdb-adapter-electron/package.json` 顶层是 `"name": "@aiao/…"`，第 66 行还有一个嵌套的 `"name": "rxdb-adapter-electron"`。替换脚本对 package.json 按"文件内所有 rxdb 字面量统一替换"处理，不要只改顶层。
 4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、CI workflow 名、README 徽章。
 5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。一个功能一个 PR。
@@ -76,8 +76,10 @@ apps/（nx 项目名与目录）：
 
 每族门禁：
 
+- **manifest 与 workspace 引用同提交更新**：核心包改名时，依赖方的 `workspace:^` 引用与 manifest 必须在同一提交里改完，否则 pnpm 解析不到 `@aiao/rxdb`，装依赖和各验证门禁直接失败
+- **pnpm-lock.yaml 同步重生成**并随提交（CI 用 `--frozen-lockfile`，锁文件滞后会直接拦 PR）
 - `nx lint + test`（worktree 内先 `export NX_WORKSPACE_ROOT_PATH="$PWD" NX_DAEMON=false`）
-- 改核心导出后 **api-baseline 测试首跑失败属正常**（基线 diff 随提交更新）
+- **api-baseline 不变式**：导出集不变是硬约束——基线只允许包名映射类变化；若 diff 里出现实际导出增删，必须显式 review 并补迁移说明，不得默认更新基线吞掉（防「改名顺手删了导出还全绿」）
 - **dist 依赖链**：rxdb-model-vue 单测吃 model 的 dist、board 绑定吃核心 dist、后端测试从 dist 取共享套件——改完核心先 `build` 再用 `--skip-nx-cache` 带依赖跑下游
 - 三框架族完成后跑 `tri-framework-check`
 
@@ -89,8 +91,10 @@ apps/（nx 项目名与目录）：
 
 ### 阶段 C：仓库级收尾
 
-- requirements/ 需求文档（含历史文档术语全量替换，纯措辞不改语义）、scripts/audit、CI workflows、README、CLAUDE.md / AGENTS.md
-- 数字生成物重算：`requirements --update`、`package-graph --update`（三份生成物一起提交）
+- requirements/ 需求文档（含历史文档术语全量替换，纯措辞不改语义）、CHANGELOG.md（历史条目术语替换）、scripts/audit、CI workflows、README、CLAUDE.md / AGENTS.md
+- **release 脚本硬编码路径**：`scripts/release-preflight.mjs` 的 `RXDB_PACKAGE`（`packages/rxdb/package.json`）与 `scripts/check-migration-release-gate.mjs` 的 `SYSTEM_SCHEMA_VERSION_SOURCE` / `CHANGE_CODEC_VERSION_SOURCE` / RxDB.ts 路径同步更新，否则 release 校验在改名后读不到文件
+- **api-baseline 文件名级改名**：`requirements/api-baseline/rxdb*.json` 这类文件名含 rxdb 的文件一并纳入改名清单，旧文件删除/改名后再跑基线计数审计
+- 数字生成物重算：`requirements --update`、`package-graph --update`（三份生成物一起提交）。package-graph 注意：v0.0.28 的旧名发布条目先保留为 retired 注册，等 release 字段切到含新名的 tag 后再退役，否则 `--update` 会因已发布旧包未注册而失败
 - `graphify update .`
 
 ### 阶段 D：文档站点与域名
@@ -102,7 +106,7 @@ apps/（nx 项目名与目录）：
 ### 阶段 E：发布切换
 
 - `@aiao/rx` 全系首发（npm 发布需浏览器 2FA，走用户终端的可重跑脚本；核对完整 packument shasum）
-- 旧 `@aiao/rxdb` 全系打 deprecation，文案指向新名（时点待拍板 #3）
+- 旧 `@aiao/rxdb` 全系打 deprecation，文案指向新名（时点已拍板：发布验证后立即打，见 §6-3）
 - 发版后必须打 `v<版本>` tag（规范）
 - 下游产品（aiao-desktop、aiao-model-design、aiao-pool、admin 等）升级到 `@aiao/rx` 并各自验证
 
@@ -114,16 +118,16 @@ apps/（nx 项目名与目录）：
 2. **rx 子串噪声**：全局 grep "rx" 永远淹没在 rxjs 里，替换必须走白名单脚本。
 3. **dist 依赖链**：改核心/套件后必须 `--skip-nx-cache` 带依赖跑，model → 绑定 → 后端测试逐层先 build。
 4. **api-baseline 自更新**：首跑红是正常现象，基线 diff 随提交。
-5. **版本号策略**：已发布 `@aiao/rxdb@0.0.28`；源码 schema 8 尚未发布（已发布 7，下一版按 7→8 迁移发布）。首发版本与 schema 8 是否合并见待拍板 #2。
+5. **版本号策略与 release 门禁**：已发布 `@aiao/rxdb@0.0.28`（schema 7）；源码 schema 已到 **9**（8→9 来自 livestore 加列）。`check-migration-release-gate` 的 `collectPreviousReleaseErrors` 会拒绝非迁移发布在 schema 常量变化时的候选——「0.0.29 只含改名」的 normal 发布过不了 preflight，必须声明 kind=migration 并带 bridge.tag。因此拍板 #2 需按此约束重拍：改名首发要么与 7→9 迁移发布合并，要么先由执行者调整 gate（不推荐回退 schema 常量）。
 6. **nx 缓存键含 env**：worktree 内 nx 命令记得设 `NX_WORKSPACE_ROOT_PATH`、`NX_DAEMON=false`。
 7. **npm 发布 2FA** 与发布核对流程照旧。
 8. **旧包废弃与下游锁定**：下游产品锁在 `@aiao/rxdb` 的依赖不会自动迁移，需逐一升级（阶段 E 末尾）。
 9. **文档生成物**：api-docs / package-graph 是生成物，直接手改会被重算覆盖，必须走 `--update` 流程。
 
-## 6. 拍板记录（2026-12-04）
+## 6. 拍板记录（2026-12-04，北京时间；review 时间戳为 UTC，相差 8 小时）
 
 1. **GitHub 仓库名**：一并改名为 `aiao-io/rx`（已实测空闲；GitHub 自动 301 旧链接；`bugs` / `repository` 字段同步更新）
-2. **首发版本号**：`@aiao/rx@0.0.29`，只含改名；schema 7→8 迁移随后单独发 1.0.0
+2. **首发版本号**：`@aiao/rx@0.0.29`，只含改名；schema 7→8 迁移随后单独发 1.0.0 ⚠️ **待重拍**：review 指出源码 schema 已是 9（非 8），且非迁移发布会被 release 门禁拒绝（见 §5-5）——「只含改名」与门禁冲突，需重定为「改名 + 迁移合并发布」或调整门禁
 3. **旧包 deprecation**：新包发布验证后立即打，文案指向 `@aiao/rx`
 4. **旧域名**：rxdb.aiao.io → rx.aiao.io，301 **长期保留**
 5. **历史文档**：requirements/ 历史 rxdb 措辞**全部替换**（纯术语替换不改语义；git 历史保留原始措辞）
@@ -134,7 +138,7 @@ apps/（nx 项目名与目录）：
 
 - [ ] `pnpm test-all` 全绿（与基线对比，无新增失败）
 - [ ] 三框架 API 对称（tri-framework-check）
-- [ ] 已跟踪文件中 `git grep rxdb` 为空（历史文档已全部替换；仅保留打 deprecated 所需的旧包名清单）
+- [ ] 已跟踪文件中 `git grep rxdb` 只命中豁免清单：本计划文档自身、持久化标识符常量（`rxdb_migration` 等）、打 deprecated 所需的旧包名清单；豁免项执行后逐条复核
 - [ ] `@aiao/rx` 全系发布成功；`@aiao/rxdb` 全系 deprecated 且提示指向新名；打了 v 标签
 - [ ] 文档站 rx.aiao.io 可访问，旧域名 301
 - [ ] 下游产品（desktop / model-design 等）升级后 e2e 通过
