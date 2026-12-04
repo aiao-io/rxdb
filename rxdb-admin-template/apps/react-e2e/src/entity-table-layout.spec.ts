@@ -19,8 +19,11 @@ async function expectTableFillsContent(page: Page): Promise<void> {
         .evaluate(canvas => {
           const content = document.querySelector<HTMLElement>('.admin-content')!;
           const shell = document.querySelector<HTMLElement>('[data-testid="entity-shell"]')!;
+          // 本机数据页上方有「本机数据（未同步）」横幅（ADMIN-US-237）：表格从横幅下沿开始铺
+          const banner = document.querySelector<HTMLElement>('[data-testid="local-data-banner"]');
+          const top = banner ? banner.getBoundingClientRect().bottom : content.getBoundingClientRect().top;
           return Math.max(
-            Math.abs(shell.getBoundingClientRect().top - content.getBoundingClientRect().top),
+            Math.abs(shell.getBoundingClientRect().top - top),
             Math.abs(canvas.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom),
             content.scrollHeight - content.clientHeight,
             document.documentElement.scrollHeight - window.innerHeight
