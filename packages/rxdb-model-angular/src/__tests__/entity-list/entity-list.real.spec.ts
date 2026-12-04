@@ -1979,7 +1979,7 @@ describe('EntityListComponent（真实组件）', () => {
     /** 把 title 文本框改成 `value`：表单按 change（失焦或回车）收值。 */
     const typeTitle = (value: string): void => {
       titleInput().value = value;
-      titleInput().dispatchEvent(new Event('change'));
+      titleInput().dispatchEvent(new Event('input'));
     };
     const dialogButton = (text: string): HTMLButtonElement =>
       [...dialog()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === text)!;

@@ -178,7 +178,7 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   function typeTitle(fixture: Fixture, title: string): void {
     const input = host(fixture).querySelector<HTMLInputElement>('form input[type="text"]')!;
     input.value = title;
-    input.dispatchEvent(new Event('change'));
+    input.dispatchEvent(new Event('input'));
   }
 
   /** 输入标题后回车提交：等待期间保存按钮已隐藏，回车照样触发表单提交。 */

@@ -68,3 +68,13 @@ it('按描述筛选时展开匹配路径，不保留不匹配的兄弟项', () =
   expect(document.querySelector('[data-rxdb-field="author.email"]')?.textContent).toContain('邮箱');
   expect(document.querySelector('[data-rxdb-field="author.name"]')).toBeNull();
 });
+
+it('分支折叠时不渲染子项：同值的存在性选项只在展开后出现（与 React / Vue 同构）', () => {
+  const fixture = open();
+  const branch = document.querySelector<HTMLElement>('[data-rxdb-field="author"]')!;
+  expect(document.querySelectorAll('[data-rxdb-field="author"]')).toHaveLength(1);
+  expect(document.querySelector('[data-rxdb-field="author.name"]')).toBeNull();
+  branch.click();
+  fixture.detectChanges();
+  expect(document.querySelectorAll('[data-rxdb-field="author"]')).toHaveLength(2);
+});

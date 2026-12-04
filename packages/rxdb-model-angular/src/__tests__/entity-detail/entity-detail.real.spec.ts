@@ -278,6 +278,24 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
+  it('保存失败后继续键入即清除错误面板，不必等失焦（与 React 的 onChange 同时机）', async () => {
+    const { component, fixture } = createWithDialog(dialogData());
+    const title = fixture.nativeElement.querySelector('form input[type="text"]') as HTMLInputElement;
+
+    title.value = '落不进去';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
+    component.onSave();
+    await FLUSH();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="entity-detail-errors"]')).not.toBeNull();
+
+    title.value = '改个名';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="entity-detail-errors"]')).toBeNull();
+  });
+
   it('补齐必填后保存才落库：dialogRef.close(saved)、草稿清空', async () => {
     const { component, submitted } = createWithDialog(dialogData());
 
@@ -653,7 +671,7 @@ describe('EntityDetailComponent（真实组件）', () => {
       .find(el => el.value === from);
     if (!input) throw new Error(`找不到显示为「${from}」的文本框`);
     input.value = to;
-    input.dispatchEvent(new Event('change'));
+    input.dispatchEvent(new Event('input'));
   };
 
   it('edit 模式输入之后再跑变更检测，表单不被已加载实例重置：提交并落库的是用户输入', async () => {
@@ -763,7 +781,7 @@ describe('EntityDetailComponent（真实组件）', () => {
       const title = fixture.nativeElement.querySelector('form input[type="text"]') as HTMLInputElement;
       const type = (value: string): void => {
         title.value = value;
-        title.dispatchEvent(new Event('change'));
+        title.dispatchEvent(new Event('input'));
       };
 
       type('甲');
@@ -807,7 +825,7 @@ describe('EntityDetailComponent（真实组件）', () => {
       await vi.waitFor(() => expect(dialogs()[0]?.querySelector('form input[type="text"]')).toBeTruthy());
       const label = dialogs()[0]!.querySelector<HTMLInputElement>('form input[type="text"]')!;
       label.value = '子项输入';
-      label.dispatchEvent(new Event('change'));
+      label.dispatchEvent(new Event('input'));
       expect(reports).toEqual([true]);
 
       [...dialogs()[0]!.querySelectorAll<HTMLButtonElement>('button')]

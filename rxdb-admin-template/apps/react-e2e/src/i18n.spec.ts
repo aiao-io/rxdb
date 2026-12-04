@@ -202,7 +202,11 @@ test.describe('工作台完整国际化', () => {
     await page.getByTestId('admin-menu').getByRole('link', { name: 'Assets' }).click();
     await page.getByRole('button', { name: '+ New', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Name' })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Category' }).getByRole('combobox')).toContainText('办公设备');
+    // 关联下拉是自绘列表框：触发器只显示已选项（新建时为空），候选项要展开后才在页面里
+    const category = page.getByRole('group', { name: 'Category' }).getByRole('combobox');
+    await category.click();
+    await expect(page.getByRole('option', { name: '办公设备' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('group', { name: 'Status', exact: true }).getByRole('textbox')).toHaveValue('在用');
   });
 

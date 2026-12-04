@@ -236,7 +236,7 @@ let nextFormId = 0;
                     [attr.aria-invalid]="errorId ? true : null"
                     [placeholder]="field.placeholder ?? '#rrggbb'"
                     [value]="formData()[field.field] ?? ''"
-                    (change)="onFieldChange(field, $any($event.target).value)"
+                    (input)="onFieldChange(field, $any($event.target).value)"
                     type="text"
                   />
                 </div>
@@ -247,7 +247,7 @@ let nextFormId = 0;
                   [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [value]="formData()[field.field] ?? ''"
-                  (change)="onFieldChange(field, $any($event.target).value)"
+                  (input)="onFieldChange(field, $any($event.target).value)"
                 ></textarea>
               } @else {
                 <input
@@ -257,7 +257,7 @@ let nextFormId = 0;
                   [placeholder]="field.placeholder ?? ''"
                   [type]="textInputType(field)"
                   [value]="formData()[field.field] ?? ''"
-                  (change)="onFieldChange(field, $any($event.target).value)"
+                  (input)="onFieldChange(field, $any($event.target).value)"
                 />
               }
             }

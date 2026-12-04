@@ -133,7 +133,7 @@ export class TreeItemDirective implements Highlightable {
                     }
                   </div>
                   @if (item.children?.length) {
-                    <div class="pl-3" uiTreeGroup>
+                    <div class="pl-3" *uiTreeGroup>
                       <ng-container
                         [ngTemplateOutlet]="rows"
                         [ngTemplateOutletContext]="{ $implicit: item.children }"
