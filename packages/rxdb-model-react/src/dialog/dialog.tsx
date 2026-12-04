@@ -1,5 +1,14 @@
 import { DialogBackdrop, DialogContent, Dialog as SdkDialog } from '@ui-sdk/react/dialog';
-import { createContext, useCallback, useContext, useMemo, useRef, type JSX, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  type JSX,
+  type ReactNode,
+  type RefObject
+} from 'react';
 import './dialog.css';
 
 /**
