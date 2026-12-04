@@ -287,10 +287,15 @@ function versionList(page: HistoryPage): HTMLElement {
   return list;
 }
 
-/** 按地址定位到一行（「在历史页查看」）：只定位一次，滚动到它并把焦点放在它的摘要上。 */
+/**
+ * 按地址定位到一行（「在历史页查看」）：只定位一次，展开它、滚动到它并把焦点放在它的摘要上。展开等这一次重绘与展开状态恢复做完再做
+ * （挂载层恢复时按上一次重绘前的状态把这一行收起），之后的重绘按记下的展开状态保持展开。
+ */
 function locate(state: PageState, row: HTMLElement, id: string): void {
   state.located = id;
   queueMicrotask(() => {
+    const details = row.querySelector<HTMLDetailsElement>(':scope > details');
+    if (details) details.open = true;
     row.scrollIntoView({ block: 'center' });
     row.querySelector<HTMLElement>('summary')?.focus();
   });

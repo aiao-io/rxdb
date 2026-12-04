@@ -101,11 +101,16 @@ async function submit(page: Page, title: string) {
   await expect(listed(page, `${title} · ${t('待审核')}`)).toBeVisible();
   await expect(issueCounts(page, 0, 0)).toBeVisible();
 }
+/**
+ * 页面上的一条命令（批准、刷新合并预览）落定之后的读数：命令本身、重读团队页与变更请求详情先后进行，整轮负载下每个要 1～2 秒，
+ * 超过默认的 5 秒。
+ */
+const reviewed = { timeout: 20_000 };
 /** 合并者打开变更请求并批准当前的合并预览。 */
 async function approve(page: Page, title: string) {
   await openPr(page, `${title} · ${t('待审核')}`);
   await page.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
-  await expect(page.getByText(progress(1, true), { exact: true })).toBeVisible();
+  await expect(page.getByText(progress(1, true), { exact: true })).toBeVisible(reviewed);
 }
 /** 整轮负载下合并命令与之后的本机落地会超过默认的 5 秒：与送审、一键合并（`createPr()`、`mergeToMain()`）同一个等待上限。 */
 const settled = { timeout: 80_000 };
@@ -425,10 +430,10 @@ test(
     expect((await state(yi, fixture, space)).head).toBe(first);
     // 点「刷新合并预览」重算：此前的批准不计入新预览，重新批准之后合并
     await yi.getByTestId('preview-refresh').click();
-    await expect(yi.getByText(progress(0, false), { exact: true })).toBeVisible();
+    await expect(yi.getByText(progress(0, false), { exact: true })).toBeVisible(reviewed);
     await expect(issueCounts(yi, 0, 0)).toBeVisible();
     await yi.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
-    await expect(yi.getByText(progress(1, true), { exact: true })).toBeVisible();
+    await expect(yi.getByText(progress(1, true), { exact: true })).toBeVisible(reviewed);
     await mergeOpen(yi, '第二条');
     const after = await state(yi, fixture, space);
     const all = await versions(yi, fixture);

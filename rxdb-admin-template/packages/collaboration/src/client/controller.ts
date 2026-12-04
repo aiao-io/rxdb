@@ -2071,6 +2071,8 @@ export class CollaborationController extends EventTarget {
       });
       // 当前数据模式版本（ADMIN-US-239）：离线时据它取落盘的清单
       this.tasks.ledger.setSchemaVersion(scope, data.schemaVersion);
+      // 清单在线时就取回落盘（本机有就不发请求）：在线期间没打开过要清单的页面，离线时仅在此设备的分支照样能更新（ADMIN-US-256 AC#2）
+      this.schemas.peek(String(data.schemaVersion));
       // 我名下的云端分支（ADMIN-US-252 AC#2）：离线时芯片下拉照此列出
       this.tasks.ledger.rememberRemoteBranches(scope, this.remoteBranches(this.user.id, data));
     }

@@ -29,6 +29,10 @@ const h = vi.hoisted(() => {
   const state = {
     /** PR 视图里已经渲染出来的讨论线程（详情加载完之前没有）。 */
     threads: [] as string[],
+    /** PR 视图里画出合并按钮（`pr-merge`，没有 `id`）与清单上冲突一项（`#merge-condition-conflicts`）：每次重绘都是新元素。 */
+    controls: false,
+    /** `controls` 时画出几个 `pr-merge`：大于 1 时页面里的 data-testid 不唯一（焦点找回时不认）。 */
+    mergeButtons: 1,
     /** 共享数据区里放一个面板上的输入框（编辑区之外），用来模拟用户在面板上打字。 */
     sharedInput: false,
     /** 工作台本机库的授权快照（ADMIN-US-242：入口与门都经功能权限表读它）；缺省六项俱全。 */
@@ -187,6 +191,18 @@ const h = vi.hoisted(() => {
         thread.tabIndex = -1;
         node.append(thread);
       }
+      if (state.controls) {
+        for (let index = 0; index < state.mergeButtons; index++) {
+          const merge = document.createElement('button');
+          merge.dataset['testid'] = 'pr-merge';
+          merge.setAttribute('aria-disabled', 'true');
+          node.append(merge);
+        }
+        const condition = document.createElement('li');
+        condition.id = 'merge-condition-conflicts';
+        condition.tabIndex = -1;
+        node.append(condition);
+      }
       return node;
     }
   }
@@ -341,6 +357,8 @@ beforeEach(() => {
   h.controllers.length = 0;
   h.prs.length = 0;
   h.state.threads = [];
+  h.state.controls = false;
+  h.state.mergeButtons = 1;
   h.state.sharedInput = false;
   h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] };
 });
@@ -1502,6 +1520,64 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     route.go('/changes/p1');
     route.go('/invite');
     expect(h.inviteOptions.at(-1)?.focusRole).toBe(false);
+  });
+  it('与本人无关的整页重绘（详情懒加载、实时）不把焦点丢到 body：停在合并按钮、清单上的一项或讨论上的焦点还给重绘后的同一元素（AC#2）', async () => {
+    const { controller, host } = await inPullRequest();
+    h.state.controls = true;
+    h.state.threads = ['th1'];
+    controller.changed();
+    const merge = host.querySelector<HTMLElement>('[data-testid="pr-merge"]')!;
+    merge.focus();
+    controller.changed();
+    // 键盘停在停用的合并按钮上：重绘换掉了它，焦点落在新画出的那一个上（没有 id，按页面里唯一的 data-testid 找）
+    expect(merge.isConnected).toBe(false);
+    expect(document.activeElement).not.toBe(merge);
+    expect(document.activeElement).toBe(host.querySelector('[data-testid="pr-merge"]'));
+    // 按下它焦点移到清单上的那一项、「查看讨论」移到那条讨论：之后的重绘照样留在原处（按 id 找）
+    for (const id of ['merge-condition-conflicts', 'thread-th1']) {
+      host.querySelector<HTMLElement>(`#${id}`)!.focus();
+      controller.changed();
+      expect(document.activeElement?.id).toBe(id);
+      expect(document.activeElement?.isConnected).toBe(true);
+    }
+    // 重绘之后那个元素不在了：不另找别处，焦点留在 body
+    h.state.threads = [];
+    controller.changed();
+    expect(document.activeElement).toBe(document.body);
+    // 焦点在协作界面之外（应用的实体页、对话框）：重绘不碰它
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    controller.changed();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+  it('重绘前后找不到唯一的那一个、或同一次重绘里别的逻辑（通知定位讨论）已经移过焦点时，不把焦点还给重绘后的元素（AC#2）', async () => {
+    const { controller, host, route } = await inPullRequest();
+    h.state.controls = true;
+    h.state.threads = ['th1'];
+    const focusMerge = (count: number) => {
+      h.state.mergeButtons = count;
+      controller.changed();
+      host.querySelector<HTMLElement>('[data-testid="pr-merge"]')!.focus();
+    };
+    // 重绘前 data-testid 不唯一：不记，重绘后只剩一个也不还
+    focusMerge(2);
+    h.state.mergeButtons = 1;
+    controller.changed();
+    expect(document.activeElement).toBe(document.body);
+    // 重绘前唯一、重绘后有两个：不知道是哪一个，不还
+    focusMerge(1);
+    h.state.mergeButtons = 2;
+    controller.changed();
+    expect(document.activeElement).toBe(document.body);
+    // 键盘停在合并按钮上时点开一条定位到这里讨论的通知：这次重绘里通知定位已把焦点移到讨论，不再抢回合并按钮
+    route.go('/notifications');
+    route.go('/changes/p1');
+    focusMerge(1);
+    h.openNotice!({ id: 'n1', kind: 'mentioned', prId: 'p1', threadId: 'th1' } as Notice);
+    controller.changed();
+    expect(document.activeElement?.id).toBe('thread-th1');
   });
 });
 

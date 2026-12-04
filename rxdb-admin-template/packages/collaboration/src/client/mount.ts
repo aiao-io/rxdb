@@ -597,6 +597,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const typed = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement ? active : null;
     const focusLabel = typed ? typed.getAttribute('aria-label') : null;
     const selection = typed?.selectionStart ?? null;
+    const kept = typed ? null : keptFocus(active);
     const layout = regions();
     // 实体页上方的上下文区只占它需要的高度，下面是应用的实体页（ADMIN-US-238）；其余分区占满页面
     const inSpace = !!controller.workspace;
@@ -635,6 +636,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     );
     if (focusLabel) restoreFocus(focusLabel, selection);
     if (disclosure) formDrafts.focusDisclosure(disclosure);
+    if (kept) restoreKept(kept);
     reconcileRoute();
     renderGate();
     focusMember();
@@ -1112,6 +1114,26 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const selectable =
       target instanceof HTMLTextAreaElement || ['text', 'search', 'password', 'tel', 'url'].includes(target.type);
     if (selection !== null && selectable) target.setSelectionRange(selection, selection);
+  }
+  /**
+   * 重绘前焦点停在协作界面里一个不是输入框的元素上（停用的合并按钮、清单上的一项、讨论，ADMIN-US-263 AC#2）：记下重绘之后找回它的
+   * 选择器——有 `id` 按 `id`，否则按界面里唯一的 `data-testid`；都没有就不记。输入框由 {@link restoreFocus} 按标签找回。
+   */
+  function keptFocus(active: Element | null): { node: Element; selector: string } | null {
+    if (!(active instanceof HTMLElement) || !host.contains(active)) return null;
+    if (active.id) return { node: active, selector: `#${CSS.escape(active.id)}` };
+    const testid = active.dataset['testid'];
+    const selector = testid ? `[data-testid="${CSS.escape(testid)}"]` : null;
+    return selector && host.querySelectorAll(selector).length === 1 ? { node: active, selector } : null;
+  }
+  /**
+   * 与本人无关的整页重绘（详情懒加载、实时送来的变化）换掉了有焦点的元素、焦点随之落到 body：还给重绘后的同一元素，键盘与读屏
+   * 从原处接着读。元素还在、或别的逻辑已经移过焦点时不动；重绘之后找不到唯一的那一个也不另找别处。
+   */
+  function restoreKept(kept: { node: Element; selector: string }) {
+    if (kept.node.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+    const found = host.querySelectorAll<HTMLElement>(kept.selector);
+    if (found.length === 1) found[0].focus({ preventScroll: true });
   }
   /**
    * 把已加载的资源交给离线外壳缓存（ADMIN-US-239）。`full`（工作台库打开之后）时先预取工作台的懒加载路由，缓存完成后记下这一版应用

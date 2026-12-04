@@ -449,6 +449,21 @@ describe('与重绘循环的配合', () => {
     expect(item(host, 'shared-commit:b').querySelector('table')).toBeNull();
     host.remove();
   });
+  it('按地址定位的那一行在挂载的重绘顺序里也展开：恢复展开状态把它收起之后再打开，之后的重绘按记下的展开状态保持展开（ADMIN-US-258 AC#12）', async () => {
+    window.history.replaceState(null, '', '/history?version=a');
+    const { host, render, store } = mounted();
+    const row = () => item(host, 'shared-commit:a').closest<HTMLElement>('[data-testid="history-row"]')!;
+    expect(row().dataset['located']).toBe('true');
+    await flush();
+    expect(item(host, 'shared-commit:a').open).toBe(true);
+    expect(item(host, 'shared-commit:b').open).toBe(false);
+    store.commits['a'] = commit('a', 'root');
+    render();
+    expect(row().dataset['located']).toBe('true');
+    expect(item(host, 'shared-commit:a').open).toBe(true);
+    expect(item(host, 'shared-commit:a').querySelector('table')?.textContent).toContain('Name a');
+    host.remove();
+  });
   it('重绘后键盘焦点留在刚展开的 summary 上', () => {
     const { host } = mounted();
     const first = item(host, 'shared-commit:b');

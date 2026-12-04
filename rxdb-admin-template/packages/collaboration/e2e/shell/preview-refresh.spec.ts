@@ -53,6 +53,11 @@ const currentPreview = (page: Page) =>
   page.getByText(
     tPattern('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', { v0: '.+', v1: '\\d+' }, { v2: t('当前版本') })
   );
+/**
+ * 打开即重算之后等新预览出现：打开、读详情、本机预判、发 `candidate`（服务端重算合并预览）、重读团队页与详情、读新预览的内容是一串
+ * 先后进行的请求，整轮负载下每个要 1～2 秒，超过默认的 5 秒（页面一直写着「正在刷新合并预览…」）。
+ */
+const recomputed = { timeout: 20_000 };
 /** 审核区里一个审批阶段的进度（ADMIN-US-263）：整句经词条表翻译，阶段名是工作台的配置（初始化的「审核」），原样显示。 */
 const progress = (approved: number, done: boolean) =>
   done ?
@@ -238,7 +243,7 @@ test(
       timeout: 20_000
     });
     await openPr(yi.page, reviewing(request.title));
-    await expect(currentPreview(yi.page)).toBeVisible();
+    await expect(currentPreview(yi.page)).toBeVisible(recomputed);
     await expect(yi.page.getByText(progress(0, false), { exact: true })).toBeVisible();
     await expect(yi.page.getByTestId('pr-approve')).not.toHaveAttribute('aria-disabled', 'true');
     const refreshed = await previewsOf(page, fixture, request.id);
@@ -261,7 +266,7 @@ test(
       });
     await Promise.all([openPr(yi.page, reviewing(request.title)), openPr(bing.page, reviewing(request.title))]);
     for (const side of [yi, bing]) {
-      await expect(currentPreview(side.page)).toBeVisible();
+      await expect(currentPreview(side.page)).toBeVisible(recomputed);
       // 先到的一方生成新预览；后到的一方被拒之后重读，或没有发（只有审核权、本机预判还没读完）而等实时送来新预览：放宽到与上面相同的时间
       await expect(staleMarker(side.page, request.id, 'page')).toHaveCount(0, { timeout: 20_000 });
       await expect(side.page.getByTestId('notice-details')).toHaveCount(0);
@@ -318,7 +323,7 @@ test(
     expect([chosen.status, chosen.body['error']]).toEqual([403, 'forbidden']);
     // 分支所有者甲打开即重算：生成一份带冲突的预览，生成者是甲，页面写明更新分支的出路
     await openPr(jia.page, reviewing(request.title));
-    await expect(issueCounts(jia.page, 1, 0)).toBeVisible();
+    await expect(issueCounts(jia.page, 1, 0)).toBeVisible(recomputed);
     await expect(jia.page.getByTestId('preview-outlet')).toHaveText(conflictOutlet(1));
     const owned = await previewsOf(page, fixture, request.id);
     expect(owned.candidates).toHaveLength(2);

@@ -25,6 +25,7 @@ import {
   expectList,
   expectUnpushed,
   fillField,
+  freshOtp,
   login,
   mergedElsewhere,
   openBranchMenu,
@@ -131,6 +132,8 @@ test.describe('仅在此设备的分支（ADMIN-US-256 步骤二前半）', () =
     await pullBehind(page, 1);
     const sent = cloudRequests(page);
     await whileOffline(page, async () => {
+      // 等页面认出离线再点：第一段在点击时按在线状态决定取不取回云端主干
+      await expect(page.getByTestId('sync-status')).toHaveText(t('离线'));
       // 仅在此设备的分支离线照常可用
       await updateBranch(page);
       await expect(updateConflicts(page)).toBeVisible();
@@ -209,10 +212,11 @@ test.describe('仅在此设备的分支（ADMIN-US-256 步骤二前半）', () =
     await expect(result).toContainText(t('更新分支没有完成：合并之后有检查不通过，分支与修改都没有变'));
     const problem = result.getByTestId('branch-update-problem');
     await expect(problem).toHaveCount(1);
+    // 字段标签取应用传给协作界面的标签：分类的名称在协作界面里写「名称」（apps/*/collaboration-labels.ts），表单上的「分类名」不是它
     await expect(problem).toContainText(
       t('「{v0}」的「{v1}」与主干上的「{v2}」撞了：{v3}', {
         v0: '同名分类',
-        v1: t('分类名'),
+        v1: t('名称'),
         v2: '同名分类',
         v3: t('名称必须唯一')
       })
@@ -485,8 +489,8 @@ test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
     const afterRefusal = await state(page, fixture, fixture.workbench);
     expect(afterRefusal.tasks.map(task => task.id)).toEqual(current.tasks.map(task => task.id));
     expect(afterRefusal.prs.at(-1)?.taskId).toBe(branch.id);
-    // 失去编辑权：管理员把编辑者降为只读成员，入口不出现
-    const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+    // 失去编辑权：管理员把编辑者降为只读成员，入口不出现（管理员在准备主干时已登录过一次，验证码用过即失效，再登录要新的）
+    const admin = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
     const [member] = await rows<{ generation: number }>(
       admin.page,
       fixture,

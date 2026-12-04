@@ -230,9 +230,11 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await pushBranch(page);
   await createPr(page);
   await expect(page.getByRole('button', { name: '复核 · 待审核', exact: true })).toBeVisible();
-  // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
-  await page.getByTestId('pr-merge').click();
-  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
+  // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成；还没有批准：合并入口停用、保留焦点并写明原因
+  // （ADMIN-US-263 AC#2），不再点了才由服务端拒绝
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('data-disabled-reason', 'approval');
+  await expect(page.getByTestId('pr-merge-reason')).toHaveText('缺少当前合并预览的有效批准');
   await checkUpdates(reviewPage);
   await openPr(reviewPage, '复核 · 待审核');
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
@@ -595,10 +597,24 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible();
   await expect(page.getByText('审核：已满足（已有 1 人）', { exact: true })).toBeVisible({ timeout: 10000 });
-  await page.getByTestId('pr-merge').click();
-  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
+  // 越权合并：财务复核还差 1 人，清单上审批阶段一项未满足，合并入口停用、保留焦点并写明原因（ADMIN-US-263 AC#2），不再点了才由
+  // 服务端拒绝；绕过界面直接合并仍被服务端以同一条原因拒绝
+  await expect(page.locator('#merge-condition-stages')).toHaveAttribute('data-state', 'unmet');
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('data-disabled-reason', 'approval');
+  await expect(page.getByTestId('pr-merge-reason')).toHaveText('缺少当前合并预览的有效批准');
+  const pending = await state(page, fixture);
+  const stagedPr = pending.prs.find(pr => pr.title === '分级采购')!;
+  const early = await api(page, fixture, {
+    type: 'merge',
+    prId: stagedPr.id,
+    candidateId: stagedPr.candidateId,
+    expectedSource: pending.candidates[stagedPr.candidateId!].source,
+    expectedTarget: pending.head
+  });
+  expect([early.status, early.body['error']], JSON.stringify(early.body)).toEqual([409, 'approval']);
   // 同一名审核者再批准一次：服务端接受了这一条（他名下的批准多了一条），仍只计入审核一个阶段，财务复核还差 1 人
-  const staged = (await state(page, fixture)).prs.find(pr => pr.title === '分级采购')!.id;
+  const staged = stagedPr.id;
   /** 审核者在分级采购上的批准条数（经只读投影）。 */
   const reviewerApprovals = async () =>
     (
@@ -1374,8 +1390,10 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
   await expect(page.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
-  await page.getByTestId('pr-merge').click();
-  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
+  // 还没有批准：合并入口停用、保留焦点并写明原因（ADMIN-US-263 AC#2），不再点了才由服务端拒绝
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('data-disabled-reason', 'approval');
+  await expect(page.getByTestId('pr-merge-reason')).toHaveText('缺少当前合并预览的有效批准');
   const reviewContext = await browser.newContext({ baseURL });
   const reviewer = await reviewContext.newPage();
   await login(reviewer, fixture.reviewer);

@@ -30,10 +30,19 @@ const diff = (page: Page) => page.getByTestId('diff-table');
 const record = (page: Page, id: string) => diff(page).locator(`[data-testid="diff-record"][data-record-id="${id}"]`);
 const field = (page: Page, id: string, name: string) =>
   record(page, id).locator(`[data-testid="diff-field"][data-field="${name}"]`);
-/** 一个字段行的改前与改后两列。 */
+/**
+ * 一个字段行的改前与改后两列的取值。落在这个字段上的检查结果就地写在改后一格里（`diff-check-issue`，ADMIN-US-263 AC#1），
+ * 不算在取值内，由用例另行断言。
+ */
 async function values(page: Page, id: string, name: string) {
   const cells = field(page, id, name).locator('td');
-  return [await cells.nth(1).textContent(), await cells.nth(2).textContent()];
+  const value = (index: number) =>
+    cells.nth(index).evaluate(cell => {
+      const copy = cell.cloneNode(true) as HTMLElement;
+      for (const note of copy.querySelectorAll('[data-testid="diff-check-issue"]')) note.remove();
+      return copy.textContent;
+    });
+  return [await value(1), await value(2)];
 }
 
 /** 管理员绕过界面把 `records` 合并进主干（无需审核的工作台，一键合并）。 */
@@ -246,10 +255,12 @@ test(
     }
     await unique.getByTestId('diff-check').click();
     await expect(field(page, dup, 'name')).toHaveAttribute('data-highlighted', 'true');
+    await expect(field(page, dup, 'name').getByTestId('diff-check-issue')).toHaveText(t('名称必须唯一'));
     await relation.getByTestId('diff-check').click();
-    // 维护记录本身没改：照样列出、标未改动，关联字段被高亮，改后一侧写已删除的记录
+    // 维护记录本身没改：照样列出、标未改动，关联字段被高亮，改后一侧写已删除的记录，原因就地写在它后面（ADMIN-US-263 AC#1）
     await expect(record(page, ev)).toHaveAttribute('data-change-kind', 'unchanged');
     await expect(field(page, ev, 'assetId')).toHaveAttribute('data-highlighted', 'true');
     expect(await values(page, ev, 'assetId')).toEqual(['打印机', t('（已删除的记录）')]);
+    await expect(field(page, ev, 'assetId').getByTestId('diff-check-issue')).toHaveText(t('关联记录不存在'));
   }
 );

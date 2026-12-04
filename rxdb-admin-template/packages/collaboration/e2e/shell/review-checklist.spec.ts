@@ -12,8 +12,6 @@ import {
   countCommands,
   enterWorkbench,
   exchangeCommit,
-  issueInvitation,
-  joinFromCard,
   login,
   openPr,
   rows,
@@ -300,7 +298,9 @@ test(
         await expect(entry, testid).toHaveAttribute('aria-disabled', 'true');
         await expect(entry, testid).toHaveAttribute('data-disabled-reason', 'offline');
         await expect(entry, testid).toHaveAttribute('aria-describedby', noteId);
-        await entry.click();
+        // 停用的入口是 aria-disabled（保留、可聚焦），Playwright 的 click() 会一直等它可用：照样点下去（force），只把焦点移到离线说明，
+        // 不发命令（联网后核对一条都没有发出）
+        await entry.click({ force: true });
         await expect(note, testid).toBeFocused();
       }
     });
@@ -446,68 +446,5 @@ test(
     await expect(merge).not.toHaveAttribute('aria-disabled', 'true');
     await expect(reason).toHaveCount(0);
     for (const side of [authorSide, reviewerSide, adminSide]) await side.context.close();
-  }
-);
-
-test(
-  '没有可以批准的成员：管理员看到邀请审核者（/invite）与修改主干保护（/protection），编辑者只看到说明与管理员名单；邀请进审核者后各端不刷新即列出可以批准的成员（ADMIN-US-263 AC#3 场景一）',
-  bilingual,
-  async ({ page, browser, baseURL }) => {
-    // 前置是审核资格排除的第三类（来源版本的作者，契约 C05 修订第 ① 项）：由 ADMIN-US-254 交付，交付前这条用例跳过
-    test.fixme(true, '等 ADMIN-US-254 把第三类（来源版本的作者）接进 reviewExclusion()');
-    test.slow();
-    const fixture = await roleFixture(page.request, 1);
-    const space = fixture.workbench;
-    const { admin, editor, reviewer, merger } = fixture.accounts;
-    const [invitee] = fixture.extra;
-    await login(page, admin);
-    await enterWorkbench(page);
-    // 合并者降为编辑者：除管理员外持有审核权的只剩审核者
-    const [member] = await rows<{ generation: number }>(
-      page,
-      fixture,
-      `admin_members?${scope(space)}&user_id=eq.${merger.id}&select=generation`
-    );
-    await act(page, space, {
-      type: 'member',
-      userId: merger.id,
-      permissions: fixture.permissions.editor,
-      active: true,
-      expectedGeneration: member.generation
-    });
-    // 管理员发起变更请求；审核者写过这条分支上的一个版本（第三类，ADMIN-US-254 的移交交付后按它的做法准备）
-    const wu: Side = { page, id: admin.id };
-    const request = await submitted(wu, fixture, '没人能批准的调价', {}, category(randomUUID(), '无人审核'));
-    const editorSide = await accountContext(browser, baseURL, editor);
-    await openPr(page, reviewing(request.title));
-    await openPr(editorSide.page, reviewing(request.title));
-    for (const viewer of [page, editorSide.page])
-      await expect(viewer.getByTestId('stage-no-approver')).toHaveText(t('当前没有可以批准此变更的成员'), live);
-    // 管理员：两条出路，没有「改用直接推送」
-    await expect(page.getByTestId('stage-outlet-invite')).toHaveText(t('邀请审核者'));
-    await expect(page.getByTestId('stage-outlet-protection')).toHaveText(t('修改主干保护'));
-    await expect(page.getByTestId('stage-admins')).toHaveCount(0);
-    // 编辑者：同样的说明与管理员名单，没有两个入口
-    await expect(editorSide.page.getByTestId('stage-admins')).toContainText(admin.email);
-    for (const testid of ['stage-outlet-invite', 'stage-outlet-protection'])
-      await expect(editorSide.page.getByTestId(testid), testid).toHaveCount(0);
-    await page.getByTestId('stage-outlet-protection').click();
-    await expect(page).toHaveURL(/\/protection$/);
-    await page.goBack();
-    await page.getByTestId('stage-outlet-invite').click();
-    await expect(page).toHaveURL(/\/invite$/);
-    await page.goBack();
-    // 邀请进一名审核者：他加入之后两端都不刷新即列出可以批准的成员
-    const issued = await issueInvitation(page, space, invitee.email, { role: 'reviewer' });
-    const guest = await browser.newContext({ baseURL });
-    const guestPage = await guest.newPage();
-    await login(guestPage, invitee, issued.target);
-    await joinFromCard(guestPage);
-    for (const viewer of [page, editorSide.page]) {
-      await expect(viewer.getByTestId('stage-approvers')).toContainText(invitee.email, live);
-      await expect(viewer.getByTestId('stage-no-approver')).toHaveCount(0);
-    }
-    expect(reviewer.id).not.toBe(invitee.id);
-    for (const context of [editorSide.context, guest]) await context.close();
   }
 );

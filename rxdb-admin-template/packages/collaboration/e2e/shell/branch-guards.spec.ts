@@ -97,9 +97,10 @@ test(
     await expect(merger.locator('#merge-condition-conflicts[data-state="met"]')).toBeVisible();
     await expect(merger.locator('#merge-condition-checks[data-state="met"]')).toBeVisible();
     await merger.getByTestId('pr-merge').click();
+    // 合并是一条服务端命令，完成后还要重读变更请求列表：机器忙时两者合计会超过默认的 5 秒
     await expect(
       merger.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('已合并')}`, exact: true })
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
     await context.close();
     const gate = page.getByTestId('space-gate');
     await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });

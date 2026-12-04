@@ -419,6 +419,23 @@ describe('session verification and access recovery', () => {
     await expect(cold.loadSchema()).resolves.toEqual(online);
     expect(read).not.toHaveBeenCalled();
   });
+  it('在线读到团队页时就取回当前版本的数据模式清单并落盘：在线期间没打开过要清单的页面，离线时照样从本机取到，不发请求（ADMIN-US-239、ADMIN-US-256 AC#2 仅在此设备的分支离线更新）', async () => {
+    const { controller, storage, databases, ledger } = await initialized();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    await controller.selectWorkspace(controller.workbench()!);
+    const version = controller.snapshot!.schemaVersion;
+    await vi.waitFor(() => expect(ledger.schemaManifest(scope, version)).toEqual(assetSchema));
+    ledger.markSpaceLoaded(scope);
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    const read = vi.spyOn(cold.reader, 'schema');
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    await expect(cold.loadSchema()).resolves.toEqual(assetSchema);
+    expect(read).not.toHaveBeenCalled();
+  });
   it('部署里唯一的工作区：在线进入时记下这个身份进入的工作台，此设备留有副本；读到的清单里没有时为 null（ADMIN-US-237）', async () => {
     const { controller, ledger } = await initialized();
     expect(controller.workbench()).toEqual({ teamId: 'team', appId: 'assets', name: 'Team' });

@@ -58,6 +58,11 @@ const staleMarker = (page: Page, prId: string, place: 'list' | 'page') =>
   page.locator(`[data-testid="preview-stale"][data-pr-id="${prId}"][data-place="${place}"]`);
 /** 整轮负载下合并命令与之后的本机落地（ADMIN-US-235）会超过默认的 5 秒：与送审、一键合并同一个等待上限。 */
 const landed = { timeout: 80_000 };
+/**
+ * 打开即重算之后等新预览出现：打开、读详情、本机预判、发 `candidate`（服务端重算合并预览）、重读团队页与详情是一串先后进行的请求，
+ * 整轮负载下超过默认的 5 秒（页面一直写着「正在刷新合并预览…」）。
+ */
+const recomputed = { timeout: 20_000 };
 /** 默认的「需要审核」阶段（可信初始化写下的第一版策略）。 */
 const reviewStage: Stage = { id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] };
 
@@ -329,7 +334,7 @@ test('改为无需审核之后的两条变更请求：列表上两条都标出�
   expect(await statuses(page, fixture)).toMatchObject({ [approved.id]: 'review', [blocked.id]: 'review' });
   // 合并者打开第一条即重算（不再有单独的生成入口）：新的合并预览按主干保护修订号 2 生成，不需要批准即可合并
   await openPr(mergerSide.page, `${approved.title} · 待审核`);
-  await expect(mergerSide.page.getByText(/· 主干保护修订号 2 · 当前版本$/)).toBeVisible();
+  await expect(mergerSide.page.getByText(/· 主干保护修订号 2 · 当前版本$/)).toBeVisible(recomputed);
   await expect(mergerSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toHaveCount(0);
   await mergerSide.page.getByTestId('pr-merge').click();
   await expect(mergerSide.page.getByRole('button', { name: `${approved.title} · 已合并`, exact: true })).toBeVisible(
@@ -789,8 +794,9 @@ test('无需审核时一条可以直接合并的变更请求：管理员改为�
   const fresh = await regenerate({ page: editorSide.page, id: editor.id }, fixture, change);
   await openPr(mergerSide.page, `${change.title} · 待审核`);
   await expect(mergerSide.page.getByText('审核：已有 0 人，还差 1 人', { exact: true })).toBeVisible();
-  await mergerSide.page.getByTestId('pr-merge').click();
-  await expect(mergerSide.page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
+  // 合并入口保留、停用（aria-disabled，ADMIN-US-263 AC#2），原因写在入口下方
+  await expect(mergerSide.page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(mergerSide.page.getByTestId('pr-merge-reason')).toHaveText('缺少当前合并预览的有效批准');
   const unapproved = await api(mergerSide.page, space, merging(fresh));
   expect(unapproved.status).toBe(409);
   expect(unapproved.body['error']).toBe('approval');
